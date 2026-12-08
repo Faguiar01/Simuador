@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Encontro 04 — Comunicação e Passagem de Turno | SENAI</title>
+  <title>Encontro 04 — Priorização com Pareto (80/20), APR e Rodada Depois | SENAI</title>
   <link rel="stylesheet" href="../../../css/aluno.css" />
 </head>
 <body>
-
   <header class="topbar">
     <div class="topbar-inner">
       <div class="topbar-brand">
@@ -17,35 +16,55 @@
           <p>Assistente de Produção (AIAP) • SENAI/SC Joinville Norte</p>
         </div>
       </div>
-      <span class="tag-turno">Turno: 4h • Simulação</span>
+      <span class="tag-turno">Turno: 4h • Dados (.CSV) + Rodada Depois</span>
     </div>
   </header>
 
   <main class="container">
-
     <section class="hero-card">
       <div class="badges">
-        <span class="badge cyan">Temporada 1 • Operação Risco Zero</span>
-        <span class="badge amber">NR-05 (CIPA)</span>
-        <span class="badge violet">Dinâmica Prática de Comunicação</span>
+        <span class="badge cyan">Bloco 1 • A planta não para de parar</span>
+        <span class="badge amber">NR-01 &bull; APR</span>
+        <span class="badge violet">PraxisVirtual 3D + Oficina de Dados (.CSV)</span>
       </div>
-      <h2>Comunicação e Passagem de Turno</h2>
+      <h2>Priorização com Pareto (80/20), APR e Rodada Depois</h2>
       <div class="objetivo-box">
         <strong>Objetivo do Encontro</strong>
-        Garantir clareza, objetividade e empatia na comunicação operacional e nos registros escritos durante a troca de turno entre equipes.
+        Estratificar dados exportados do simulador em Gráfico de Pareto (regra 80/20), elaborar Análise Preliminar de Risco (APR) e comprovar ganhos operacionais na Rodada "Depois".
       </div>
     </section>
 
     <section class="grid-2">
       <article class="card cenario">
         <h3>Cenário da Aula (Briefing de Turno)</h3>
-        <p>O Turno A encerrou o expediente com uma máquina desregulada e falta de matéria-prima, mas deixou apenas um recado verbal vago. O Turno B assumiu sem saber o que ocorreu e perdeu 45 minutos de produção.</p>
+        <p>Com os dados coletados na Rodada "Antes", a gerência da NorteMetais exige saber qual causa concentra 80% do tempo parado e pede uma APR validada antes de liberar a intervenção nas linhas.</p>
       </article>
-
       <article class="card desafio">
         <h3>Desafio / Missão de Hoje</h3>
-        <p>Participe da dinâmica <strong>"Telefone sem Fio Industrial"</strong>, identifique os ruídos de comunicação que geraram o atraso e estruture uma passagem de turno completa, objetiva e sem ambiguidades.</p>
+        <p>Exporte o arquivo <strong>.CSV</strong> no <strong>PraxisVirtual</strong>, monte o <strong>Gráfico de Pareto (80/20)</strong>, preencha a <strong>APR de abastecimento</strong> e execute a <strong>Rodada "Depois"</strong> comprovando queda nas paradas e na distância.</p>
       </article>
+    </section>
+
+    <section class="card simulador-card">
+      <div class="simulador-header">
+        <div class="simulador-title-group">
+          <span class="badge cyan">Ambiente 3D • PraxisVirtual</span>
+          <h3>Fechamento Bloco 1 — Exportação CSV e Rodada Depois</h3>
+          <p>Abra o Painel de Turno para baixar o CSV estatístico, avançar para a Rodada "Depois" e comparar os indicadores Antes x Depois.</p>
+        </div>
+        <div class="simulador-actions">
+          <button type="button" class="btn-sim-action primary" id="btn-fullscreen-sim">Tela Cheia</button>
+          <a class="btn-sim-action" href="../../../simulador/index.html?enc=04&cenario=B1_DEPOIS" target="_blank" rel="noopener">Abrir em Nova Aba &nearr;</a>
+        </div>
+      </div>
+      <div class="simulador-frame-wrap">
+        <iframe id="praxis-frame" src="../../../simulador/index.html?enc=04&cenario=B1_DEPOIS" title="PraxisVirtual — Encontro 04" allow="fullscreen" loading="lazy"></iframe>
+      </div>
+      <div class="simulador-controls-tip">
+        <span><strong>Painel de Turno:</strong> Baixar CSV e alternar para Rodada Depois</span>
+        <span><strong>Tecla M:</strong> Comparar Traçado 2D</span>
+        <span><strong>Ctrl+Shift+P:</strong> Painel Docente</span>
+      </div>
     </section>
 
     <section class="card">
@@ -53,15 +72,15 @@
       <div class="steps-list">
         <div class="step-item">
           <span class="step-time">Etapa 1</span>
-          <div><strong>Dinâmica em Linha:</strong> Simular a troca de turno com ruídos e mapear onde as informações técnicas se perderam.</div>
+          <div><strong>Tabulação CSV e Pareto (80/20):</strong> Ordenar os motivos de parada por tempo/frequência decrescente, calcular percentuais acumulados e identificar os problemas vitais.</div>
         </div>
         <div class="step-item">
           <span class="step-time">Etapa 2</span>
-          <div><strong>Padronização de Registros:</strong> Analisar Ordens de Serviço e Checklists de turno para eliminar ambiguidades.</div>
+          <div><strong>Elaboração da APR:</strong> Mapear perigos, riscos e medidas de controle preventivo para as atividades de desobstrução e abastecimento das linhas.</div>
         </div>
         <div class="step-item">
           <span class="step-time">Etapa 3</span>
-          <div><strong>Simulação de Passagem:</strong> Executar uma troca de turno real entre equipes usando o checklist estruturado.</div>
+          <div><strong>Rodada "Depois" e Comparativo:</strong> Executar a intervenção no PraxisVirtual e comprovar a redução percentual no tempo de paradas e distância percorrida.</div>
         </div>
       </div>
     </section>
@@ -69,28 +88,27 @@
     <section class="grid-2">
       <article class="card resultado">
         <h3>Resultado Esperado (Entrega)</h3>
-        <p>Checklist de Passagem de Turno preenchido sem ambiguidades + registro objetivo de uma ocorrência operacional.</p>
+        <p>Gráfico de Pareto (.CSV tabulado) + APR de abastecimento + Relatório comparativo Antes x Depois (Bloco 1).</p>
       </article>
-
       <article class="card">
         <h3>Critérios de Avaliação (Conferência)</h3>
         <ul class="checklist" data-storage="aiap_aprim_enc04">
           <li>
             <label>
               <input type="checkbox" data-item="1" />
-              <span>Eliminou ruídos e informações vagas na passagem de turno.</span>
+              <span>Calculou corretamente frequências e percentuais acumulados no Pareto.</span>
             </label>
           </li>
           <li>
             <label>
               <input type="checkbox" data-item="2" />
-              <span>Preencheu todos os campos críticos da Ordem de Serviço/Checklist.</span>
+              <span>Elaborou APR coerente com as atividades de abastecimento das linhas.</span>
             </label>
           </li>
           <li>
             <label>
               <input type="checkbox" data-item="3" />
-              <span>Demonstrou postura empática, escuta ativa e profissionalismo na mediação do conflito.</span>
+              <span>Comprovou redução efetiva de paradas e distância na Rodada Depois.</span>
             </label>
           </li>
         </ul>
@@ -103,17 +121,17 @@
         <div class="card">
           <h3>Capacidades</h3>
           <ul>
-            <li>Empregar comunicação oral e escrita clara, assertiva e eficaz no ambiente industrial.</li>
-            <li>Demonstrar empatia, escuta ativa e mediação de conflitos entre turnos.</li>
-            <li>Preencher registros operacionais e checklists sem ambiguidade.</li>
+            <li>Estratificar dados operacionais e construir Gráfico de Pareto (80/20).</li>
+            <li>Elaborar Análise Preliminar de Risco (APR) para atividades de abastecimento.</li>
+            <li>Comprovar ganhos operacionais comparando indicadores Antes x Depois.</li>
           </ul>
         </div>
         <div class="card">
           <h3>Conhecimentos</h3>
           <ul>
-            <li>Elementos da comunicação (emissor, receptor, ruído, canal, feedback) e linguagem técnica.</li>
-            <li>Registros de controle: Ordens de Serviço, Checklists, Atas e Relatórios.</li>
-            <li>NR-05 (CIPA — papel da comunicação na prevenção de acidentes) e gestão de conflitos.</li>
+            <li>Diagrama de Pareto (regra 80/20) e cálculo de percentual acumulado.</li>
+            <li>Análise Preliminar de Risco (APR) e medidas de controle preventivo.</li>
+            <li>Indicadores de parada e eficiência de abastecimento.</li>
           </ul>
         </div>
       </div>
@@ -125,7 +143,7 @@
           <span class="badge emerald">Apoio ao Aprendiz • Mentor JOTA</span>
         </div>
         <h3>Portal do Mentor JOTA</h3>
-        <p>Ambiente de apoio interativo para tirar dúvidas técnicas e validar seu raciocínio durante o desafio.</p>
+        <p>Ambiente de apoio socrático para validar o cálculo do Pareto 80/20, revisar a APR e comparar Antes x Depois.</p>
       </div>
       <a class="btn-jota" id="btn-jota" href="#">
         Acessar Portal do Mentor JOTA &rarr;
@@ -133,7 +151,6 @@
     </section>
 
     <p class="footer-note">SENAI/SC • Unidade Joinville Norte • Material exclusivo do Encontro 04</p>
-
   </main>
 
   <div class="toast" id="toast"></div>
@@ -142,20 +159,20 @@
   {
     "encCode": "ENC 04",
     "storageId": "aiap_aprim_enc04",
-    "titulo": "Comunicação e Passagem de Turno",
-    "temporada": "Temporada 1 • Operação Risco Zero",
-    "nrs": "NR-05 (CIPA)",
-    "persona": "Líder do Turno Entrante — Operação Industrial",
-    "focoTecnico": "Assumir o papel do líder do turno seguinte cobrando dados objetivos durante a troca de turno (quantidade produzida, pendências, status de máquina, falta de insumo no almoxarifado e riscos de segurança ligados à NR-05/CIPA). Ajudar a equipe a identificar ruídos de comunicação, eliminar frases vagas na Ordem de Serviço/Checklist e conduzir a mediação de conflitos entre produção e almoxarifado com escuta ativa e postura profissional.",
+    "titulo": "Priorização com Pareto (80/20), APR e Rodada Depois",
+    "temporada": "Bloco 1 • A planta não para de parar",
+    "nrs": "NR-01 • APR",
+    "persona": "Analista de Dados, PCP e Segurança — NorteMetais",
+    "focoTecnico": "Validar o cálculo de frequência relativa e percentual acumulado no Gráfico de Pareto (regra 80/20) a partir do CSV do PraxisVirtual, cobrar medidas preventivas concretas na APR antes da intervenção e comparar os indicadores numéricos entre Rodada Antes e Rodada Depois.",
     "perguntasGuia": [
-      "Estou assumindo o turno agora e vocês disseram que 'a máquina deu uma parada rápida e faltou peça'. Qual código de peça, qual horário e qual status exato do equipamento eu preciso saber para não parar a linha?",
-      "Onde exatamente surgiu o ruído entre emissor e receptor no conflito entre produção e almoxarifado, e como você faria essa abordagem sem gerar desgaste?",
-      "Se um operador novo ler o seu Checklist de Passagem de Turno daqui a 10 minutos, sobra alguma dúvida ou informação ambígua?"
+      "Olhando para os percentuais acumulados do CSV exportado: quais causas formam os 20% vitais que explicam cerca de 80% do tempo parado?",
+      "Na sua APR de abastecimento e desobstrução, qual medida de controle evita que o operador sofra acidente durante a correção da linha?",
+      "Qual foi a redução percentual exata de tempo de parada e de metros caminhados entre a Rodada Antes e a Rodada Depois?"
     ],
     "chips": [
-      { "label": "Simular passagem", "prompt": "Sou do turno que está saindo e quero passar o turno para você como líder entrante. Pode cobrar os dados que faltarem." },
-      { "label": "Validar Checklist/OS", "prompt": "Queremos testar se o nosso registro de ocorrência operacional está objetivo e sem ruídos." },
-      { "label": "Mediar conflito", "prompt": "Como conduzir o conflito entre produção e almoxarifado com comunicação assertiva e foco na NR-05?" }
+      { "label": "Validar Pareto 80/20", "prompt": "Tabulamos o CSV do PraxisVirtual e queremos testar se priorizamos corretamente os problemas vitais no Pareto." },
+      { "label": "Revisar APR", "prompt": "Preenchemos nossa Análise Preliminar de Risco para o abastecimento e queremos checar se faltou algum controle." },
+      { "label": "Comparar Antes x Depois", "prompt": "Queremos validar nossa análise comparativa entre a Rodada Antes e a Rodada Depois do Bloco 1." }
     ]
   }
   </script>
@@ -174,8 +191,15 @@
         });
       });
     }
-  </script>
 
-  <script src="../../../js/jota.js"></script>
+    const btnFull = document.getElementById("btn-fullscreen-sim");
+    const frame = document.getElementById("praxis-frame");
+    if (btnFull && frame) {
+      btnFull.addEventListener("click", () => {
+        if (frame.requestFullscreen) frame.requestFullscreen();
+      });
+    }
+  </script>
+  <script src="../../../js/jota.js" defer></script>
 </body>
 </html>

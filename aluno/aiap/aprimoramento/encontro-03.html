@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Encontro 03 — Resíduos e Economia Circular | SENAI</title>
+  <title>Encontro 03 — Apontamento de Paradas e Diagrama Espaguete (Antes) | SENAI</title>
   <link rel="stylesheet" href="../../../css/aluno.css" />
 </head>
 <body>
-
   <header class="topbar">
     <div class="topbar-inner">
       <div class="topbar-brand">
@@ -17,35 +16,56 @@
           <p>Assistente de Produção (AIAP) • SENAI/SC Joinville Norte</p>
         </div>
       </div>
-      <span class="tag-turno">Turno: 4h • Oficina de Mídia</span>
+      <span class="tag-turno">Turno: 4h • PraxisVirtual (Rodada Antes)</span>
     </div>
   </header>
 
   <main class="container">
-
     <section class="hero-card">
       <div class="badges">
-        <span class="badge cyan">Temporada 1 • Operação Risco Zero</span>
-        <span class="badge amber">NR-25 &bull; Gestão Ambiental</span>
-        <span class="badge violet">Criação de Vídeo Curto / Podcast</span>
+        <span class="badge cyan">Bloco 1 • A planta não para de parar</span>
+        <span class="badge amber">NR-01 &bull; Gestão Visual</span>
+        <span class="badge violet">PraxisVirtual 3D — Rodada Antes</span>
       </div>
-      <h2>Resíduos e Economia Circular</h2>
+      <h2>Apontamento de Paradas e Diagrama Espaguete (Antes)</h2>
       <div class="objetivo-box">
         <strong>Objetivo do Encontro</strong>
-        Classificar resíduos sólidos e líquidos industriais e comunicar boas práticas de descarte, logística reversa e economia circular para equipes operacionais.
+        Registrar tempos e motivos de parada na Folha de Verificação e mapear os deslocamentos operacionais por meio do Diagrama Espaguete durante a Rodada "Antes".
       </div>
     </section>
 
     <section class="grid-2">
       <article class="card cenario">
         <h3>Cenário da Aula (Briefing de Turno)</h3>
-        <p>Durante a semana, operadores descartaram estopas contaminadas com óleo junto com aparas metálicas recicláveis, contaminando o lote de sucata e gerando risco ambiental na planta.</p>
+        <p>Na transição entre o 1º e o 2º turno da NorteMetais, as Linhas A, B e C acumulam microparadas e deslocamentos excessivos de abastecimento, mas ninguém mede onde o tempo está sendo perdido.</p>
       </article>
-
       <article class="card desafio">
         <h3>Desafio / Missão de Hoje</h3>
-        <p>Crie um episódio curto de <strong>"Rádio da Fábrica / Dica de Turno"</strong> (podcast ou vídeo de até 2 minutos) explicando de forma direta e dinâmica como separar, acondicionar e destinar corretamente os resíduos do setor produtivo.</p>
+        <p>Execute a <strong>Rodada "Antes"</strong> no <strong>PraxisVirtual</strong>, registre cada alerta e parada na <strong>Folha de Verificação</strong>, alterne para o <strong>Modo 2D (Tecla M)</strong> e exporte o <strong>Diagrama Espaguete (Antes)</strong>.</p>
       </article>
+    </section>
+
+    <section class="card simulador-card">
+      <div class="simulador-header">
+        <div class="simulador-title-group">
+          <span class="badge cyan">Ambiente 3D • PraxisVirtual</span>
+          <h3>Telemetria de Turno — Rodada Antes e Diagrama Espaguete</h3>
+          <p>Acompanhe os alertas Andon das linhas, registre os tempos e exporte o PNG do Diagrama Espaguete no Painel de Turno.</p>
+        </div>
+        <div class="simulador-actions">
+          <button type="button" class="btn-sim-action primary" id="btn-fullscreen-sim">Tela Cheia</button>
+          <a class="btn-sim-action" href="../../../simulador/index.html?enc=03&cenario=B1_ANTES" target="_blank" rel="noopener">Abrir em Nova Aba &nearr;</a>
+        </div>
+      </div>
+      <div class="simulador-frame-wrap">
+        <iframe id="praxis-frame" src="../../../simulador/index.html?enc=03&cenario=B1_ANTES" title="PraxisVirtual — Encontro 03" allow="fullscreen" loading="lazy"></iframe>
+      </div>
+      <div class="simulador-controls-tip">
+        <span><strong>WASD / Setas:</strong> Caminhar</span>
+        <span><strong>Tecla E:</strong> Inspecionar</span>
+        <span><strong>Tecla M:</strong> Planta Baixa 2D (Espaguete)</span>
+        <span><strong>Painel de Turno:</strong> Exportar PNG/CSV</span>
+      </div>
     </section>
 
     <section class="card">
@@ -53,15 +73,15 @@
       <div class="steps-list">
         <div class="step-item">
           <span class="step-time">Etapa 1</span>
-          <div><strong>Classificação de Resíduos:</strong> Mapear os resíduos da célula industrial, coletores padrão e regras da NR-25 e Política dos 5Rs.</div>
+          <div><strong>Preparação da Folha de Verificação:</strong> Definir categorias de parada (desabastecimento, obstrução, setup lento) e critérios de apontamento.</div>
         </div>
         <div class="step-item">
           <span class="step-time">Etapa 2</span>
-          <div><strong>Roteiro de Turno:</strong> Estruturar uma mensagem objetiva de até 2 minutos com linguagem acessível para o chão de fábrica.</div>
+          <div><strong>Rodada "Antes" no PraxisVirtual:</strong> Operar o turno cronometrado observando os disparos Andon e o traçado automático da rota no piso.</div>
         </div>
         <div class="step-item">
           <span class="step-time">Etapa 3</span>
-          <div><strong>Gravação e Exibição:</strong> Gravar o podcast ou vídeo curto e apresentar para a turma avaliar a clareza da instrução.</div>
+          <div><strong>Análise do Diagrama Espaguete:</strong> Alternar para o Modo 2D, exportar a imagem do percurso e diagnosticar cruzamentos e desperdícios Lean.</div>
         </div>
       </div>
     </section>
@@ -69,28 +89,27 @@
     <section class="grid-2">
       <article class="card resultado">
         <h3>Resultado Esperado (Entrega)</h3>
-        <p>Podcast ou vídeo educativo (até 2 minutos) pronto para ser transmitido na integração de turno da fábrica.</p>
+        <p>Folha de Verificação preenchida com tempos/motivos de parada + Diagrama Espaguete (Antes) exportado do PraxisVirtual.</p>
       </article>
-
       <article class="card">
         <h3>Critérios de Avaliação (Conferência)</h3>
         <ul class="checklist" data-storage="aiap_aprim_enc03">
           <li>
             <label>
               <input type="checkbox" data-item="1" />
-              <span>Classificou corretamente os tipos de resíduos e seus coletores/destinos.</span>
+              <span>Registrou fielmente os tempos e motivos de parada da rodada.</span>
             </label>
           </li>
           <li>
             <label>
               <input type="checkbox" data-item="2" />
-              <span>Utilizou linguagem técnica acessível, dinâmica e assertiva no áudio/vídeo.</span>
+              <span>Mapeou os deslocamentos no Diagrama Espaguete sem omitir rotas.</span>
             </label>
           </li>
           <li>
             <label>
               <input type="checkbox" data-item="3" />
-              <span>Conectou o descarte correto aos princípios da NR-25 e da economia circular.</span>
+              <span>Identificou os principais gargalos de movimentação e espera.</span>
             </label>
           </li>
         </ul>
@@ -103,17 +122,17 @@
         <div class="card">
           <h3>Capacidades</h3>
           <ul>
-            <li>Aplicar técnicas de descarte de resíduos em conformidade com as normas ambientais.</li>
-            <li>Reconhecer os princípios da economia circular e logística reversa.</li>
-            <li>Comunicar instruções técnicas de forma clara e criativa.</li>
+            <li>Registrar com precisão tempos e motivos de parada em Folha de Verificação.</li>
+            <li>Mapear deslocamentos operacionais por meio do Diagrama Espaguete.</li>
+            <li>Identificar desperdícios de movimentação, espera e desabastecimento.</li>
           </ul>
         </div>
         <div class="card">
           <h3>Conhecimentos</h3>
           <ul>
-            <li>Caracterização, classificação e destinação de resíduos industriais.</li>
-            <li>NR-25 (Resíduos Industriais) e Política dos 5Rs (Redução, Reuso, Reciclagem, Tratamento, Disposição).</li>
-            <li>Economia Circular, Produção Mais Limpa e ODS da ONU.</li>
+            <li>Folha de Verificação e apontamento de paradas operacionais.</li>
+            <li>Diagrama Espaguete e análise de fluxo físico no chão de fábrica.</li>
+            <li>Os 7+1 desperdícios do Lean Manufacturing.</li>
           </ul>
         </div>
       </div>
@@ -125,7 +144,7 @@
           <span class="badge emerald">Apoio ao Aprendiz • Mentor JOTA</span>
         </div>
         <h3>Portal do Mentor JOTA</h3>
-        <p>Ambiente de apoio interativo para tirar dúvidas técnicas e validar seu raciocínio durante o desafio.</p>
+        <p>Ambiente de apoio socrático para interpretar o Diagrama Espaguete e classificar os desperdícios observados.</p>
       </div>
       <a class="btn-jota" id="btn-jota" href="#">
         Acessar Portal do Mentor JOTA &rarr;
@@ -133,7 +152,6 @@
     </section>
 
     <p class="footer-note">SENAI/SC • Unidade Joinville Norte • Material exclusivo do Encontro 03</p>
-
   </main>
 
   <div class="toast" id="toast"></div>
@@ -142,20 +160,20 @@
   {
     "encCode": "ENC 03",
     "storageId": "aiap_aprim_enc03",
-    "titulo": "Resíduos e Economia Circular",
-    "temporada": "Temporada 1 • Operação Risco Zero",
-    "nrs": "NR-25 • Ambiental",
-    "persona": "Analista Ambiental e Gestor de Resíduos — Chão de Fábrica",
-    "focoTecnico": "Simular alerta de descarte incorreto de óleo de corte, estopas contaminadas e aparas metálicas no setor. Provocar a equipe sobre contaminação cruzada, classificação e destinação conforme a NR-25, Política dos 5Rs, Economia Circular, Logística Reversa, Produção Mais Limpa e ODS da ONU, ajudando a refinar o roteiro do podcast ou vídeo curto de 2 minutos ('Rádio da Fábrica / Dica de Turno') sem escrever o roteiro pronto.",
+    "titulo": "Apontamento de Paradas e Diagrama Espaguete (Antes)",
+    "temporada": "Bloco 1 • A planta não para de parar",
+    "nrs": "NR-01 • Gestão Visual",
+    "persona": "Cronoanalista e Supervisor de Turno — NorteMetais",
+    "focoTecnico": "Questionar a distância total percorrida (em metros), os cruzamentos de fluxo no Diagrama Espaguete (Modo 2D) e o rigor no registro da Folha de Verificação durante a Rodada Antes no PraxisVirtual, conectando aos 7+1 desperdícios do Lean Manufacturing.",
     "perguntasGuia": [
-      "Alerta no setor: misturaram aparas metálicas secas com estopa encharcada de óleo no mesmo tambor. O que acontece com a reciclabilidade e o custo de descarte desse lote agora?",
-      "Olhando para a NR-25 e a Política dos 5Rs, qual é o coletor e a destinação correta para cada tipo de resíduo gerado na linha?",
-      "No seu episódio de 2 minutos da Rádio da Fábrica, qual instrução prática o operador precisa lembrar na hora em que estiver com o resíduo na mão?"
+      "Olhando para o Diagrama Espaguete no Modo 2D: quantos metros vocês caminharam na Rodada Antes e em qual corredor os fluxos mais se cruzam?",
+      "Entre os 7+1 desperdícios do Lean, quais ficaram mais evidentes nas paradas registradas na sua Folha de Verificação?",
+      "Se um supervisor analisar apenas sua Folha de Verificação, ele consegue saber exatamente qual linha parou, por quanto tempo e por qual motivo?"
     ],
     "chips": [
-      { "label": "Simular alerta", "prompt": "Recebemos um alerta de descarte incorreto de óleo e aparas no setor. Por onde devemos analisar o impacto?" },
-      { "label": "NR-25 e 5Rs", "prompt": "Queremos validar se classificamos corretamente nossos resíduos segundo a NR-25 e a economia circular." },
-      { "label": "Revisar roteiro", "prompt": "Montamos a ideia do nosso podcast/vídeo de 2 minutos e queremos testar se a linguagem técnica está clara." }
+      { "label": "Analisar Espaguete", "prompt": "Exportamos nosso Diagrama Espaguete da Rodada Antes e queremos avaliar onde há excesso de deslocamento." },
+      { "label": "7+1 Desperdícios", "prompt": "Como conectar as paradas que registramos no PraxisVirtual aos desperdícios do Lean?" },
+      { "label": "Checar apontamento", "prompt": "Queremos validar se nossa Folha de Verificação está clara e sem dados vagos." }
     ]
   }
   </script>
@@ -174,8 +192,15 @@
         });
       });
     }
-  </script>
 
-  <script src="../../../js/jota.js"></script>
+    const btnFull = document.getElementById("btn-fullscreen-sim");
+    const frame = document.getElementById("praxis-frame");
+    if (btnFull && frame) {
+      btnFull.addEventListener("click", () => {
+        if (frame.requestFullscreen) frame.requestFullscreen();
+      });
+    }
+  </script>
+  <script src="../../../js/jota.js" defer></script>
 </body>
 </html>
