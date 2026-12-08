@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../../../css/aluno.css" />
 </head>
 <body>
+
   <header class="topbar">
     <div class="topbar-inner">
       <div class="topbar-brand">
@@ -16,56 +17,49 @@
           <p>Assistente de Produção (AIAP) • SENAI/SC Joinville Norte</p>
         </div>
       </div>
-      <span class="tag-turno">Turno: 4h • PraxisVirtual + Prática</span>
+      <span class="tag-turno">Turno: 4h • Aula Prática</span>
     </div>
   </header>
 
   <main class="container">
+
     <section class="hero-card">
       <div class="badges">
         <span class="badge cyan">Bloco 1 • A planta não para de parar</span>
         <span class="badge amber">NR-01 &bull; NR-06</span>
-        <span class="badge violet">PraxisVirtual 3D + Pesquisa Aplicada</span>
+        <span class="badge violet">PraxisVirtual (B1_DIAG) + Mapa de Riscos</span>
       </div>
       <h2>Integração, EPIs (NR-06) e Mapa de Riscos</h2>
       <div class="objetivo-box">
         <strong>Objetivo do Encontro</strong>
-        Reconhecer os tipos de riscos ocupacionais presentes no chão de fábrica e definir os Equipamentos de Proteção Individual (EPI) e Coletiva (EPC) obrigatórios para iniciar a operação com segurança.
+        Reconhecer os tipos de riscos ocupacionais presentes no chão de fábrica, validar os Equipamentos de Proteção Individual (EPI) e Coletiva (EPC) obrigatórios no Vestiário do PraxisVirtual e estruturar o Mapa de Riscos da planta.
       </div>
     </section>
 
     <section class="grid-2">
       <article class="card cenario">
         <h3>Cenário da Aula (Briefing de Turno)</h3>
-        <p>Você acaba de ser contratado como Assistente de Produção na <strong>NorteMetais Componentes Industriais Ltda.</strong>, em Joinville. Antes de liberar o portão de acesso às Linhas A, B e C, a Engenharia de Segurança exige o uso correto dos EPIs e o mapeamento dos riscos da célula.</p>
+        <p>Você acaba de integrar a equipe de Assistentes de Produção da <strong>Planta Industrial PraxisVirtual</strong>. Na última semana, as linhas de montagem A, B e C registraram paradas frequentes na troca de turno. Antes de liberar seu Squad no galpão, a Engenharia de Segurança exige a validação dos EPIs (NR-06) e o diagnóstico inicial dos riscos.</p>
       </article>
+
       <article class="card desafio">
         <h3>Desafio / Missão de Hoje</h3>
-        <p>Acesse o <strong>PraxisVirtual</strong>, equipe os EPIs obrigatórios na <strong>Central NR-06 do Vestiário</strong>, inspecione os postos das linhas produtivas e construa o <strong>Mapa de Riscos</strong> da célula justificando tecnicamente cada EPI e EPC.</p>
+        <p>Em Squad (identificado apenas por código LGPD), acesse o <strong>PraxisVirtual</strong>, valide os 3 EPIs obrigatórios com CA válido no Vestiário para abrir o Portão B1, realize o reconhecimento inicial dos postos e construa o <strong>Mapa de Riscos</strong> da célula produtiva.</p>
       </article>
     </section>
 
-    <section class="card simulador-card">
-      <div class="simulador-header">
-        <div class="simulador-title-group">
-          <span class="badge cyan">Ambiente 3D • PraxisVirtual</span>
-          <h3>Planta Simulada NorteMetais — Vestiário NR-06 e Linhas A, B e C</h3>
-          <p>Pise no círculo [E] da Central de EPIs para liberar o portão e realizar o reconhecimento inicial da fábrica.</p>
+    <section class="jota-banner" style="border-left: 4px solid #10b981; margin: 20px 0;">
+      <div>
+        <div class="badges">
+          <span class="badge emerald">Simulador 3D • PraxisVirtual</span>
+          <span class="badge cyan">Cenário: B1_DIAG</span>
         </div>
-        <div class="simulador-actions">
-          <button type="button" class="btn-sim-action primary" id="btn-fullscreen-sim">Tela Cheia</button>
-          <a class="btn-sim-action" href="../../../simulador/index.html?enc=01&cenario=B1_DIAG" target="_blank" rel="noopener">Abrir em Nova Aba &nearr;</a>
-        </div>
+        <h3>Planta Industrial PraxisVirtual — Acesso e Vestiário NR-06</h3>
+        <p>Abra o ambiente 3D em nova aba, entre com o código do seu Squad, conclua o briefing do supervisor e valide os EPIs obrigatórios no Vestiário.</p>
       </div>
-      <div class="simulador-frame-wrap">
-        <iframe id="praxis-frame" src="../../../simulador/index.html?enc=01&cenario=B1_DIAG" title="PraxisVirtual — Encontro 01" allow="fullscreen" loading="lazy"></iframe>
-      </div>
-      <div class="simulador-controls-tip">
-        <span><strong>WASD / Setas:</strong> Caminhar</span>
-        <span><strong>Arrastar Mouse:</strong> Girar Câmera</span>
-        <span><strong>Tecla E:</strong> Interagir</span>
-        <span><strong>Tecla M:</strong> Planta Baixa 2D</span>
-      </div>
+      <a class="btn-jota" href="../../../simulador/?enc=01&cenario=B1_DIAG" target="_blank" rel="noopener noreferrer" style="background: #10b981; color: #052e16;">
+        Abrir Planta PraxisVirtual &nearr;
+      </a>
     </section>
 
     <section class="card">
@@ -73,15 +67,15 @@
       <div class="steps-list">
         <div class="step-item">
           <span class="step-time">Etapa 1</span>
-          <div><strong>Alinhamento e Pesquisa:</strong> Levantar as definições de Perigo x Risco, os 5 grupos de riscos (cores padrão) e as regras da NR-01 e NR-06.</div>
+          <div><strong>Alinhamento e Pesquisa:</strong> Diferenciar Perigo x Risco, revisar os 5 grupos de riscos (cores padrão) e os requisitos de CA da NR-06.</div>
         </div>
         <div class="step-item">
           <span class="step-time">Etapa 2</span>
-          <div><strong>Integração no PraxisVirtual:</strong> Acessar o Vestiário, equipar os EPIs NR-06, liberar o portão e mapear os pontos críticos das Linhas A, B e C.</div>
+          <div><strong>Acesso ao PraxisVirtual (B1_DIAG):</strong> Entrar com o código do Squad, equipar os 3 EPIs válidos no Vestiário e realizar a caminhada diagnóstica pelo galpão.</div>
         </div>
         <div class="step-item">
           <span class="step-time">Etapa 3</span>
-          <div><strong>Construção e Defesa:</strong> Finalizar o Mapa de Riscos da equipe e apresentar as justificativas técnicas de EPIs e EPCs para liberação do turno.</div>
+          <div><strong>Construção e Defesa:</strong> Elaborar o Mapa de Riscos da célula produtiva e justificar tecnicamente os EPIs e EPCs definidos para o turno.</div>
         </div>
       </div>
     </section>
@@ -89,8 +83,9 @@
     <section class="grid-2">
       <article class="card resultado">
         <h3>Resultado Esperado (Entrega)</h3>
-        <p>Mapa de Riscos da célula produtiva elaborado pela equipe + justificativa técnica oral/registrada dos EPIs e EPCs obrigatórios por posto.</p>
+        <p>Portão B1 liberado no PraxisVirtual com justificativa técnica NR-06 registrada + Mapa de Riscos da célula elaborado pelo Squad com apresentação rápida.</p>
       </article>
+
       <article class="card">
         <h3>Critérios de Avaliação (Conferência)</h3>
         <ul class="checklist" data-storage="aiap_aprim_enc01">
@@ -103,13 +98,13 @@
           <li>
             <label>
               <input type="checkbox" data-item="2" />
-              <span>Indicou EPIs e EPCs coerentes com cada risco identificado conforme a NR-06.</span>
+              <span>Selecionou apenas os 3 EPIs com CA válido no Vestiário do PraxisVirtual e justificou segundo a NR-06.</span>
             </label>
           </li>
           <li>
             <label>
               <input type="checkbox" data-item="3" />
-              <span>Justificou tecnicamente as escolhas com clareza e postura profissional.</span>
+              <span>Respeitou as regras de identificação por Squad (LGPD) e apresentou postura colaborativa.</span>
             </label>
           </li>
         </ul>
@@ -123,7 +118,7 @@
           <h3>Capacidades</h3>
           <ul>
             <li>Reconhecer os tipos de riscos inerentes às atividades laborais nos processos industriais.</li>
-            <li>Identificar e equipar EPIs e EPCs adequados à tarefa conforme a NR-06.</li>
+            <li>Identificar Equipamentos de Proteção Individual (EPI) e Coletiva (EPC) adequados à tarefa.</li>
             <li>Atuar de forma colaborativa e ética desde o primeiro turno.</li>
           </ul>
         </div>
@@ -144,7 +139,7 @@
           <span class="badge emerald">Apoio ao Aprendiz • Mentor JOTA</span>
         </div>
         <h3>Portal do Mentor JOTA</h3>
-        <p>Ambiente de apoio socrático para validar suas escolhas de EPI/EPC e o Mapa de Riscos durante a missão no PraxisVirtual.</p>
+        <p>Ambiente de apoio interativo para tirar dúvidas técnicas e validar seu raciocínio durante o desafio.</p>
       </div>
       <a class="btn-jota" id="btn-jota" href="#">
         Acessar Portal do Mentor JOTA &rarr;
@@ -152,28 +147,27 @@
     </section>
 
     <p class="footer-note">SENAI/SC • Unidade Joinville Norte • Material exclusivo do Encontro 01</p>
+
   </main>
 
   <div class="toast" id="toast"></div>
 
+  <!-- Configuração Socrática Exclusiva do Encontro 01 -->
   <script id="jota-config" type="application/json">
   {
     "encCode": "ENC 01",
     "storageId": "aiap_aprim_enc01",
-    "titulo": "Integração, EPIs (NR-06) e Mapa de Riscos",
-    "temporada": "Bloco 1 • A planta não para de parar",
-    "nrs": "NR-01 • NR-06",
-    "persona": "Técnico de Segurança do Trabalho Sênior — Engenharia de Segurança NorteMetais",
-    "focoTecnico": "Acolher o aprendiz na planta NorteMetais (PraxisVirtual) e cobrar a diferenciação prática entre Perigo x Risco, as cores padrão dos 5 grupos de riscos (Verde=Físico, Vermelho=Químico, Marrom=Biológico, Amarelo=Ergonômico, Azul=Acidentes) e a hierarquia EPC antes de EPI (NR-01/NR-06).",
+    "persona": "Técnico de Segurança do Trabalho Sênior — Engenharia de Segurança PraxisVirtual",
+    "focoTecnico": "Diferenciação entre Perigo x Risco, cores padrão dos 5 grupos de riscos (Verde=Físico, Vermelho=Químico, Marrom=Biológico, Amarelo=Ergonômico, Azul=Acidentes), validação de CA válido na NR-06 e hierarquia EPC antes de EPI.",
     "perguntasGuia": [
-      "Na célula metalmecânica da NorteMetais no PraxisVirtual, qual é a diferença prática entre o perigo (ex.: ruído da prensa ou óleo de corte) e o risco de exposição do operador?",
-      "Antes de escolher um EPI da NR-06 no Vestiário, que medida de proteção coletiva (EPC) poderia reduzir o risco para toda a equipe?",
-      "Conferiram se a cor e o tamanho do círculo no Mapa de Riscos correspondem corretamente ao grupo e à intensidade do risco?"
+      "Na planta PraxisVirtual, qual é a diferença entre o perigo (ex.: ruído das linhas ou bordas metálicas) e o risco de exposição do operador?",
+      "No Vestiário do simulador, por que itens como óculos riscado sem CA ou boné comum não atendem à NR-06?",
+      "Conferiram se as cores e os tamanhos dos círculos no Mapa de Riscos correspondem corretamente ao grupo e à intensidade do risco?"
     ],
     "chips": [
-      { "label": "Perigo x Risco", "prompt": "Qual a diferença prática entre perigo e risco na nossa célula?" },
+      { "label": "Perigo x Risco", "prompt": "Qual a diferença prática entre perigo e risco na planta PraxisVirtual?" },
       { "label": "Cores dos 5 Riscos", "prompt": "Como validar se as cores dos 5 grupos de riscos estão corretas?" },
-      { "label": "Validar EPIs/EPCs", "prompt": "Queremos testar se nossas escolhas de EPI e EPC atendem à NR-06." }
+      { "label": "Validar EPIs NR-06", "prompt": "Queremos testar nossa justificativa técnica para os EPIs do Vestiário." }
     ]
   }
   </script>
@@ -190,14 +184,6 @@
           saved[id] = cb.checked;
           localStorage.setItem(key, JSON.stringify(saved));
         });
-      });
-    }
-
-    const btnFull = document.getElementById("btn-fullscreen-sim");
-    const frame = document.getElementById("praxis-frame");
-    if (btnFull && frame) {
-      btnFull.addEventListener("click", () => {
-        if (frame.requestFullscreen) frame.requestFullscreen();
       });
     }
   </script>

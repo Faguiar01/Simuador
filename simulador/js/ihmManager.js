@@ -37,7 +37,7 @@ export function createIHMManager(ctx) {
     const insp = Object.values(s.obstaculosInspecionados || {}).filter(Boolean).length;
     const fix = Object.values(s.obstaculosCorrigidos || {}).filter(Boolean).length;
 
-    open('Sessão Encontrada neste Computador — NorteMetais SimLab 4.0', `
+    open('Sessão Encontrada neste Computador — PraxisVirtual', `
       <div class="ihm-info">
         Foi detectado um progresso salvo automaticamente neste navegador:<br/>
         <b>Equipe:</b> ${s.equipe} &nbsp;|&nbsp; <b>Rodada:</b> Bloco 1 (${s.rodadaAtual}) &nbsp;|&nbsp; <b>EPIs NR-6:</b> ${s.epiEquipado ? 'Equipados' : 'Pendente'} &nbsp;|&nbsp; <b>5S:</b> ${insp}/8 insp., ${fix}/8 corr.
@@ -59,30 +59,45 @@ export function createIHMManager(ctx) {
 
   function openLoginModal() {
     const s = ctx.session;
-    open('Acesso ao Simulador — NorteMetais SimLab 4.0 (LGPD)', `
-      <p class="ihm-lead">Identifique sua equipe apenas pelo código do Squad e papéis rotativos (sem nomes pessoais).</p>
-      <div class="form-grid">
-        <label>Código do Squad
-          <input type="text" id="in-squad" value="${s.equipe}" placeholder="Ex: Squad_02" />
-        </label>
-        <label>Código-Chave do Bloco 1
-          <input type="text" id="in-key" placeholder="Informe a chave docente" autocomplete="off" />
-        </label>
-      </div>
-      <div class="roles-grid">
-        <label>LT (Tempo)<input type="text" id="r-lt" value="${s.papeis.LT}" maxlength="6"/></label>
-        <label>RT (Relator)<input type="text" id="r-rt" value="${s.papeis.RT}" maxlength="6"/></label>
-        <label>SST/5S<input type="text" id="r-sst" value="${s.papeis.SST}" maxlength="6"/></label>
-        <label>F4 (4.0)<input type="text" id="r-f4" value="${s.papeis.F4}" maxlength="6"/></label>
-        <label>PV (Porta-voz)<input type="text" id="r-pv" value="${s.papeis.PV}" maxlength="6"/></label>
-      </div>
-      <div id="login-msg"></div>
-      <div class="ihm-actions space-between">
-        <label class="btn-secondary file-btn">
-          Carregar .simlab
-          <input type="file" id="in-simlab-login" accept=".simlab,.json" hidden />
-        </label>
-        <button class="btn-success" id="btn-login-go">Entrar na Planta</button>
+    open('Acesso à Planta Simulada — PraxisVirtual (LGPD)', `
+      <p class="ihm-lead">Identifique sua equipe apenas pelo código do Squad (sem nomes pessoais).</p>
+
+      <label class="field-block" style="margin-top:12px;">Código do Squad
+        <input type="text" id="in-squad" value="${s.equipe}" placeholder="Ex: Squad_01" autocomplete="off" />
+      </label>
+
+      <details id="login-advanced" style="margin-top:14px; border:1px solid rgba(148,163,184,0.25); border-radius:8px; padding:10px 12px; background:rgba(15,23,42,0.45);">
+        <summary style="cursor:pointer; font-size:0.85rem; color:#94a3b8; user-select:none;">
+          Configurar equipe / Retomar .simlab
+        </summary>
+        <div style="margin-top:12px;">
+          <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:8px;">Papéis rotativos (pseudônimos padrão A1–A5):</p>
+          <div class="roles-grid">
+            <label>LT (Tempo)<input type="text" id="r-lt" value="${s.papeis.LT || 'A1'}" maxlength="6"/></label>
+            <label>RT (Relator)<input type="text" id="r-rt" value="${s.papeis.RT || 'A2'}" maxlength="6"/></label>
+            <label>SST/5S<input type="text" id="r-sst" value="${s.papeis.SST || 'A3'}" maxlength="6"/></label>
+            <label>F4 (4.0)<input type="text" id="r-f4" value="${s.papeis.F4 || 'A4'}" maxlength="6"/></label>
+            <label>PV (Porta-voz)<input type="text" id="r-pv" value="${s.papeis.PV || 'A5'}" maxlength="6"/></label>
+          </div>
+
+          <div class="form-grid" style="margin-top:10px; align-items:end;">
+            <label>Chave do Bloco (opcional)
+              <input type="text" id="in-key" placeholder="Se solicitada pelo docente" autocomplete="off" />
+            </label>
+            <label class="btn-secondary file-btn" style="text-align:center; justify-content:center;">
+              Carregar .simlab
+              <input type="file" id="in-simlab-login" accept=".simlab,.json" hidden />
+            </label>
+          </div>
+        </div>
+      </details>
+
+      <div id="login-msg" style="margin-top:10px;"></div>
+
+      <div class="ihm-actions" style="margin-top:18px; justify-content:flex-end;">
+        <button class="btn-success" id="btn-login-go" style="width:100%; justify-content:center; padding:12px 18px; font-size:1rem;">
+          Entrar na Planta Simulada
+        </button>
       </div>
     `, false);
 
@@ -102,25 +117,28 @@ export function createIHMManager(ctx) {
 
     document.getElementById('btn-login-go').onclick = () => {
       const squad = (document.getElementById('in-squad').value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
-      const key = document.getElementById('in-key').value;
+      const key = (document.getElementById('in-key')?.value || '').trim();
+
       if (!squad) {
-        document.getElementById('login-msg').innerHTML = `<div class="ihm-alert">Informe o código do Squad (ex.: Squad_02).</div>`;
+        document.getElementById('login-msg').innerHTML = `<div class="ihm-alert">Informe o código do Squad (ex.: Squad_01).</div>`;
         return;
       }
-      if (!validateBlockKey(key, 'B1')) {
+
+      if (key && !validateBlockKey(key, 'B1')) {
         ctx.session.tentativasChaveInvalidas++;
         evaluateCriteria(ctx.session, ctx.cenario);
         saveToLocalStorage(ctx.session);
         document.getElementById('login-msg').innerHTML = `<div class="ihm-alert">Código-chave inválido. Tentativa registrada em evidência C6.</div>`;
         return;
       }
+
       ctx.session.equipe = squad;
       ctx.session.papeis = {
-        LT: document.getElementById('r-lt').value.trim() || 'A1',
-        RT: document.getElementById('r-rt').value.trim() || 'A2',
-        SST: document.getElementById('r-sst').value.trim() || 'A3',
-        F4: document.getElementById('r-f4').value.trim() || 'A4',
-        PV: document.getElementById('r-pv').value.trim() || 'A5'
+        LT: (document.getElementById('r-lt')?.value || '').trim() || 'A1',
+        RT: (document.getElementById('r-rt')?.value || '').trim() || 'A2',
+        SST: (document.getElementById('r-sst')?.value || '').trim() || 'A3',
+        F4: (document.getElementById('r-f4')?.value || '').trim() || 'A4',
+        PV: (document.getElementById('r-pv')?.value || '').trim() || 'A5'
       };
       ctx.session.autenticado = true;
       saveToLocalStorage(ctx.session);
@@ -130,9 +148,9 @@ export function createIHMManager(ctx) {
   }
 
   function openBriefingModal() {
-    open('BRIEFING DO SUPERVISOR DE TURNO — NORTEMETAIS (TURNO 1 → 2)', `
+    open('BRIEFING DO SUPERVISOR DE TURNO — PLANTA PRAXISVIRTUAL (TURNO 1 → 2)', `
       <div class="briefing-box">
-        <p>"Bem-vindos à <b>NorteMetais Componentes Industriais</b>. Na última semana, nossas três linhas de montagem (<b>A, B e C</b>) sofreram quedas severas de produtividade na troca de turno.</p>
+        <p>"Bem-vindos à <b>Planta Industrial PraxisVirtual</b>. Na última semana, nossas três linhas de montagem (<b>A, B e C</b>) sofreram quedas severas de produtividade na troca de turno.</p>
         <p style="margin-top:10px;">Antes de entrar no galpão, caminhem até o <b>círculo luminoso [E]</b> da <b>Central de EPIs (NR-6)</b> no Vestiário e equipem os EPIs obrigatórios. Em seguida, inspecionem corredores, hidrantes e linhas de produção, identifiquem obstruções e falhas de 5S e registrem os motivos de parada da planta.</p>
         <p style="margin-top:10px;color:#fbbf24;"><b>Meta da equipe:</b> reduzir o tempo total de paradas em pelo menos <b>30%</b>."</p>
       </div>
@@ -285,7 +303,7 @@ export function createIHMManager(ctx) {
       ${resumo.metaAtingida ? `
         <div class="ava-card">
           <h4>Meta do Bloco 1 Atingida (Redução ≥ 30%) — Orientação de Entrega no AVA</h4>
-          <p>Anexe na tarefa do Bloco 1 no AVA da turma: <b>1)</b> CSVs Paradas (Antes e Depois) para o Gráfico de Pareto; <b>2)</b> Imagem PNG do Diagrama Espaguete; <b>3)</b> Arquivo <b>NorteMetais_${s.equipe}_B1.simlab</b>; <b>4)</b> APR e Ficha Técnica SP1.</p>
+          <p>Anexe na tarefa do Bloco 1 no AVA da turma: <b>1)</b> CSVs Paradas (Antes e Depois) para o Gráfico de Pareto; <b>2)</b> Imagem PNG do Diagrama Espaguete; <b>3)</b> Arquivo <b>PraxisVirtual_${s.equipe}_B1.simlab</b>; <b>4)</b> APR e Ficha Técnica SP1.</p>
         </div>` : ''}
     `);
 
