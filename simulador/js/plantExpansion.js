@@ -2,23 +2,24 @@ import * as THREE from 'three';
 
 function makeSignTexture(title, subtitle, accent = '#38bdf8', bg = '#0f172a') {
   const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 160;
+  c.width = 1024;
+  c.height = 280;
   const ctx = c.getContext('2d');
   ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 512, 160);
+  ctx.fillRect(0, 0, 1024, 280);
   ctx.strokeStyle = accent;
-  ctx.lineWidth = 8;
-  ctx.strokeRect(6, 6, 500, 148);
+  ctx.lineWidth = 14;
+  ctx.strokeRect(10, 10, 1004, 260);
   ctx.fillStyle = accent;
-  ctx.fillRect(14, 14, 484, 52);
+  ctx.fillRect(24, 24, 976, 94);
   ctx.fillStyle = '#0f172a';
-  ctx.font = 'bold 25px Segoe UI, sans-serif';
+  ctx.font = 'bold 42px Segoe UI, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(title, 256, 48);
+  ctx.textBaseline = 'middle';
+  ctx.fillText(title, 512, 72, 920);
   ctx.fillStyle = '#f8fafc';
-  ctx.font = 'bold 21px Segoe UI, sans-serif';
-  ctx.fillText(subtitle, 256, 114);
+  ctx.font = 'bold 32px Segoe UI, sans-serif';
+  ctx.fillText(subtitle, 512, 194, 920);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
@@ -264,7 +265,7 @@ export function buildPlantExpansion(scene, addCollider, animRegistry) {
     new THREE.BoxGeometry(2.5, 0.65, 0.06),
     new THREE.MeshStandardMaterial({ map: makeSignTexture('INSPEÇÃO VISUAL · POKA-YOKE', 'AMOSTRA-PADRÃO & GESTÃO VISUAL', '#818cf8') })
   );
-  pkSign.position.set(0, 2.55, -1.15);
+  pkSign.position.set(0, 2.42, -0.38);
   pkGroup.add(pkSign);
 
   scene.add(pkGroup);
@@ -557,7 +558,7 @@ export function buildPlantExpansion(scene, addCollider, animRegistry) {
 
   // Painel Corporativo TV 4.0 + Aparador na Parede Norte
   const kpiTv = new THREE.Mesh(
-    new THREE.BoxGeometry(3.8, 1.25, 0.08),
+    new THREE.BoxGeometry(3.8, 1.08, 0.08),
     new THREE.MeshStandardMaterial({
       map: makeSignTexture('ESCRITÓRIO PRAXISVIRTUAL · PCP & GESTÃO', 'INDICADORES DE TURNO · INDÚSTRIA 4.0 · SENAI/SC', '#38bdf8', '#020617'),
       emissive: 0x0c4a6e,
