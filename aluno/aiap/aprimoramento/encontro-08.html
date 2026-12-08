@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Encontro 08 — Inspeção e Variáveis de Processo | SENAI</title>
+  <title>Encontro 08 — Dispositivos à Prova de Erros (Poka-Yoke) e Gestão Visual | SENAI</title>
   <link rel="stylesheet" href="../../../css/aluno.css" />
 </head>
 <body>
@@ -17,7 +17,7 @@
           <p>Assistente de Produção (AIAP) • SENAI/SC Joinville Norte</p>
         </div>
       </div>
-      <span class="tag-turno">Turno: 4h • Laboratório</span>
+      <span class="tag-turno">Turno: 4h • Aula Prática</span>
     </div>
   </header>
 
@@ -25,27 +25,41 @@
 
     <section class="hero-card">
       <div class="badges">
-        <span class="badge cyan">Temporada 2 • MasterChef Industrial</span>
-        <span class="badge amber">NR-12 (Máquinas)</span>
-        <span class="badge violet">Visita a Laboratório de Metrologia / Automação</span>
+        <span class="badge cyan">Bloco 2 • Fechamento e Entrega</span>
+        <span class="badge amber">Poka-Yoke &bull; Gestão Visual &bull; Andon</span>
+        <span class="badge violet">PraxisVirtual (B2_POKAYOKE) + Protótipo</span>
       </div>
-      <h2>Inspeção e Variáveis de Processo</h2>
+      <h2>Dispositivos à Prova de Erros (Poka-Yoke) e Gestão Visual</h2>
       <div class="objetivo-box">
         <strong>Objetivo do Encontro</strong>
-        Realizar medições dimensionais com instrumentos de precisão e interpretar variáveis de processo (pressão, temperatura, nível e vazão) em ambiente laboratorial.
+        Projetar e validar dispositivos à prova de erros (Poka-Yoke) e recursos de gestão visual na Planta PraxisVirtual para bloquear trocas de componentes e falhas de montagem detectadas no diagnóstico CSI.
       </div>
     </section>
 
     <section class="grid-2">
       <article class="card cenario">
         <h3>Cenário da Aula (Briefing de Turno)</h3>
-        <p>Um lote piloto precisa ser liberado mediante inspeção dimensional rigorosa e verificação dos sensores que controlam a estabilidade da linha automatizada.</p>
+        <p>Após identificar as causas raízes das trocas de peças e defeitos na Linha B da <strong>Planta Industrial PraxisVirtual</strong>, a engenharia de processos solicitou soluções físicas e visuais que impeçam que o erro aconteça ou que uma peça defeituosa avance para a próxima estação, sem depender apenas da memória humana.</p>
       </article>
 
       <article class="card desafio">
         <h3>Desafio / Missão de Hoje</h3>
-        <p>No laboratório do SENAI, meça as peças fornecidas com <strong>paquímetro</strong> e <strong>relógio comparador</strong>, verifique se estão dentro da tolerância e diagnostique uma variável de processo (sensor/malha) observando as proteções <strong>NR-12</strong>.</p>
+        <p>Em Squad (código LGPD), acesse o <strong>PraxisVirtual</strong>, configure gabaritos de encaixe assimétrico, sensores de presença/contagem e sinalização por cores (Gestão Visual / Andon) na estação crítica e apresente o protótipo funcional da contramedida.</p>
       </article>
+    </section>
+
+    <section class="jota-banner" style="border-left: 4px solid #10b981; margin: 20px 0;">
+      <div>
+        <div class="badges">
+          <span class="badge emerald">Simulador 3D • PraxisVirtual</span>
+          <span class="badge cyan">Cenário: B2_POKAYOKE</span>
+        </div>
+        <h3>Planta Industrial PraxisVirtual — Estação Poka-Yoke e Gestão Visual</h3>
+        <p>Abra o ambiente 3D em nova aba, valide os dispositivos à prova de erros na linha de montagem e registre as evidências de fechamento do Bloco 2.</p>
+      </div>
+      <a class="btn-jota" href="../../../simulador/?enc=08&cenario=B2_POKAYOKE" target="_blank" rel="noopener noreferrer" style="background: #10b981; color: #052e16;">
+        Abrir Planta PraxisVirtual &nearr;
+      </a>
     </section>
 
     <section class="card">
@@ -53,15 +67,15 @@
       <div class="steps-list">
         <div class="step-item">
           <span class="step-time">Etapa 1</span>
-          <div><strong>Preparação Metrológica:</strong> Revisar leitura de paquímetro, micrômetro/relógio comparador, tolerâncias e regras de segurança NR-12.</div>
+          <div><strong>Conceitos de Poka-Yoke e Gestão Visual:</strong> Diferenciar Poka-Yoke de controle (impede a operação/bloqueia o erro) e de advertência (alerta sonoro/luminoso Andon), além de quadros sombra e código de cores.</div>
         </div>
         <div class="step-item">
           <span class="step-time">Etapa 2</span>
-          <div><strong>Inspeção Dimensional:</strong> Medir as peças do lote piloto em bancada e registrar os valores na Folha de Verificação.</div>
+          <div><strong>Aplicação no PraxisVirtual (B2_POKAYOKE):</strong> Implementar as travas físicas e visuais nos postos de abastecimento e montagem da Linha B e testar o comportamento diante de tentativas de erro.</div>
         </div>
         <div class="step-item">
           <span class="step-time">Etapa 3</span>
-          <div><strong>Diagnóstico de Processo:</strong> Observar sensores e malhas de controle (pressão, vazão, temperatura ou nível) e registrar o parecer técnico.</div>
+          <div><strong>Prototipagem e Fechamento do Bloco 2:</strong> Apresentar o esboço ou protótipo físico/digital do dispositivo Poka-Yoke do Squad e consolidar o pacote de entrega do Bloco 2 no AVA.</div>
         </div>
       </div>
     </section>
@@ -69,7 +83,7 @@
     <section class="grid-2">
       <article class="card resultado">
         <h3>Resultado Esperado (Entrega)</h3>
-        <p>Folha de Verificação de Medidas preenchida + ficha de diagnóstico de 1 sensor/variável observada no laboratório.</p>
+        <p>Dispositivos Poka-Yoke e Gestão Visual validados no PraxisVirtual + ficha técnica/protótipo da solução à prova de erros conectada à causa raiz do Encontro 07.</p>
       </article>
 
       <article class="card">
@@ -78,19 +92,19 @@
           <li>
             <label>
               <input type="checkbox" data-item="1" />
-              <span>Selecionou e manuseou corretamente o instrumento de medição.</span>
+              <span>Diferenciou Poka-Yoke de controle (bloqueio) e de advertência (alerta), aplicando o mecanismo adequado à falha do caso CSI.</span>
             </label>
           </li>
           <li>
             <label>
               <input type="checkbox" data-item="2" />
-              <span>Interpretou adequadamente se a peça estava dentro da tolerância.</span>
+              <span>Implantou sinalização clara de Gestão Visual (cores, etiquetas e gabaritos) na estação de trabalho do PraxisVirtual.</span>
             </label>
           </li>
           <li>
             <label>
               <input type="checkbox" data-item="3" />
-              <span>Identificou dispositivos e zonas de segurança (NR-12) no laboratório.</span>
+              <span>Comprovou que o dispositivo impede ou detecta imediatamente a montagem incorreta antes da passagem para o posto seguinte.</span>
             </label>
           </li>
         </ul>
@@ -103,17 +117,17 @@
         <div class="card">
           <h3>Capacidades</h3>
           <ul>
-            <li>Utilizar instrumentos de medição aplicáveis ao controle do processo de abastecimento.</li>
-            <li>Observar variáveis de controle (pressão, vazão, temperatura, nível) em sistemas produtivos.</li>
-            <li>Respeitar zonas de segurança e proteções de máquinas (NR-12).</li>
+            <li>Propor dispositivos à prova de erros (Poka-Yoke) para prevenir falhas humanas repetitivas.</li>
+            <li>Aplicar recursos de Gestão Visual para tornar desvios imediatamente perceptíveis no posto.</li>
+            <li>Validar tecnicamente melhorias de qualidade antes de liberar o processo.</li>
           </ul>
         </div>
         <div class="card">
           <h3>Conhecimentos</h3>
           <ul>
-            <li>Metrologia dimensional: paquímetro, micrômetro, relógio comparador e conversão de medidas.</li>
-            <li>Fundamentos de instrumentação: sensores, malhas, temperatura, pressão, nível e vazão.</li>
-            <li>NR-12 (Segurança no Trabalho em Máquinas e Equipamentos).</li>
+            <li>Poka-Yoke (Jidoka / Autonomação): métodos de contato, valor fixo e etapa de movimento; controle x advertência.</li>
+            <li>Gestão Visual industrial: quadros sombra, código de cores, demarcações e sinalização Andon.</li>
+            <li>Integração entre análise de causa raiz e engenharia preventiva no chão de fábrica.</li>
           </ul>
         </div>
       </div>
@@ -138,24 +152,22 @@
 
   <div class="toast" id="toast"></div>
 
+  <!-- Configuração Socrática Exclusiva do Encontro 08 -->
   <script id="jota-config" type="application/json">
   {
     "encCode": "ENC 08",
     "storageId": "aiap_aprim_enc08",
-    "titulo": "Inspeção e Variáveis de Processo",
-    "temporada": "Temporada 2 • MasterChef Industrial",
-    "nrs": "NR-12 (Máquinas)",
-    "persona": "Técnico de Metrologia e Instrumentação Industrial",
-    "focoTecnico": "Orientar o uso correto de paquímetro, micrômetro e relógio comparador na conferência de tolerâncias dimensionais e a leitura de variáveis de processo (pressão, temperatura, nível e vazão) via sensores no laboratório. Questionar o impacto no lote caso uma medida ou variável saia da faixa de controle e exigir respeito rigoroso às zonas de proteção, cortinas de luz e paradas de emergência da NR-12.",
+    "persona": "Engenheiro de Processos Lean e Jidoka — PraxisVirtual",
+    "focoTecnico": "Dispositivos Poka-Yoke (métodos de contato, valor fixo e sequência; controle x advertência), Gestão Visual (cores, quadros sombra, Andon) e bloqueio de causa raiz sem depender apenas de atenção humana.",
     "perguntasGuia": [
-      "Essa medida que você leu no instrumento está dentro da faixa de tolerância do desenho? Se o lote seguir assim para a montagem, o que acontece na próxima etapa?",
-      "Olhando para o sensor observado no laboratório, qual variável física ele monitora (pressão, temperatura, nível ou vazão) e qual falha ocorre se ele perder calibração?",
-      "Antes de aproximar as mãos da máquina ou bancada no laboratório, quais dispositivos de segurança da NR-12 você conferiu?"
+      "O mecanismo proposto pelo seu Squad apenas avisa que houve erro (advertência) ou impede fisicamente que a peça errada seja encaixada (controle)?",
+      "Como um operador novato, no primeiro dia de turno, consegue identificar em 3 segundos qual caixa pertence a cada código usando Gestão Visual?",
+      "De que forma o Poka-Yoke criado hoje responde diretamente à causa raiz encontrada no CSI do Encontro 07?"
     ],
     "chips": [
-      { "label": "Validar medida", "prompt": "Coletamos as medidas da peça com o instrumento e queremos testar nossa análise de conformidade dentro da tolerância." },
-      { "label": "Sensor e variável", "prompt": "Observamos um sensor no laboratório e queremos validar nosso diagnóstico da variável de processo." },
-      { "label": "Proteções NR-12", "prompt": "Quais proteções e dispositivos da NR-12 precisamos checar antes de inspecionar um equipamento?" }
+      { "label": "Controle x Advertência", "prompt": "Qual a diferença entre Poka-Yoke de controle e Poka-Yoke de advertência?" },
+      { "label": "Ideias de Poka-Yoke", "prompt": "Como aplicar os métodos de contato, valor fixo ou sequência na nossa estação?" },
+      { "label": "Gestão Visual", "prompt": "Que elementos de Gestão Visual tornam o abastecimento livre de trocas?" }
     ]
   }
   </script>
@@ -175,7 +187,6 @@
       });
     }
   </script>
-
-  <script src="../../../js/jota.js"></script>
+  <script src="../../../js/jota.js" defer></script>
 </body>
 </html>
