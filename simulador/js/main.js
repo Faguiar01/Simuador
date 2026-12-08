@@ -8,6 +8,7 @@ import {
   buildWarehouse, buildGate, buildConveyorLine, buildObstacle, buildAvatar, createInteractPad
 } from './sceneBuilder.js';
 import { buildPlantExpansion } from './plantExpansion.js';
+import { initScenarioMissions, syncScenarioMissionPads } from './scenarioMissions.js';
 import { createIHMManager } from './ihmManager.js';
 
 // Parâmetros vindos do Portal (ex.: ?enc=01&cenario=B1_DIAG)
@@ -201,7 +202,7 @@ function exportSpaghettiPNG() {
   ctx2d.strokeRect(16, 16, 660, 74);
   ctx2d.fillStyle = '#f8fafc';
   ctx2d.font = 'bold 20px Segoe UI, sans-serif';
-  ctx2d.fillText(`DIAGRAMA ESPAGUETE — PraxisVirtual (Planta Industrial)`, 30, 46);
+  ctx2d.fillText('DIAGRAMA ESPAGUETE — PraxisVirtual (Planta Industrial)', 30, 46);
   const dist = session.rodadaAtual === 'Antes' ? session.distanciaAntesM : session.distanciaDepoisM;
   const tagEnc = launchContext.enc ? `ENC ${launchContext.enc}` : 'Bloco1';
   ctx2d.fillStyle = '#38bdf8';
@@ -305,6 +306,7 @@ function syncWorldFromSession() {
     ? (session.spaghettiAntes.length ? session.spaghettiAntes : [{ x: avatarObj.root.position.x, z: avatarObj.root.position.z }])
     : (session.spaghettiDepois.length ? session.spaghettiDepois : [{ x: avatarObj.root.position.x, z: avatarObj.root.position.z }]);
   updateSpaghettiGeometry();
+  syncScenarioMissionPads(session);
   syncUI();
 }
 
@@ -446,6 +448,8 @@ async function init() {
     });
   });
 
+  initScenarioMissions({ scene, state, launchContext, ihm, getSession: () => session, showToast });
+
   syncWorldFromSession();
   updateCamera3D();
 
@@ -458,7 +462,7 @@ async function init() {
   if (launchContext.cenario && !launchContext.cenario.startsWith('B1_')) {
     setTimeout(() => {
       showToast(
-        `PraxisVirtual [ENC ${launchContext.enc || '--'} · ${launchContext.cenario}]: Planta Base v3.0 ativa — siga o roteiro do encontro e valide com o Mentor JOTA.`,
+        `PraxisVirtual [ENC ${launchContext.enc || '--'} · ${launchContext.cenario}]: Planta Expandida v3.0 ativa — siga os círculos [E] do cenário.`,
         'ok'
       );
     }, 800);
