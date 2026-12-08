@@ -1,4 +1,4 @@
-import { saveToLocalStorage } from './dataEngine.js';
+import { saveToLocalStorage, exportSimlabFile } from './dataEngine.js';
 import { createInteractPad } from './sceneBuilder.js';
 
 const activeMissionPads = [];
@@ -10,6 +10,9 @@ function ensureMissionStore(session) {
   return session.missoesBlocos;
 }
 
+// =========================================================================
+// BLOCO 2 — CONFERÊNCIA OP x ETIQUETA, QUARENTENA E POKA-YOKE
+// =========================================================================
 function openB2ConfModal({ ihm, getSession, showToast }) {
   const store = ensureMissionStore(getSession());
   const done = !!store.B2_CONF_OP;
@@ -67,7 +70,7 @@ function openB2ConfModal({ ihm, getSession, showToast }) {
     ensureMissionStore(s).B2_CONF_OP = true;
     saveToLocalStorage(s);
     syncScenarioMissionPads(s);
-    showToast('B2_CONF: Contêineres B e C bloqueados! Agora valide o protocolo na Baia de Quarentena.', 'ok');
+    showToast('B2_CONF: Contêineres divergentes bloqueados e rastreabilidade validada!', 'ok');
     ihm.close();
   };
 }
@@ -100,7 +103,7 @@ function openB2QuarantineModal({ ihm, getSession, showToast }) {
     ensureMissionStore(s).B2_CONF_QUAR = true;
     saveToLocalStorage(s);
     syncScenarioMissionPads(s);
-    showToast('B2_CONF concluído: Rastreabilidade OP e Quarentena validadas com sucesso!', 'ok');
+    showToast('B2_CONF concluído: Rastreabilidade OP e Quarentena validadas!', 'ok');
     ihm.close();
   };
 }
@@ -143,6 +146,9 @@ function openB2PokaYokeModal({ ihm, getSession, showToast }) {
   };
 }
 
+// =========================================================================
+// BLOCO 3 — ERGONOMIA NR-11 / NR-17
+// =========================================================================
 function openB3ErgoModal({ ihm, getSession, showToast }) {
   const store = ensureMissionStore(getSession());
   const done = !!store.B3_ERGO;
@@ -185,11 +191,288 @@ function openB3ErgoModal({ ihm, getSession, showToast }) {
     ensureMissionStore(s).B3_ERGO_REDUCAO_PCT = reducao;
     saveToLocalStorage(s);
     syncScenarioMissionPads(s);
-    showToast(`B3_ERGO validado: Redução de ${reducao}% em esforço/distância (Meta >= 30% atingida)!`, 'ok');
+    showToast(`B3_ERGO validado: Redução de ${reducao}% em esforço/distância (Meta >= 30%)!`, 'ok');
     ihm.close();
   };
 }
 
+// =========================================================================
+// BLOCO 4 — KANBAN / e-KANBAN QR CODE, MILK RUN, SMED E CONAMA 275 / NR-25
+// =========================================================================
+function openB4KanbanModal({ ihm, getSession, showToast }) {
+  const store = ensureMissionStore(getSession());
+  const done = !!store.B4_KANBAN;
+
+  ihm.open('Sala B4 — Quadro Kanban, e-Kanban QR Code & Supermercado FIFO', `
+    <div class="info-pill-row">
+      <span class="pill">Fluxo Puxado (JIT)</span>
+      <span class="pill">e-Kanban QR Code</span>
+      <span class="pill">FIFO (PEPS)</span>
+    </div>
+    <p style="margin-top:10px;">Configure corretamente a lógica do <b>Supermercado FIFO</b> e dos cartões <b>e-Kanban QR Code</b> para eliminar rupturas e superestoque nas Linhas A, B e C:</p>
+    <div class="ihm-checklist" style="margin-top:10px;">
+      <label class="ihm-item"><input type="checkbox" id="kb-1" ${done ? 'checked' : ''}> Abastecer as estantes Flow Rack por trás e retirar pela frente (garantindo FIFO/PEPS)</label>
+      <label class="ihm-item"><input type="checkbox" id="kb-2" ${done ? 'checked' : ''}> Escanear o QR Code (e-Kanban) assim que a caixa entrar em consumo/esvaziar na linha</label>
+      <label class="ihm-item"><input type="checkbox" id="kb-3" ${done ? 'checked' : ''}> Acionar reposição prioritária quando o cartão atingir a faixa Amarela/Vermelha</label>
+      <label class="ihm-item"><input type="checkbox" id="kb-bad"> Empurrar o dobro de caixas para a Linha A mesmo sem sinalização Kanban</label>
+    </div>
+    <div id="b4-kb-msg"></div>
+    <div class="ihm-actions">
+      <button class="btn-success" id="btn-b4-kb-ok">${done ? 'Kanban Validado ✓' : 'Ativar Circuito Kanban / e-Kanban'}</button>
+    </div>
+  `, true);
+
+  document.getElementById('btn-b4-kb-ok').onclick = () => {
+    const ok = document.getElementById('kb-1').checked &&
+               document.getElementById('kb-2').checked &&
+               document.getElementById('kb-3').checked;
+    const bad = document.getElementById('kb-bad').checked;
+    if (!ok || bad) {
+      document.getElementById('b4-kb-msg').innerHTML = `<div class="ihm-alert">Regra de Fluxo Puxado incorreta: marque os 3 princípios de FIFO/e-Kanban e descarte produção empurrada sem gatilho.</div>`;
+      return;
+    }
+    const s = getSession();
+    ensureMissionStore(s).B4_KANBAN = true;
+    saveToLocalStorage(s);
+    syncScenarioMissionPads(s);
+    showToast('B4_KANBAN: Supermercado FIFO e gatilhos e-Kanban QR Code validados!', 'ok');
+    ihm.close();
+  };
+}
+
+function openB4MilkRunSmedModal({ ihm, getSession, showToast }) {
+  const store = ensureMissionStore(getSession());
+  const done = !!store.B4_MILKRUN_SMED;
+
+  ihm.open('Sala B4 — Rota Milk Run & Troca Rápida SMED (Linha B)', `
+    <div class="info-pill-row">
+      <span class="pill">Milk Run (Janela Fixa)</span>
+      <span class="pill">SMED · Setup Interno x Externo</span>
+    </div>
+    <p style="margin-top:10px;">Otimize o abastecimento cíclico (Milk Run) e reduza a parada de <b>150 s de Setup Lento</b> na Linha B aplicando SMED:</p>
+    <div class="ihm-checklist" style="margin-top:10px;">
+      <label class="ihm-item"><input type="checkbox" id="ms-1" ${done ? 'checked' : ''}> <b>Milk Run:</b> Entregar caixas cheias e recolher contentores vazios na mesma viagem em rota fixa (Linhas A → B → C)</label>
+      <label class="ihm-item"><input type="checkbox" id="ms-2" ${done ? 'checked' : ''}> <b>SMED (Externo):</b> Separar gabarito, ferramentas e OP ao lado da Linha B <em>antes</em> de parar a máquina</label>
+      <label class="ihm-item"><input type="checkbox" id="ms-3" ${done ? 'checked' : ''}> <b>SMED (Interno):</b> Substituir parafusos longos por engate rápido para reduzir o tempo com máquina parada</label>
+      <label class="ihm-item"><input type="checkbox" id="ms-bad"> Parar a Linha B primeiro para só depois ir procurar as ferramentas no almoxarifado</label>
+    </div>
+    <div id="b4-ms-msg"></div>
+    <div class="ihm-actions">
+      <button class="btn-success" id="btn-b4-ms-ok">${done ? 'Milk Run & SMED Validados ✓' : 'Validar Rota Milk Run e SMED'}</button>
+    </div>
+  `, true);
+
+  document.getElementById('btn-b4-ms-ok').onclick = () => {
+    const ok = document.getElementById('ms-1').checked &&
+               document.getElementById('ms-2').checked &&
+               document.getElementById('ms-3').checked;
+    const bad = document.getElementById('ms-bad').checked;
+    if (!ok || bad) {
+      document.getElementById('b4-ms-msg').innerHTML = `<div class="ihm-alert">Revise os conceitos: no SMED, toda preparação possível ocorre com a máquina operando (Setup Externo) e o Milk Run une entrega e coleta de vazios.</div>`;
+      return;
+    }
+    const s = getSession();
+    ensureMissionStore(s).B4_MILKRUN_SMED = true;
+    saveToLocalStorage(s);
+    syncScenarioMissionPads(s);
+    showToast('B4_KANBAN: Rota Milk Run e redução SMED da Linha B validados!', 'ok');
+    ihm.close();
+  };
+}
+
+function openB4ResiduosModal({ ihm, getSession, showToast }) {
+  const store = ensureMissionStore(getSession());
+  const done = !!store.B4_RESIDUOS;
+
+  ihm.open('Parede Leste — Ecoponto CONAMA 275, NR-25 e Logística Reversa', `
+    <div class="info-pill-row">
+      <span class="pill">Resolução CONAMA 275</span>
+      <span class="pill">NR-25 (Resíduos Industriais)</span>
+      <span class="pill">Logística Reversa</span>
+    </div>
+    <p style="margin-top:10px;">Associe cada resíduo encontrado na planta ao coletor/destino correto para zerar contaminação cruzada:</p>
+    <div class="form-grid" style="margin-top:10px;">
+      <label>Caixas de papelão limpo
+        <select id="res-papel">
+          <option value="">Selecione a cor...</option>
+          <option value="azul" ${done ? 'selected' : ''}>Azul (Papel / Papelão)</option>
+          <option value="vermelho">Vermelho (Plástico)</option>
+          <option value="laranja">Laranja (Perigoso)</option>
+        </select>
+      </label>
+      <label>Aparas plásticas de componentes
+        <select id="res-plastico">
+          <option value="">Selecione a cor...</option>
+          <option value="azul">Azul (Papel)</option>
+          <option value="vermelho" ${done ? 'selected' : ''}>Vermelho (Plástico)</option>
+          <option value="verde">Verde (Vidro)</option>
+        </select>
+      </label>
+      <label>Sucata metálica / parafusos refugados
+        <select id="res-metal">
+          <option value="">Selecione a cor...</option>
+          <option value="amarelo" ${done ? 'selected' : ''}>Amarelo (Metal)</option>
+          <option value="verde">Verde (Vidro)</option>
+          <option value="azul">Azul (Papel)</option>
+        </select>
+      </label>
+      <label>Estopa contaminada com óleo (NR-25)
+        <select id="res-perigoso">
+          <option value="">Selecione a cor...</option>
+          <option value="vermelho">Vermelho (Plástico)</option>
+          <option value="amarelo">Amarelo (Metal)</option>
+          <option value="laranja" ${done ? 'selected' : ''}>Laranja (Resíduo Perigoso / Classe I)</option>
+        </select>
+      </label>
+    </div>
+    <div class="ihm-checklist" style="margin-top:10px;">
+      <label class="ihm-item"><input type="checkbox" id="res-rev" ${done ? 'checked' : ''}> <b>Logística Reversa:</b> Encaminhar caixas KLT e paletes retornáveis para higienização e retorno ao ciclo (não descartar)</label>
+    </div>
+    <div id="b4-res-msg"></div>
+    <div class="ihm-actions">
+      <button class="btn-success" id="btn-b4-res-ok">${done ? 'Ecoponto Validado ✓' : 'Validar Segregação CONAMA 275 / NR-25'}</button>
+    </div>
+  `, true);
+
+  document.getElementById('btn-b4-res-ok').onclick = () => {
+    const ok = document.getElementById('res-papel').value === 'azul' &&
+               document.getElementById('res-plastico').value === 'vermelho' &&
+               document.getElementById('res-metal').value === 'amarelo' &&
+               document.getElementById('res-perigoso').value === 'laranja' &&
+               document.getElementById('res-rev').checked;
+    if (!ok) {
+      document.getElementById('b4-res-msg').innerHTML = `<div class="ihm-alert">Revise o padrão CONAMA 275 (Azul=Papel, Vermelho=Plástico, Amarelo=Metal, Laranja=Perigoso NR-25) e confirme a Logística Reversa.</div>`;
+      return;
+    }
+    const s = getSession();
+    ensureMissionStore(s).B4_RESIDUOS = true;
+    saveToLocalStorage(s);
+    syncScenarioMissionPads(s);
+    showToast('B4_RESIDUOS validado: Segregação CONAMA 275, NR-25 e Logística Reversa conformes!', 'ok');
+    ihm.close();
+  };
+}
+
+// =========================================================================
+// BLOCO 5 — SMART 4.0 (SENSORES, CLP, ANDON) E AUDITORIA INDIVIDUAL FINAL
+// =========================================================================
+function openB5Smart40Modal({ ihm, getSession, showToast }) {
+  const store = ensureMissionStore(getSession());
+  const done = !!store.B5_SMART40;
+
+  ihm.open('Corredor Central — Sensores, CLP e Painel Andon 4.0', `
+    <div class="info-pill-row">
+      <span class="pill">Indústria 4.0</span>
+      <span class="pill">Sensores · CLP · Andon</span>
+    </div>
+    <p style="margin-top:10px;">Configure a lógica de automação e telemetria das Linhas A, B e C conectadas ao Painel Andon 4.0:</p>
+    <div class="form-grid" style="margin-top:10px;">
+      <label>Detectar passagem de peça metálica na esteira
+        <select id="s4-ind">
+          <option value="">Selecione o sensor...</option>
+          <option value="indutivo" ${done ? 'selected' : ''}>Sensor Indutivo (detecta metais sem contato)</option>
+          <option value="termico">Termômetro ambiente</option>
+        </select>
+      </label>
+      <label>Detectar presença de caixa plástica KLT no Flow Rack
+        <select id="s4-opt">
+          <option value="">Selecione o sensor...</option>
+          <option value="optico" ${done ? 'selected' : ''}>Sensor Óptico / Capacitivo</option>
+          <option value="indutivo">Sensor Indutivo</option>
+        </select>
+      </label>
+    </div>
+    <div class="ihm-checklist" style="margin-top:10px;">
+      <label class="ihm-item"><input type="checkbox" id="s4-clp" ${done ? 'checked' : ''}> <b>CLP:</b> Processa os sinais de entrada dos sensores e aciona automaticamente a torre e o painel Andon</label>
+      <label class="ihm-item"><input type="checkbox" id="s4-andon" ${done ? 'checked' : ''}> <b>Andon:</b> Verde (Operando) · Amarelo (Alerta/Atenção sem parar) · Vermelho (Parada imediata / Acionar suporte)</label>
+      <label class="ihm-item"><input type="checkbox" id="s4-bad"> Ignorar o Andon Vermelho e continuar apontando paradas apenas no final do mês</label>
+    </div>
+    <div id="b5-s4-msg"></div>
+    <div class="ihm-actions">
+      <button class="btn-success" id="btn-b5-s4-ok">${done ? 'Smart 4.0 Validado ✓' : 'Ativar Telemetria e Andon 4.0'}</button>
+    </div>
+  `, true);
+
+  document.getElementById('btn-b5-s4-ok').onclick = () => {
+    const ok = document.getElementById('s4-ind').value === 'indutivo' &&
+               document.getElementById('s4-opt').value === 'optico' &&
+               document.getElementById('s4-clp').checked &&
+               document.getElementById('s4-andon').checked &&
+               !document.getElementById('s4-bad').checked;
+    if (!ok) {
+      document.getElementById('b5-s4-msg').innerHTML = `<div class="ihm-alert">Verifique a arquitetura 4.0: Indutivo detecta metal, Óptico/Capacitivo detecta caixa plástica, o CLP processa a lógica e o Andon exige resposta imediata.</div>`;
+      return;
+    }
+    const s = getSession();
+    ensureMissionStore(s).B5_SMART40 = true;
+    saveToLocalStorage(s);
+    syncScenarioMissionPads(s);
+    showToast('B5_SMART40 validado: Sensores, CLP e Painel Andon 4.0 integrados!', 'ok');
+    ihm.close();
+  };
+}
+
+function getAuditProgress(session) {
+  const st = ensureMissionStore(session);
+  const items = [
+    { label: 'Bloco 1 · EPIs Obrigatórios (NR-6)', ok: !!session.epiEquipado },
+    { label: 'Bloco 2 · Conferência OP x Etiqueta (Sala B2)', ok: !!st.B2_CONF_OP },
+    { label: 'Bloco 2 · Bancada Inspeção Visual & Poka-Yoke (Sala B2)', ok: !!st.B2_POKAYOKE },
+    { label: 'Bloco 3 · Ergonomia NR-11/NR-17 ≥ 30% (Linha B)', ok: !!st.B3_ERGO },
+    { label: 'Bloco 4 · Quadro Kanban / e-Kanban FIFO (Sala B4)', ok: !!st.B4_KANBAN },
+    { label: 'Bloco 4 · Rota Milk Run & SMED (Sala B4)', ok: !!st.B4_MILKRUN_SMED },
+    { label: 'Bloco 4 · Ecoponto CONAMA 275 & NR-25 (Parede Leste)', ok: !!st.B4_RESIDUOS },
+    { label: 'Bloco 5 · Sensores, CLP e Andon 4.0 (Corredor Central)', ok: !!st.B5_SMART40 }
+  ];
+  const doneCount = items.filter((i) => i.ok).length;
+  return { items, doneCount, total: items.length, allOk: doneCount === items.length };
+}
+
+function openB5AuditModal({ ihm, getSession, showToast }) {
+  const s = getSession();
+  const prog = getAuditProgress(s);
+
+  const rowsHtml = prog.items.map((it) => `
+    <tr>
+      <td>${it.label}</td>
+      <td style="text-align:center; font-weight:700; color:${it.ok ? '#22c55e' : '#f59e0b'};">${it.ok ? 'CONFORME ✓' : 'PENDENTE'}</td>
+    </tr>
+  `).join('');
+
+  ihm.open(`Auditoria Individual Final (B5_AUDIT) — ${s.equipe}`, `
+    <div class="kpi-grid">
+      <div class="kpi-box"><small>CÓDIGO INDIVIDUAL (LGPD)</small><strong>${s.equipe}</strong></div>
+      <div class="kpi-box"><small>ESTAÇÕES CONCLUÍDAS</small><strong class="${prog.allOk ? 'status-ok' : 'status-warn'}">${prog.doneCount} / ${prog.total}</strong></div>
+    </div>
+    <table class="ihm-table" style="margin-top:10px;">
+      <thead><tr><th>Critério de Auditoria na Planta</th><th>Status</th></tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    <div class="ihm-info" style="margin-top:10px;">
+      ${prog.allOk
+        ? '<b>Auditoria 100% concluída!</b> Exporte agora o arquivo <code>.simlab</code> com assinatura SHA-256 íntegra e envie no AVA.'
+        : 'Conclua todas as estações sinalizadas em azul/ciano <code>[E]</code> na planta antes de exportar sua entrega final (ou exporte um backup parcial).'}
+    </div>
+    <div class="ihm-actions space-between" style="margin-top:14px;">
+      <button class="btn-secondary" id="btn-b5-close">Voltar à Planta</button>
+      <button class="btn-success" id="btn-b5-export">Exportar Prova Individual (.simlab)</button>
+    </div>
+  `, true);
+
+  document.getElementById('btn-b5-close').onclick = () => ihm.close();
+  document.getElementById('btn-b5-export').onclick = () => {
+    const sess = getSession();
+    ensureMissionStore(sess).B5_AUDIT_SCORE = `${prog.doneCount}/${prog.total}`;
+    saveToLocalStorage(sess);
+    syncScenarioMissionPads(sess);
+    exportSimlabFile(sess, 'B5');
+    showToast(`Arquivo .simlab da Auditoria Individual (${prog.doneCount}/${prog.total}) exportado com SHA-256!`, 'ok');
+  };
+}
+
+// =========================================================================
+// REGISTRO DE CÍRCULOS INTERATIVOS [E] CONFORME CENÁRIO DA URL
+// =========================================================================
 export function initScenarioMissions({ scene, state, launchContext, ihm, getSession, showToast }) {
   activeMissionPads.length = 0;
   const cen = launchContext.cenario || 'B1_DIAG';
@@ -197,7 +480,7 @@ export function initScenarioMissions({ scene, state, launchContext, ihm, getSess
   const catalog = [
     {
       id: 'Mission_B2_OP',
-      storeKey: 'B2_CONF_OP',
+      checkFn: (s) => !!ensureMissionStore(s).B2_CONF_OP,
       cenarios: ['B2_CONF', 'B5_AUDIT'],
       label: 'Conferência Documental OP x Etiqueta (B2)',
       x: -5.6, z: -9.0,
@@ -205,15 +488,15 @@ export function initScenarioMissions({ scene, state, launchContext, ihm, getSess
     },
     {
       id: 'Mission_B2_Quarentena',
-      storeKey: 'B2_CONF_QUAR',
-      cenarios: ['B2_CONF', 'B5_AUDIT'],
+      checkFn: (s) => !!ensureMissionStore(s).B2_CONF_QUAR,
+      cenarios: ['B2_CONF'],
       label: 'Baia de Quarentena — Etiqueta Vermelha (B2)',
       x: 3.8, z: -8.6,
       openFn: () => openB2QuarantineModal({ ihm, getSession, showToast })
     },
     {
       id: 'Mission_B2_PokaYoke',
-      storeKey: 'B2_POKAYOKE',
+      checkFn: (s) => !!ensureMissionStore(s).B2_POKAYOKE,
       cenarios: ['B2_POKAYOKE', 'B5_AUDIT'],
       label: 'Bancada Inspeção Visual & Poka-Yoke (B2)',
       x: -1.0, z: -9.3,
@@ -221,21 +504,62 @@ export function initScenarioMissions({ scene, state, launchContext, ihm, getSess
     },
     {
       id: 'Mission_B3_Ergo',
-      storeKey: 'B3_ERGO',
+      checkFn: (s) => !!ensureMissionStore(s).B3_ERGO,
       cenarios: ['B3_ERGO', 'B5_AUDIT'],
       label: 'Posto de Abastecimento — Ergonomia NR-11/17 (B3)',
       x: -2.6, z: 3.5,
       openFn: () => openB3ErgoModal({ ihm, getSession, showToast })
+    },
+    {
+      id: 'Mission_B4_Kanban',
+      checkFn: (s) => !!ensureMissionStore(s).B4_KANBAN,
+      cenarios: ['B4_KANBAN', 'B5_AUDIT'],
+      label: 'Quadro Kanban / e-Kanban QR Code & FIFO (B4)',
+      x: 7.9, z: -8.8,
+      openFn: () => openB4KanbanModal({ ihm, getSession, showToast })
+    },
+    {
+      id: 'Mission_B4_MilkRun_SMED',
+      checkFn: (s) => !!ensureMissionStore(s).B4_MILKRUN_SMED,
+      cenarios: ['B4_KANBAN', 'B5_AUDIT'],
+      label: 'Carrinho Milk Run & SMED Linha B (B4)',
+      x: 15.4, z: -7.6,
+      openFn: () => openB4MilkRunSmedModal({ ihm, getSession, showToast })
+    },
+    {
+      id: 'Mission_B4_Residuos',
+      checkFn: (s) => !!ensureMissionStore(s).B4_RESIDUOS,
+      cenarios: ['B4_RESIDUOS', 'B5_AUDIT'],
+      label: 'Ecoponto CONAMA 275, NR-25 & Logística Reversa (B4)',
+      x: 17.6, z: 3.5,
+      openFn: () => openB4ResiduosModal({ ihm, getSession, showToast })
+    },
+    {
+      id: 'Mission_B5_Smart40',
+      checkFn: (s) => !!ensureMissionStore(s).B5_SMART40,
+      cenarios: ['B5_SMART40', 'B5_AUDIT'],
+      label: 'Painel Andon 4.0, Sensores & CLP (B5)',
+      x: 2.4, z: -3.2,
+      openFn: () => openB5Smart40Modal({ ihm, getSession, showToast })
+    },
+    {
+      id: 'Mission_B5_AuditCheck',
+      checkFn: (s) => getAuditProgress(s).allOk,
+      cenarios: ['B5_AUDIT'],
+      label: 'Terminal de Fechamento — Auditoria Individual (B5)',
+      x: 5.8, z: -3.2,
+      openFn: () => openB5AuditModal({ ihm, getSession, showToast })
     }
   ];
 
-  const store = ensureMissionStore(getSession());
+  const currentSession = getSession();
 
   catalog.forEach((m) => {
     if (!m.cenarios.includes(cen)) return;
-    const pad = createInteractPad(scene, m.x, m.z, store[m.storeKey] ? 'green' : 'cyan');
+    const isDone = m.checkFn(currentSession);
+    const pad = createInteractPad(scene, m.x, m.z, isDone ? 'green' : 'cyan');
     state.floorPads.push(pad);
-    activeMissionPads.push({ storeKey: m.storeKey, pad });
+    activeMissionPads.push({ checkFn: m.checkFn, pad });
 
     state.interactables.push({
       id: m.id,
@@ -250,8 +574,7 @@ export function initScenarioMissions({ scene, state, launchContext, ihm, getSess
 }
 
 export function syncScenarioMissionPads(session) {
-  const store = ensureMissionStore(session);
-  activeMissionPads.forEach(({ storeKey, pad }) => {
-    pad.setState(store[storeKey] ? 'green' : 'cyan');
+  activeMissionPads.forEach(({ checkFn, pad }) => {
+    pad.setState(checkFn(session) ? 'green' : 'cyan');
   });
 }

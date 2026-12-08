@@ -272,13 +272,8 @@ function syncWorldFromSession() {
     state.triggerPads['Trigger_Vestiario'].setState(session.epiEquipado ? 'green' : 'cyan');
   }
 
-  const activeCenCfg = (cenario?.cenarios && launchContext.cenario)
-    ? cenario.cenarios[launchContext.cenario]
-    : null;
-  const allowedGates = activeCenCfg?.portoesLiberados || ['Portao_Bloco1_EPI'];
-
   Object.values(state.gates).forEach((g) => {
-    const open = !!session.epiEquipado && allowedGates.includes(g.cfg.id);
+    const open = !!session.epiEquipado;
     g.isOpen = open;
     g.collider.active = !open;
     g.beaconMat.color.setHex(open ? 0x22c55e : 0xef4444);
