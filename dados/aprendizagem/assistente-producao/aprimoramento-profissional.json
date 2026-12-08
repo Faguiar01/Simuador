@@ -3,30 +3,37 @@
   "ucNome": "Aprimoramento Profissional",
   "cursoNome": "Assistente de Produção (AIAP)",
   "cargaHoraria": "80h (20 encontros de 4h)",
+  "simuladorNome": "PraxisVirtual",
   "mentor": "JOTA",
   "temporadas": [
     {
       "id": 1,
-      "nome": "Temporada 1: Operação Risco Zero — Base Operacional, NRs e Padrão",
-      "meta": "Encontros 01 a 05 • Bloom: Lembrar e Compreender • 20h",
+      "nome": "Bloco 1: A planta não para de parar — Segurança, 5S e Diagnóstico",
+      "meta": "Encontros 01 a 04 • 16h • PraxisVirtual + Operação Risco Zero",
       "cor": "#22d3ee"
     },
     {
       "id": 2,
-      "nome": "Temporada 2: MasterChef Industrial — Kit Massinha, SMED e Laboratório",
-      "meta": "Encontros 06 a 10 • Bloom: Aplicar • 20h",
+      "nome": "Bloco 2: Peça errada, conjunto perdido — Rastreabilidade, Causa Raiz e Poka-Yoke",
+      "meta": "Encontros 05 a 08 • 16h • PraxisVirtual + CSI Chão de Fábrica",
       "cor": "#f59e0b"
     },
     {
       "id": 3,
-      "nome": "Temporada 3: CSI Chão de Fábrica & Tribunal — Crises, Debates e Indústria 4.0",
-      "meta": "Encontros 11 a 15 • Bloom: Analisar e Avaliar • 20h",
-      "cor": "#a78bfa"
+      "nome": "Bloco 3: O abastecedor está no limite — Ergonomia, Turno e Ética",
+      "meta": "Encontros 09 a 10 • 8h • PraxisVirtual + Júri Simulado",
+      "cor": "#ec4899"
     },
     {
       "id": 4,
-      "nome": "Temporada 4: Hackathon Inova+ & Shark Tank Industrial — Inovação Local",
-      "meta": "Encontros 16 a 20 • Bloom: Criar • 20h",
+      "nome": "Bloco 4: Estoque no escuro — Kanban, Milk Run, Resíduos e 5W2H",
+      "meta": "Encontros 11 a 14 • 16h • PraxisVirtual + Lab. Plásticos + Rádio da Fábrica",
+      "cor": "#a78bfa"
+    },
+    {
+      "id": 5,
+      "nome": "Bloco 5: Fábrica 4.0 sob auditoria — Sensores, Andon, Shark Tank e Portfólio",
+      "meta": "Encontros 15 a 20 • 24h • PraxisVirtual + Smart 4.0 + Banca Final",
       "cor": "#10b981"
     }
   ],
@@ -34,541 +41,641 @@
     {
       "id": 1,
       "temporada": 1,
-      "titulo": "Integração e Mapa de Riscos",
+      "titulo": "Integração, EPIs (NR-06) e Mapa de Riscos",
       "bloom": "Lembrar / Compreender",
       "nr": "NR-01 + NR-06",
       "duracao": "4h",
-      "formato": "Pesquisa Aplicada + Apresentação",
-      "dinamica": "Ambientação do jovem recém-contratado na planta industrial em Joinville. Em equipes, os alunos pesquisam os 5 grupos de riscos ocupacionais e elaboram um Mapa de Riscos para uma célula de produção fictícia.",
+      "formato": "PraxisVirtual 3D + Pesquisa Aplicada",
+      "simulador": {
+        "ativo": true,
+        "cenario": "B1_DIAG",
+        "ambiente": "PraxisVirtual — Vestiário NR-06 e Linhas A, B e C"
+      },
+      "dinamica": "Ambientação do jovem aprendiz na planta NorteMetais dentro do PraxisVirtual. Equipes acessam a Central de EPIs (NR-06), reconhecem os 5 grupos de riscos ocupacionais nas Linhas A, B e C e elaboram o Mapa de Riscos da célula.",
       "capacidades": [
         "Reconhecer os tipos de riscos inerentes às atividades laborais nos processos industriais.",
-        "Identificar EPI e EPC adequados à tarefa.",
+        "Identificar e equipar EPIs e EPCs adequados à tarefa conforme a NR-06.",
         "Atuar de forma colaborativa e ética desde o primeiro turno."
       ],
       "conhecimentos": [
-        "Rotina do Alimentador de Linha de Produção (CBO 7842-05).",
-        "Perigo x Risco e Classificação de Riscos (físico, químico, biológico, ergonômico e de acidentes).",
-        "NR-01 (GRO), NR-06 (EPI/EPC) e Mapa de Riscos."
+        "Rotina e responsabilidades do Alimentador de Linha de Produção (CBO 7842-05).",
+        "Perigo x Risco e Classificação dos 5 grupos de riscos (físico, químico, biológico, ergonômico e de acidentes).",
+        "NR-01 (GRO), NR-06 (EPI/EPC) e construção de Mapa de Riscos."
       ],
-      "jota": "Faz o acolhimento (onboarding) de forma leve e explica como será o suporte ao longo dos 20 encontros. Em seguida, propõe 3 cenários rápidos de entrada de turno sem entregar respostas, fazendo perguntas para o aluno justificar qual EPI e EPC são obrigatórios.",
-      "entrega": "Mapa de Riscos de uma célula produtiva + justificativa oral/registrada dos EPIs obrigatórios.",
+      "jota": "Faz o acolhimento (onboarding) como Técnico de Segurança Sênior e propõe 3 cenários rápidos de entrada de turno sem entregar respostas, cobrando a diferença entre Perigo x Risco e a hierarquia EPC antes de EPI.",
+      "entrega": "Mapa de Riscos da célula produtiva + justificativa técnica dos EPIs e EPCs obrigatórios.",
       "criterios": [
-        "Classificou corretamente os 5 grupos de riscos e suas cores padrão.",
-        "Indicou os EPIs e EPCs coerentes com cada risco identificado.",
-        "Justificou tecnicamente as escolhas com postura profissional."
+        "Classificou corretamente os 5 grupos de riscos ocupacionais e suas cores padrão.",
+        "Indicou EPIs e EPCs coerentes com cada risco identificado conforme a NR-06.",
+        "Justificou tecnicamente as escolhas com clareza e postura profissional."
       ]
     },
     {
       "id": 2,
       "temporada": 1,
-      "titulo": "Auditoria de Chão de Fábrica (5S)",
+      "titulo": "Auditoria de Chão de Fábrica (5S e NR-23/NR-26)",
       "bloom": "Lembrar / Compreender",
-      "nr": "NR-26 + 5S",
+      "nr": "5S + NR-23 + NR-26",
       "duracao": "4h",
-      "formato": "Visita a Laboratório do SENAI",
-      "dinamica": "Inspeção prática surpresa em uma oficina ou laboratório real da unidade. Os alunos avaliam organização, conservação de ferramentas, limpeza e sinalização de segurança.",
+      "formato": "PraxisVirtual 3D + Inspeção em Laboratório",
+      "simulador": {
+        "ativo": true,
+        "cenario": "B1_5S",
+        "ambiente": "PraxisVirtual — Pontos de Inspeção 5S / NR-23 e Oficina SENAI"
+      },
+      "dinamica": "Inspeção cronometrada dos 8 pontos críticos nas Linhas A, B e C do PraxisVirtual (corredores, hidrantes NR-23, descarte irregular e sinalização NR-26), complementada por auditoria fotográfica rápida em laboratório do SENAI.",
       "capacidades": [
         "Organizar a área de trabalho seguindo procedimentos operacionais e normas técnicas.",
         "Reconhecer os sensos do Programa 5S e a sinalização de segurança industrial.",
-        "Demonstrar iniciativa e disciplina na identificação de desvios."
+        "Identificar e corrigir obstruções de corredores, hidrantes e desvios de 5S."
       ],
       "conhecimentos": [
         "Programa 5S (Seiri, Seiton, Seiso, Seiketsu, Shitsuke).",
-        "NR-26 (Sinalização de Segurança e cores na indústria).",
-        "Conservação de máquinas, ferramentas e organização do posto."
+        "NR-23 (Proteção Contra Incêndios) e NR-26 (Sinalização de Segurança e cores padrão).",
+        "Conservação de ferramentas e organização do posto de abastecimento."
       ],
-      "jota": "Atua como auditor-chefe avisando que a inspeção encerra em 40 minutos. Guia o checklist 5S por perguntas retóricas ('Esse item fora do lugar fere qual senso? Qual risco isso gera?').",
-      "entrega": "Relatório Fotográfico de Auditoria 5S contendo 3 pontos conformes e 3 pontos de melhoria no laboratório.",
+      "jota": "Atua como Auditor Líder de Qualidade e 5S, cobrando a diferenciação precisa entre os 5 sensos e o impacto de cada obstrução na segurança e no fluxo.",
+      "entrega": "Checklist de Inspeção Diagnóstica SST/5S concluído + Relatório Fotográfico com 3 melhorias viáveis.",
       "criterios": [
-        "Associou corretamente cada evidência fotográfica ao senso do 5S.",
-        "Identificou corretamente elementos de sinalização da NR-26.",
-        "Propôs melhorias viáveis e organizadas no relatório."
+        "Associou corretamente cada evidência/desvio ao senso correspondente do 5S.",
+        "Identificou corretamente elementos de sinalização da NR-26 e obstruções NR-23.",
+        "Propôs melhorias viáveis, objetivas e bem organizadas."
       ]
     },
     {
       "id": 3,
       "temporada": 1,
-      "titulo": "Resíduos e Economia Circular",
-      "bloom": "Compreender",
-      "nr": "NR-25 + Ambiental",
+      "titulo": "Apontamento de Paradas e Diagrama Espaguete (Antes)",
+      "bloom": "Aplicar",
+      "nr": "NR-01 + Gestão Visual",
       "duracao": "4h",
-      "formato": "Criação de Vídeo Curto / Podcast",
-      "dinamica": "Exposição sobre gestão de resíduos industriais, logística reversa e produção mais limpa. As equipes criam um episódio de 'Rádio da Fábrica / Dica de Turno'.",
+      "formato": "PraxisVirtual 3D — Rodada Antes",
+      "simulador": {
+        "ativo": true,
+        "cenario": "B1_ANTES",
+        "ambiente": "PraxisVirtual — Modo 3D e Planta Baixa 2D (Telemetria)"
+      },
+      "dinamica": "Operação da Rodada 'Antes' no PraxisVirtual durante a transição de turno da NorteMetais. Os aprendizes registram motivos e tempos de parada na Folha de Verificação e rastreiam o percurso real no Diagrama Espaguete.",
       "capacidades": [
-        "Aplicar técnicas de descarte de resíduos em conformidade com normas ambientais.",
-        "Reconhecer os princípios da economia circular e logística reversa.",
-        "Comunicar instruções técnicas de forma clara e criativa."
+        "Registrar com precisão tempos e motivos de parada em Folha de Verificação.",
+        "Mapear deslocamentos operacionais por meio do Diagrama Espaguete.",
+        "Identificar desperdícios de movimentação, espera e desabastecimento."
       ],
       "conhecimentos": [
-        "Caracterização, classificação e destinação de resíduos industriais.",
-        "NR-25 (Resíduos Industriais) e Política dos 5Rs.",
-        "Economia Circular, Produção Mais Limpa e ODS da ONU."
+        "Folha de Verificação e apontamento de paradas operacionais.",
+        "Diagrama Espaguete e análise de fluxo físico no chão de fábrica.",
+        "Os 7+1 desperdícios do Lean Manufacturing."
       ],
-      "jota": "Simula um alerta de descarte incorreto de óleo e aparas no setor e provoca a equipe com perguntas sobre contaminação do lote e impacto ambiental.",
-      "entrega": "Podcast ou vídeo curto (2 minutos) educativo ensinando o descarte correto de resíduos no setor produtivo.",
+      "jota": "Atua como Cronoanalista e Supervisor de Turno, questionando o excesso de metros caminhados e as paradas não registradas durante a rodada.",
+      "entrega": "Folha de Verificação preenchida + Diagrama Espaguete (Antes) exportado do PraxisVirtual.",
       "criterios": [
-        "Classificou corretamente os tipos de resíduos e seus coletores/destinos.",
-        "Utilizou linguagem técnica acessível e assertiva no áudio/vídeo.",
-        "Conectou o descarte correto aos princípios de sustentabilidade."
+        "Registrou fielmente os tempos e motivos de parada da rodada.",
+        "Mapeou os deslocamentos no Diagrama Espaguete sem omitir rotas.",
+        "Identificou os principais gargalos de movimentação e espera."
       ]
     },
     {
       "id": 4,
       "temporada": 1,
-      "titulo": "Comunicação e Passagem de Turno",
-      "bloom": "Compreender",
-      "nr": "NR-05 (CIPA)",
+      "titulo": "Priorização com Pareto (80/20), APR e Rodada Depois",
+      "bloom": "Analisar / Aplicar",
+      "nr": "NR-01 + APR",
       "duracao": "4h",
-      "formato": "Dinâmica Prática de Comunicação",
-      "dinamica": "Dinâmica 'Telefone sem Fio Industrial': Simulação de troca de turno com ruídos de comunicação, ordem de serviço incompleta e conflito entre produção e almoxarifado.",
+      "formato": "PraxisVirtual 3D + Oficina de Dados (.CSV)",
+      "simulador": {
+        "ativo": true,
+        "cenario": "B1_DEPOIS",
+        "ambiente": "PraxisVirtual — Exportação CSV e Rodada Depois"
+      },
+      "dinamica": "Exportação dos dados (.CSV) do PraxisVirtual, construção do Gráfico de Pareto (regra 80/20), elaboração da Análise Preliminar de Risco (APR) de abastecimento e execução da Rodada 'Depois' comprovando queda nas paradas.",
       "capacidades": [
-        "Empregar comunicação oral e escrita clara, assertiva e eficaz.",
-        "Demonstrar empatia, escuta ativa e mediação de conflitos entre turnos.",
-        "Preencher registros operacionais e checklists sem ambiguidade."
+        "Estratificar dados operacionais e construir Gráfico de Pareto (80/20).",
+        "Elaborar Análise Preliminar de Risco (APR) para atividades de abastecimento.",
+        "Comprovar ganhos operacionais comparando indicadores Antes x Depois."
       ],
       "conhecimentos": [
-        "Elementos da comunicação (emissor, receptor, ruído, feedback) e linguagem técnica.",
-        "Registros: Ordens de Serviço, Checklists, Atas e Relatórios.",
-        "NR-05 (CIPA) e gestão de conflitos."
+        "Diagrama de Pareto (regra 80/20) e cálculo de percentual acumulado.",
+        "Análise Preliminar de Risco (APR) e medidas de controle preventivo.",
+        "Indicadores de parada e eficiência de abastecimento."
       ],
-      "jota": "Assume o papel do líder do turno seguinte fazendo perguntas incisivas sobre o que ficou pendente, ajudando o aluno a perceber onde faltou dado objetivo.",
-      "entrega": "Checklist de Passagem de Turno preenchido + registro objetivo de uma ocorrência operacional.",
+      "jota": "Atua como Analista de Dados e PCP, desafiando escolhas mal priorizadas no Pareto e verificando se a APR cobre todos os riscos antes da intervenção.",
+      "entrega": "Gráfico de Pareto (.CSV tabulado) + APR de abastecimento + Comparativo Antes x Depois (Bloco 1).",
       "criterios": [
-        "Eliminou ruídos e informações vagas na passagem de turno.",
-        "Preencheu todos os campos críticos da Ordem de Serviço/Checklist.",
-        "Demonstrou postura empática e profissional na resolução do conflito."
+        "Calculou corretamente frequências e percentuais acumulados no Pareto.",
+        "Elaborou APR coerente com as atividades de abastecimento das linhas.",
+        "Comprovou redução efetiva de paradas e distância na Rodada Depois."
       ]
     },
     {
       "id": 5,
-      "temporada": 1,
-      "titulo": "Materiais e Desenho Técnico",
-      "bloom": "Compreender",
-      "nr": "Normas ABNT",
+      "temporada": 2,
+      "titulo": "Conferência Documental (OP x Lote) e Classificação de Materiais",
+      "bloom": "Compreender / Aplicar",
+      "nr": "Qualidade + Rastreabilidade",
       "duracao": "4h",
-      "formato": "Oficina Prática + Pesquisa",
-      "dinamica": "Interpretação de vistas ortográficas, cotas, tolerâncias e classificação de materiais (metais ferrosos, não-ferrosos e polímeros) antes de liberar o abastecimento.",
+      "formato": "PraxisVirtual 3D — Bancada de Recebimento",
+      "simulador": {
+        "ativo": true,
+        "cenario": "B2_CONF",
+        "ambiente": "PraxisVirtual — Recebimento e Conferência de Insumos"
+      },
+      "dinamica": "Auditoria documental de insumos antes do abastecimento das Linhas A, B e C: confrontar Ordem de Produção (OP), ficha de especificação e etiquetas de lote para barrar lotes trocados (ex.: fixadores M6 x M8, suportes e polímeros).",
       "capacidades": [
-        "Identificar elementos constitutivos de desenhos técnicos mecânicos.",
-        "Identificar classificação e características dos materiais.",
-        "Conferir conformidade de insumos antes de abastecer a linha."
+        "Conferir conformidade de insumos confrontando OP, ficha técnica e etiquetas de lote.",
+        "Classificar materiais industriais básicos (metais ferrosos, não-ferrosos e polímeros).",
+        "Garantir rastreabilidade e bloquear lotes não conformes antes da linha."
       ],
       "conhecimentos": [
-        "Leitura e interpretação de desenho técnico: vistas, escalas, cotagem e tolerância.",
-        "Tecnologia dos materiais: ferro, aço, ligas não-ferrosas e polímeros.",
-        "Normas técnicas ABNT."
+        "Ordem de Produção (OP), ficha de especificação e etiquetas de rastreabilidade.",
+        "Classificação e aplicação básica de materiais (ferrosos, não-ferrosos e polímeros).",
+        "Fluxo de recebimento, conferência e liberação de insumos para produção."
       ],
-      "jota": "Envia uma Ordem de Produção com erro proposital de cota ou material. Se o aluno liberar sem checar, conduz por perguntas até ele descobrir a divergência.",
-      "entrega": "Ficha de Liberação de Lote apontando as não conformidades encontradas no desenho/material.",
+      "jota": "Atua como Inspetor de Qualidade e Recebimento, enviando OPs com divergências propositais de código ou material para testar se a equipe bloqueia o lote antes de abastecer a linha.",
+      "entrega": "Ficha de Conferência e Liberação/Bloqueio de Lote com justificativa documental.",
       "criterios": [
-        "Leu corretamente cotas, vistas e tolerâncias indicadas.",
-        "Identificou o erro proposital de especificação antes da liberação.",
-        "Classificou adequadamente o tipo de material solicitado."
+        "Conferiu código, quantidade e especificação entre OP e etiqueta do lote.",
+        "Identificou os lotes trocados antes da liberação para a linha.",
+        "Classificou adequadamente os materiais ferrosos, não-ferrosos e polímeros."
       ]
     },
     {
       "id": 6,
       "temporada": 2,
-      "titulo": "Linha de Produção na Prática (Kit Massinha 1)",
+      "titulo": "Inspeção Visual por Atributos, Amostra-Padrão e Quarentena",
       "bloom": "Aplicar",
-      "nr": "NR-17 (Ergonomia)",
+      "nr": "NR-11 + NR-12 + Qualidade",
       "duracao": "4h",
-      "formato": "Simulação Física — Kit Massinha",
-      "dinamica": "Rodada 1 (Produção Empurrada): Montagem de peças com massinha e estrutura plástica, controle de peso/refugo em balança, medição de takt-time, tempo de ciclo e pesagem de resíduos.",
+      "formato": "Oficina Prática — Bancada de Triagem",
+      "simulador": {
+        "ativo": false,
+        "cenario": null,
+        "ambiente": "Oficina / Laboratório SENAI — Triagem Visual e Quarentena"
+      },
+      "dinamica": "Triagem prática de lotes utilizando amostra-padrão (peça-limite/gabarito visual), identificação de defeitos superficiais, embalagem avariada e mistura de componentes, com segregação em área de quarentena.",
       "capacidades": [
-        "Compreender na prática o sistema de produção empurrado x puxado.",
-        "Realizar apontamento de produção, refugo e tempo de ciclo.",
-        "Identificar riscos ergonômicos na postura de trabalho em bancada."
+        "Realizar inspeção visual por atributos comparando lotes com amostra-padrão.",
+        "Segregar materiais não conformes em área de quarentena devidamente identificada.",
+        "Respeitar regras de movimentação e segurança em máquinas (NR-11 e NR-12)."
       ],
       "conhecimentos": [
-        "Sistemas de manufatura, Takt-time, tempo de ciclo e apontamento.",
-        "Controle de refugo, sobras e indicadores básicos de produtividade.",
-        "NR-17 (Ergonomia)."
+        "Inspeção por atributos, amostra-padrão e critérios visuais de aceitação.",
+        "Gestão de material não conforme, quarentena e registro de ocorrência.",
+        "Cuidados de movimentação (NR-11) e proteções de equipamentos (NR-12)."
       ],
-      "jota": "Cronometra os ciclos da rodada, anuncia a demanda do cliente e questiona a equipe sobre o porquê de o estoque intermediário e os resíduos na balança terem crescido.",
-      "entrega": "Planilha de Apontamento de Produção (peças boas, refugo em gramas e tempo de ciclo).",
+      "jota": "Atua como Líder de Garantia da Qualidade, questionando critérios subjetivos ('Como garantir que dois turnos diferentes aprovem e reprovem exatamente os mesmos defeitos visuais?').",
+      "entrega": "Registro de Inspeção Visual de Lote + etiqueta/protocolo de quarentena preenchido.",
       "criterios": [
-        "Registrou com precisão quantidade produzida, peso de refugo e tempos.",
-        "Identificou os gargalos gerados pela produção empurrada.",
-        "Apontou adequações ergonômicas da NR-17."
+        "Aplicou corretamente os critérios da amostra-padrão na triagem do lote.",
+        "Segregou e identificou corretamente os itens reprovados em quarentena.",
+        "Respeitou normas de movimentação e segurança (NR-11 / NR-12)."
       ]
     },
     {
       "id": 7,
       "temporada": 2,
-      "titulo": "Abastecimento Puxado e Setup (SMED)",
-      "bloom": "Aplicar",
-      "nr": "NR-11 (Movimentação)",
+      "titulo": "CSI Chão de Fábrica — Causa Raiz (Ishikawa 6M e 5 Porquês)",
+      "bloom": "Analisar",
+      "nr": "MASP + Qualidade",
       "duracao": "4h",
-      "formato": "Simulação Física — Kit Massinha",
-      "dinamica": "Rodada 2 (Lean / SMED): Troca rápida de produto (cor e formato da massinha) aplicando Kanban, rotas de abastecimento e técnicas de redução de setup.",
+      "formato": "Estudo de Caso Investigativo (MASP)",
+      "simulador": {
+        "ativo": false,
+        "cenario": null,
+        "ambiente": "Sala de Metodologias Ativas — Investigação MASP"
+      },
+      "dinamica": "Investigação estilo 'CSI Chão de Fábrica' sobre um conjunto montado perdido por abastecimento de peça errada: coleta de pistas, entrevista com personagens da fábrica, Diagrama de Ishikawa (6M) e 5 Porquês.",
       "capacidades": [
-        "Aplicar técnicas de abastecimento puxado (Kanban / JIT) e rotas logísticas.",
-        "Executar preparação de postos (Setup/SMED) reduzindo tempo parado.",
-        "Aplicar normas de movimentação segura de materiais (NR-11)."
+        "Aplicar MASP, Brainstorming, Ishikawa (6M) e 5 Porquês na solução de problemas.",
+        "Diferenciar sintoma de causa raiz com tomada de decisão baseada em evidências.",
+        "Analisar falhas na interface entre Recebimento, Almoxarifado e Produção."
       ],
       "conhecimentos": [
-        "Sistema Toyota de Produção, Kanban, Just in Time e rotas de abastecimento.",
-        "Setup/SMED (setup interno x externo).",
-        "NR-11 (Movimentação e Armazenagem)."
+        "MASP (Método de Análise e Solução de Problemas) e Brainstorming.",
+        "Diagrama de Causa e Efeito (Ishikawa / 6M) e Técnica dos 5 Porquês.",
+        "Análise de falhas de rastreabilidade e abastecimento."
       ],
-      "jota": "Anuncia um pedido urgente de outro modelo no meio do turno, dispara o cronômetro de setup e questiona quais etapas da troca poderiam ser feitas antes de parar a linha.",
-      "entrega": "Comparativo Antes x Depois (SMED) demonstrando redução do tempo de troca e desperdício.",
+      "jota": "Interpreta as testemunhas da fábrica (Operador, Almoxarife e Conferente) e só libera pistas técnicas relevantes diante de perguntas investigativas bem formuladas.",
+      "entrega": "Diagrama de Ishikawa (6M) completo + cadeia dos 5 Porquês com causa raiz validada.",
       "criterios": [
-        "Aplicou fluxo puxado evitando falta ou excesso na bancada.",
-        "Reduziu efetivamente o tempo de setup em relação à Rodada 1.",
-        "Respeitou os cuidados da NR-11."
+        "Aprofundou a investigação até a causa raiz sem parar na 'falha humana'.",
+        "Organizou corretamente as causas prováveis nos 6M do Ishikawa.",
+        "Fundamentou o veredito técnico em evidências objetivas do caso."
       ]
     },
     {
       "id": 8,
       "temporada": 2,
-      "titulo": "Inspeção e Variáveis de Processo",
-      "bloom": "Aplicar",
-      "nr": "NR-12 (Máquinas)",
+      "titulo": "Dispositivos à Prova de Erros (Poka-Yoke) e Gestão Visual",
+      "bloom": "Aplicar / Criar",
+      "nr": "Lean + Qualidade",
       "duracao": "4h",
-      "formato": "Visita a Laboratório de Metrologia / Automação",
-      "dinamica": "Uso prático de paquímetro, micrômetro/relógio comparador e observação de sensores e variáveis de processo (pressão, temperatura, nível, vazão) no laboratório do SENAI.",
+      "formato": "PraxisVirtual 3D + Prototipagem Rápida",
+      "simulador": {
+        "ativo": true,
+        "cenario": "B2_POKAYOKE",
+        "ambiente": "PraxisVirtual — Bancada de Recebimento (Ensaio Poka-Yoke)"
+      },
+      "dinamica": "Projeto e validação de um dispositivo à prova de erros (Poka-Yoke visual, por cor, encaixe físico ou código) para impedir definitivamente a troca de componentes na Bancada de Recebimento e alimentação das linhas.",
       "capacidades": [
-        "Utilizar instrumentos de medição aplicáveis ao controle do processo.",
-        "Observar variáveis de controle em sistemas produtivos.",
-        "Respeitar zonas de segurança e proteções de máquinas (NR-12)."
+        "Propor e configurar dispositivos à prova de erros (Poka-Yoke) viáveis e de baixo custo.",
+        "Aplicar gestão visual para prevenir falhas de abastecimento e montagem.",
+        "Validar a eficácia da melhoria em ensaio comparativo Antes x Depois."
       ],
       "conhecimentos": [
-        "Metrologia dimensional: paquímetro, micrômetro e relógio comparador.",
-        "Fundamentos de instrumentação: sensores, pressão, temperatura, nível e vazão.",
-        "NR-12 (Segurança em Máquinas)."
+        "Conceito e tipos de Poka-Yoke (prevenção x detecção; contato, valor fixo e etapa).",
+        "Gestão visual no posto de trabalho e padronização de embalagens/berços.",
+        "Avaliação de eficácia de ações corretivas."
       ],
-      "jota": "Recebe as medidas informadas pelos alunos e pergunta o que acontece com o lote se aquela variável continuar fora da tolerância.",
-      "entrega": "Folha de Verificação de Medidas preenchida + diagnóstico de 1 sensor/variável observada.",
+      "jota": "Atua como Engenheiro de Processos Lean, testando falhas propositais contra o Poka-Yoke da equipe ('Se um operador novato estiver com pressa no 2º turno, esse Poka-Yoke ainda bloqueia o erro?').",
+      "entrega": "Ficha Técnica de Solução (Poka-Yoke) + comprovação de eliminação de falhas no ensaio.",
       "criterios": [
-        "Selecionou e manuseou corretamente o instrumento de medição.",
-        "Interpretou adequadamente conformidade dentro da tolerância.",
-        "Identificou dispositivos de segurança (NR-12) no laboratório."
+        "Propôs Poka-Yoke funcional, simples e de baixo custo para o posto.",
+        "Eliminou a possibilidade de troca de lote/peça no ensaio comparativo.",
+        "Justificou tecnicamente os ganhos de qualidade e produtividade."
       ]
     },
     {
       "id": 9,
-      "temporada": 2,
-      "titulo": "Segurança Elétrica e APR",
-      "bloom": "Aplicar",
-      "nr": "NR-10 + APR",
+      "temporada": 3,
+      "titulo": "Ergonomia (NR-11/NR-17) e Passagem de Turno (CNV)",
+      "bloom": "Aplicar / Analisar",
+      "nr": "NR-11 + NR-17 + NR-05",
       "duracao": "4h",
-      "formato": "Estudo de Caso Técnico",
-      "dinamica": "Análise de uma pane em motor trifásico e sensor indutivo de contagem. Os alunos preenchem uma Análise Preliminar de Risco (APR) e definem o protocolo de acionamento da manutenção.",
+      "formato": "PraxisVirtual 3D + Roleplay de Turno",
+      "simulador": {
+        "ativo": true,
+        "cenario": "B3_ERGO",
+        "ambiente": "PraxisVirtual — Telemetria Ergonômica e Terminal de Turno"
+      },
+      "dinamica": "Análise de telemetria ergonômica (postura, altura de bancada, peso de caixas, carrinho hidráulico e distância percorrida) buscando redução mínima de 30% no esforço, seguida de passagem de turno cruzada usando Comunicação Não-Violenta (CNV).",
       "capacidades": [
-        "Identificar grandezas e dispositivos elétricos básicos.",
-        "Elaborar Análise Preliminar de Risco (APR) antes de intervenções.",
-        "Respeitar limites de atuação técnica conforme a NR-10."
+        "Identificar sobrecargas físicas e ajustar parâmetros ergonômicos conforme NR-11 e NR-17.",
+        "Conduzir passagem de turno com escuta ativa, empatia e Comunicação Não-Violenta.",
+        "Preencher Checklist Padrão de Passagem de Turno sem ambiguidades."
       ],
       "conhecimentos": [
-        "Segurança em eletricidade e NR-10.",
-        "Dispositivos elétricos: fusíveis, disjuntores, contatores, sensores e motores.",
-        "APR e bloqueio/etiquetagem (LOTO)."
+        "NR-17 (Ergonomia), economia de movimentos e limites de transporte manual (NR-11).",
+        "Comunicação Não-Violenta (CNV), escuta ativa e mediação de conflitos entre turnos.",
+        "Registros de passagem de turno e integração de operador novato (NR-05)."
       ],
-      "jota": "Simula alarme de falha elétrica e pressiona o aluno ('A meta está atrasada, só rearma o disjuntor logo!'), testando se ele respeita a NR-10.",
-      "entrega": "APR preenchida + protocolo de bloqueio seguro e abertura técnica de chamado à manutenção.",
+      "jota": "Alterna entre Especialista em Ergonomia e Líder do Turno Entrante, cobrando dados objetivos da troca de turno e reagindo a ruídos de comunicação.",
+      "entrega": "Relatório de Telemetria Ergonômica (Antes x Depois) + Checklist de Passagem de Turno.",
       "criterios": [
-        "Recusou intervenção elétrica não autorizada (NR-10).",
-        "Identificou corretamente riscos e medidas de controle na APR.",
-        "Descreveu os sintomas da falha de forma técnica."
+        "Reduziu em pelo menos 30% o esforço/distância ajustando ergonomia e rota.",
+        "Conduziu a troca de turno com clareza técnica, empatia e princípios de CNV.",
+        "Registrou todas as pendências operacionais sem ambiguidade."
       ]
     },
     {
       "id": 10,
-      "temporada": 2,
-      "titulo": "Economia de Movimentos e Layout (Kit Massinha 3)",
-      "bloom": "Aplicar",
-      "nr": "NR-17 (Posto)",
-      "duracao": "4h",
-      "formato": "Simulação Física — Kit Massinha",
-      "dinamica": "Rodada 3 (Melhoria Contínua): Mapeamento dos deslocamentos com Diagrama Espaguete e redesenho do layout da bancada aplicando economia de movimentos para eliminar gargalos.",
-      "capacidades": [
-        "Aplicar princípios de métodos, tempos e economia de movimentos.",
-        "Propor reorganização de layout para eliminar desperdícios.",
-        "Avaliar ganhos ergonômicos e produtivos com base em evidências."
-      ],
-      "conhecimentos": [
-        "Tipos de leiaute industrial e Diagrama Espaguete.",
-        "Cronoanálise básica e economia de movimentos.",
-        "Desperdícios do Lean Manufacturing e NR-17."
-      ],
-      "jota": "Questiona o layout redesenhado ('Quantos metros vocês economizaram? Algum operador ainda precisa girar o tronco ou cruzar os braços?').",
-      "entrega": "Diagrama Espaguete (Antes x Depois) + justificativa ergonômica e produtiva do novo posto.",
-      "criterios": [
-        "Mapeou fielmente os deslocamentos no Diagrama Espaguete.",
-        "Eliminou gargalos e movimentos desnecessários.",
-        "Comprovou melhoria nos tempos/resíduos em relação à Rodada 1."
-      ]
-    },
-    {
-      "id": 11,
       "temporada": 3,
-      "titulo": "CSI Chão de Fábrica — Causa Raiz",
-      "bloom": "Analisar",
-      "nr": "NRs de Processo",
-      "duracao": "4h",
-      "formato": "Estudo de Caso Investigativo (MASP)",
-      "dinamica": "Um lote inteiro foi devolvido pelo cliente com defeito crítico. As equipes investigam pistas, entrevistam personagens dos setores e constroem a análise de causa raiz.",
-      "capacidades": [
-        "Aplicar Ishikawa, Brainstorming e 5 Porquês na solução de problemas.",
-        "Diferenciar sintoma de causa raiz com base em evidências.",
-        "Analisar variáveis cruzadas entre Produção, Logística e Manutenção."
-      ],
-      "conhecimentos": [
-        "MASP e Brainstorming.",
-        "Diagrama de Ishikawa (6M) e 5 Porquês.",
-        "Gestão da qualidade e foco no cliente."
-      ],
-      "jota": "Interpreta as testemunhas da fábrica (operador, almoxarife e técnico de manutenção) e só libera pistas relevantes diante de perguntas investigativas bem formuladas.",
-      "entrega": "Diagrama de Ishikawa (6M) completo com a causa raiz validada pelas evidências.",
-      "criterios": [
-        "Aprofundou a análise até a causa raiz sem parar no sintoma.",
-        "Organizou corretamente as causas nos 6M do Ishikawa.",
-        "Fundamentou a conclusão em evidências."
-      ]
-    },
-    {
-      "id": 12,
-      "temporada": 3,
-      "titulo": "Priorização de Problemas (Pareto e SIPOC)",
-      "bloom": "Analisar",
-      "nr": "NR-01 / Gestão",
-      "duracao": "4h",
-      "formato": "Oficina de Dados",
-      "dinamica": "A turma recebe 10 ocorrências simultâneas da semana na fábrica e precisa estratificar dados para decidir onde agir primeiro usando Pareto e SIPOC.",
-      "capacidades": [
-        "Interpretar dados e indicadores operacionais para priorização.",
-        "Estruturar a visão de processo por meio da matriz SIPOC.",
-        "Aplicar gestão do tempo e pensamento sistêmico."
-      ],
-      "conhecimentos": [
-        "Diagrama de Pareto (80/20) e Folha de Verificação.",
-        "Matriz SIPOC.",
-        "Planilhas eletrônicas e indicadores."
-      ],
-      "jota": "Fornece números de custo e tempo parado sob demanda e desafia escolhas mal priorizadas ('Por que atacar um problema que representa só 4% das paradas?').",
-      "entrega": "Gráfico de Pareto + Matriz SIPOC do processo crítico escolhido.",
-      "criterios": [
-        "Calculou corretamente frequências e percentuais acumulados.",
-        "Priorizou os problemas vitais (80/20) com justificativa clara.",
-        "Mapeou corretamente os 5 blocos do SIPOC."
-      ]
-    },
-    {
-      "id": 13,
-      "temporada": 3,
-      "titulo": "Júri Simulado — Dilema Ético e Segurança",
+      "titulo": "Júri Simulado — Dilema Ético, Pressão por Meta e Segurança",
       "bloom": "Avaliar",
       "nr": "NR-06 + NR-12 + Ética",
       "duracao": "4h",
       "formato": "Debate (Júri Simulado)",
-      "dinamica": "Julgamento de um acidente industrial ocorrido após burlarem o sensor de segurança de uma máquina para bater meta. Turma dividida em Acusação, Defesa, Testemunhas e Júri.",
+      "simulador": {
+        "ativo": false,
+        "cenario": null,
+        "ambiente": "Sala de Metodologias Ativas — Tribunal Simulado"
+      },
+      "dinamica": "Julgamento técnico-ético de um acidente ocorrido no turno noturno após desativarem a cortina de luz (NR-12) e ignorarem limites ergonômicos para bater meta. Turma dividida em Acusação, Defesa, Testemunhas e Conselho de Sentença.",
       "capacidades": [
-        "Assumir postura crítica, argumentativa e ética sob pressão operacional.",
-        "Reconhecer imprudência, imperícia e negligência em acidentes.",
-        "Praticar escuta ativa e autocontrole emocional no debate."
+        "Assumir postura crítica, argumentativa e ética diante de pressões operacionais.",
+        "Diferenciar imprudência, imperícia e negligência em acidentes de trabalho.",
+        "Praticar escuta ativa, autocontrole emocional e respeito no debate."
       ],
       "conhecimentos": [
-        "Código de Ética profissional.",
-        "Acidentes de trabalho (imprudência, imperícia, negligência) e CAT.",
+        "Código de Ética profissional e responsabilidade no chão de fábrica.",
+        "Acidentes do trabalho: ato/condição insegura, imprudência, imperícia, negligência e CAT.",
         "Responsabilidades legais e medidas preventivas (NR-06 e NR-12)."
       ],
-      "jota": "Atua como Perito Técnico do tribunal: quando consultado, fornece dados técnicos da máquina e trechos das NRs sem tomar partido.",
-      "entrega": "Ata / Veredito do Júri fundamentando causas do acidente e ações preventivas.",
+      "jota": "Atua como Perito Técnico estritamente imparcial do tribunal, fornecendo dados da máquina, funcionamento do sensor e trechos das NRs sem tomar partido.",
+      "entrega": "Ata / Veredito do Júri fundamentando responsabilidades e plano preventivo.",
       "criterios": [
-        "Argumentou com base em fatos, normas (NRs) e ética.",
-        "Diferenciou imprudência, imperícia e negligência.",
-        "Manteve postura respeitosa e controle emocional."
+        "Argumentou com base em fatos técnicos, normas (NRs) e princípios éticos.",
+        "Diferenciou corretamente imprudência, imperícia e negligência.",
+        "Demonstrou respeito, escuta ativa e autocontrole durante o julgamento."
+      ]
+    },
+    {
+      "id": 11,
+      "temporada": 4,
+      "titulo": "Supermercado de Peças, FIFO e Visita Técnica (Lab. Plásticos)",
+      "bloom": "Compreender / Analisar",
+      "nr": "Logística Interna + PCP",
+      "duracao": "4h",
+      "formato": "Visita Técnica — Laboratório de Plásticos SENAI",
+      "simulador": {
+        "ativo": false,
+        "cenario": null,
+        "ambiente": "Laboratório de Plásticos do SENAI + Sala de Análise"
+      },
+      "dinamica": "Visita técnica orientada ao Laboratório de Plásticos do SENAI para observar abastecimento de matéria-prima, controle de refugo e armazenagem, correlacionando com o dimensionamento de supermercado, estoque mínimo/máximo e regra FIFO (PEPS).",
+      "capacidades": [
+        "Relacionar fluxos reais de abastecimento e refugo aos problemas de estoque da planta.",
+        "Dimensionar supermercado de peças, estoque mínimo/máximo e ponto de reposição.",
+        "Aplicar a regra FIFO (PEPS) na organização do almoxarifado."
+      ],
+      "conhecimentos": [
+        "Supermercado de peças, estoque mínimo, estoque máximo e ponto de reposição.",
+        "Gestão de armazenagem: FIFO (PEPS) e acuracidade de inventário.",
+        "Fluxo de insumos e controle de perdas em processos industriais."
+      ],
+      "jota": "Atua como Supervisor de Almoxarifado e PCP, questionando riscos de ruptura de estoque e obsolescência quando o FIFO não é respeitado.",
+      "entrega": "Relatório de Estudo de Caso da visita + Planilha de dimensionamento de supermercado/FIFO.",
+      "criterios": [
+        "Correlacionou as observações do Lab. de Plásticos aos problemas de estoque.",
+        "Calculou corretamente estoque mínimo/máximo e ponto de reposição.",
+        "Aplicou a lógica FIFO (PEPS) na organização dos materiais."
+      ]
+    },
+    {
+      "id": 12,
+      "temporada": 4,
+      "titulo": "Fluxo Puxado: Kanban, e-Kanban (QR Code), Milk Run e SMED",
+      "bloom": "Aplicar",
+      "nr": "NR-11 + Lean",
+      "duracao": "4h",
+      "formato": "PraxisVirtual 3D — Operação Puxada",
+      "simulador": {
+        "ativo": true,
+        "cenario": "B4_KANBAN",
+        "ambiente": "PraxisVirtual — Almoxarifado Central, Rota Milk Run e Linhas"
+      },
+      "dinamica": "Configuração e operação do abastecimento puxado com cartões Kanban físicos e e-Kanban (etiquetas QR Code), rota cíclica Milk Run e separação de setup interno/externo (SMED) para manter as três linhas abastecidas sem ruptura.",
+      "capacidades": [
+        "Operar sistemas Kanban e e-Kanban integrados à rota cíclica Milk Run.",
+        "Aplicar conceitos de troca rápida (SMED — setup interno x externo) no abastecimento.",
+        "Validar estabilidade operacional comparando indicadores Antes x Depois."
+      ],
+      "conhecimentos": [
+        "Sistema Toyota de Produção (puxado), Just in Time, Kanban e e-Kanban (QR Code).",
+        "Rota cíclica Milk Run e sincronismo de abastecimento.",
+        "Setup rápido (SMED) e movimentação segura conforme NR-11."
+      ],
+      "jota": "Atua como Especialista Lean e Logística Interna, disparando variações de demanda para testar se o Kanban e a rota Milk Run evitam tanto falta quanto excesso.",
+      "entrega": "Configuração Kanban/Milk Run validada + Relatório comparativo de estabilidade (Antes x Depois).",
+      "criterios": [
+        "Manteve as linhas abastecidas sem ruptura utilizando Kanban e Milk Run.",
+        "Diferenciou setup interno e externo reduzindo paradas de troca.",
+        "Comprovou ganho de estabilidade operacional no ensaio cronometrado."
+      ]
+    },
+    {
+      "id": 13,
+      "temporada": 4,
+      "titulo": "Resíduos (CONAMA 275), Logística Reversa e Rádio da Fábrica",
+      "bloom": "Aplicar / Criar",
+      "nr": "CONAMA 275 + NR-25",
+      "duracao": "4h",
+      "formato": "PraxisVirtual 3D + Oficina de Mídia",
+      "simulador": {
+        "ativo": true,
+        "cenario": "B4_RESIDUOS",
+        "ambiente": "PraxisVirtual — Coleta Seletiva e Logística Reversa + Estúdio Mídia"
+      },
+      "dinamica": "Substituição de embalagens descartáveis por contentores retornáveis e segregação 100% conforme código de cores da Resolução CONAMA 275 e NR-25, seguida da gravação de um episódio de 'Rádio da Fábrica / Dica de Turno' (podcast ou vídeo de até 2 min).",
+      "capacidades": [
+        "Segregar resíduos industriais conforme código de cores da Resolução CONAMA 275 e NR-25.",
+        "Aplicar logística reversa com contentores retornáveis e economia circular.",
+        "Comunicar instruções ambientais de forma clara e criativa para equipes operacionais."
+      ],
+      "conhecimentos": [
+        "Resolução CONAMA 275 (código de cores) e NR-25 (Resíduos Industriais).",
+        "Política dos 5Rs, Logística Reversa, Economia Circular e Produção Mais Limpa.",
+        "Comunicação operacional rápida (boletim de turno / áudio / vídeo curto)."
+      ],
+      "jota": "Atua como Analista Ambiental, simulando contaminação cruzada de resíduos e revisando o roteiro de 2 minutos da Rádio da Fábrica sem escrevê-lo pronto.",
+      "entrega": "Registro de conformidade CONAMA 275 + Podcast ou Vídeo curto (até 2 min) 'Rádio da Fábrica'.",
+      "criterios": [
+        "Segregou corretamente os resíduos conforme cores da CONAMA 275 e NR-25.",
+        "Substituiu descartáveis por fluxo de contentores retornáveis.",
+        "Produziu mídia clara, objetiva e tecnicamente correta para o chão de fábrica."
       ]
     },
     {
       "id": 14,
-      "temporada": 3,
-      "titulo": "Fábrica Conectada (Visita Técnica Online)",
-      "bloom": "Avaliar",
-      "nr": "LGPD / Seg. Digital",
+      "temporada": 4,
+      "titulo": "Priorização Orçamentária (Impacto x Esforço) e Plano 5W2H",
+      "bloom": "Analisar / Criar",
+      "nr": "Gestão + Planejamento",
       "duracao": "4h",
-      "formato": "Visita Técnica Online em Empresa Real",
-      "dinamica": "Tour virtual guiado em plataforma industrial real 4.0 para observar IoT, robótica, dashboards de produção e integração de sistemas no chão de fábrica.",
+      "formato": "Oficina de Gestão e Orçamento",
+      "simulador": {
+        "ativo": false,
+        "cenario": null,
+        "ambiente": "Sala de Metodologias Ativas — Planejamento de Melhorias"
+      },
+      "dinamica": "Seleção das melhorias propostas para a planta respeitando o teto de orçamento operacional por meio da Matriz Impacto x Esforço, estruturando o Plano de Ação 5W2H e o cronograma PDCA de implantação.",
       "capacidades": [
-        "Reconhecer tecnologias habilitadoras da Indústria 4.0 em contexto real.",
-        "Correlacionar tecnologia ao impacto em produtividade e segurança.",
-        "Aplicar princípios de segurança da informação e LGPD."
+        "Priorizar ações de melhoria utilizando Matriz Impacto x Esforço sob restrição orçamentária.",
+        "Estruturar Planos de Ação 5W2H completos com prazos, responsáveis e custos.",
+        "Demonstrar autogestão, organização e cumprimento de prazos."
       ],
       "conhecimentos": [
-        "IoT, Big Data, Nuvem, Robótica e Manufatura Digital.",
-        "Inovação incremental x disruptiva.",
-        "Segurança da Informação e noções de LGPD."
+        "Matriz Impacto x Esforço e análise básica de viabilidade e orçamento.",
+        "Plano de Ação 5W2H e Ciclo PDCA.",
+        "Gestão de prioridades e indicadores de acompanhamento."
       ],
-      "jota": "Guia o roteiro de observação durante a visita e provoca o debate ('Qual dessas tecnologias caberia na empresa onde você trabalha? E qual risco digital ela traria?').",
-      "entrega": "Relatório de Visita Técnica correlacionando 3 tecnologias habilitadoras ao chão de fábrica.",
+      "jota": "Atua como Controller e Gestor de Operações, questionando o retorno de cada investimento e cortando propostas que estouram o teto orçamentário sem ganho comprovado.",
+      "entrega": "Matriz Impacto x Esforço preenchida + Plano de Ação 5W2H dentro do orçamento.",
       "criterios": [
-        "Identificou corretamente pelo menos 3 tecnologias 4.0.",
-        "Explicou o ganho prático de cada tecnologia.",
-        "Apontou cuidados de segurança da informação."
+        "Respeitou o teto de orçamento operacional ao priorizar na Matriz Impacto x Esforço.",
+        "Preencheu todos os campos do 5W2H com coerência, prazos e custos realistas.",
+        "Demonstrou autogestão e organização na entrega do bloco."
       ]
     },
     {
       "id": 15,
-      "temporada": 3,
-      "titulo": "Simulado de Crise Total (Efeito Dominó)",
-      "bloom": "Avaliar",
-      "nr": "NR-11 + NR-12 + NR-17",
+      "temporada": 5,
+      "titulo": "Sensores, CLP, Andon e Visita Técnica (Lab. Smart 4.0)",
+      "bloom": "Compreender / Aplicar",
+      "nr": "NR-12 + LGPD + Indústria 4.0",
       "duracao": "4h",
-      "formato": "Simulado Integrado em Equipes",
-      "dinamica": "Crise simultânea envolvendo ruptura de estoque, quebra de máquina e risco ergonômico. Cada equipe representa um setor (Produção, Logística, Manutenção, Gestão) e negocia saídas.",
+      "formato": "PraxisVirtual 3D + Visita ao Lab. Smart 4.0",
+      "simulador": {
+        "ativo": true,
+        "cenario": "B5_SMART40",
+        "ambiente": "PraxisVirtual — Sensores/Andon/CLP + Lab. Smart 4.0 SENAI"
+      },
+      "dinamica": "Observação de sensores (indutivo, óptico, capacitivo), CLP, sinalização Andon e rastreabilidade no Laboratório Smart 4.0 do SENAI, seguida da instalação virtual de sensores nas calhas e ajuste dos gatilhos Andon/CLP em 3 rodadas PDCA no PraxisVirtual.",
       "capacidades": [
-        "Responder a situações novas e imprevistas de forma integrada.",
-        "Resolver problemas complexos negociando prioridades entre setores.",
-        "Exercer liderança colaborativa sob pressão."
+        "Identificar o funcionamento de sensores industriais, CLP e sinalização Andon.",
+        "Configurar gatilhos de monitoramento e estabilizar o fluxo via ciclo PDCA.",
+        "Aplicar princípios de segurança digital e LGPD em linhas conectadas."
       ],
       "conhecimentos": [
-        "Visão sistêmica (microcosmo e macrocosmo industrial).",
-        "Integração entre PCP, abastecimento, manutenção e qualidade.",
-        "Gestão de crises e decisão baseada em evidências."
+        "Sensores industriais (indutivo, óptico, capacitivo), CLP, Andon e IoT.",
+        "Rastreabilidade digital, dashboards em tempo real e Ciclo PDCA.",
+        "Segurança da Informação e noções de LGPD no ambiente industrial."
       ],
-      "jota": "Dispara eventos surpresa a cada 30 minutos e calcula o efeito dominó entre os setores em tempo real.",
-      "entrega": "Diário de Bordo da Crise com decisões, justificativas técnicas e lições aprendidas.",
+      "jota": "Atua como Especialista em Automação e Indústria 4.0, provocando a correlação entre cada sensor configurado e a prevenção de paradas ou falhas de segurança.",
+      "entrega": "Relatório de Estudo de Caso (Lab. Smart 4.0) + Malha de sensores/Andon estabilizada.",
       "criterios": [
-        "Considerou o impacto das decisões nos demais setores.",
-        "Manteve segurança e qualidade como limites inegociáveis.",
-        "Documentou o raciocínio de forma estruturada."
+        "Identificou corretamente sensores, CLP e lógica Andon no Lab. Smart 4.0.",
+        "Estabilizou os gatilhos de monitoramento em rodadas PDCA no simulador.",
+        "Apontou cuidados essenciais de segurança operacional e proteção de dados (LGPD)."
       ]
     },
     {
       "id": 16,
-      "temporada": 4,
-      "titulo": "Hackathon Inova+ — Abertura e Sprints",
+      "temporada": 5,
+      "titulo": "Padronização Operacional (POP Visual Acessível — NBR 9050)",
       "bloom": "Criar",
-      "nr": "NR do Desafio",
+      "nr": "NBR 9050 + Lei 13.146/2015",
       "duracao": "4h",
-      "formato": "Hackathon Inova+ (Dia 1)",
-      "dinamica": "Abertura oficial, roleta de cenários ligados à realidade da indústria local, cronômetro de sprints e criação acelerada da campanha/solução em equipes.",
+      "formato": "Oficina de Padronização e Inclusão",
+      "simulador": {
+        "ativo": false,
+        "cenario": null,
+        "ambiente": "Laboratório de Informática / Sala — Design de POP"
+      },
+      "dinamica": "Elaboração do Procedimento Operacional Padrão (POP) visual para o posto de abastecimento da NorteMetais aplicando alto contraste, pictogramas universais e linguagem acessível conforme NBR 9050 e Lei 13.146/2015.",
       "capacidades": [
-        "Identificar problemas reais da indústria local e formular hipóteses.",
-        "Estabelecer estratégias criativas sob restrição de tempo (sprints).",
-        "Trabalhar em equipe com alta proatividade."
+        "Elaborar Procedimento Operacional Padrão (POP) visual claro, objetivo e inclusivo.",
+        "Aplicar critérios de acessibilidade comunicacional (NBR 9050 e Lei 13.146/2015).",
+        "Consolidar instruções de segurança, qualidade e operação em padrão único."
       ],
       "conhecimentos": [
-        "Ideação, fundamentação e formulação de hipóteses.",
-        "Inovação, Kaizen e resolução criativa de problemas.",
-        "Normas técnicas aplicáveis ao desafio sorteado."
+        "Estrutura de Procedimento Operacional Padrão (POP) e gestão visual.",
+        "Acessibilidade e comunicação inclusiva: NBR 9050 e Lei Brasileira de Inclusão (13.146/2015).",
+        "Padronização de trabalho (etapa 'S' do PDCA / SDCA)."
       ],
-      "jota": "Atua como mentor rápido de bancada: tira dúvidas técnicas de NRs e ajuda a equipe a focar no problema real sem perder o relógio do Hackathon.",
-      "entrega": "Campanha / Solução Inicial concluída dentro dos sprints do Hackathon Inova+.",
+      "jota": "Atua como Auditor de Normas e Inclusão, verificando se um aprendiz novato ou pessoa com baixa visão/barreira de leitura compreende a sequência segura apenas pelos elementos visuais.",
+      "entrega": "Procedimento Operacional Padrão (POP) Visual Acessível diagramado.",
       "criterios": [
-        "Compreendeu claramente a dor industrial sorteada.",
-        "Cumpriu as entregas dentro do cronômetro de sprints.",
-        "Apresentou proposta coerente, criativa e aplicável."
+        "Aplicou alto contraste, pictogramas claros e sequência lógica no POP.",
+        "Atendeu aos requisitos de acessibilidade da NBR 9050 e Lei 13.146/2015.",
+        "Integrou EPIs, conferência de lote e descarte correto no padrão."
       ]
     },
     {
       "id": 17,
-      "temporada": 4,
-      "titulo": "Resultado da Campanha (Fechamento Hackathon)",
-      "bloom": "Avaliar / Criar",
-      "nr": "Avaliação de Impacto",
+      "temporada": 5,
+      "titulo": "Prova Prática Individual no PraxisVirtual Sob Imprevistos",
+      "bloom": "Aplicar / Avaliar",
+      "nr": "C1 a C6 (Todas as NRs)",
       "duracao": "4h",
-      "formato": "Apresentação de Resultados + Seleção",
-      "dinamica": "Apresentação dos resultados da campanha feita no Hackathon, fechamento do placar ao vivo e seleção da solução que cada equipe evoluirá para o Shark Tank Industrial.",
+      "formato": "PraxisVirtual 3D — Avaliação Prática Individual",
+      "simulador": {
+        "ativo": true,
+        "cenario": "B5_AUDIT",
+        "ambiente": "PraxisVirtual — Modo Auditoria / Eventos Imprevistos"
+      },
+      "dinamica": "Operação individual cronometrada no PraxisVirtual diante de eventos imprevistos sorteados (ruptura de insumo, lote trocado, obstrução NR-23, sobrecarga ergonômica ou alerta Andon), demonstrando autonomia e integridade.",
       "capacidades": [
-        "Analisar resultados de campanhas com postura crítica.",
-        "Receber e aplicar feedbacks construtivos.",
-        "Selecionar melhorias com maior viabilidade industrial."
+        "Responder individualmente a situações imprevistas mantendo segurança e qualidade.",
+        "Integrar EPIs (NR-06/11/17), conferência técnica, Kanban, CONAMA 275 e causa raiz.",
+        "Agir com ética, autocontrole e rastreabilidade íntegra."
       ],
       "conhecimentos": [
-        "Indicadores de resultado e avaliação de impacto.",
-        "Comunicação de resultados e Kaizen.",
-        "Critérios de viabilidade técnica e operacional."
+        "Integração sistêmica das rotinas de abastecimento, qualidade, SST e meio ambiente.",
+        "Tomada de decisão sob pressão e gestão de eventos imprevistos.",
+        "Conformidade normativa e integridade de registros operacionais."
       ],
-      "jota": "Consolida pontos fortes e furos técnicos de cada campanha, gerando 3 perguntas-chave para a fase seguinte do Shark Tank.",
-      "entrega": "Relatório de Resultados da Campanha + escolha oficial da solução para escalar.",
+      "jota": "Atua como Central de Controle de Operações (CCO), registrando o raciocínio de contingência após a prova prática sem interferir durante a avaliação individual.",
+      "entrega": "Arquivo .simlab individual validado + Checklist de desempenho da Prova Prática.",
       "criterios": [
-        "Apresentou resultados com clareza e objetividade.",
-        "Incorporou feedbacks recebidos.",
-        "Justificou tecnicamente a escolha da solução."
+        "Cumpriu integralmente os critérios críticos de SST (C1) e conferência técnica (C2).",
+        "Manteve abastecimento contínuo (C3) e destinação CONAMA 275 (C4).",
+        "Diagnosticou causa raiz (C5) com postura ética e integridade de dados (C6)."
       ]
     },
     {
       "id": 18,
-      "temporada": 4,
-      "titulo": "Shark Tank — Estruturação e Prototipagem",
+      "temporada": 5,
+      "titulo": "Hackathon Inova+ & Shark Tank — Sprints e Prototipagem",
       "bloom": "Criar",
-      "nr": "Segurança + Sustentab.",
+      "nr": "Inovação + Segurança + Sustentab.",
       "duracao": "4h",
       "formato": "Mão na Massa (SENAI LAB / Sala)",
-      "dinamica": "Início do Shark Tank Industrial: As equipes transformam a solução do Hackathon em projeto estruturado e viável, criando plano de ação 5W2H, PDCA e protótipo físico ou digital.",
+      "simulador": {
+        "ativo": false,
+        "cenario": null,
+        "ambiente": "SENAI LAB / Sala de Projetos — Prototipagem Rápida"
+      },
+      "dinamica": "Sprints intensivos de estruturação da solução de melhoria/inovação para a planta industrial (ou indústria local de Joinville), consolidando viabilidade, custos, requisitos de NR/sustentabilidade e protótipo físico ou digital.",
       "capacidades": [
-        "Planejar projetos definindo etapas, prazos, responsáveis e recursos.",
-        "Criar modelos ou protótipos para melhoria de processos.",
-        "Integrar segurança e sustentabilidade ao desenho da solução."
+        "Transformar oportunidades de melhoria em projeto estruturado com protótipo tangível.",
+        "Avaliar viabilidade técnica, custos, prazos e retorno operacional.",
+        "Integrar segurança do trabalho e sustentabilidade ao desenho da solução."
       ],
       "conhecimentos": [
-        "Plano de Ação (5W2H), PDCA e cronograma.",
-        "Prototipagem rápida.",
-        "Análise básica de viabilidade (custos e benefícios)."
+        "Ideação em sprints, Kaizen e prototipagem rápida.",
+        "Análise de viabilidade técnico-econômica e revisão de 5W2H.",
+        "Requisitos normativos e ambientais aplicados a projetos."
       ],
-      "jota": "Atua como consultor de viabilidade cobrando dados concretos ('Quanto custa? Quem treina o operador? Reduz quanto de desperdício? Atende qual NR?').",
-      "entrega": "Plano de Ação 5W2H completo + Protótipo/Modelo funcional da solução.",
+      "jota": "Atua como Consultor de Viabilidade Industrial, cobrando números concretos de custo, prazo, redução de desperdício e conformidade com NRs.",
+      "entrega": "Protótipo físico/digital funcional + Ficha Técnica de Solução consolidada.",
       "criterios": [
-        "Preencheu o 5W2H com coerência e realismo.",
-        "Construiu protótipo tangível demonstrando a ideia.",
-        "Validou requisitos de segurança e sustentabilidade."
+        "Construiu protótipo tangível que demonstra o funcionamento da melhoria.",
+        "Apresentou estimativa realista de custos, prazos e ganhos operacionais.",
+        "Validou requisitos de segurança (NRs) e sustentabilidade."
       ]
     },
     {
       "id": 19,
-      "temporada": 4,
-      "titulo": "Sabatina dos Tubarões e Produção de Mídia",
+      "temporada": 5,
+      "titulo": "Sabatina dos Tubarões e Produção de Mídia do Projeto",
       "bloom": "Criar / Avaliar",
       "nr": "Comunicação Assertiva",
       "duracao": "4h",
-      "formato": "Produção de Mídia + Ensaio Sob Pressão",
-      "dinamica": "Equipes gravam um vídeo curto ou podcast (2 a 3 min) vendendo sua solução e realizam ensaio de perguntas difíceis para a banca final.",
+      "formato": "Produção de Mídia + Sabatina Sob Pressão",
+      "simulador": {
+        "ativo": false,
+        "cenario": null,
+        "ambiente": "Oficina de Mídia / Sala — Ensaio de Banca"
+      },
+      "dinamica": "Gravação de vídeo curto ou podcast (2 a 3 min) apresentando o problema, o protótipo e o ganho industrial da equipe, seguida de sabatina sob pressão com perguntas difíceis para refinar o roteiro do Pitch Final.",
       "capacidades": [
-        "Utilizar recursos multimídia para comunicar projetos.",
-        "Defender tecnicamente uma proposta sob questionamento exigente.",
-        "Demonstrar autoconfiança e controle emocional."
+        "Produzir mídia curta (vídeo/podcast) comunicando proposta de valor industrial.",
+        "Defender tecnicamente a solução sob questionamentos exigentes.",
+        "Incorporar feedbacks para aperfeiçoar a apresentação final."
       ],
       "conhecimentos": [
-        "Estrutura de Pitch profissional e storytelling técnico.",
-        "Produção básica de vídeo/áudio.",
-        "Oratória, argumentação e gestão do tempo."
+        "Storytelling técnico e estrutura de Pitch executivo.",
+        "Produção básica de vídeo/áudio para comunicação profissional.",
+        "Oratória, argumentação baseada em dados e gestão do tempo."
       ],
-      "jota": "Simula os 'Tubarões' (diretores/supervisores exigentes), fazendo 3 perguntas difíceis em sequência para testar o domínio técnico e os números da equipe.",
-      "entrega": "Vídeo/Podcast de divulgação (2–3 min) + roteiro de pitch revisado após a sabatina.",
+      "jota": "Simula a 'Banca dos Tubarões' com 3 perguntas difíceis em sequência sobre custo, adesão dos operadores e riscos operacionais.",
+      "entrega": "Vídeo/Podcast de apresentação (2–3 min) + roteiro final do Pitch ajustado.",
       "criterios": [
-        "Comunicou problema, solução e ganho industrial com clareza.",
-        "Respondeu com segurança e embasamento técnico na sabatina.",
-        "Ajustou falhas identificadas antes da banca final."
+        "Comunicou dor, solução e ganho operacional com clareza na mídia.",
+        "Respondeu com embasamento técnico e segurança às perguntas da sabatina.",
+        "Ajustou falhas identificadas no ensaio antes da banca final."
       ]
     },
     {
       "id": 20,
-      "temporada": 4,
-      "titulo": "Grande Final — Pitch Shark Tank e Portfólio",
-      "bloom": "Criar",
+      "temporada": 5,
+      "titulo": "Auditoria ao Vivo (Pitch Final), Dossiê e Portfólio",
+      "bloom": "Criar / Avaliar",
       "nr": "Carreira e Mercado",
       "duracao": "4h",
-      "formato": "Banca Final Shark Tank + Encerramento",
-      "dinamica": "Apresentação oficial das soluções para a banca (professor/convidados/turma), feedback final e consolidação das entregas no currículo e portfólio do aprendiz.",
+      "formato": "Banca Final (Demoday) + Encerramento",
+      "simulador": {
+        "ativo": false,
+        "cenario": null,
+        "ambiente": "Auditório / Sala — Banca Final e Portfólio"
+      },
+      "dinamica": "Apresentação técnica dos resultados (Antes x Depois) e do protótipo na Auditoria ao Vivo / Demoday perante banca avaliadora, entrega do Dossiê Operacional Consolidado, autoavaliação/coavaliação e atualização de currículo e portfólio.",
       "capacidades": [
-        "Apresentar projetos de inovação com postura profissional.",
-        "Identificar competências desenvolvidas para empregabilidade.",
-        "Planejar próximos passos de carreira."
+        "Apresentar resultados e projetos de melhoria com argumentação baseada em dados.",
+        "Realizar autoavaliação e coavaliação com postura ética e construtiva.",
+        "Traduzir competências técnicas e socioemocionais em currículo e portfólio."
       ],
       "conhecimentos": [
-        "Defesa de projetos perante banca avaliadora.",
-        "Currículo, portfólio profissional e redes de contato.",
-        "Tendências do mercado industrial."
+        "Defesa técnica perante banca avaliadora e consolidação de dossiê operacional.",
+        "Elaboração de currículo, LinkedIn e portfólio de projetos industriais.",
+        "Empregabilidade e tendências da indústria regional."
       ],
-      "jota": "Gera o Resumo de Competências desenvolvidas nos 20 encontros e orienta como descrever o projeto do Shark Tank no currículo e em entrevistas.",
-      "entrega": "Pitch Final (5 a 10 min) + atualização do Currículo / Portfólio com o projeto realizado.",
+      "jota": "Atua como Mentor de Carreira Industrial, ajudando cada aprendiz a sintetizar os resultados conquistados nos 5 blocos em entregas concretas para currículo e entrevistas.",
+      "entrega": "Pitch Final + Dossiê Operacional Consolidado + Currículo/Portfólio atualizado.",
       "criterios": [
-        "Demonstrou domínio técnico, clareza e respeito ao tempo.",
-        "Evidenciou integração das competências do AIAP.",
-        "Traduziu o projeto em resultados concretos para o portfólio."
+        "Apresentou resultados Antes x Depois e protótipo com domínio técnico e no tempo.",
+        "Realizou autoavaliação e coavaliação com ética e maturidade.",
+        "Traduziu as entregas da UC em resultados concretos no portfólio profissional."
       ]
     }
   ]

@@ -9,11 +9,20 @@ import {
 } from './sceneBuilder.js';
 import { createIHMManager } from './ihmManager.js';
 
+// Parâmetros vindos do Portal (ex.: ?enc=01&cenario=B1_DIAG)
+const urlParams = new URLSearchParams(window.location.search);
+const launchContext = {
+  enc: urlParams.get('enc') ? urlParams.get('enc').padStart(2, '0') : null,
+  cenario: urlParams.get('cenario') || null,
+  embedded: window.self !== window.top
+};
+
 const state = {
   mode2D: false,
   uiOpen: false,
   timeScale: 1,
   telemetryTimer: 0,
+  launchContext,
   colliders: [],
   interactables: [],
   floorPads: [],
@@ -44,6 +53,25 @@ const btnTurno = document.getElementById('btn-turno');
 const interactPrompt = document.getElementById('interact-prompt');
 const interactLabel = document.getElementById('interact-label');
 const eventToast = document.getElementById('event-toast');
+
+// Atualiza título e badge de Encontro/Cenário no HUD quando aberto pelo Portal
+document.title = launchContext.enc
+  ? `PraxisVirtual • ENC ${launchContext.enc}`
+  : 'PraxisVirtual • SENAI / MSEP';
+
+const hudBrand = document.querySelector('#hud-top .brand');
+if (hudBrand && (launchContext.enc || launchContext.cenario)) {
+  const encTag = document.createElement('span');
+  encTag.className = 'meta-tag';
+  encTag.id = 'hud-enc';
+  encTag.style.borderColor = 'rgba(34, 211, 238, 0.55)';
+  encTag.style.color = '#22d3ee';
+  const parts = [];
+  if (launchContext.enc) parts.push(`ENC ${launchContext.enc}`);
+  if (launchContext.cenario) parts.push(launchContext.cenario);
+  encTag.textContent = parts.join(' · ');
+  hudBrand.appendChild(encTag);
+}
 
 // Renderer PBR
 const container = document.getElementById('viewport');
@@ -108,7 +136,7 @@ function showToast(msg, type = 'warn') {
   eventToast.textContent = msg;
   eventToast.className = `toast-${type}`;
   eventToast.classList.remove('hidden');
-  state.activeEventBannerTimer = 4.5;
+  state.activeEventBannerTimer = 5.0;
 }
 
 // Diagrama Espaguete 3D/2D
@@ -166,20 +194,21 @@ function exportSpaghettiPNG() {
   ctx2d.drawImage(renderer.domElement, 0, 0);
 
   ctx2d.fillStyle = 'rgba(15, 23, 42, 0.88)';
-  ctx2d.fillRect(16, 16, 640, 74);
+  ctx2d.fillRect(16, 16, 660, 74);
   ctx2d.strokeStyle = '#22d3ee';
   ctx2d.lineWidth = 2;
-  ctx2d.strokeRect(16, 16, 640, 74);
+  ctx2d.strokeRect(16, 16, 660, 74);
   ctx2d.fillStyle = '#f8fafc';
   ctx2d.font = 'bold 20px Segoe UI, sans-serif';
-  ctx2d.fillText(`DIAGRAMA ESPAGUETE — NorteMetais SimLab 4.0`, 30, 46);
+  ctx2d.fillText(`DIAGRAMA ESPAGUETE — PraxisVirtual (Planta NorteMetais)`, 30, 46);
   const dist = session.rodadaAtual === 'Antes' ? session.distanciaAntesM : session.distanciaDepoisM;
+  const tagEnc = launchContext.enc ? `ENC ${launchContext.enc}` : 'Bloco1';
   ctx2d.fillStyle = '#38bdf8';
   ctx2d.font = '15px Segoe UI, sans-serif';
-  ctx2d.fillText(`Equipe: ${session.equipe} | Rodada: ${session.rodadaAtual} | Seed: ${cenario.meta.seed} | Distância: ${dist.toFixed(1).replace('.', ',')} m`, 30, 74);
+  ctx2d.fillText(`Equipe: ${session.equipe} | ${tagEnc} | Rodada: ${session.rodadaAtual} | Distância: ${dist.toFixed(1).replace('.', ',')} m`, 30, 74);
 
   out.toBlob((blob) => {
-    triggerDownload(blob, `NorteMetais_Espaguete_${session.equipe}_Bloco1_${session.rodadaAtual}.png`);
+    triggerDownload(blob, `PraxisVirtual_Espaguete_${session.equipe}_${tagEnc}_${session.rodadaAtual}.png`);
   }, 'image/png');
 
   if (!prev2D) set2DMode(false);
@@ -217,7 +246,8 @@ const ihm = createIHMManager(appContext);
 
 function syncUI() {
   hudSquad.textContent = session.equipe;
-  hudRound.textContent = `B1 · ${session.rodadaAtual.toUpperCase()}`;
+  const prefixoBloco = launchContext.cenario ? launchContext.cenario.split('_')[0] : 'B1';
+  hudRound.textContent = `${prefixoBloco} · ${session.rodadaAtual.toUpperCase()}`;
   const dist = session.rodadaAtual === 'Antes' ? session.distanciaAntesM : session.distanciaDepoisM;
   hudDistance.textContent = `${(dist || 0).toFixed(1).replace('.', ',')} m`;
   hudEpi.textContent = session.epiEquipado ? 'CONFORME' : 'PENDENTE';
@@ -236,7 +266,6 @@ function syncWorldFromSession() {
   if (avatarObj) avatarObj.epiGroup.visible = !!session.epiEquipado;
   if (state.animRegistry.epiMarker) state.animRegistry.epiMarker.visible = !session.epiEquipado;
 
-  // Atualiza cor do marcador de piso [E] do Vestiário (Ciano = pendente, Verde = conforme)
   if (state.triggerPads['Trigger_Vestiario']) {
     state.triggerPads['Trigger_Vestiario'].setState(session.epiEquipado ? 'green' : 'cyan');
   }
@@ -260,7 +289,6 @@ function syncWorldFromSession() {
     o.markerMat.color.setHex(insp ? 0x38bdf8 : 0xf59e0b);
     o.markerMat.emissive.setHex(insp ? 0x38bdf8 : 0xf59e0b);
 
-    // Atualiza cor do marcador de piso [E] de cada um dos 8 pontos 5S/NR-23
     if (o.floorPad) {
       if (fixed) o.floorPad.setState('green');
       else if (insp) o.floorPad.setState('cyan');
@@ -396,7 +424,6 @@ async function init() {
 
   avatarObj = buildAvatar(scene, cenario.avatar);
 
-  // Cria marcadores [E] no piso para os Triggers (Central de EPIs + Totem de Turno)
   cenario.triggers.forEach((tr) => {
     const padX = tr.acao === 'vestiario_nr6' ? -17.95 : tr.x;
     const padZ = tr.acao === 'vestiario_nr6' ? -9.2 : tr.z + 0.45;
@@ -421,6 +448,16 @@ async function init() {
   } else {
     ihm.openLoginModal();
   }
+
+  if (launchContext.cenario && !launchContext.cenario.startsWith('B1_')) {
+    setTimeout(() => {
+      showToast(
+        `PraxisVirtual [ENC ${launchContext.enc || '--'} · ${launchContext.cenario}]: Planta Base v0.1 ativa — siga o roteiro do encontro e valide com o Mentor JOTA.`,
+        'ok'
+      );
+    }, 800);
+  }
+
   animate();
 }
 
@@ -463,7 +500,6 @@ function animate() {
     if (o.marker.visible) o.marker.rotation.y += dt * 2.2;
   });
 
-  // Atualiza animação pulsante dos marcadores [E] no piso
   state.floorPads.forEach((pad) => pad.update(elapsed));
 
   Object.values(state.gates).forEach((g) => {
@@ -544,7 +580,6 @@ function animate() {
       }
     }
 
-    // Detecção Tecla E + destaque visual no marcador de piso ativo
     activeInteractable = null;
     let bestDist = Infinity;
     for (const item of state.interactables) {
