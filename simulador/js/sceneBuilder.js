@@ -71,7 +71,7 @@ function createFactoryFloorTexture(renderer) {
   };
 
   drawZone(-19.8, -12.3, 11.6, 6.6, 'rgba(14, 165, 233, 0.08)', '#38bdf8', 'VESTIÁRIO (EPIs B1)', 1.35);
-  drawZone(-7.8, -12.3, 13.6, 6.6, 'rgba(99, 102, 241, 0.07)', '#818cf8', 'RECEBIMENTO & METROLOGIA (B2)', 1.35);
+  drawZone(-7.8, -12.3, 13.6, 6.6, 'rgba(99, 102, 241, 0.07)', '#818cf8', 'RECEBIMENTO, QUALIDADE & QUARENTENA (B2)', 1.35);
   drawZone(6.2, -12.3, 13.6, 6.6, 'rgba(34, 197, 94, 0.07)', '#4ade80', 'ALMOXARIFADO & SUPERMERCADO (B4)', 1.35);
 
   ctx.fillStyle = 'rgba(14, 165, 233, 0.24)';
@@ -400,7 +400,7 @@ function createBoardTexture(updated = false) {
   } else {
     ctx.fillStyle = '#38bdf8';
     ctx.font = 'bold 24px Segoe UI, sans-serif';
-    ctx.fillText('GESTÃO À VISTA — NORTEMETAIS (OK)', 256, 48);
+    ctx.fillText('GESTÃO À VISTA — PRAXISVIRTUAL (OK)', 256, 48);
     ctx.fillStyle = '#22c55e';
     ctx.fillRect(36, 78, 195, 134);
     ctx.fillStyle = '#052e16';

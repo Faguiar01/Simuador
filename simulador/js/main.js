@@ -7,6 +7,7 @@ import {
 import {
   buildWarehouse, buildGate, buildConveyorLine, buildObstacle, buildAvatar, createInteractPad
 } from './sceneBuilder.js';
+import { buildPlantExpansion } from './plantExpansion.js';
 import { createIHMManager } from './ihmManager.js';
 
 // Parâmetros vindos do Portal (ex.: ?enc=01&cenario=B1_DIAG)
@@ -200,7 +201,7 @@ function exportSpaghettiPNG() {
   ctx2d.strokeRect(16, 16, 660, 74);
   ctx2d.fillStyle = '#f8fafc';
   ctx2d.font = 'bold 20px Segoe UI, sans-serif';
-  ctx2d.fillText(`DIAGRAMA ESPAGUETE — PraxisVirtual (Planta NorteMetais)`, 30, 46);
+  ctx2d.fillText(`DIAGRAMA ESPAGUETE — PraxisVirtual (Planta Industrial)`, 30, 46);
   const dist = session.rodadaAtual === 'Antes' ? session.distanciaAntesM : session.distanciaDepoisM;
   const tagEnc = launchContext.enc ? `ENC ${launchContext.enc}` : 'Bloco1';
   ctx2d.fillStyle = '#38bdf8';
@@ -270,14 +271,18 @@ function syncWorldFromSession() {
     state.triggerPads['Trigger_Vestiario'].setState(session.epiEquipado ? 'green' : 'cyan');
   }
 
-  const g1 = state.gates['Portao_Bloco1_EPI'];
-  if (g1) {
-    const open = !!session.epiEquipado;
-    g1.isOpen = open;
-    g1.collider.active = !open;
-    g1.beaconMat.color.setHex(open ? 0x22c55e : 0xef4444);
-    g1.beaconMat.emissive.setHex(open ? 0x22c55e : 0xef4444);
-  }
+  const activeCenCfg = (cenario?.cenarios && launchContext.cenario)
+    ? cenario.cenarios[launchContext.cenario]
+    : null;
+  const allowedGates = activeCenCfg?.portoesLiberados || ['Portao_Bloco1_EPI'];
+
+  Object.values(state.gates).forEach((g) => {
+    const open = !!session.epiEquipado && allowedGates.includes(g.cfg.id);
+    g.isOpen = open;
+    g.collider.active = !open;
+    g.beaconMat.color.setHex(open ? 0x22c55e : 0xef4444);
+    g.beaconMat.emissive.setHex(open ? 0x22c55e : 0xef4444);
+  });
 
   Object.values(state.obstaclesMap).forEach((o) => {
     const fixed = !!session.obstaculosCorrigidos[o.cfg.id];
@@ -408,6 +413,7 @@ async function init() {
   cenario = await resp.json();
 
   buildWarehouse(scene, renderer, addCollider, state.animRegistry);
+  buildPlantExpansion(scene, addCollider, state.animRegistry);
   cenario.portoes.forEach((g) => buildGate(scene, g, addCollider, state.gates));
   cenario.linhas.forEach((l) => buildConveyorLine(scene, l, addCollider, state.animRegistry));
   cenario.obstaculos.forEach((o) => {
@@ -452,7 +458,7 @@ async function init() {
   if (launchContext.cenario && !launchContext.cenario.startsWith('B1_')) {
     setTimeout(() => {
       showToast(
-        `PraxisVirtual [ENC ${launchContext.enc || '--'} · ${launchContext.cenario}]: Planta Base v0.1 ativa — siga o roteiro do encontro e valide com o Mentor JOTA.`,
+        `PraxisVirtual [ENC ${launchContext.enc || '--'} · ${launchContext.cenario}]: Planta Base v3.0 ativa — siga o roteiro do encontro e valide com o Mentor JOTA.`,
         'ok'
       );
     }, 800);

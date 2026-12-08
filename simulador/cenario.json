@@ -1,12 +1,25 @@
 {
   "meta": {
-    "projeto": "NorteMetais SimLab 4.0",
-    "empresa": "NorteMetais Componentes Industriais Ltda.",
+    "projeto": "PraxisVirtual",
+    "empresa": "Planta Industrial PraxisVirtual — SENAI/SC",
     "local": "Zona Industrial Norte - Joinville/SC",
-    "versaoManual": "2.6 Final",
+    "versaoManual": "3.0 MSEP (5 Blocos)",
     "seed": "B1_SEED_2027",
-    "fase": "Fase 0 + Fase 1 (MVP Bloco 1)",
+    "fase": "Planta Expandida (Blocos 1 a 5)",
     "duracaoTurnoSeg": 600
+  },
+  "cenarios": {
+    "B1_DIAG":     { "titulo": "Bloco 1 · Integração e EPIs NR-6",       "portoesLiberados": ["Portao_Bloco1_EPI"] },
+    "B1_5S":       { "titulo": "Bloco 1 · Auditoria 5S / NR-23 / NR-26", "portoesLiberados": ["Portao_Bloco1_EPI"] },
+    "B1_ANTES":    { "titulo": "Bloco 1 · Rodada Antes e Espaguete",     "portoesLiberados": ["Portao_Bloco1_EPI"] },
+    "B1_DEPOIS":   { "titulo": "Bloco 1 · Rodada Depois e Pareto",       "portoesLiberados": ["Portao_Bloco1_EPI"] },
+    "B2_CONF":     { "titulo": "Bloco 2 · Conferência OP x Etiqueta",    "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2"] },
+    "B2_POKAYOKE": { "titulo": "Bloco 2 · Poka-Yoke e Gestão Visual",    "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2"] },
+    "B3_ERGO":     { "titulo": "Bloco 3 · Ergonomia NR-11/NR-17",        "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2"] },
+    "B4_KANBAN":   { "titulo": "Bloco 4 · Kanban, Milk Run e SMED",      "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2", "Portao_Bloco4"] },
+    "B4_RESIDUOS": { "titulo": "Bloco 4 · CONAMA 275 e NR-25",           "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2", "Portao_Bloco4"] },
+    "B5_SMART40":  { "titulo": "Bloco 5 · Sensores, CLP e Andon 4.0",    "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2", "Portao_Bloco4"] },
+    "B5_AUDIT":    { "titulo": "Bloco 5 · Auditoria Individual Final",   "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2", "Portao_Bloco4"] }
   },
   "planta": {
     "larguraX": 40,
@@ -35,7 +48,7 @@
     },
     {
       "id": "Portao_Bloco2",
-      "label": "Portão B2 — Recebimento & Metrologia",
+      "label": "Portão B2 — Recebimento, Qualidade & Quarentena",
       "bloco": 2,
       "x": -1.0,
       "z": -5.5,
@@ -45,7 +58,7 @@
     },
     {
       "id": "Portao_Bloco4",
-      "label": "Portão B4 — Almoxarifado & Supermercado",
+      "label": "Portão B4 — Almoxarifado & Supermercado FIFO",
       "bloco": 4,
       "x": 13.0,
       "z": -5.5,
@@ -139,7 +152,7 @@
       "categoria": "Peca_Fora_Especificacao",
       "tempoParadaSeg": 60,
       "corrigivelB1": false,
-      "descricao": "Parada breve na Linha A por parafuso M6/M8 incompatível (Bloco 2)."
+      "descricao": "Parada breve na Linha A por componente divergente da OP (Bloco 2)."
     },
     {
       "id": "ev_05",
@@ -148,7 +161,7 @@
       "categoria": "Setup_Lento",
       "tempoParadaSeg": 150,
       "corrigivelB1": false,
-      "descricao": "Troca lenta de gabarito observada na Linha B (gancho SMED Bloco 2/4)."
+      "descricao": "Troca lenta de gabarito observada na Linha B (gancho SMED Bloco 4)."
     },
     {
       "id": "ev_06",
