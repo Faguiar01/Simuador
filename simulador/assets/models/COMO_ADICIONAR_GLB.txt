@@ -1,0 +1,5 @@
+COMO ADICIONAR MODELOS 3D GRATUITOS (.GLB):
+1. Baixe modelos gratuitos (.glb, ate 2 MB por maquina) no Sketchfab (CC0/CC-BY) ou Poly Pizza.
+2. Salve o arquivo nesta pasta (ex.: assets/models/esteira_industrial.glb).
+3. Abra cenario.json e altere "glbUrl": null para "glbUrl": "assets/models/esteira_industrial.glb".
+4. Registre autor, link e licenca no arquivo CREDITOS_LICENCAS.md.

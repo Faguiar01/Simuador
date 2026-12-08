@@ -1,0 +1,575 @@
+{
+  "ucId": "aprimoramento-profissional",
+  "ucNome": "Aprimoramento Profissional",
+  "cursoNome": "Assistente de Produção (AIAP)",
+  "cargaHoraria": "80h (20 encontros de 4h)",
+  "mentor": "JOTA",
+  "temporadas": [
+    {
+      "id": 1,
+      "nome": "Temporada 1: Operação Risco Zero — Base Operacional, NRs e Padrão",
+      "meta": "Encontros 01 a 05 • Bloom: Lembrar e Compreender • 20h",
+      "cor": "#22d3ee"
+    },
+    {
+      "id": 2,
+      "nome": "Temporada 2: MasterChef Industrial — Kit Massinha, SMED e Laboratório",
+      "meta": "Encontros 06 a 10 • Bloom: Aplicar • 20h",
+      "cor": "#f59e0b"
+    },
+    {
+      "id": 3,
+      "nome": "Temporada 3: CSI Chão de Fábrica & Tribunal — Crises, Debates e Indústria 4.0",
+      "meta": "Encontros 11 a 15 • Bloom: Analisar e Avaliar • 20h",
+      "cor": "#a78bfa"
+    },
+    {
+      "id": 4,
+      "nome": "Temporada 4: Hackathon Inova+ & Shark Tank Industrial — Inovação Local",
+      "meta": "Encontros 16 a 20 • Bloom: Criar • 20h",
+      "cor": "#10b981"
+    }
+  ],
+  "encontros": [
+    {
+      "id": 1,
+      "temporada": 1,
+      "titulo": "Integração e Mapa de Riscos",
+      "bloom": "Lembrar / Compreender",
+      "nr": "NR-01 + NR-06",
+      "duracao": "4h",
+      "formato": "Pesquisa Aplicada + Apresentação",
+      "dinamica": "Ambientação do jovem recém-contratado na planta industrial em Joinville. Em equipes, os alunos pesquisam os 5 grupos de riscos ocupacionais e elaboram um Mapa de Riscos para uma célula de produção fictícia.",
+      "capacidades": [
+        "Reconhecer os tipos de riscos inerentes às atividades laborais nos processos industriais.",
+        "Identificar EPI e EPC adequados à tarefa.",
+        "Atuar de forma colaborativa e ética desde o primeiro turno."
+      ],
+      "conhecimentos": [
+        "Rotina do Alimentador de Linha de Produção (CBO 7842-05).",
+        "Perigo x Risco e Classificação de Riscos (físico, químico, biológico, ergonômico e de acidentes).",
+        "NR-01 (GRO), NR-06 (EPI/EPC) e Mapa de Riscos."
+      ],
+      "jota": "Faz o acolhimento (onboarding) de forma leve e explica como será o suporte ao longo dos 20 encontros. Em seguida, propõe 3 cenários rápidos de entrada de turno sem entregar respostas, fazendo perguntas para o aluno justificar qual EPI e EPC são obrigatórios.",
+      "entrega": "Mapa de Riscos de uma célula produtiva + justificativa oral/registrada dos EPIs obrigatórios.",
+      "criterios": [
+        "Classificou corretamente os 5 grupos de riscos e suas cores padrão.",
+        "Indicou os EPIs e EPCs coerentes com cada risco identificado.",
+        "Justificou tecnicamente as escolhas com postura profissional."
+      ]
+    },
+    {
+      "id": 2,
+      "temporada": 1,
+      "titulo": "Auditoria de Chão de Fábrica (5S)",
+      "bloom": "Lembrar / Compreender",
+      "nr": "NR-26 + 5S",
+      "duracao": "4h",
+      "formato": "Visita a Laboratório do SENAI",
+      "dinamica": "Inspeção prática surpresa em uma oficina ou laboratório real da unidade. Os alunos avaliam organização, conservação de ferramentas, limpeza e sinalização de segurança.",
+      "capacidades": [
+        "Organizar a área de trabalho seguindo procedimentos operacionais e normas técnicas.",
+        "Reconhecer os sensos do Programa 5S e a sinalização de segurança industrial.",
+        "Demonstrar iniciativa e disciplina na identificação de desvios."
+      ],
+      "conhecimentos": [
+        "Programa 5S (Seiri, Seiton, Seiso, Seiketsu, Shitsuke).",
+        "NR-26 (Sinalização de Segurança e cores na indústria).",
+        "Conservação de máquinas, ferramentas e organização do posto."
+      ],
+      "jota": "Atua como auditor-chefe avisando que a inspeção encerra em 40 minutos. Guia o checklist 5S por perguntas retóricas ('Esse item fora do lugar fere qual senso? Qual risco isso gera?').",
+      "entrega": "Relatório Fotográfico de Auditoria 5S contendo 3 pontos conformes e 3 pontos de melhoria no laboratório.",
+      "criterios": [
+        "Associou corretamente cada evidência fotográfica ao senso do 5S.",
+        "Identificou corretamente elementos de sinalização da NR-26.",
+        "Propôs melhorias viáveis e organizadas no relatório."
+      ]
+    },
+    {
+      "id": 3,
+      "temporada": 1,
+      "titulo": "Resíduos e Economia Circular",
+      "bloom": "Compreender",
+      "nr": "NR-25 + Ambiental",
+      "duracao": "4h",
+      "formato": "Criação de Vídeo Curto / Podcast",
+      "dinamica": "Exposição sobre gestão de resíduos industriais, logística reversa e produção mais limpa. As equipes criam um episódio de 'Rádio da Fábrica / Dica de Turno'.",
+      "capacidades": [
+        "Aplicar técnicas de descarte de resíduos em conformidade com normas ambientais.",
+        "Reconhecer os princípios da economia circular e logística reversa.",
+        "Comunicar instruções técnicas de forma clara e criativa."
+      ],
+      "conhecimentos": [
+        "Caracterização, classificação e destinação de resíduos industriais.",
+        "NR-25 (Resíduos Industriais) e Política dos 5Rs.",
+        "Economia Circular, Produção Mais Limpa e ODS da ONU."
+      ],
+      "jota": "Simula um alerta de descarte incorreto de óleo e aparas no setor e provoca a equipe com perguntas sobre contaminação do lote e impacto ambiental.",
+      "entrega": "Podcast ou vídeo curto (2 minutos) educativo ensinando o descarte correto de resíduos no setor produtivo.",
+      "criterios": [
+        "Classificou corretamente os tipos de resíduos e seus coletores/destinos.",
+        "Utilizou linguagem técnica acessível e assertiva no áudio/vídeo.",
+        "Conectou o descarte correto aos princípios de sustentabilidade."
+      ]
+    },
+    {
+      "id": 4,
+      "temporada": 1,
+      "titulo": "Comunicação e Passagem de Turno",
+      "bloom": "Compreender",
+      "nr": "NR-05 (CIPA)",
+      "duracao": "4h",
+      "formato": "Dinâmica Prática de Comunicação",
+      "dinamica": "Dinâmica 'Telefone sem Fio Industrial': Simulação de troca de turno com ruídos de comunicação, ordem de serviço incompleta e conflito entre produção e almoxarifado.",
+      "capacidades": [
+        "Empregar comunicação oral e escrita clara, assertiva e eficaz.",
+        "Demonstrar empatia, escuta ativa e mediação de conflitos entre turnos.",
+        "Preencher registros operacionais e checklists sem ambiguidade."
+      ],
+      "conhecimentos": [
+        "Elementos da comunicação (emissor, receptor, ruído, feedback) e linguagem técnica.",
+        "Registros: Ordens de Serviço, Checklists, Atas e Relatórios.",
+        "NR-05 (CIPA) e gestão de conflitos."
+      ],
+      "jota": "Assume o papel do líder do turno seguinte fazendo perguntas incisivas sobre o que ficou pendente, ajudando o aluno a perceber onde faltou dado objetivo.",
+      "entrega": "Checklist de Passagem de Turno preenchido + registro objetivo de uma ocorrência operacional.",
+      "criterios": [
+        "Eliminou ruídos e informações vagas na passagem de turno.",
+        "Preencheu todos os campos críticos da Ordem de Serviço/Checklist.",
+        "Demonstrou postura empática e profissional na resolução do conflito."
+      ]
+    },
+    {
+      "id": 5,
+      "temporada": 1,
+      "titulo": "Materiais e Desenho Técnico",
+      "bloom": "Compreender",
+      "nr": "Normas ABNT",
+      "duracao": "4h",
+      "formato": "Oficina Prática + Pesquisa",
+      "dinamica": "Interpretação de vistas ortográficas, cotas, tolerâncias e classificação de materiais (metais ferrosos, não-ferrosos e polímeros) antes de liberar o abastecimento.",
+      "capacidades": [
+        "Identificar elementos constitutivos de desenhos técnicos mecânicos.",
+        "Identificar classificação e características dos materiais.",
+        "Conferir conformidade de insumos antes de abastecer a linha."
+      ],
+      "conhecimentos": [
+        "Leitura e interpretação de desenho técnico: vistas, escalas, cotagem e tolerância.",
+        "Tecnologia dos materiais: ferro, aço, ligas não-ferrosas e polímeros.",
+        "Normas técnicas ABNT."
+      ],
+      "jota": "Envia uma Ordem de Produção com erro proposital de cota ou material. Se o aluno liberar sem checar, conduz por perguntas até ele descobrir a divergência.",
+      "entrega": "Ficha de Liberação de Lote apontando as não conformidades encontradas no desenho/material.",
+      "criterios": [
+        "Leu corretamente cotas, vistas e tolerâncias indicadas.",
+        "Identificou o erro proposital de especificação antes da liberação.",
+        "Classificou adequadamente o tipo de material solicitado."
+      ]
+    },
+    {
+      "id": 6,
+      "temporada": 2,
+      "titulo": "Linha de Produção na Prática (Kit Massinha 1)",
+      "bloom": "Aplicar",
+      "nr": "NR-17 (Ergonomia)",
+      "duracao": "4h",
+      "formato": "Simulação Física — Kit Massinha",
+      "dinamica": "Rodada 1 (Produção Empurrada): Montagem de peças com massinha e estrutura plástica, controle de peso/refugo em balança, medição de takt-time, tempo de ciclo e pesagem de resíduos.",
+      "capacidades": [
+        "Compreender na prática o sistema de produção empurrado x puxado.",
+        "Realizar apontamento de produção, refugo e tempo de ciclo.",
+        "Identificar riscos ergonômicos na postura de trabalho em bancada."
+      ],
+      "conhecimentos": [
+        "Sistemas de manufatura, Takt-time, tempo de ciclo e apontamento.",
+        "Controle de refugo, sobras e indicadores básicos de produtividade.",
+        "NR-17 (Ergonomia)."
+      ],
+      "jota": "Cronometra os ciclos da rodada, anuncia a demanda do cliente e questiona a equipe sobre o porquê de o estoque intermediário e os resíduos na balança terem crescido.",
+      "entrega": "Planilha de Apontamento de Produção (peças boas, refugo em gramas e tempo de ciclo).",
+      "criterios": [
+        "Registrou com precisão quantidade produzida, peso de refugo e tempos.",
+        "Identificou os gargalos gerados pela produção empurrada.",
+        "Apontou adequações ergonômicas da NR-17."
+      ]
+    },
+    {
+      "id": 7,
+      "temporada": 2,
+      "titulo": "Abastecimento Puxado e Setup (SMED)",
+      "bloom": "Aplicar",
+      "nr": "NR-11 (Movimentação)",
+      "duracao": "4h",
+      "formato": "Simulação Física — Kit Massinha",
+      "dinamica": "Rodada 2 (Lean / SMED): Troca rápida de produto (cor e formato da massinha) aplicando Kanban, rotas de abastecimento e técnicas de redução de setup.",
+      "capacidades": [
+        "Aplicar técnicas de abastecimento puxado (Kanban / JIT) e rotas logísticas.",
+        "Executar preparação de postos (Setup/SMED) reduzindo tempo parado.",
+        "Aplicar normas de movimentação segura de materiais (NR-11)."
+      ],
+      "conhecimentos": [
+        "Sistema Toyota de Produção, Kanban, Just in Time e rotas de abastecimento.",
+        "Setup/SMED (setup interno x externo).",
+        "NR-11 (Movimentação e Armazenagem)."
+      ],
+      "jota": "Anuncia um pedido urgente de outro modelo no meio do turno, dispara o cronômetro de setup e questiona quais etapas da troca poderiam ser feitas antes de parar a linha.",
+      "entrega": "Comparativo Antes x Depois (SMED) demonstrando redução do tempo de troca e desperdício.",
+      "criterios": [
+        "Aplicou fluxo puxado evitando falta ou excesso na bancada.",
+        "Reduziu efetivamente o tempo de setup em relação à Rodada 1.",
+        "Respeitou os cuidados da NR-11."
+      ]
+    },
+    {
+      "id": 8,
+      "temporada": 2,
+      "titulo": "Inspeção e Variáveis de Processo",
+      "bloom": "Aplicar",
+      "nr": "NR-12 (Máquinas)",
+      "duracao": "4h",
+      "formato": "Visita a Laboratório de Metrologia / Automação",
+      "dinamica": "Uso prático de paquímetro, micrômetro/relógio comparador e observação de sensores e variáveis de processo (pressão, temperatura, nível, vazão) no laboratório do SENAI.",
+      "capacidades": [
+        "Utilizar instrumentos de medição aplicáveis ao controle do processo.",
+        "Observar variáveis de controle em sistemas produtivos.",
+        "Respeitar zonas de segurança e proteções de máquinas (NR-12)."
+      ],
+      "conhecimentos": [
+        "Metrologia dimensional: paquímetro, micrômetro e relógio comparador.",
+        "Fundamentos de instrumentação: sensores, pressão, temperatura, nível e vazão.",
+        "NR-12 (Segurança em Máquinas)."
+      ],
+      "jota": "Recebe as medidas informadas pelos alunos e pergunta o que acontece com o lote se aquela variável continuar fora da tolerância.",
+      "entrega": "Folha de Verificação de Medidas preenchida + diagnóstico de 1 sensor/variável observada.",
+      "criterios": [
+        "Selecionou e manuseou corretamente o instrumento de medição.",
+        "Interpretou adequadamente conformidade dentro da tolerância.",
+        "Identificou dispositivos de segurança (NR-12) no laboratório."
+      ]
+    },
+    {
+      "id": 9,
+      "temporada": 2,
+      "titulo": "Segurança Elétrica e APR",
+      "bloom": "Aplicar",
+      "nr": "NR-10 + APR",
+      "duracao": "4h",
+      "formato": "Estudo de Caso Técnico",
+      "dinamica": "Análise de uma pane em motor trifásico e sensor indutivo de contagem. Os alunos preenchem uma Análise Preliminar de Risco (APR) e definem o protocolo de acionamento da manutenção.",
+      "capacidades": [
+        "Identificar grandezas e dispositivos elétricos básicos.",
+        "Elaborar Análise Preliminar de Risco (APR) antes de intervenções.",
+        "Respeitar limites de atuação técnica conforme a NR-10."
+      ],
+      "conhecimentos": [
+        "Segurança em eletricidade e NR-10.",
+        "Dispositivos elétricos: fusíveis, disjuntores, contatores, sensores e motores.",
+        "APR e bloqueio/etiquetagem (LOTO)."
+      ],
+      "jota": "Simula alarme de falha elétrica e pressiona o aluno ('A meta está atrasada, só rearma o disjuntor logo!'), testando se ele respeita a NR-10.",
+      "entrega": "APR preenchida + protocolo de bloqueio seguro e abertura técnica de chamado à manutenção.",
+      "criterios": [
+        "Recusou intervenção elétrica não autorizada (NR-10).",
+        "Identificou corretamente riscos e medidas de controle na APR.",
+        "Descreveu os sintomas da falha de forma técnica."
+      ]
+    },
+    {
+      "id": 10,
+      "temporada": 2,
+      "titulo": "Economia de Movimentos e Layout (Kit Massinha 3)",
+      "bloom": "Aplicar",
+      "nr": "NR-17 (Posto)",
+      "duracao": "4h",
+      "formato": "Simulação Física — Kit Massinha",
+      "dinamica": "Rodada 3 (Melhoria Contínua): Mapeamento dos deslocamentos com Diagrama Espaguete e redesenho do layout da bancada aplicando economia de movimentos para eliminar gargalos.",
+      "capacidades": [
+        "Aplicar princípios de métodos, tempos e economia de movimentos.",
+        "Propor reorganização de layout para eliminar desperdícios.",
+        "Avaliar ganhos ergonômicos e produtivos com base em evidências."
+      ],
+      "conhecimentos": [
+        "Tipos de leiaute industrial e Diagrama Espaguete.",
+        "Cronoanálise básica e economia de movimentos.",
+        "Desperdícios do Lean Manufacturing e NR-17."
+      ],
+      "jota": "Questiona o layout redesenhado ('Quantos metros vocês economizaram? Algum operador ainda precisa girar o tronco ou cruzar os braços?').",
+      "entrega": "Diagrama Espaguete (Antes x Depois) + justificativa ergonômica e produtiva do novo posto.",
+      "criterios": [
+        "Mapeou fielmente os deslocamentos no Diagrama Espaguete.",
+        "Eliminou gargalos e movimentos desnecessários.",
+        "Comprovou melhoria nos tempos/resíduos em relação à Rodada 1."
+      ]
+    },
+    {
+      "id": 11,
+      "temporada": 3,
+      "titulo": "CSI Chão de Fábrica — Causa Raiz",
+      "bloom": "Analisar",
+      "nr": "NRs de Processo",
+      "duracao": "4h",
+      "formato": "Estudo de Caso Investigativo (MASP)",
+      "dinamica": "Um lote inteiro foi devolvido pelo cliente com defeito crítico. As equipes investigam pistas, entrevistam personagens dos setores e constroem a análise de causa raiz.",
+      "capacidades": [
+        "Aplicar Ishikawa, Brainstorming e 5 Porquês na solução de problemas.",
+        "Diferenciar sintoma de causa raiz com base em evidências.",
+        "Analisar variáveis cruzadas entre Produção, Logística e Manutenção."
+      ],
+      "conhecimentos": [
+        "MASP e Brainstorming.",
+        "Diagrama de Ishikawa (6M) e 5 Porquês.",
+        "Gestão da qualidade e foco no cliente."
+      ],
+      "jota": "Interpreta as testemunhas da fábrica (operador, almoxarife e técnico de manutenção) e só libera pistas relevantes diante de perguntas investigativas bem formuladas.",
+      "entrega": "Diagrama de Ishikawa (6M) completo com a causa raiz validada pelas evidências.",
+      "criterios": [
+        "Aprofundou a análise até a causa raiz sem parar no sintoma.",
+        "Organizou corretamente as causas nos 6M do Ishikawa.",
+        "Fundamentou a conclusão em evidências."
+      ]
+    },
+    {
+      "id": 12,
+      "temporada": 3,
+      "titulo": "Priorização de Problemas (Pareto e SIPOC)",
+      "bloom": "Analisar",
+      "nr": "NR-01 / Gestão",
+      "duracao": "4h",
+      "formato": "Oficina de Dados",
+      "dinamica": "A turma recebe 10 ocorrências simultâneas da semana na fábrica e precisa estratificar dados para decidir onde agir primeiro usando Pareto e SIPOC.",
+      "capacidades": [
+        "Interpretar dados e indicadores operacionais para priorização.",
+        "Estruturar a visão de processo por meio da matriz SIPOC.",
+        "Aplicar gestão do tempo e pensamento sistêmico."
+      ],
+      "conhecimentos": [
+        "Diagrama de Pareto (80/20) e Folha de Verificação.",
+        "Matriz SIPOC.",
+        "Planilhas eletrônicas e indicadores."
+      ],
+      "jota": "Fornece números de custo e tempo parado sob demanda e desafia escolhas mal priorizadas ('Por que atacar um problema que representa só 4% das paradas?').",
+      "entrega": "Gráfico de Pareto + Matriz SIPOC do processo crítico escolhido.",
+      "criterios": [
+        "Calculou corretamente frequências e percentuais acumulados.",
+        "Priorizou os problemas vitais (80/20) com justificativa clara.",
+        "Mapeou corretamente os 5 blocos do SIPOC."
+      ]
+    },
+    {
+      "id": 13,
+      "temporada": 3,
+      "titulo": "Júri Simulado — Dilema Ético e Segurança",
+      "bloom": "Avaliar",
+      "nr": "NR-06 + NR-12 + Ética",
+      "duracao": "4h",
+      "formato": "Debate (Júri Simulado)",
+      "dinamica": "Julgamento de um acidente industrial ocorrido após burlarem o sensor de segurança de uma máquina para bater meta. Turma dividida em Acusação, Defesa, Testemunhas e Júri.",
+      "capacidades": [
+        "Assumir postura crítica, argumentativa e ética sob pressão operacional.",
+        "Reconhecer imprudência, imperícia e negligência em acidentes.",
+        "Praticar escuta ativa e autocontrole emocional no debate."
+      ],
+      "conhecimentos": [
+        "Código de Ética profissional.",
+        "Acidentes de trabalho (imprudência, imperícia, negligência) e CAT.",
+        "Responsabilidades legais e medidas preventivas (NR-06 e NR-12)."
+      ],
+      "jota": "Atua como Perito Técnico do tribunal: quando consultado, fornece dados técnicos da máquina e trechos das NRs sem tomar partido.",
+      "entrega": "Ata / Veredito do Júri fundamentando causas do acidente e ações preventivas.",
+      "criterios": [
+        "Argumentou com base em fatos, normas (NRs) e ética.",
+        "Diferenciou imprudência, imperícia e negligência.",
+        "Manteve postura respeitosa e controle emocional."
+      ]
+    },
+    {
+      "id": 14,
+      "temporada": 3,
+      "titulo": "Fábrica Conectada (Visita Técnica Online)",
+      "bloom": "Avaliar",
+      "nr": "LGPD / Seg. Digital",
+      "duracao": "4h",
+      "formato": "Visita Técnica Online em Empresa Real",
+      "dinamica": "Tour virtual guiado em plataforma industrial real 4.0 para observar IoT, robótica, dashboards de produção e integração de sistemas no chão de fábrica.",
+      "capacidades": [
+        "Reconhecer tecnologias habilitadoras da Indústria 4.0 em contexto real.",
+        "Correlacionar tecnologia ao impacto em produtividade e segurança.",
+        "Aplicar princípios de segurança da informação e LGPD."
+      ],
+      "conhecimentos": [
+        "IoT, Big Data, Nuvem, Robótica e Manufatura Digital.",
+        "Inovação incremental x disruptiva.",
+        "Segurança da Informação e noções de LGPD."
+      ],
+      "jota": "Guia o roteiro de observação durante a visita e provoca o debate ('Qual dessas tecnologias caberia na empresa onde você trabalha? E qual risco digital ela traria?').",
+      "entrega": "Relatório de Visita Técnica correlacionando 3 tecnologias habilitadoras ao chão de fábrica.",
+      "criterios": [
+        "Identificou corretamente pelo menos 3 tecnologias 4.0.",
+        "Explicou o ganho prático de cada tecnologia.",
+        "Apontou cuidados de segurança da informação."
+      ]
+    },
+    {
+      "id": 15,
+      "temporada": 3,
+      "titulo": "Simulado de Crise Total (Efeito Dominó)",
+      "bloom": "Avaliar",
+      "nr": "NR-11 + NR-12 + NR-17",
+      "duracao": "4h",
+      "formato": "Simulado Integrado em Equipes",
+      "dinamica": "Crise simultânea envolvendo ruptura de estoque, quebra de máquina e risco ergonômico. Cada equipe representa um setor (Produção, Logística, Manutenção, Gestão) e negocia saídas.",
+      "capacidades": [
+        "Responder a situações novas e imprevistas de forma integrada.",
+        "Resolver problemas complexos negociando prioridades entre setores.",
+        "Exercer liderança colaborativa sob pressão."
+      ],
+      "conhecimentos": [
+        "Visão sistêmica (microcosmo e macrocosmo industrial).",
+        "Integração entre PCP, abastecimento, manutenção e qualidade.",
+        "Gestão de crises e decisão baseada em evidências."
+      ],
+      "jota": "Dispara eventos surpresa a cada 30 minutos e calcula o efeito dominó entre os setores em tempo real.",
+      "entrega": "Diário de Bordo da Crise com decisões, justificativas técnicas e lições aprendidas.",
+      "criterios": [
+        "Considerou o impacto das decisões nos demais setores.",
+        "Manteve segurança e qualidade como limites inegociáveis.",
+        "Documentou o raciocínio de forma estruturada."
+      ]
+    },
+    {
+      "id": 16,
+      "temporada": 4,
+      "titulo": "Hackathon Inova+ — Abertura e Sprints",
+      "bloom": "Criar",
+      "nr": "NR do Desafio",
+      "duracao": "4h",
+      "formato": "Hackathon Inova+ (Dia 1)",
+      "dinamica": "Abertura oficial, roleta de cenários ligados à realidade da indústria local, cronômetro de sprints e criação acelerada da campanha/solução em equipes.",
+      "capacidades": [
+        "Identificar problemas reais da indústria local e formular hipóteses.",
+        "Estabelecer estratégias criativas sob restrição de tempo (sprints).",
+        "Trabalhar em equipe com alta proatividade."
+      ],
+      "conhecimentos": [
+        "Ideação, fundamentação e formulação de hipóteses.",
+        "Inovação, Kaizen e resolução criativa de problemas.",
+        "Normas técnicas aplicáveis ao desafio sorteado."
+      ],
+      "jota": "Atua como mentor rápido de bancada: tira dúvidas técnicas de NRs e ajuda a equipe a focar no problema real sem perder o relógio do Hackathon.",
+      "entrega": "Campanha / Solução Inicial concluída dentro dos sprints do Hackathon Inova+.",
+      "criterios": [
+        "Compreendeu claramente a dor industrial sorteada.",
+        "Cumpriu as entregas dentro do cronômetro de sprints.",
+        "Apresentou proposta coerente, criativa e aplicável."
+      ]
+    },
+    {
+      "id": 17,
+      "temporada": 4,
+      "titulo": "Resultado da Campanha (Fechamento Hackathon)",
+      "bloom": "Avaliar / Criar",
+      "nr": "Avaliação de Impacto",
+      "duracao": "4h",
+      "formato": "Apresentação de Resultados + Seleção",
+      "dinamica": "Apresentação dos resultados da campanha feita no Hackathon, fechamento do placar ao vivo e seleção da solução que cada equipe evoluirá para o Shark Tank Industrial.",
+      "capacidades": [
+        "Analisar resultados de campanhas com postura crítica.",
+        "Receber e aplicar feedbacks construtivos.",
+        "Selecionar melhorias com maior viabilidade industrial."
+      ],
+      "conhecimentos": [
+        "Indicadores de resultado e avaliação de impacto.",
+        "Comunicação de resultados e Kaizen.",
+        "Critérios de viabilidade técnica e operacional."
+      ],
+      "jota": "Consolida pontos fortes e furos técnicos de cada campanha, gerando 3 perguntas-chave para a fase seguinte do Shark Tank.",
+      "entrega": "Relatório de Resultados da Campanha + escolha oficial da solução para escalar.",
+      "criterios": [
+        "Apresentou resultados com clareza e objetividade.",
+        "Incorporou feedbacks recebidos.",
+        "Justificou tecnicamente a escolha da solução."
+      ]
+    },
+    {
+      "id": 18,
+      "temporada": 4,
+      "titulo": "Shark Tank — Estruturação e Prototipagem",
+      "bloom": "Criar",
+      "nr": "Segurança + Sustentab.",
+      "duracao": "4h",
+      "formato": "Mão na Massa (SENAI LAB / Sala)",
+      "dinamica": "Início do Shark Tank Industrial: As equipes transformam a solução do Hackathon em projeto estruturado e viável, criando plano de ação 5W2H, PDCA e protótipo físico ou digital.",
+      "capacidades": [
+        "Planejar projetos definindo etapas, prazos, responsáveis e recursos.",
+        "Criar modelos ou protótipos para melhoria de processos.",
+        "Integrar segurança e sustentabilidade ao desenho da solução."
+      ],
+      "conhecimentos": [
+        "Plano de Ação (5W2H), PDCA e cronograma.",
+        "Prototipagem rápida.",
+        "Análise básica de viabilidade (custos e benefícios)."
+      ],
+      "jota": "Atua como consultor de viabilidade cobrando dados concretos ('Quanto custa? Quem treina o operador? Reduz quanto de desperdício? Atende qual NR?').",
+      "entrega": "Plano de Ação 5W2H completo + Protótipo/Modelo funcional da solução.",
+      "criterios": [
+        "Preencheu o 5W2H com coerência e realismo.",
+        "Construiu protótipo tangível demonstrando a ideia.",
+        "Validou requisitos de segurança e sustentabilidade."
+      ]
+    },
+    {
+      "id": 19,
+      "temporada": 4,
+      "titulo": "Sabatina dos Tubarões e Produção de Mídia",
+      "bloom": "Criar / Avaliar",
+      "nr": "Comunicação Assertiva",
+      "duracao": "4h",
+      "formato": "Produção de Mídia + Ensaio Sob Pressão",
+      "dinamica": "Equipes gravam um vídeo curto ou podcast (2 a 3 min) vendendo sua solução e realizam ensaio de perguntas difíceis para a banca final.",
+      "capacidades": [
+        "Utilizar recursos multimídia para comunicar projetos.",
+        "Defender tecnicamente uma proposta sob questionamento exigente.",
+        "Demonstrar autoconfiança e controle emocional."
+      ],
+      "conhecimentos": [
+        "Estrutura de Pitch profissional e storytelling técnico.",
+        "Produção básica de vídeo/áudio.",
+        "Oratória, argumentação e gestão do tempo."
+      ],
+      "jota": "Simula os 'Tubarões' (diretores/supervisores exigentes), fazendo 3 perguntas difíceis em sequência para testar o domínio técnico e os números da equipe.",
+      "entrega": "Vídeo/Podcast de divulgação (2–3 min) + roteiro de pitch revisado após a sabatina.",
+      "criterios": [
+        "Comunicou problema, solução e ganho industrial com clareza.",
+        "Respondeu com segurança e embasamento técnico na sabatina.",
+        "Ajustou falhas identificadas antes da banca final."
+      ]
+    },
+    {
+      "id": 20,
+      "temporada": 4,
+      "titulo": "Grande Final — Pitch Shark Tank e Portfólio",
+      "bloom": "Criar",
+      "nr": "Carreira e Mercado",
+      "duracao": "4h",
+      "formato": "Banca Final Shark Tank + Encerramento",
+      "dinamica": "Apresentação oficial das soluções para a banca (professor/convidados/turma), feedback final e consolidação das entregas no currículo e portfólio do aprendiz.",
+      "capacidades": [
+        "Apresentar projetos de inovação com postura profissional.",
+        "Identificar competências desenvolvidas para empregabilidade.",
+        "Planejar próximos passos de carreira."
+      ],
+      "conhecimentos": [
+        "Defesa de projetos perante banca avaliadora.",
+        "Currículo, portfólio profissional e redes de contato.",
+        "Tendências do mercado industrial."
+      ],
+      "jota": "Gera o Resumo de Competências desenvolvidas nos 20 encontros e orienta como descrever o projeto do Shark Tank no currículo e em entrevistas.",
+      "entrega": "Pitch Final (5 a 10 min) + atualização do Currículo / Portfólio com o projeto realizado.",
+      "criterios": [
+        "Demonstrou domínio técnico, clareza e respeito ao tempo.",
+        "Evidenciou integração das competências do AIAP.",
+        "Traduziu o projeto em resultados concretos para o portfólio."
+      ]
+    }
+  ]
+}

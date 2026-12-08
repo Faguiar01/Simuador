@@ -1,0 +1,380 @@
+{
+  "id": "assistente-producao",
+  "etapa": "aprendizagem",
+  "nome": "Aprendizagem Industrial — Assistente de Produção (AIAP)",
+  "unidade": "SENAI/SC • Unidade Joinville Norte",
+  "cargaHoraria": "516h (Fase Escolar) + 900h (Prática Profissional)",
+  "ocupacao": "Alimentador de Linha de Produção",
+  "cbo": "7842-05",
+  "competenciaGeral": "Realizar operações básicas de alimentação de linhas de produção industrial, de acordo com a legislação vigente, procedimentos internos, normas técnicas, ambientais, de qualidade e de segurança e saúde no trabalho.",
+  "modulos": [
+    {
+      "id": "basico",
+      "nome": "Módulo Educação para o Trabalho (Básico)",
+      "ch": "156h"
+    },
+    {
+      "id": "introdutorio",
+      "nome": "Módulo Introdutório da Ocupação",
+      "ch": "200h"
+    },
+    {
+      "id": "especifico",
+      "nome": "Módulo Específico da Ocupação",
+      "ch": "160h"
+    }
+  ],
+  "ucs": [
+    {
+      "id": "qualidade",
+      "modulo": "basico",
+      "nome": "Introdução à Qualidade e Produtividade",
+      "ch": "28h",
+      "trilhaArquivo": null,
+      "objetivo": "Desenvolver capacidades básicas e socioemocionais relativas à qualidade nas diferentes situações industriais, identificando ferramentas da qualidade para melhorias e solução de problemas.",
+      "capacidades": [
+        "Reconhecer os fundamentos da qualidade nos processos industriais.",
+        "Identificar as ferramentas da qualidade aplicadas nos processos industriais.",
+        "Reconhecer as etapas da filosofia Lean para otimização de custos e redução de desperdícios."
+      ],
+      "conhecimentos": [
+        "Estrutura organizacional e visão sistêmica.",
+        "Filosofia Lean (diagrama espaguete, cronoanálise, takt-time, mapa de fluxo de valor).",
+        "Ferramentas da Qualidade: PDCA, MASP, Brainstorming, Fluxograma, Pareto, Ishikawa, CEP, 5W2H."
+      ],
+      "bncc": [
+        "Mediação e Intervenção Sociocultural — Empatia, escuta ativa e ambiente de trabalho saudável."
+      ],
+      "socioemocionais": [
+        "Cooperação, amabilidade, percepção de hierarquias e análise crítica de problemas."
+      ],
+      "ambientes": "Sala de aula, Biblioteca e Laboratório de Informática."
+    },
+    {
+      "id": "sustentabilidade",
+      "modulo": "basico",
+      "nome": "Sustentabilidade nos Processos Industriais",
+      "ch": "16h",
+      "trilhaArquivo": null,
+      "objetivo": "Desenvolver capacidades inerentes às ações de prevenção com foco na redução do consumo de recursos naturais e geração de resíduos industriais.",
+      "capacidades": [
+        "Reconhecer os Objetivos de Desenvolvimento Sustentável (ODS) da Agenda 2030.",
+        "Reconhecer alternativas de prevenção da poluição nos processos industriais.",
+        "Reconhecer ciclo de vida, logística reversa, economia circular e destinação de resíduos."
+      ],
+      "conhecimentos": [
+        "Desenvolvimento Sustentável, ODS e recursos renováveis/não renováveis.",
+        "Classificação e destinação de resíduos, 5Rs, Economia Circular e Logística Reversa."
+      ],
+      "bncc": [
+        "Investigação Científica — Procedimentos de melhoria ambiental para a comunidade."
+      ],
+      "socioemocionais": [
+        "Disciplina, responsabilidade socioambiental e gestão do tempo."
+      ],
+      "ambientes": "Sala de aula, Biblioteca, SENAI LAB e Laboratório de Informática."
+    },
+    {
+      "id": "tic",
+      "modulo": "basico",
+      "nome": "Introdução à Tecnologia da Informação e Comunicação",
+      "ch": "40h",
+      "trilhaArquivo": null,
+      "objetivo": "Desenvolver capacidades relativas à comunicação técnica e ao uso seguro de ferramentas digitais e softwares de escritório.",
+      "capacidades": [
+        "Empregar comunicação oral e escrita clara, assertiva e eficaz.",
+        "Aplicar procedimentos de segurança da informação.",
+        "Utilizar recursos web e softwares de escritório na organização de dados."
+      ],
+      "conhecimentos": [
+        "Comunicação em equipes e gestão de conflitos.",
+        "Segurança da Informação (pilares, LGPD, backup, senhas).",
+        "Editores de texto, planilhas eletrônicas, apresentações e textos técnicos."
+      ],
+      "bncc": [
+        "Mediação e Intervenção Sociocultural — Escuta ativa e diálogo."
+      ],
+      "socioemocionais": [
+        "Cooperação, abertura a novas ideias e clareza na comunicação."
+      ],
+      "ambientes": "Sala de aula e Laboratório de Informática."
+    },
+    {
+      "id": "sst",
+      "modulo": "basico",
+      "nome": "Saúde e Segurança no Trabalho",
+      "ch": "12h",
+      "trilhaArquivo": null,
+      "objetivo": "Compreender os fundamentos de saúde e segurança do trabalho, prevenção de acidentes, riscos ocupacionais e normas regulamentadoras.",
+      "capacidades": [
+        "Reconhecer conceitos, classificação e impactos de acidentes e doenças ocupacionais.",
+        "Reconhecer o papel do trabalhador no cumprimento das normas de SST.",
+        "Identificar medidas preventivas (EPI/EPC) e tipos de riscos ocupacionais."
+      ],
+      "conhecimentos": [
+        "Ética profissional, acidentes de trabalho, CAT, EPI e EPC.",
+        "Riscos ocupacionais, Mapa de Riscos, NRs, CIPA e SESMT."
+      ],
+      "bncc": [
+        "Investigação Científica — Investigações voltadas a demandas coletivas de segurança."
+      ],
+      "socioemocionais": [
+        "Comprometimento ético e responsabilidade coletiva."
+      ],
+      "ambientes": "Sala de aula com recursos multimídia e manuais de normas."
+    },
+    {
+      "id": "industria40",
+      "modulo": "basico",
+      "nome": "Introdução à Indústria 4.0",
+      "ch": "24h",
+      "trilhaArquivo": null,
+      "objetivo": "Compreender as aplicações das tecnologias habilitadoras da Indústria 4.0 e inserir-se em um contexto de inovação.",
+      "capacidades": [
+        "Reconhecer os marcos das revoluções industriais e tecnologias habilitadoras.",
+        "Correlacionar tecnologias 4.0 ao impacto gerado na produção.",
+        "Compreender a inovação como ferramenta de resolução de problemas."
+      ],
+      "conhecimentos": [
+        "IoT, Big Data, Robótica Avançada, Nuvem, Segurança Digital e Manufatura Digital.",
+        "Inovação incremental e disruptiva, visão sistêmica e Growth Mindset."
+      ],
+      "bncc": [
+        "Empreendedorismo e Processos Criativos."
+      ],
+      "socioemocionais": [
+        "Abertura a mudanças tecnológicas e pensamento sistêmico."
+      ],
+      "ambientes": "Sala de aula e Laboratório de Informática."
+    },
+    {
+      "id": "projetos",
+      "modulo": "basico",
+      "nome": "Introdução ao Desenvolvimento de Projetos",
+      "ch": "12h",
+      "trilhaArquivo": null,
+      "objetivo": "Desenvolver capacidades para resolução de problemas por meio da estruturação de projetos.",
+      "capacidades": [
+        "Reconhecer as fases, métodos e estrutura padrão para elaboração de projetos."
+      ],
+      "conhecimentos": [
+        "Postura investigativa, formulação de hipóteses, métodos científicos.",
+        "Concepção, ideação, planejamento, viabilidade, execução e apresentação."
+      ],
+      "bncc": [
+        "Processos Criativos — Criar experimentos, modelos e protótipos."
+      ],
+      "socioemocionais": [
+        "Colaboração, argumentação e análise crítica."
+      ],
+      "ambientes": "Sala de aula, Laboratório de Informática e SENAI LAB."
+    },
+    {
+      "id": "socioprofissional",
+      "modulo": "basico",
+      "nome": "Desenvolvimento Socioprofissional",
+      "ch": "8h",
+      "trilhaArquivo": null,
+      "objetivo": "Desenvolver capacidades voltadas à organização do tempo, ética e relações socioprofissionais no mundo do trabalho.",
+      "capacidades": [
+        "Aplicar técnicas de gestão do tempo, organização e planejamento.",
+        "Utilizar comunicação assertiva e postura ética nas atividades profissionais."
+      ],
+      "conhecimentos": [
+        "Gestão do tempo, ética profissional, trabalho em equipe e comunicação eficaz."
+      ],
+      "bncc": [
+        "Empreendedorismo e Mediação Sociocultural."
+      ],
+      "socioemocionais": [
+        "Autogestão, proatividade e inteligência emocional."
+      ],
+      "ambientes": "Sala de aula com kit multimídia."
+    },
+    {
+      "id": "autoconhecimento",
+      "modulo": "basico",
+      "nome": "Autoconhecimento e Planejamento Socioprofissional",
+      "ch": "8h",
+      "trilhaArquivo": null,
+      "objetivo": "Construir projeto pessoal de vida e carreira com base em autoconhecimento e metas claras.",
+      "capacidades": [
+        "Estabelecer metas claras e estratégias de desenvolvimento contínuo.",
+        "Identificar oportunidades considerando potencialidades e limitações."
+      ],
+      "conhecimentos": [
+        "Autoconsciência, planejamento financeiro, plano de vida e carreira."
+      ],
+      "bncc": [
+        "Empreendedorismo e Mediação Sociocultural."
+      ],
+      "socioemocionais": [
+        "Autocontrole emocional, iniciativa e disciplina."
+      ],
+      "ambientes": "Sala de aula com recursos multimídia."
+    },
+    {
+      "id": "mercado",
+      "modulo": "basico",
+      "nome": "Desenvolvimento Socioprofissional: Mercado de Trabalho",
+      "ch": "8h",
+      "trilhaArquivo": null,
+      "objetivo": "Preparar o aprendiz para inserção e crescimento no mercado de trabalho industrial.",
+      "capacidades": [
+        "Identificar tendências do mercado de trabalho industrial.",
+        "Elaborar currículo, portfólio e preparar-se para processos seletivos."
+      ],
+      "conhecimentos": [
+        "Profissões industriais, networking, currículo, portfólio e entrevistas."
+      ],
+      "bncc": [
+        "Empreendedorismo e Mediação Sociocultural."
+      ],
+      "socioemocionais": [
+        "Proatividade, comunicação eficaz e ética."
+      ],
+      "ambientes": "Sala de aula com computadores."
+    },
+    {
+      "id": "desenho",
+      "modulo": "introdutorio",
+      "nome": "Leitura e Interpretação de Desenho Técnico",
+      "ch": "40h",
+      "trilhaArquivo": null,
+      "objetivo": "Desenvolver capacidades referentes à leitura e interpretação de desenhos técnicos mecânicos.",
+      "capacidades": [
+        "Identificar elementos constitutivos de desenhos técnicos (vistas, cortes, cotas e tolerâncias)."
+      ],
+      "conhecimentos": [
+        "Normas ABNT, projeções ortográficas, perspectiva isométrica, cortes, escalas, cotagem e tolerâncias."
+      ],
+      "bncc": [
+        "Investigação Científica."
+      ],
+      "socioemocionais": [
+        "Pensamento crítico, precisão e resolução de problemas."
+      ],
+      "ambientes": "Sala de aula e Laboratório de Informática."
+    },
+    {
+      "id": "instrumentacao",
+      "modulo": "introdutorio",
+      "nome": "Fundamentos de Instrumentação",
+      "ch": "40h",
+      "trilhaArquivo": null,
+      "objetivo": "Observar e compreender variáveis de controle aplicadas aos sistemas produtivos.",
+      "capacidades": [
+        "Reconhecer técnicas de instrumentação e observar variáveis (pressão, vazão, temperatura, nível)."
+      ],
+      "conhecimentos": [
+        "Simbologia de instrumentos, malhas de controle, sinais analógicos/digitais e sensores."
+      ],
+      "bncc": [
+        "Investigação Científica."
+      ],
+      "socioemocionais": [
+        "Postura investigativa e trabalho colaborativo."
+      ],
+      "ambientes": "Sala de aula e Laboratório de Automação."
+    },
+    {
+      "id": "eletromecanica",
+      "modulo": "introdutorio",
+      "nome": "Fundamentos de Eletromecânica",
+      "ch": "60h",
+      "trilhaArquivo": null,
+      "objetivo": "Desenvolver fundamentos de eletricidade, metrologia e tecnologia dos materiais aplicados à produção industrial.",
+      "capacidades": [
+        "Identificar grandezas e dispositivos elétricos básicos.",
+        "Utilizar instrumentos de metrologia dimensional e classificar materiais industriais.",
+        "Identificar EPI e EPC adequados ao serviço."
+      ],
+      "conhecimentos": [
+        "Segurança elétrica (NR-10), Lei de Ohm, sensores e motores.",
+        "Metrologia: paquímetro, micrômetro, relógio comparador.",
+        "Materiais: ferrosos, não-ferrosos e polímeros."
+      ],
+      "bncc": [
+        "Investigação Científica."
+      ],
+      "socioemocionais": [
+        "Iniciativa, rigor técnico e comprometimento ético."
+      ],
+      "ambientes": "Sala de aula e Laboratórios de Metrologia / Eletromecânica."
+    },
+    {
+      "id": "processos",
+      "modulo": "introdutorio",
+      "nome": "Fundamentos dos Processos de Produção",
+      "ch": "60h",
+      "trilhaArquivo": null,
+      "objetivo": "Compreender sistemas de produção, PCP, métodos, tempos e ferramentas da qualidade.",
+      "capacidades": [
+        "Aplicar ferramentas da Qualidade nos processos industriais.",
+        "Compreender fundamentos de Sistemas de Produção, PCP e estudo de métodos e tempos."
+      ],
+      "conhecimentos": [
+        "Manufatura puxada x empurrada, Lean, leiaute, balanceamento (SIPOC), setup e cronoanálise.",
+        "5S, Kaizen e CCQ."
+      ],
+      "bncc": [
+        "Investigação Científica."
+      ],
+      "socioemocionais": [
+        "Postura crítica, proatividade e colaboração."
+      ],
+      "ambientes": "Sala de aula e Laboratório de Informática."
+    },
+    {
+      "id": "abastecimento",
+      "modulo": "especifico",
+      "nome": "Abastecimento e Organização da Linha de Produção",
+      "ch": "80h",
+      "trilhaArquivo": null,
+      "objetivo": "Desenvolver capacidades técnicas para abastecimento, organização e controle da linha de produção.",
+      "capacidades": [
+        "Aplicar técnicas de abastecimento (Kanban/JIT) conforme Procedimentos Operacionais.",
+        "Aplicar normas técnicas, de segurança (APR, NR-11, NR-17) e descarte ambiental."
+      ],
+      "conhecimentos": [
+        "Setup, 5S, APR, NR-11, EPI/EPC, Ergonomia, Kanban, rotas de abastecimento e instrumentos de controle."
+      ],
+      "bncc": [
+        "Investigação Científica, Processos Criativos e Empreendedorismo."
+      ],
+      "socioemocionais": [
+        "Liderança colaborativa, iniciativa e ética."
+      ],
+      "ambientes": "Sala de aula, Laboratórios e Biblioteca."
+    },
+    {
+      "id": "aprimoramento-profissional",
+      "modulo": "especifico",
+      "nome": "Aprimoramento Profissional",
+      "ch": "80h",
+      "trilhaArquivo": "aprimoramento-profissional.json",
+      "objetivo": "Complementar a formação profissional, propiciando ao aprendiz atuar na identificação e resolução de problemas ligados ao contexto da indústria local e ampliar competências de gestão e inovação para responder a situações novas e imprevistas de forma integrada.",
+      "capacidades": [
+        "Aprimorar o conjunto das capacidades técnicas relacionadas à função de Alimentador de Linha de Produção.",
+        "Identificar e resolver problemas reais da indústria local de forma integrada.",
+        "Responder a situações novas e imprevistas mobilizando Produção, Logística, Manutenção e Gestão."
+      ],
+      "conhecimentos": [
+        "Integração prática de NRs, 5S, Lean, SMED, Metrologia, Instrumentação, MASP, Ishikawa, Pareto, SIPOC e Indústria 4.0.",
+        "Dinâmicas práticas: Auditorias em laboratório, Kit Massinha (SMED/Takt-time), Podcast/Vídeo, Júri Simulado, Visita Técnica Online, Hackathon Inova+ e Shark Tank Industrial.",
+        "Desenvolvimento socioemocional e construção de portfólio profissional."
+      ],
+      "bncc": [
+        "Investigação Científica — Demandas reais da indústria local.",
+        "Processos Criativos — Prototipagem e melhoria contínua.",
+        "Empreendedorismo — Soluções inovadoras com tecnologia.",
+        "Mediação e Intervenção Sociocultural — Empatia, ética e trabalho em equipe."
+      ],
+      "socioemocionais": [
+        "Postura crítica, argumentativa e proativa na resolução de problemas complexos.",
+        "Autogestão, inteligência emocional, disciplina e comprometimento ético."
+      ],
+      "ambientes": "Sala de aula, Laboratórios do SENAI, SENAI LAB, Visita Técnica Online e Mentor JOTA (20 encontros de 4h)."
+    }
+  ]
+}

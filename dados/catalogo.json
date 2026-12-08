@@ -1,0 +1,36 @@
+{
+  "tituloPortal": "Portal Docente SENAI — Trilhas & Mentor JOTA",
+  "subtitulo": "SENAI/SC • Unidade Joinville Norte",
+  "etapas": [
+    {
+      "id": "aprendizagem",
+      "nome": "Aprendizagem Industrial",
+      "descricao": "Formação inicial voltada a jovens aprendizes da indústria, integrando prática profissional e competências técnicas.",
+      "cor": "#22d3ee",
+      "cursos": [
+        {
+          "id": "assistente-producao",
+          "nome": "Assistente de Produção (AIAP)",
+          "ch": "516h + 900h prática",
+          "cbo": "7842-05",
+          "status": "Ativo • Trilha JOTA",
+          "resumo": "Ocupação Alimentador de Linha de Produção. Inclui 15 UCs e a trilha completa de 20 encontros do Mentor JOTA em Aprimoramento Profissional."
+        }
+      ]
+    },
+    {
+      "id": "tecnico",
+      "nome": "Cursos Técnicos",
+      "descricao": "Habilitação técnica de nível médio com foco em projetos aplicados, tecnologia e gestão de processos.",
+      "cor": "#a78bfa",
+      "cursos": []
+    },
+    {
+      "id": "qualificacao",
+      "nome": "Qualificação & Aperfeiçoamento",
+      "descricao": "Cursos rápidos e oficinas práticas focadas em atualização profissional e ferramentas industriais.",
+      "cor": "#f59e0b",
+      "cursos": []
+    }
+  ]
+}

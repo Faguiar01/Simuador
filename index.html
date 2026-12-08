@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Docente SENAI — Cursos, UCs e Mentor JOTA</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <div class="brand-icon">JOTA</div>
+        <div>
+          <h1>Portal Docente SENAI</h1>
+          <p>Aprendizagem Industrial • Cursos Técnicos • Qualificação</p>
+        </div>
+      </a>
+      <a class="btn btn-emerald" href="trilha.html?etapa=aprendizagem&curso=assistente-producao&uc=aprimoramento-profissional">
+        Ir direto para Trilha JOTA (AIAP) &rarr;
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-text">
+        <div class="badges">
+          <span class="badge cyan">SENAI/SC • Joinville Norte</span>
+          <span class="badge emerald">Ecossistema JOTA</span>
+        </div>
+        <h2>Central de Cursos, Unidades Curriculares e Trilhas Interativas</h2>
+        <p>Selecione a etapa de ensino e o curso para consultar a matriz de UCs, o plano pedagógico completo e a trilha de encontros com o Mentor JOTA.</p>
+      </div>
+    </section>
+
+    <section class="controls-bar">
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">Todas as Etapas</button>
+        <button class="filter-btn" data-filter="aprendizagem">Aprendizagem</button>
+        <button class="filter-btn" data-filter="tecnico">Técnico</button>
+        <button class="filter-btn" data-filter="qualificacao">Qualificação</button>
+      </div>
+    </section>
+
+    <div id="etapas-container" style="display:grid;gap:28px;"></div>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script>initPortal();</script>
+</body>
+</html>

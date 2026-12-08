@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Encontro — Mentor JOTA</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <div class="brand-icon">JOTA</div>
+        <div>
+          <h1>Página do Encontro — Mentor JOTA</h1>
+          <p>Roteiro Estruturado de Aula & Copiloto Socrático</p>
+        </div>
+      </a>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="btn-copy-link">Copiar Link da Aula</button>
+        <button class="btn btn-done" id="btn-done">Marcar como Concluído</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="breadcrumb" id="breadcrumb"></nav>
+
+  <main>
+    <section class="hero">
+      <div class="hero-text">
+        <div class="badges">
+          <span class="badge cyan" id="enc-temp"></span>
+          <span class="badge violet" id="enc-bloom"></span>
+          <span class="badge amber" id="enc-nr"></span>
+          <span class="badge emerald" id="enc-formato"></span>
+        </div>
+        <h2 id="enc-titulo">Carregando encontro...</h2>
+      </div>
+    </section>
+
+    <article class="panel highlight">
+      <h3>Desafio / Situação-Problema & Dinâmica da Aula</h3>
+      <p id="enc-dinamica"></p>
+    </article>
+
+    <section class="grid-2">
+      <article class="panel">
+        <h3>Capacidades Desenvolvidas</h3>
+        <ul id="enc-capacidades"></ul>
+      </article>
+      <article class="panel">
+        <h3>Conhecimentos Abrangidos</h3>
+        <ul id="enc-conhecimentos"></ul>
+      </article>
+    </section>
+
+    <article class="panel jota">
+      <h3>Mentor JOTA — Postura Socrática Neste Encontro</h3>
+      <p id="enc-jota" style="margin-bottom:16px;"></p>
+      <div class="btn-row">
+        <button class="btn btn-emerald" id="btn-copy-prompt">Copiar Prompt do JOTA para este Encontro</button>
+      </div>
+    </article>
+
+    <section class="grid-2">
+      <article class="panel">
+        <h3>Entrega Esperada do Aluno</h3>
+        <p id="enc-entrega"></p>
+      </article>
+      <article class="panel">
+        <h3>Critérios de Avaliação</h3>
+        <ul id="enc-criterios"></ul>
+      </article>
+    </section>
+
+    <section class="controls-bar">
+      <a class="btn btn-ghost" id="btn-prev" href="#">&larr; Encontro Anterior</a>
+      <a class="btn btn-cyan" id="btn-next" href="#">Próximo Encontro &rarr;</a>
+    </section>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script>initEncontro();</script>
+</body>
+</html>

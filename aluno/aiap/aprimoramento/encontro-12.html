@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Encontro 12 — Priorização de Problemas (Pareto e SIPOC) | SENAI</title>
+  <link rel="stylesheet" href="../../../css/aluno.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-brand">
+        <div class="enc-pill">ENC 12</div>
+        <div class="topbar-title">
+          <h1>Aprimoramento Profissional</h1>
+          <p>Assistente de Produção (AIAP) • SENAI/SC Joinville Norte</p>
+        </div>
+      </div>
+      <span class="tag-turno">Turno: 4h • Oficina de Dados</span>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="hero-card">
+      <div class="badges">
+        <span class="badge cyan">Temporada 3 • CSI Chão de Fábrica &amp; Tribunal</span>
+        <span class="badge amber">NR-01 / Gestão</span>
+        <span class="badge violet">Oficina de Dados</span>
+      </div>
+      <h2>Priorização de Problemas (Pareto e SIPOC)</h2>
+      <div class="objetivo-box">
+        <strong>Objetivo do Encontro</strong>
+        Estratificar dados operacionais por meio do Gráfico de Pareto (regra 80/20) e mapear o processo crítico utilizando a matriz SIPOC.
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <article class="card cenario">
+        <h3>Cenário da Aula (Briefing de Turno)</h3>
+        <p>A supervisão registrou 10 tipos diferentes de ocorrências na semana (paradas, atrasos, falhas de etiqueta, refugo, ergonomia), mas a equipe só tem recursos para atacar o problema principal agora.</p>
+      </article>
+
+      <article class="card desafio">
+        <h3>Desafio / Missão de Hoje</h3>
+        <p>Tabule os dados das ocorrências, construa o <strong>Gráfico de Pareto</strong> para identificar os poucos problemas vitais (<strong>regra 80/20</strong>) e mapeie o fluxo completo desse processo crítico usando a <strong>matriz SIPOC</strong>.</p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h3>Roteiro do Turno (4h)</h3>
+      <div class="steps-list">
+        <div class="step-item">
+          <span class="step-time">Etapa 1</span>
+          <div><strong>Estratificação de Dados:</strong> Organizar a Folha de Verificação em ordem decrescente de frequência e calcular os percentuais acumulados.</div>
+        </div>
+        <div class="step-item">
+          <span class="step-time">Etapa 2</span>
+          <div><strong>Gráfico de Pareto (80/20):</strong> Construir o gráfico identificando os poucos problemas vitais que concentram a maior parte das perdas.</div>
+        </div>
+        <div class="step-item">
+          <span class="step-time">Etapa 3</span>
+          <div><strong>Mapeamento SIPOC:</strong> Estruturar Fornecedores, Entradas, Processo, Saídas e Clientes da etapa crítica priorizada.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <article class="card resultado">
+        <h3>Resultado Esperado (Entrega)</h3>
+        <p>Gráfico de Pareto (em planilha ou papel) + Matriz SIPOC do processo crítico priorizado.</p>
+      </article>
+
+      <article class="card">
+        <h3>Critérios de Avaliação (Conferência)</h3>
+        <ul class="checklist" data-storage="aiap_aprim_enc12">
+          <li>
+            <label>
+              <input type="checkbox" data-item="1" />
+              <span>Calculou corretamente as frequências e percentuais acumulados no Pareto.</span>
+            </label>
+          </li>
+          <li>
+            <label>
+              <input type="checkbox" data-item="2" />
+              <span>Priorizou os problemas vitais (80/20) com justificativa clara.</span>
+            </label>
+          </li>
+          <li>
+            <label>
+              <input type="checkbox" data-item="3" />
+              <span>Mapeou corretamente fornecedores, entradas, processo, saídas e clientes no SIPOC.</span>
+            </label>
+          </li>
+        </ul>
+      </article>
+    </section>
+
+    <details class="msep-details">
+      <summary>Capacidades Mobilizadas e Conhecimentos da Aula</summary>
+      <div class="details-body grid-2">
+        <div class="card">
+          <h3>Capacidades</h3>
+          <ul>
+            <li>Interpretar dados e indicadores operacionais para priorização de ações.</li>
+            <li>Estruturar a visão de processo por meio da matriz SIPOC.</li>
+            <li>Aplicar gestão do tempo e pensamento sistêmico sob demanda múltipla.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Conhecimentos</h3>
+          <ul>
+            <li>Diagrama de Pareto (regra 80/20) e Folha de Verificação.</li>
+            <li>Matriz SIPOC (Supplier, Input, Process, Output, Customer).</li>
+            <li>Planilhas eletrônicas básicas, gráficos e indicadores de desempenho.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <section class="jota-banner">
+      <div>
+        <div class="badges">
+          <span class="badge emerald">Apoio ao Aprendiz • Mentor JOTA</span>
+        </div>
+        <h3>Portal do Mentor JOTA</h3>
+        <p>Ambiente de apoio interativo para tirar dúvidas técnicas e validar seu raciocínio durante o desafio.</p>
+      </div>
+      <a class="btn-jota" id="btn-jota" href="#">
+        Acessar Portal do Mentor JOTA &rarr;
+      </a>
+    </section>
+
+    <p class="footer-note">SENAI/SC • Unidade Joinville Norte • Material exclusivo do Encontro 12</p>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script id="jota-config" type="application/json">
+  {
+    "encCode": "ENC 12",
+    "storageId": "aiap_aprim_enc12",
+    "titulo": "Priorização de Problemas (Pareto e SIPOC)",
+    "temporada": "Temporada 3 • CSI Chão de Fábrica & Tribunal",
+    "nrs": "NR-01 • Gestão",
+    "persona": "Analista de Dados e PCP — Gestão de Indicadores",
+    "focoTecnico": "Fornecer números de frequência, custo e tempo parado sob demanda para as 10 ocorrências simultâneas da semana na fábrica. Desafiar escolhas mal priorizadas ('Por que atacar um problema que representa só 4% das paradas?'), cobrar cálculo correto de frequência relativa e percentual acumulado no Diagrama de Pareto (80/20) a partir da Folha de Verificação e validar se os 5 blocos da Matriz SIPOC (Fornecedor, Entrada, Processo, Saída, Cliente) estão coerentes com o processo crítico escolhido.",
+    "perguntasGuia": [
+      "Olhando para os percentuais acumulados do seu Pareto: quais ocorrências formam os 20% vitais que explicam cerca de 80% do tempo parado ou do custo da semana?",
+      "Por que sua equipe escolheu atacar um problema que representa menos de 5% das paradas antes de resolver o maior gargalo da tabela?",
+      "Na sua Matriz SIPOC do processo crítico, quem é exatamente o fornecedor interno da entrada que está gerando falha e qual requisito o cliente espera na saída?"
+    ],
+    "chips": [
+      { "label": "Pedir dados/custos", "prompt": "Precisamos consultar os dados de tempo parado e custo das ocorrências da semana para estratificar nossa Folha de Verificação." },
+      { "label": "Validar Pareto 80/20", "prompt": "Calculamos o Diagrama de Pareto e queremos testar se priorizamos corretamente os problemas vitais." },
+      { "label": "Checar Matriz SIPOC", "prompt": "Estruturamos os 5 blocos do SIPOC do processo crítico e queremos validar se falta alguma conexão." }
+    ]
+  }
+  </script>
+
+  <script>
+    const list = document.querySelector(".checklist");
+    if (list) {
+      const key = "chk_" + list.dataset.storage;
+      const saved = JSON.parse(localStorage.getItem(key) || "{}");
+      list.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        const id = cb.dataset.item;
+        if (saved[id]) cb.checked = true;
+        cb.addEventListener("change", () => {
+          saved[id] = cb.checked;
+          localStorage.setItem(key, JSON.stringify(saved));
+        });
+      });
+    }
+  </script>
+
+  <script src="../../../js/jota.js"></script>
+</body>
+</html>

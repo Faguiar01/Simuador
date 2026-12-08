@@ -1,0 +1,40 @@
+{
+  "id": "assistente-controle-qualidade",
+  "etapa": "qualificacao",
+  "nome": "Assistente de Controle da Qualidade",
+  "unidade": "SENAI/SC • Unidade Joinville Norte",
+  "cargaHoraria": "160h",
+  "ocupacao": "Assistente de Controle da Qualidade",
+  "cbo": "3912-05",
+  "competenciaGeral": "Auxiliar no controle de qualidade de processos e produtos industriais, aplicando ferramentas da qualidade, metrologia e normas técnicas.",
+  "modulos": [
+    {
+      "id": "unico",
+      "nome": "Módulo Único",
+      "ch": "160h"
+    }
+  ],
+  "ucs": [
+    {
+      "id": "ferramentas-qualidade",
+      "modulo": "unico",
+      "nome": "Ferramentas da Qualidade (Exemplo)",
+      "ch": "40h",
+      "trilhaArquivo": null,
+      "objetivo": "Aplicar ferramentas da qualidade na identificação e análise de não conformidades.",
+      "capacidades": [
+        "Construir e interpretar gráficos de Pareto, Ishikawa e planos 5W2H."
+      ],
+      "conhecimentos": [
+        "MASP, PDCA, Pareto, Ishikawa, Folha de Verificação e 5W2H."
+      ],
+      "bncc": [
+        "Investigação Científica."
+      ],
+      "socioemocionais": [
+        "Análise crítica e trabalho em equipe."
+      ],
+      "ambientes": "Sala de aula e Laboratório."
+    }
+  ]
+}

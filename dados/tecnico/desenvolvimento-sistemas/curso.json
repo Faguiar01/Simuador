@@ -1,0 +1,45 @@
+{
+  "id": "desenvolvimento-sistemas",
+  "etapa": "tecnico",
+  "nome": "Técnico em Desenvolvimento de Sistemas",
+  "unidade": "SENAI/SC • Unidade Joinville Norte",
+  "cargaHoraria": "1200h",
+  "ocupacao": "Técnico em Desenvolvimento de Sistemas",
+  "cbo": "3171-10",
+  "competenciaGeral": "Desenvolver sistemas computacionais utilizando ambiente de desenvolvimento, seguindo normas e especificações da lógica e das linguagens de programação bem como a modelagem, implementação e manutenção de banco de dados.",
+  "modulos": [
+    {
+      "id": "basico",
+      "nome": "Módulo Básico",
+      "ch": "200h"
+    },
+    {
+      "id": "especifico",
+      "nome": "Módulo Específico",
+      "ch": "1000h"
+    }
+  ],
+  "ucs": [
+    {
+      "id": "logica-programacao",
+      "modulo": "basico",
+      "nome": "Lógica de Programação (Exemplo)",
+      "ch": "80h",
+      "trilhaArquivo": null,
+      "objetivo": "Desenvolver raciocínio lógico e algoritmos estruturados para resolução de problemas computacionais.",
+      "capacidades": [
+        "Elaborar algoritmos utilizando estruturas sequenciais, condicionais e de repetição."
+      ],
+      "conhecimentos": [
+        "Variáveis, tipos de dados, operadores, estruturas de controle e funções."
+      ],
+      "bncc": [
+        "Investigação Científica e Pensamento Computacional."
+      ],
+      "socioemocionais": [
+        "Resolução de problemas e organização."
+      ],
+      "ambientes": "Laboratório de Informática."
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trilha de Encontros — Mentor JOTA</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(4, 8, 18, 0.82);
+      backdrop-filter: blur(6px); display: none; align-items: center;
+      justify-content: center; padding: 20px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--bg-surface); border: 1px solid var(--border-strong);
+      border-radius: 18px; width: 100%; max-width: 880px; max-height: 90vh;
+      overflow-y: auto; box-shadow: 0 24px 60px rgba(0,0,0,0.75);
+    }
+    .modal-header {
+      position: sticky; top: 0; background: rgba(15, 23, 42, 0.96);
+      padding: 20px 26px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; z-index: 10;
+    }
+    .close-btn {
+      background: var(--bg-elevated); color: var(--text-main); border: 1px solid var(--border);
+      width: 36px; height: 36px; border-radius: 10px; font-size: 1.2rem; cursor: pointer;
+    }
+    .modal-body { padding: 24px 26px; display: grid; gap: 18px; }
+    .modal-footer {
+      padding: 16px 26px 22px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <div class="brand-icon">JOTA</div>
+        <div>
+          <h1>Trilha Interativa — Visão do Professor</h1>
+          <p>Planejamento de Encontros & Gestão da UC</p>
+        </div>
+      </a>
+      <div class="progress-box">
+        <span id="progress-text">0/20 concluídos</span>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="breadcrumb" id="breadcrumb"></nav>
+
+  <main>
+    <section class="hero">
+      <div class="hero-text">
+        <h2 id="trilha-titulo">Carregando trilha...</h2>
+        <p id="trilha-sub"></p>
+      </div>
+    </section>
+
+    <section class="controls-bar">
+      <div class="filters" id="season-filters"></div>
+    </section>
+
+    <div id="board-container" style="display:grid;gap:28px;"></div>
+  </main>
+
+  <!-- Box/Modal do Professor -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <div class="badges">
+            <span class="badge cyan" id="m-season"></span>
+            <span class="badge violet" id="m-bloom"></span>
+            <span class="badge amber" id="m-nr"></span>
+          </div>
+          <h2 id="m-title"></h2>
+        </div>
+        <button class="close-btn" id="close-modal" title="Fechar">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <article class="panel highlight">
+          <h3>Desafio / Situação-Problema & Dinâmica de Aula (4h)</h3>
+          <p id="m-dinamica"></p>
+        </article>
+
+        <section class="grid-2">
+          <article class="panel">
+            <h3>Capacidades Desenvolvidas</h3>
+            <ul id="m-capacidades"></ul>
+          </article>
+          <article class="panel">
+            <h3>Conhecimentos Abrangidos</h3>
+            <ul id="m-conhecimentos"></ul>
+          </article>
+        </section>
+
+        <article class="panel jota">
+          <h3>Papel do Mentor JOTA (Modo Socrático)</h3>
+          <p id="m-jota"></p>
+        </article>
+
+        <section class="grid-2">
+          <article class="panel">
+            <h3>Entrega Esperada do Aluno</h3>
+            <p id="m-entrega"></p>
+          </article>
+          <article class="panel">
+            <h3>Critérios de Avaliação</h3>
+            <ul id="m-criterios"></ul>
+          </article>
+        </section>
+      </div>
+
+      <div class="modal-footer">
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="btn-prev">&larr; Anterior</button>
+          <button class="btn btn-ghost" id="btn-next">Próximo &rarr;</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="btn-copy-aluno-link">Copiar Link do Aluno</button>
+          <a class="btn btn-ghost" id="btn-open-aluno" href="#" target="_blank">Abrir Página do Aluno ↗</a>
+          <button class="btn btn-cyan" id="btn-copy-prompt">Copiar Prompt do JOTA</button>
+          <button class="btn btn-done" id="btn-toggle-done">Marcar como Concluído</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>initTrilha();</script>
+</body>
+</html>

@@ -1,0 +1,321 @@
+{
+  "meta": {
+    "projeto": "NorteMetais SimLab 4.0",
+    "empresa": "NorteMetais Componentes Industriais Ltda.",
+    "local": "Zona Industrial Norte - Joinville/SC",
+    "versaoManual": "2.6 Final",
+    "seed": "B1_SEED_2027",
+    "fase": "Fase 0 + Fase 1 (MVP Bloco 1)",
+    "duracaoTurnoSeg": 600
+  },
+  "planta": {
+    "larguraX": 40,
+    "comprimentoZ": 25,
+    "alturaPeDireito": 7.5
+  },
+  "avatar": {
+    "id": "Avatar_Player",
+    "spawn": {
+      "x": -14.0,
+      "z": -9.2
+    },
+    "velocidade": 4.6,
+    "glbUrl": "assets/models/operador_nortemetais-v1.glb"
+  },
+  "portoes": [
+    {
+      "id": "Portao_Bloco1_EPI",
+      "label": "Portão B1 — Acesso ao Galpão (NR-6)",
+      "bloco": 1,
+      "x": -14.0,
+      "z": -5.5,
+      "largura": 3.4,
+      "bloqueado": true,
+      "requerEPI": true
+    },
+    {
+      "id": "Portao_Bloco2",
+      "label": "Portão B2 — Recebimento & Metrologia",
+      "bloco": 2,
+      "x": -1.0,
+      "z": -5.5,
+      "largura": 3.4,
+      "bloqueado": true,
+      "requerEPI": false
+    },
+    {
+      "id": "Portao_Bloco4",
+      "label": "Portão B4 — Almoxarifado & Supermercado",
+      "bloco": 4,
+      "x": 13.0,
+      "z": -5.5,
+      "largura": 3.4,
+      "bloqueado": true,
+      "requerEPI": false
+    }
+  ],
+  "triggers": [
+    {
+      "id": "Trigger_Vestiario",
+      "label": "Armário de EPIs — Vestiário (NR-6)",
+      "x": -17.6,
+      "z": -9.5,
+      "raio": 2.6,
+      "acao": "vestiario_nr6"
+    },
+    {
+      "id": "Trigger_QuadroTurno",
+      "label": "Painel de Turno & Controle de Paradas (Bloco 1)",
+      "x": -9.5,
+      "z": -4.6,
+      "raio": 2.3,
+      "acao": "painel_turno_b1"
+    }
+  ],
+  "linhas": [
+    {
+      "id": "Linha_A",
+      "label": "Linha de Montagem A",
+      "x": -11.5,
+      "z": 3.5,
+      "largura": 2.3,
+      "comprimento": 8.6,
+      "ativa": true,
+      "glbUrl": null
+    },
+    {
+      "id": "Linha_B",
+      "label": "Linha de Montagem B",
+      "x": 0.0,
+      "z": 3.5,
+      "largura": 2.3,
+      "comprimento": 8.6,
+      "ativa": true,
+      "glbUrl": null
+    },
+    {
+      "id": "Linha_C",
+      "label": "Linha de Montagem C",
+      "x": 11.5,
+      "z": 3.5,
+      "largura": 2.3,
+      "comprimento": 8.6,
+      "ativa": true,
+      "glbUrl": null
+    }
+  ],
+  "paradasAntes": [
+    {
+      "id": "ev_01",
+      "tempoDisparo": 20,
+      "linha": "Linha_A",
+      "categoria": "Desabastecimento",
+      "tempoParadaSeg": 130,
+      "corrigivelB1": true,
+      "descricao": "Atraso na reposição de caixas de subconjuntos na Linha A."
+    },
+    {
+      "id": "ev_02",
+      "tempoDisparo": 55,
+      "linha": "Linha_B",
+      "categoria": "Obstrucao_5S",
+      "tempoParadaSeg": 110,
+      "corrigivelB1": true,
+      "descricao": "Bloqueio de passagem no corredor principal atrasando o carrinho."
+    },
+    {
+      "id": "ev_03",
+      "tempoDisparo": 95,
+      "linha": "Linha_C",
+      "categoria": "Desabastecimento",
+      "tempoParadaSeg": 120,
+      "corrigivelB1": true,
+      "descricao": "Ruptura de fixadores na cabeceira da Linha C."
+    },
+    {
+      "id": "ev_04",
+      "tempoDisparo": 140,
+      "linha": "Linha_A",
+      "categoria": "Peca_Fora_Especificacao",
+      "tempoParadaSeg": 60,
+      "corrigivelB1": false,
+      "descricao": "Parada breve na Linha A por parafuso M6/M8 incompatível (Bloco 2)."
+    },
+    {
+      "id": "ev_05",
+      "tempoDisparo": 190,
+      "linha": "Linha_B",
+      "categoria": "Setup_Lento",
+      "tempoParadaSeg": 150,
+      "corrigivelB1": false,
+      "descricao": "Troca lenta de gabarito observada na Linha B (gancho SMED Bloco 2/4)."
+    },
+    {
+      "id": "ev_06",
+      "tempoDisparo": 245,
+      "linha": "Linha_A",
+      "categoria": "Obstrucao_5S",
+      "tempoParadaSeg": 110,
+      "corrigivelB1": true,
+      "descricao": "Acesso de segurança e bancada obstruídos na área da Linha A."
+    },
+    {
+      "id": "ev_07",
+      "tempoDisparo": 300,
+      "linha": "Linha_C",
+      "categoria": "Desabastecimento",
+      "tempoParadaSeg": 120,
+      "corrigivelB1": true,
+      "descricao": "Carrinho de abastecimento retido no Corredor Sul."
+    },
+    {
+      "id": "ev_08",
+      "tempoDisparo": 360,
+      "linha": "Linha_A",
+      "categoria": "Peca_Fora_Especificacao",
+      "tempoParadaSeg": 60,
+      "corrigivelB1": false,
+      "descricao": "Nova parada por componente fora de especificação na Linha A (Bloco 2)."
+    },
+    {
+      "id": "ev_09",
+      "tempoDisparo": 420,
+      "linha": "Linha_B",
+      "categoria": "Obstrucao_5S",
+      "tempoParadaSeg": 110,
+      "corrigivelB1": true,
+      "descricao": "Passagem entre Linhas B e C com risco de queda e óleo no piso."
+    },
+    {
+      "id": "ev_10",
+      "tempoDisparo": 485,
+      "linha": "Linha_A",
+      "categoria": "Desabastecimento",
+      "tempoParadaSeg": 110,
+      "corrigivelB1": true,
+      "descricao": "Falta de sinalização no quadro de gestão à vista atrasando reposição."
+    }
+  ],
+  "obstaculos": [
+    {
+      "id": "Obs_Hidrante_01",
+      "tipoVisual": "hidrante",
+      "titulo": "Abrigo de Hidrante Obstruído",
+      "situacao": "Palete e 3 caixas bloqueando abrigo de hidrante (Parede Oeste / Linha A).",
+      "acaoCorretiva": "Remover palete e caixas da zona vermelha NR-23 e manter acesso livre ao hidrante.",
+      "categoria": "Obstrucao_5S",
+      "reducaoSeg": 70,
+      "norma": "NR-23 / C1",
+      "x": -18.8,
+      "z": 2.5,
+      "colLargura": 1.3,
+      "colProfundidade": 1.5,
+      "glbUrl": null
+    },
+    {
+      "id": "Obs_CaixaCorredor_01",
+      "tipoVisual": "caixas_corredor",
+      "titulo": "Caixas sobre Faixa Amarela",
+      "situacao": "Caixas de componentes sobre a faixa amarela do Corredor Principal, atrasando o carrinho de suprimentos (Linhas A-B).",
+      "acaoCorretiva": "Realocar caixas para a baia demarcada (5S Seiton) e liberar o Corredor Principal.",
+      "categoria": "Desabastecimento",
+      "reducaoSeg": 90,
+      "norma": "5S (Seiton) / C1",
+      "x": -5.8,
+      "z": -3.1,
+      "colLargura": 1.5,
+      "colProfundidade": 1.2,
+      "glbUrl": null
+    },
+    {
+      "id": "Obs_OleoPiso_01",
+      "tipoVisual": "oleo_piso",
+      "titulo": "Mancha de Óleo sem Contenção",
+      "situacao": "Mancha de óleo lubrificante sem contenção no acesso traseiro da Linha B.",
+      "acaoCorretiva": "Aplicar manta absorvente, sinalizar piso úmido e eliminar risco de queda (SST/APR).",
+      "categoria": "Obstrucao_5S",
+      "reducaoSeg": 60,
+      "norma": "SST / APR / C1",
+      "x": 0.0,
+      "z": 9.3,
+      "colLargura": 1.6,
+      "colProfundidade": 1.4,
+      "glbUrl": null
+    },
+    {
+      "id": "Obs_DescarteIrregular_01",
+      "tipoVisual": "descarte_irregular",
+      "titulo": "Descarte Irregular Misturado",
+      "situacao": "Papelão, plástico e sucata metálica misturados em tambor único no final da Linha C.",
+      "acaoCorretiva": "Segregar resíduos conforme 5S (Seiri) e encaminhar para contentores adequados (C4).",
+      "categoria": "Obstrucao_5S",
+      "reducaoSeg": 50,
+      "norma": "5S (Seiri) / C4",
+      "x": 15.8,
+      "z": 8.0,
+      "colLargura": 1.2,
+      "colProfundidade": 1.2,
+      "glbUrl": null
+    },
+    {
+      "id": "Obs_CarrinhoTravado_01",
+      "tipoVisual": "carrinho_travado",
+      "titulo": "Carrinho Travado no Corredor Sul",
+      "situacao": "Carrinho de abastecimento com roda travada bloqueando o Corredor Sul (Linha C).",
+      "acaoCorretiva": "Destravar/substituir rodízio, etiquetar manutenção preventiva e desobstruir rota (NR-11).",
+      "categoria": "Desabastecimento",
+      "reducaoSeg": 110,
+      "norma": "NR-11 / 5S / C3",
+      "x": 11.5,
+      "z": 10.2,
+      "colLargura": 1.6,
+      "colProfundidade": 1.1,
+      "glbUrl": null
+    },
+    {
+      "id": "Obs_FerramentaSolta_01",
+      "tipoVisual": "ferramenta_solta",
+      "titulo": "Ferramentas e Peças Espalhadas",
+      "situacao": "Chaves e peças espalhadas sem identificação na bancada lateral da Linha A.",
+      "acaoCorretiva": "Organizar chaves por tamanho e identificar bandejas na bancada (5S Seiri/Seiton).",
+      "categoria": "Desabastecimento",
+      "reducaoSeg": 80,
+      "norma": "5S (Seiri/Seiton)",
+      "x": -14.8,
+      "z": 4.2,
+      "colLargura": 1.1,
+      "colProfundidade": 2.0,
+      "glbUrl": null
+    },
+    {
+      "id": "Obs_FioExposto_01",
+      "tipoVisual": "fio_exposto",
+      "titulo": "Cabo de Extensão Solto",
+      "situacao": "Cabo de extensão solto atravessando passagem entre Linhas B e C sem passa-cabos.",
+      "acaoCorretiva": "Instalar protetor passa-cabos sinalizado e eliminar risco de tropeço (SST/APR).",
+      "categoria": "Obstrucao_5S",
+      "reducaoSeg": 60,
+      "norma": "SST / APR / C1",
+      "x": 5.8,
+      "z": 3.5,
+      "colLargura": 0.4,
+      "colProfundidade": 0.4,
+      "glbUrl": null
+    },
+    {
+      "id": "Obs_QuadroDesatualizado_01",
+      "tipoVisual": "quadro_gestao",
+      "titulo": "Mural Gestão à Vista Apagado",
+      "situacao": "Mural Gestão à Vista apagado e Folha de Verificação ausente na entrada do setor.",
+      "acaoCorretiva": "Atualizar indicadores de turno e fixar Folha de Verificação padronizada (5S Seiketsu).",
+      "categoria": "Desabastecimento",
+      "reducaoSeg": 60,
+      "norma": "5S (Seiketsu)",
+      "x": -16.8,
+      "z": -4.9,
+      "colLargura": 1.8,
+      "colProfundidade": 0.5,
+      "glbUrl": null
+    }
+  ]
+}

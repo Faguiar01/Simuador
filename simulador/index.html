@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NorteMetais SimLab 4.0 — SENAI / MSEP</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="viewport"></div>
+
+  <header id="hud-top">
+    <div class="brand">
+      <span class="badge-senai">SENAI / MSEP</span>
+      <strong>NorteMetais SimLab 4.0</strong>
+      <span class="meta-tag" id="hud-squad">Squad_01</span>
+      <span class="meta-tag" id="hud-round">B1 · ANTES</span>
+    </div>
+
+    <div class="telemetry-bar">
+      <div class="metric"><span class="label">TURNO</span><span class="value" id="hud-clock">10:00</span></div>
+      <div class="metric"><span class="label">DISTÂNCIA</span><span class="value" id="hud-distance">0,0 m</span></div>
+      <div class="metric"><span class="label">5S / NR-23</span><span class="value" id="hud-obs">0/8 INSP.</span></div>
+      <div class="metric"><span class="label">EPIs (NR-6)</span><span class="value status-warn" id="hud-epi">PENDENTE</span></div>
+      <div class="metric"><span class="label">FPS</span><span class="value" id="hud-fps">--</span></div>
+      <button id="btn-turno" class="btn-secondary">Painel de Turno / CSV</button>
+      <button id="btn-toggle-2d" class="btn-primary">Modo 2D (Planta Baixa)</button>
+    </div>
+  </header>
+
+  <div id="event-toast" class="hidden"></div>
+
+  <div id="interact-prompt" class="hidden">
+    <span class="key-cap">E</span>
+    <span id="interact-label">Interagir</span>
+  </div>
+
+  <footer id="hud-controls">
+    <span><b>WASD</b> / Setas: Mover</span>
+    <span><b>Arrastar Mouse</b>: Câmera</span>
+    <span><b>E</b>: Interagir / Inspecionar</span>
+    <span><b>M</b>: Modo 2D</span>
+    <span><b>Ctrl+Shift+P</b>: Painel Docente</span>
+  </footer>
+
+  <div id="ihm-overlay" class="hidden">
+    <div class="ihm-card">
+      <div class="ihm-header">
+        <h2 id="ihm-title">IHM</h2>
+        <button id="ihm-close" class="btn-close" aria-label="Fechar">✕</button>
+      </div>
+      <div id="ihm-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
