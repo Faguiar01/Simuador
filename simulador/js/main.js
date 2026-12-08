@@ -443,7 +443,13 @@ async function init() {
     });
   });
 
-  initScenarioMissions({ scene, state, launchContext, ihm, getSession: () => session, showToast });
+  initScenarioMissions({
+    scene, state, launchContext, ihm,
+    getSession: () => session,
+    getCenario: () => cenario,
+    exportSpaghettiPNG,
+    showToast
+  });
 
   syncWorldFromSession();
   updateCamera3D();

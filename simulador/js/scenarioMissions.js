@@ -1,4 +1,4 @@
-import { saveToLocalStorage, exportSimlabFile } from './dataEngine.js';
+import { saveToLocalStorage, exportSimlabFile, computeDowntimeSummary } from './dataEngine.js';
 import { createInteractPad } from './sceneBuilder.js';
 
 const activeMissionPads = [];
@@ -103,7 +103,7 @@ function openB2QuarantineModal({ ihm, getSession, showToast }) {
     ensureMissionStore(s).B2_CONF_QUAR = true;
     saveToLocalStorage(s);
     syncScenarioMissionPads(s);
-    showToast('B2_CONF concluído: Rastreabilidade OP e Quarentena validadas!', 'ok');
+    showToast('B2_CONF concluído! Retorne à Porta do Escritório no Vestiário para encerrar o turno.', 'ok');
     ihm.close();
   };
 }
@@ -141,7 +141,7 @@ function openB2PokaYokeModal({ ihm, getSession, showToast }) {
     ensureMissionStore(s).B2_POKAYOKE = true;
     saveToLocalStorage(s);
     syncScenarioMissionPads(s);
-    showToast('B2_POKAYOKE validado: Dispositivo à prova de erros e Gestão Visual ativos!', 'ok');
+    showToast('B2_POKAYOKE validado! Retorne à Porta do Escritório para encerrar o turno.', 'ok');
     ihm.close();
   };
 }
@@ -191,7 +191,7 @@ function openB3ErgoModal({ ihm, getSession, showToast }) {
     ensureMissionStore(s).B3_ERGO_REDUCAO_PCT = reducao;
     saveToLocalStorage(s);
     syncScenarioMissionPads(s);
-    showToast(`B3_ERGO validado: Redução de ${reducao}% em esforço/distância (Meta >= 30%)!`, 'ok');
+    showToast(`B3_ERGO validado (-${reducao}%)! Retorne à Porta do Escritório para encerrar o turno.`, 'ok');
     ihm.close();
   };
 }
@@ -275,7 +275,7 @@ function openB4MilkRunSmedModal({ ihm, getSession, showToast }) {
     ensureMissionStore(s).B4_MILKRUN_SMED = true;
     saveToLocalStorage(s);
     syncScenarioMissionPads(s);
-    showToast('B4_KANBAN: Rota Milk Run e redução SMED da Linha B validados!', 'ok');
+    showToast('B4_KANBAN: Milk Run e SMED validados! Retorne à Porta do Escritório para encerrar o turno.', 'ok');
     ihm.close();
   };
 }
@@ -348,7 +348,7 @@ function openB4ResiduosModal({ ihm, getSession, showToast }) {
     ensureMissionStore(s).B4_RESIDUOS = true;
     saveToLocalStorage(s);
     syncScenarioMissionPads(s);
-    showToast('B4_RESIDUOS validado: Segregação CONAMA 275, NR-25 e Logística Reversa conformes!', 'ok');
+    showToast('B4_RESIDUOS validado! Retorne à Porta do Escritório para encerrar o turno.', 'ok');
     ihm.close();
   };
 }
@@ -407,7 +407,7 @@ function openB5Smart40Modal({ ihm, getSession, showToast }) {
     ensureMissionStore(s).B5_SMART40 = true;
     saveToLocalStorage(s);
     syncScenarioMissionPads(s);
-    showToast('B5_SMART40 validado: Sensores, CLP e Painel Andon 4.0 integrados!', 'ok');
+    showToast('B5_SMART40 validado! Retorne à Porta do Escritório para encerrar o turno.', 'ok');
     ihm.close();
   };
 }
@@ -450,8 +450,8 @@ function openB5AuditModal({ ihm, getSession, showToast }) {
     </table>
     <div class="ihm-info" style="margin-top:10px;">
       ${prog.allOk
-        ? '<b>Auditoria 100% concluída!</b> Exporte agora o arquivo <code>.simlab</code> com assinatura SHA-256 íntegra e envie no AVA.'
-        : 'Conclua todas as estações sinalizadas em azul/ciano <code>[E]</code> na planta antes de exportar sua entrega final (ou exporte um backup parcial).'}
+        ? '<b>Auditoria 100% concluída!</b> Exporte o arquivo <code>.simlab</code> ou retorne à <b>Porta do Escritório</b> para encerrar o turno.'
+        : 'Conclua todas as estações sinalizadas em azul/ciano <code>[E]</code> na planta antes de exportar sua entrega final.'}
     </div>
     <div class="ihm-actions space-between" style="margin-top:14px;">
       <button class="btn-secondary" id="btn-b5-close">Voltar à Planta</button>
@@ -471,13 +471,115 @@ function openB5AuditModal({ ihm, getSession, showToast }) {
 }
 
 // =========================================================================
+// PORTA DO ESCRITÓRIO DA FÁBRICA — PONTO DE ENCERRAMENTO DE TURNO
+// =========================================================================
+function isCurrentScenarioReady(session, cen) {
+  const st = ensureMissionStore(session);
+  const insp = Object.values(session.obstaculosInspecionados || {}).filter(Boolean).length;
+  const fix = Object.values(session.obstaculosCorrigidos || {}).filter(Boolean).length;
+
+  switch (cen) {
+    case 'B1_DIAG': return !!session.epiEquipado;
+    case 'B1_5S':
+    case 'B1_ANTES': return !!session.epiEquipado && insp >= 8;
+    case 'B1_DEPOIS': return !!session.epiEquipado && fix >= 4;
+    case 'B2_CONF': return !!st.B2_CONF_OP && !!st.B2_CONF_QUAR;
+    case 'B2_POKAYOKE': return !!st.B2_POKAYOKE;
+    case 'B3_ERGO': return !!st.B3_ERGO;
+    case 'B4_KANBAN': return !!st.B4_KANBAN && !!st.B4_MILKRUN_SMED;
+    case 'B4_RESIDUOS': return !!st.B4_RESIDUOS;
+    case 'B5_SMART40': return !!st.B5_SMART40;
+    case 'B5_AUDIT': return getAuditProgress(session).allOk;
+    default: return !!session.epiEquipado;
+  }
+}
+
+function openOfficeExitModal({ ihm, getSession, getCenario, launchContext, exportSpaghettiPNG, showToast }) {
+  const s = getSession();
+  const cen = launchContext.cenario || 'B1_DIAG';
+  const blockCode = cen.split('_')[0] || 'B1';
+  const ready = isCurrentScenarioReady(s, cen);
+  const insp = Object.values(s.obstaculosInspecionados || {}).filter(Boolean).length;
+  const fix = Object.values(s.obstaculosCorrigidos || {}).filter(Boolean).length;
+  const resumo = getCenario() ? computeDowntimeSummary(s, getCenario()) : null;
+  const dist = s.rodadaAtual === 'Antes' ? (s.distanciaAntesM || 0) : (s.distanciaDepoisM || 0);
+
+  ihm.open(`Escritório da Fábrica — Encerramento de Turno (${cen})`, `
+    <div class="kpi-grid">
+      <div class="kpi-box"><small>EQUIPE (LGPD)</small><strong>${s.equipe}</strong></div>
+      <div class="kpi-box"><small>EPIs NR-6</small><strong class="${s.epiEquipado ? 'status-ok' : 'status-warn'}">${s.epiEquipado ? 'CONFORME' : 'PENDENTE'}</strong></div>
+      <div class="kpi-box"><small>5S / DISTÂNCIA</small><strong>${s.rodadaAtual === 'Antes' ? `${insp}/8` : `${fix}/8`} · ${dist.toFixed(1).replace('.', ',')} m</strong></div>
+      <div class="kpi-box"><small>STATUS DO ENCONTRO</small><strong class="${ready ? 'status-ok' : 'status-warn'}">${ready ? 'CONCLUÍDO ✓' : 'EM ANDAMENTO'}</strong></div>
+    </div>
+
+    ${resumo ? `
+      <div class="ihm-info" style="margin-top:10px;">
+        <b>Indicador de Paradas (Bloco 1):</b> Antes ${resumo.totalAntes} s &rarr; Projeção/Depois <b>${resumo.totalDepois} s (-${resumo.reducaoPct.toFixed(1).replace('.', ',')}%)</b>.
+      </div>` : ''}
+
+    <p style="margin-top:10px;">Antes de bater o ponto de saída e retornar ao Portal do Aluno, você pode baixar os arquivos de evidência da sua sessão:</p>
+
+    <div class="ihm-section-actions" style="margin-top:10px;">
+      <button class="btn-primary" id="btn-off-simlab">Salvar Estado (.simlab SHA-256)</button>
+      <button class="btn-secondary" id="btn-off-png">Salvar Espaguete (PNG)</button>
+    </div>
+
+    <div class="ihm-actions space-between" style="margin-top:16px;">
+      <button class="btn-secondary" id="btn-off-stay">Voltar para a Planta</button>
+      <button class="btn-success" id="btn-off-exit">Encerrar Turno e Voltar ao Portal</button>
+    </div>
+  `, true);
+
+  document.getElementById('btn-off-simlab').onclick = () => {
+    exportSimlabFile(getSession(), blockCode);
+    showToast(`Backup .simlab (${blockCode}) exportado com integridade SHA-256!`, 'ok');
+  };
+
+  document.getElementById('btn-off-png').onclick = () => {
+    if (typeof exportSpaghettiPNG === 'function') exportSpaghettiPNG();
+  };
+
+  document.getElementById('btn-off-stay').onclick = () => ihm.close();
+
+  document.getElementById('btn-off-exit').onclick = () => {
+    const sess = getSession();
+    sess.rodadaStatus = 'concluida';
+    saveToLocalStorage(sess);
+    ihm.close();
+
+    const portalUrl = launchContext.enc
+      ? `../aluno/aiap/aprimoramento/encontro-${launchContext.enc}.html`
+      : '../index.html';
+
+    if (window.opener && !window.opener.closed) {
+      try { window.opener.focus(); } catch (_) {}
+      window.close();
+    }
+    setTimeout(() => {
+      window.location.href = portalUrl;
+    }, 180);
+  };
+}
+
+// =========================================================================
 // REGISTRO DE CÍRCULOS INTERATIVOS [E] CONFORME CENÁRIO DA URL
 // =========================================================================
-export function initScenarioMissions({ scene, state, launchContext, ihm, getSession, showToast }) {
+export function initScenarioMissions({
+  scene, state, launchContext, ihm, getSession, getCenario, exportSpaghettiPNG, showToast
+}) {
   activeMissionPads.length = 0;
   const cen = launchContext.cenario || 'B1_DIAG';
 
   const catalog = [
+    {
+      id: 'Mission_Escritorio_Ponto',
+      checkFn: (s) => isCurrentScenarioReady(s, cen),
+      cenarios: ['ALL'],
+      label: 'Escritório da Fábrica — Encerrar Turno / Voltar ao Portal',
+      x: -12.0, z: -11.15,
+      raio: 1.55,
+      openFn: () => openOfficeExitModal({ ihm, getSession, getCenario, launchContext, exportSpaghettiPNG, showToast })
+    },
     {
       id: 'Mission_B2_OP',
       checkFn: (s) => !!ensureMissionStore(s).B2_CONF_OP,
@@ -555,7 +657,7 @@ export function initScenarioMissions({ scene, state, launchContext, ihm, getSess
   const currentSession = getSession();
 
   catalog.forEach((m) => {
-    if (!m.cenarios.includes(cen)) return;
+    if (!m.cenarios.includes('ALL') && !m.cenarios.includes(cen)) return;
     const isDone = m.checkFn(currentSession);
     const pad = createInteractPad(scene, m.x, m.z, isDone ? 'green' : 'cyan');
     state.floorPads.push(pad);
@@ -566,7 +668,7 @@ export function initScenarioMissions({ scene, state, launchContext, ihm, getSess
       label: m.label,
       x: m.x,
       z: m.z,
-      raio: 1.75,
+      raio: m.raio || 1.75,
       pad,
       onInteract: m.openFn
     });
