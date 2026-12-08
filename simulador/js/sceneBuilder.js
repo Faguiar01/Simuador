@@ -471,7 +471,9 @@ export function buildWarehouse(scene, renderer, addCollider, animRegistry) {
     scene.add(m);
   };
 
-  makeWall(40, 7.6, 0.3, 0, 3.8, -12.5, wallMatLong);
+  makeWall(6.8, 7.6, 0.3, -16.6, 3.8, -12.5, wallMatLong);
+  makeWall(30.8, 7.6, 0.3, 4.6, 3.8, -12.5, wallMatLong);
+  makeWall(2.4, 5.0, 0.3, -12.0, 5.1, -12.5, wallMatLong);
   makeWall(40, 7.6, 0.3, 0, 3.8, 12.5, wallMatLong, true);
   makeWall(0.3, 7.6, 25, -20, 3.8, 0, wallMatShort);
   makeWall(0.3, 7.6, 25, 20, 3.8, 0, wallMatShort);

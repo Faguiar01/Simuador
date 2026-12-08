@@ -576,7 +576,7 @@ export function initScenarioMissions({
       checkFn: (s) => isCurrentScenarioReady(s, cen),
       cenarios: ['ALL'],
       label: 'Escritório da Fábrica — Encerrar Turno / Voltar ao Portal',
-      x: -12.0, z: -11.15,
+      x: -10.2, z: -14.2,
       raio: 1.55,
       openFn: () => openOfficeExitModal({ ihm, getSession, getCenario, launchContext, exportSpaghettiPNG, showToast })
     },

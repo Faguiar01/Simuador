@@ -98,12 +98,12 @@ camera3D.name = 'Avatar_Camera';
 
 function createOrthoCamera() {
   const aspect = window.innerWidth / window.innerHeight;
-  const viewH = 29;
+  const viewH = 36;
   const viewW = viewH * aspect;
   const cam = new THREE.OrthographicCamera(-viewW / 2, viewW / 2, viewH / 2, -viewH / 2, 0.5, 80);
-  cam.position.set(0, 35, 0);
+  cam.position.set(0, 38, -4.5);
   cam.up.set(0, 0, -1);
-  cam.lookAt(0, 0, 0);
+  cam.lookAt(0, 0, -4.5);
   return cam;
 }
 let camera2D = createOrthoCamera();
@@ -117,7 +117,8 @@ function addCollider(id, x, z, width, depth, active = true) {
 
 let epiWarnCooldown = 0;
 function collidesAt(x, z, radius = 0.42) {
-  if (x - radius < -19.6 || x + radius > 19.6 || z - radius < -12.1 || z + radius > 12.1) return true;
+  if (x - radius < -19.6 || x + radius > 19.6 || z + radius > 12.1 || z - radius < -21.1) return true;
+  if (z < -12.3 && x + radius > -6.3) return true;
   for (const c of state.colliders) {
     if (!c.active) continue;
     if (x + radius > c.minX && x - radius < c.maxX && z + radius > c.minZ && z - radius < c.maxZ) {
@@ -307,7 +308,7 @@ function syncWorldFromSession() {
 
 // Controles
 const keys = {};
-let camYaw = 2.48;
+let camYaw = 3.02;
 let camPitch = 0.25;
 let camDist = 3.8;
 let isDragging = false;
@@ -318,9 +319,10 @@ function updateCamera3D() {
   const p = avatarObj.root.position;
   const horiz = camDist * Math.cos(camPitch);
   const vert = camDist * Math.sin(camPitch);
-  const camX = THREE.MathUtils.clamp(p.x + horiz * Math.sin(camYaw), -19.2, 19.2);
-  const camY = THREE.MathUtils.clamp(p.y + 1.52 + vert, 0.6, 6.8);
-  const camZ = THREE.MathUtils.clamp(p.z + horiz * Math.cos(camYaw), -11.8, 11.8);
+  const inOffice = p.z < -12.3;
+  const camX = THREE.MathUtils.clamp(p.x + horiz * Math.sin(camYaw), -19.2, inOffice ? -6.5 : 19.2);
+  const camY = THREE.MathUtils.clamp(p.y + 1.52 + vert, 0.6, inOffice ? 3.3 : 6.8);
+  const camZ = THREE.MathUtils.clamp(p.z + horiz * Math.cos(camYaw), inOffice ? -20.9 : -11.9, 11.8);
   camera3D.position.set(camX, camY, camZ);
   camera3D.lookAt(p.x, p.y + 1.38, p.z);
 }
@@ -493,15 +495,22 @@ function animate() {
     fpsFrames = 0; fpsAccum = 0;
   }
 
-  Object.values(state.animRegistry.lines).forEach((l) => {
-    if (l.status === 'parada') return;
-    const speed = l.status === 'alerta' ? 0.15 : 0.65;
-    l.beltTex.offset.y -= dt * speed * 0.7;
-    l.parts.forEach((unit) => {
-      unit.position.z += dt * speed;
-      if (unit.position.z > l.maxZ) unit.position.z = l.minZ;
-    });
+  Object.values(state.gates).forEach((g) => {
+    const targetX = g.isOpen ? g.openX : g.closedX;
+    g.panel.position.x = THREE.MathUtils.lerp(g.panel.position.x, targetX, Math.min(1, dt * 6));
   });
+
+  const od = state.animRegistry.officeDoor;
+  if (od && avatarObj) {
+    const distDoor = Math.hypot(avatarObj.root.position.x - od.doorX, avatarObj.root.position.z - od.doorZ);
+    const open = distDoor < 3.4;
+    od.leftLeaf.position.x = THREE.MathUtils.lerp(od.leftLeaf.position.x, open ? -1.65 : -0.60, Math.min(1, dt * 6));
+    od.rightLeaf.position.x = THREE.MathUtils.lerp(od.rightLeaf.position.x, open ? 1.65 : 0.60, Math.min(1, dt * 6));
+    if (od.sensorLedMat) {
+      od.sensorLedMat.color.setHex(open ? 0x22c55e : 0x38bdf8);
+      od.sensorLedMat.emissive.setHex(open ? 0x22c55e : 0x38bdf8);
+    }
+  }
 
   if (state.animRegistry.epiMarker && state.animRegistry.epiMarker.visible) {
     state.animRegistry.epiMarker.rotation.y += dt * 2.5;
@@ -514,6 +523,17 @@ function animate() {
   state.floorPads.forEach((pad) => pad.update(elapsed));
 
   Object.values(state.gates).forEach((g) => {
+    const od = state.animRegistry.officeDoor;
+  if (od && avatarObj) {
+    const distDoor = Math.hypot(avatarObj.root.position.x - od.doorX, avatarObj.root.position.z - od.doorZ);
+    const open = distDoor < 3.4;
+    od.leftLeaf.position.x = THREE.MathUtils.lerp(od.leftLeaf.position.x, open ? -1.65 : -0.60, Math.min(1, dt * 6));
+    od.rightLeaf.position.x = THREE.MathUtils.lerp(od.rightLeaf.position.x, open ? 1.65 : 0.60, Math.min(1, dt * 6));
+    if (od.sensorLedMat) {
+      od.sensorLedMat.color.setHex(open ? 0x22c55e : 0x38bdf8);
+      od.sensorLedMat.emissive.setHex(open ? 0x22c55e : 0x38bdf8);
+    }
+  }
     const targetX = g.isOpen ? g.openX : g.closedX;
     g.panel.position.x = THREE.MathUtils.lerp(g.panel.position.x, targetX, Math.min(1, dt * 6));
   });

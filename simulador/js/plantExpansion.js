@@ -494,81 +494,261 @@ export function buildPlantExpansion(scene, addCollider, animRegistry) {
   scene.add(andonGroup);
   if (animRegistry) animRegistry.andonBoard = andonGroup;
   // =========================================================================
-  // 5. PAREDE NORTE DO VESTIÁRIO — PORTA DO ESCRITÓRIO DA FÁBRICA & PONTO
-  //    Centro da parede livre entre o pilar (X=-16) e divisória B2 (X=-8)
+  // 5. ANEXO NORTE — ESCRITÓRIO MODERNO DA FÁBRICA + PORTA AUTOMÁTICA DE VIDRO
+  //    Área interna: X [-20.0 a -6.0] (14m), Z [-21.5 a -12.5] (9m), H = 3.65m
   // =========================================================================
-  const officeGroup = new THREE.Group();
-  officeGroup.name = 'Entrada_Escritorio_Fabrica';
-  officeGroup.position.set(-12.0, 0, -12.32);
+  const officeRoot = new THREE.Group();
+  officeRoot.name = 'Anexo_Escritorio_Moderno';
 
-  const glassWarmMat = new THREE.MeshStandardMaterial({
-    color: 0xfef3c7,
-    emissive: 0xfde68a,
-    emissiveIntensity: 0.35,
-    roughness: 0.15,
-    metalness: 0.2
+  // Textura de piso laminado amadeirado claro
+  const woodFloorCanvas = document.createElement('canvas');
+  woodFloorCanvas.width = 512; woodFloorCanvas.height = 512;
+  const wfCtx = woodFloorCanvas.getContext('2d');
+  wfCtx.fillStyle = '#d6c3a5';
+  wfCtx.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y += 32) {
+    wfCtx.fillStyle = y % 64 === 0 ? 'rgba(139,98,57,0.09)' : 'rgba(255,255,255,0.06)';
+    wfCtx.fillRect(0, y, 512, 30);
+    wfCtx.fillStyle = 'rgba(71,52,33,0.18)';
+    wfCtx.fillRect(0, y + 30, 512, 2);
+  }
+  const woodFloorTex = new THREE.CanvasTexture(woodFloorCanvas);
+  woodFloorTex.wrapS = woodFloorTex.wrapT = THREE.RepeatWrapping;
+  woodFloorTex.repeat.set(5, 3);
+  woodFloorTex.colorSpace = THREE.SRGBColorSpace;
+
+  const officeFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(14, 9),
+    new THREE.MeshStandardMaterial({ map: woodFloorTex, roughness: 0.48, metalness: 0.08 })
+  );
+  officeFloor.rotation.x = -Math.PI / 2;
+  officeFloor.position.set(-13.0, 0.004, -17.0);
+  officeFloor.receiveShadow = true;
+  officeRoot.add(officeFloor);
+
+  // Paredes corporativas (off-white + parede de destaque escura ao fundo)
+  const officeWallMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.65, metalness: 0.05 });
+  const accentWallMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.55, metalness: 0.15 });
+  const ceilingMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.75 });
+
+  const makeOfficeWall = (w, h, d, x, y, z, mat, hide2D = false) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    m.receiveShadow = true;
+    m.userData.hideIn2D = hide2D;
+    officeRoot.add(m);
+  };
+  makeOfficeWall(14.2, 3.7, 0.25, -13.0, 1.85, -21.5, accentWallMat); // Parede Norte (fundo)
+  makeOfficeWall(0.25, 3.7, 9.2, -20.0, 1.85, -17.0, officeWallMat);  // Parede Oeste
+  makeOfficeWall(0.25, 3.7, 9.2, -6.0, 1.85, -17.0, officeWallMat);   // Parede Leste
+  makeOfficeWall(14.2, 0.18, 9.2, -13.0, 3.68, -17.0, ceilingMat, true); // Forro (oculta no 2D)
+
+  // Luminárias LED lineares no forro + luz interna suave
+  const ledStripMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf8fafc, emissiveIntensity: 2.0 });
+  [-16.8, -12.5, -8.4].forEach((lx) => {
+    const led = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.05, 6.4), ledStripMat);
+    led.position.set(lx, 3.56, -17.0);
+    led.userData.hideIn2D = true;
+    officeRoot.add(led);
   });
-  const doorLeafMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.38, metalness: 0.65 });
+  const officeLight = new THREE.PointLight(0xfffbeb, 1.4, 16, 1.4);
+  officeLight.position.set(-12.8, 3.25, -17.0);
+  officeRoot.add(officeLight);
 
-  // Moldura estrutural (porta + visor lateral do escritório)
-  const topFrame = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.14, 0.18), steelDark);
-  topFrame.position.set(0, 2.52, 0);
-  officeGroup.add(topFrame);
-  [-1.18, 0.12, 1.18].forEach((fx) => {
-    const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.52, 0.18), steelDark);
-    jamb.position.set(fx, 1.26, 0);
-    officeGroup.add(jamb);
+  // Painel Corporativo TV 4.0 + Aparador na Parede Norte
+  const kpiTv = new THREE.Mesh(
+    new THREE.BoxGeometry(3.8, 1.25, 0.08),
+    new THREE.MeshStandardMaterial({
+      map: makeSignTexture('ESCRITÓRIO PRAXISVIRTUAL · PCP & GESTÃO', 'INDICADORES DE TURNO · INDÚSTRIA 4.0 · SENAI/SC', '#38bdf8', '#020617'),
+      emissive: 0x0c4a6e,
+      emissiveIntensity: 0.35
+    })
+  );
+  kpiTv.position.set(-12.6, 2.15, -21.32);
+  officeRoot.add(kpiTv);
+
+  const credenza = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.78, 0.56), steelDark);
+  credenza.position.set(-12.6, 0.39, -21.05);
+  credenza.castShadow = true;
+  officeRoot.add(credenza);
+  addCollider('Escritorio_Aparador', -12.6, -21.05, 3.6, 0.7);
+
+  // Função auxiliar para montar ilhas modernas de 4 estações com computadores
+  const deskWoodMat = new THREE.MeshStandardMaterial({ color: 0xe6d2b5, roughness: 0.42 });
+  const dividerMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.7 });
+  const chairMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55 });
+  const screenGlowA = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.9 });
+  const screenGlowB = new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x059669, emissiveIntensity: 0.85 });
+
+  function buildWorkstationPod(cx, cz, colliderId) {
+    const pod = new THREE.Group();
+    pod.position.set(cx, 0, cz);
+
+    // Tampo compartilhado 2x2 + pernas metálicas + divisória acústica
+    const top = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.06, 1.56), deskWoodMat);
+    top.position.y = 0.75; top.castShadow = true; top.receiveShadow = true;
+    pod.add(top);
+
+    const divider = new THREE.Mesh(new THREE.BoxGeometry(2.76, 0.42, 0.05), dividerMat);
+    divider.position.set(0, 0.99, 0);
+    pod.add(divider);
+
+    for (const [lx, lz] of [[-1.32, -0.72], [1.32, -0.72], [-1.32, 0.72], [1.32, 0.72]]) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.74, 0.06), steelDark);
+      leg.position.set(lx, 0.37, lz);
+      pod.add(leg);
+    }
+
+    // 4 Computadores + 4 Cadeiras Ergonômicas (2 lado Norte, 2 lado Sul)
+    const seats = [
+      { dx: -0.7, side: -1, mat: screenGlowA },
+      { dx:  0.7, side: -1, mat: screenGlowB },
+      { dx: -0.7, side:  1, mat: screenGlowB },
+      { dx:  0.7, side:  1, mat: screenGlowA }
+    ];
+    seats.forEach(({ dx, side, mat }) => {
+      // Monitor + Base + Teclado
+      const stand = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 0.06), steelDark);
+      stand.position.set(dx, 0.86, side * 0.18);
+      const monFrame = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.36, 0.04), steelDark);
+      monFrame.position.set(dx, 1.04, side * 0.18);
+      const monScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.30), mat);
+      monScreen.position.set(dx, 1.04, side * 0.205);
+      if (side < 0) monScreen.rotation.y = Math.PI;
+      const kb = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.02, 0.14), steelDark);
+      kb.position.set(dx, 0.79, side * 0.48);
+      pod.add(stand, monFrame, monScreen, kb);
+
+      // Cadeira ergonômica moderna
+      const chair = new THREE.Group();
+      chair.position.set(dx, 0, side * 1.12);
+      const cBase = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.05, 10), steelGray);
+      cBase.position.y = 0.04;
+      const cStem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.4, 8), steelDark);
+      cStem.position.y = 0.24;
+      const cSeat = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.07, 0.44), chairMat);
+      cSeat.position.y = 0.46; cSeat.castShadow = true;
+      const cBack = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.52, 0.06), chairMat);
+      cBack.position.set(0, 0.74, side * 0.20); cBack.castShadow = true;
+      chair.add(cBase, cStem, cSeat, cBack);
+      pod.add(chair);
+    });
+
+    officeRoot.add(pod);
+    addCollider(colliderId, cx, cz, 2.95, 2.75);
+  }
+
+  // 2 Ilhas modernas (8 computadores no total), deixando corredor central livre em X=-12.0
+  buildWorkstationPod(-16.8, -17.3, 'Escritorio_Ilha_Oeste');
+  buildWorkstationPod(-8.4, -17.3, 'Escritorio_Ilha_Leste');
+
+  // Vasos com plantas decorativas nos cantos do escritório
+  const potMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.75 });
+  [[-19.2, -20.7], [-6.8, -20.7], [-19.2, -13.3]].forEach(([px, pz]) => {
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.42, 12), potMat);
+    pot.position.set(px, 0.21, pz); pot.castShadow = true;
+    const foliage = new THREE.Mesh(new THREE.DodecahedronGeometry(0.36, 0), leafMat);
+    foliage.position.set(px, 0.72, pz); foliage.castShadow = true;
+    officeRoot.add(pot, foliage);
   });
 
-  // Folha da porta industrial com visor superior iluminado e barra antipânico
-  const doorBase = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.18, 0.09), doorLeafMat);
-  doorBase.position.set(-0.53, 0.59, 0.02);
-  const doorGlass = new THREE.Mesh(new THREE.BoxGeometry(1.06, 1.16, 0.06), glassWarmMat);
-  doorGlass.position.set(-0.53, 1.82, 0.02);
-  const pushBar = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.06, 0.08), steelGray);
-  pushBar.position.set(-0.53, 1.04, 0.09);
-  officeGroup.add(doorBase, doorGlass, pushBar);
-
-  // Janela panorâmica do escritório ao lado da porta
-  const sill = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.96, 0.12), steelDark);
-  sill.position.set(0.65, 0.48, 0.01);
-  const sideGlass = new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.44, 0.06), glassWarmMat);
-  sideGlass.position.set(0.65, 1.70, 0.01);
-  officeGroup.add(sill, sideGlass);
-
-  // Relógio de Ponto Eletrônico (crachá / encerramento de turno)
-  const clockBody = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.46, 0.12), steelDark);
-  clockBody.position.set(1.52, 1.42, 0.06);
+  // Relógio de Ponto Eletrônico no lado interno do Escritório (ao lado da porta)
+  const clockBody = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.52, 0.14), steelDark);
+  clockBody.position.set(-10.1, 1.42, -12.72);
   const clockScreen = new THREE.Mesh(
-    new THREE.BoxGeometry(0.22, 0.16, 0.02),
+    new THREE.BoxGeometry(0.24, 0.18, 0.02),
     new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 1.0 })
   );
-  clockScreen.position.set(1.52, 1.50, 0.13);
+  clockScreen.position.set(-10.1, 1.50, -12.80);
   const clockLed = new THREE.Mesh(
     new THREE.BoxGeometry(0.18, 0.05, 0.02),
     new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.8 })
   );
-  clockLed.position.set(1.52, 1.32, 0.13);
-  officeGroup.add(clockBody, clockScreen, clockLed);
+  clockLed.position.set(-10.1, 1.32, -12.80);
+  officeRoot.add(clockBody, clockScreen, clockLed);
 
-  // Placa luminosa acima da porta
-  const officeSign = new THREE.Mesh(
-    new THREE.BoxGeometry(2.8, 0.68, 0.08),
+  // PORTA AUTOMÁTICA DE VIDRO DUPLA DESLIZANTE (X = -12.0, Z = -12.5)
+  const doorFrameGroup = new THREE.Group();
+  doorFrameGroup.position.set(-12.0, 0, -12.5);
+
+  const glassDoorMat = new THREE.MeshStandardMaterial({
+    color: 0xbae6fd,
+    transparent: true,
+    opacity: 0.34,
+    roughness: 0.08,
+    metalness: 0.25,
+    side: THREE.DoubleSide
+  });
+
+  // Pórtico de alumínio escuro + trilho superior
+  const doorHeader = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.16, 0.34), steelDark);
+  doorHeader.position.set(0, 2.58, 0);
+  doorFrameGroup.add(doorHeader);
+  [-1.24, 1.24].forEach((jx) => {
+    const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.58, 0.34), steelDark);
+    jamb.position.set(jx, 1.29, 0);
+    doorFrameGroup.add(jamb);
+  });
+
+  // Sensor de presença (muda de ciano para verde ao abrir)
+  const sensorLedMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.8 });
+  const sensorBox = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.38), steelDark);
+  sensorBox.position.set(0, 2.66, 0);
+  const sensorLed = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.03, 0.40), sensorLedMat);
+  sensorLed.position.set(0, 2.66, 0);
+  doorFrameGroup.add(sensorBox, sensorLed);
+
+  // Duas folhas de vidro com moldura fina e faixa de segurança
+  const makeGlassLeaf = (initX) => {
+    const leaf = new THREE.Group();
+    leaf.position.set(initX, 0, 0);
+    const pane = new THREE.Mesh(new THREE.BoxGeometry(1.16, 2.48, 0.04), glassDoorMat);
+    pane.position.y = 1.25;
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.12, 0.05), steelGray);
+    stripe.position.y = 1.15;
+    const topRail = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.07, 0.06), steelDark);
+    topRail.position.y = 2.48;
+    const botRail = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.10, 0.06), steelDark);
+    botRail.position.y = 0.05;
+    leaf.add(pane, stripe, topRail, botRail);
+    return leaf;
+  };
+  const leftLeaf = makeGlassLeaf(-0.60);
+  const rightLeaf = makeGlassLeaf(0.60);
+  doorFrameGroup.add(leftLeaf, rightLeaf);
+
+  // Placas nos dois lados da porta (lado Vestiário e lado Escritório)
+  const signVestSide = new THREE.Mesh(
+    new THREE.BoxGeometry(2.6, 0.62, 0.06),
     new THREE.MeshStandardMaterial({
-      map: makeSignTexture('ESCRITÓRIO DA FÁBRICA · PONTO', 'INÍCIO E ENCERRAMENTO DE TURNO [ E ]', '#38bdf8')
+      map: makeSignTexture('ESCRITÓRIO DA FÁBRICA', 'ACESSO AUTOMÁTICO · PONTO INTERNO', '#38bdf8')
     })
   );
-  officeSign.position.set(0, 3.05, 0.05);
-  officeGroup.add(officeSign);
+  signVestSide.position.set(0, 3.12, 0.20);
+  doorFrameGroup.add(signVestSide);
 
-  // Tapete de entrada/saída
-  const matMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.75, 0.9),
-    new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.72, depthWrite: false })
+  const signOfficeSide = new THREE.Mesh(
+    new THREE.BoxGeometry(2.6, 0.56, 0.06),
+    new THREE.MeshStandardMaterial({
+      map: makeSignTexture('SAÍDA PARA O VESTIÁRIO (NR-6)', 'EQUIPAR EPIs ANTES DE ENTRAR NA PLANTA', '#22c55e')
+    })
   );
-  matMesh.rotation.x = -Math.PI / 2;
-  matMesh.position.set(-0.45, 0.016, 0.62);
-  officeGroup.add(matMesh);
+  signOfficeSide.rotation.y = Math.PI;
+  signOfficeSide.position.set(0, 3.05, -0.20);
+  doorFrameGroup.add(signOfficeSide);
 
-  scene.add(officeGroup);
+  officeRoot.add(doorFrameGroup);
+  scene.add(officeRoot);
+
+  // Colisões da parede norte dividida (deixando o vão livre X[-13.2 a -10.8]) + paredes do escritório
+  addCollider('Parede_Norte_Esq', -16.6, -12.5, 6.8, 0.42);
+  addCollider('Parede_Norte_Dir', 4.6, -12.5, 30.8, 0.42);
+  addCollider('Escritorio_Parede_Oeste', -20.0, -17.0, 0.4, 9.2);
+  addCollider('Escritorio_Parede_Leste', -6.0, -17.0, 0.4, 9.2);
+  addCollider('Escritorio_Parede_Norte', -13.0, -21.5, 14.2, 0.4);
+
+  if (animRegistry) {
+    animRegistry.officeDoor = { leftLeaf, rightLeaf, doorX: -12.0, doorZ: -12.5, sensorLedMat };
+  }
 }

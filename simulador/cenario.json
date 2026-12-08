@@ -30,7 +30,7 @@
     "id": "Avatar_Player",
     "spawn": {
       "x": -12.0,
-      "z": -9.2
+      "z": -17.6
     },
     "velocidade": 4.6,
     "glbUrl": "assets/models/operador_nortemetais-v1.glb"
