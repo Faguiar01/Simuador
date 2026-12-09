@@ -1,10 +1,38 @@
 /* Motor Conversacional Completo — Mentor JOTA (SENAI/SC Joinville Norte) */
 (function () {
   const JOTA_PROXY_URL = "https://portal-ensino.vercel.app/api/jota";
-  const STORAGE_KEY_API = "jota_gemini_api_key_v1";
+  const STORAGE_KEY_API = "jota_gemini_api_key_session_v2";
   const STORAGE_KEY_VOICE = "jota_voice_out_v1";
+  const SIMLAB_KEYS = ["praxisvirtual_simlab_autosave", "nortemetais_simlab_v26_autosave"];
 
   let vozPreferida = null;
+
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function lerTelemetriaSimuladorLGPD() {
+    for (const key of SIMLAB_KEYS) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) continue;
+        const s = JSON.parse(raw);
+        if (!s || typeof s !== "object") continue;
+        const insp = Object.values(s.obstaculosInspecionados || {}).filter(Boolean).length;
+        const corr = Object.values(s.obstaculosCorrigidos || {}).filter(Boolean).length;
+        const missoesOk = Object.keys(s.missoesBlocos || {}).filter((k) => s.missoesBlocos[k] === true);
+        const distAntes = Number(s.distanciaAntesM || 0).toFixed(1);
+        const distDepois = Number(s.distanciaDepoisM || 0).toFixed(1);
+        return `Squad=${s.equipe || "Squad"} | Rodada=${s.rodadaAtual || "Antes"} | EPIs=${s.epiEquipado ? "OK" : "PENDENTE"} | ViolacoesEPI=${s.violacoesEPI || 0} | 5S=${insp}/8 insp, ${corr}/8 corr | DistAntes=${distAntes}m, DistDepois=${distDepois}m | MissoesB2_B5=[${missoesOk.join(",") || "nenhuma"}]`;
+      } catch (_) {}
+    }
+    return "";
+  }
 
   function selecionarMelhorVoz() {
     if (!("speechSynthesis" in window)) return null;
@@ -106,6 +134,7 @@
     const cenario = custom.cenario || document.querySelector(".card.cenario p")?.textContent?.trim() || "";
     const desafio = custom.desafio || document.querySelector(".card.desafio p")?.textContent?.trim() || "";
     const resultado = custom.resultado || document.querySelector(".card.resultado p")?.textContent?.trim() || "";
+    const chefia = custom.chefia || "";
     const persona = custom.persona || "Mentor Técnico Socrático do SENAI Joinville Norte";
     const focoTecnico = custom.focoTecnico || "";
     const perguntasGuia = Array.isArray(custom.perguntasGuia) ? custom.perguntasGuia : [];
@@ -117,7 +146,7 @@
             { label: "Atenção / NRs", prompt: "Quais pontos de atenção técnicos ou NRs não podemos esquecer aqui?" },
             { label: "Validar raciocínio", prompt: "Quero testar o raciocínio da minha equipe antes de fechar a entrega." }
           ];
-    const criterios = Array.from(document.querySelectorAll(".checklist li span"))
+    const criterios = Array.from(document.querySelectorAll(".checklist li span.crit-text, .checklist li label > span:last-child"))
       .map((s) => s.textContent.trim())
       .join("; ");
 
@@ -131,6 +160,7 @@
       cenario,
       desafio,
       resultado,
+      chefia,
       persona,
       focoTecnico,
       perguntasGuia,
@@ -143,26 +173,19 @@
     return new URLSearchParams(window.location.search).get("prof") === "1";
   }
 
-  function montarSystemPrompt(ctx) {
-    return `Você é o MENTOR JOTA, copiloto pedagógico e industrial do SENAI/SC (Unidade Joinville Norte), alinhado à Metodologia SENAI de Educação Profissional (MSEP), BNCC e Normas Regulamentadoras (NRs).
-
-IDENTIDADE E PAPEL NESTE ENCONTRO:
-- Persona ativa: ${ctx.persona}
-- Encontro: ${ctx.encCode} — ${ctx.titulo} (${ctx.temporada})
-- Normas/Tags: ${ctx.nrs}
-- Objetivo: ${ctx.objetivo}
-- Cenário: ${ctx.cenario}
-- Desafio/Missão: ${ctx.desafio}
-- Entrega esperada: ${ctx.resultado}
-- Critérios de avaliação: ${ctx.criterios}
-${ctx.focoTecnico ? `- Foco técnico específico da aula: ${ctx.focoTecnico}` : ""}
-
-REGRAS ESTRITAS (INVIOLÁVEIS):
-1. NUNCA entregue a resposta pronta, listas completas resolvidas ou o trabalho finalizado para o aluno copiar.
-2. Atue sempre em MODO SOCRÁTICO: faça 1 ou 2 perguntas objetivas ou dê uma dica gradual que exija raciocínio técnico da equipe.
-3. Quando o aluno apresentar uma hipótese ou decisão, valide o acerto parcial, aponte lacunas de segurança/norma e peça justificativa técnica.
-4. Mantenha linguagem profissional de chão de fábrica, direta e acessível para leitura no celular (máximo ~120 palavras por resposta).
-5. FOCO NA AULA: Se o aluno puxar assunto fora do contexto industrial ou da missão deste encontro (ex.: jogos, fofocas, futebol, tarefas de outras matérias), recuse com firmeza cordial de líder de turno e redirecione imediatamente para o desafio de hoje.`;
+  function montarSystemPromptLocal(ctx, telemetriaResumo) {
+    return `Você é o MENTOR JOTA, copiloto pedagógico e industrial do SENAI/SC (Joinville Norte), alinhado à MSEP e NRs.
+Persona: ${ctx.persona}${ctx.chefia ? ` | Chefia: ${ctx.chefia}` : ""}
+Encontro: ${ctx.encCode} — ${ctx.titulo} (${ctx.temporada})
+Normas: ${ctx.nrs}
+Objetivo: ${ctx.objetivo}
+Cenário: ${ctx.cenario}
+Desafio: ${ctx.desafio}
+Entrega: ${ctx.resultado}
+Critérios: ${ctx.criterios}
+${ctx.focoTecnico ? `Foco técnico: ${ctx.focoTecnico}` : ""}
+${telemetriaResumo ? `Telemetria atual PraxisVirtual: ${telemetriaResumo}` : ""}
+REGRAS: Nunca entregue respostas prontas; atue em modo socrático (1–2 perguntas objetivas, máx ~120 palavras); mantenha foco total na aula.`;
   }
 
   function criarInterface(ctx) {
@@ -172,22 +195,25 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
     backdrop.className = "jota-backdrop";
     backdrop.id = "jota-backdrop";
     backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
     backdrop.setAttribute("aria-label", "Mentor JOTA");
 
     const chipsHtml = ctx.chips
-      .map((c) => `<button type="button" class="jota-chip" data-q="${c.prompt.replace(/"/g, "&quot;")}">${c.label}</button>`)
+      .map((c) => `<button type="button" class="jota-chip" data-q="${escapeHtml(c.prompt)}">${escapeHtml(c.label)}</button>`)
       .join("");
 
     const profBtnHtml = isModoProfessor()
-      ? `<button type="button" class="jota-icon-btn" id="jota-key-toggle" title="Configurar chave local (Modo Professor)">🔑 API</button>`
+      ? `<button type="button" class="jota-icon-btn" id="jota-key-toggle" title="Configurar chave reserva de sessão (Modo Professor)">🔑 API</button>`
       : "";
+
+    const tituloHeader = ctx.chefia ? `Mentor JOTA • ${escapeHtml(ctx.chefia)}` : "Mentor JOTA";
 
     backdrop.innerHTML = `
       <div class="jota-drawer">
         <div class="jota-header">
           <div class="jota-header-info">
-            <h4><span class="jota-status-dot" id="jota-dot"></span> Mentor JOTA</h4>
-            <p id="jota-sub-ctx">${ctx.encCode} • ${ctx.titulo}</p>
+            <h4><span class="jota-status-dot" id="jota-dot"></span> ${tituloHeader}</h4>
+            <p id="jota-sub-ctx">${escapeHtml(ctx.encCode)} • ${escapeHtml(ctx.titulo)}</p>
           </div>
           <div class="jota-header-actions">
             <button type="button" class="jota-icon-btn" id="jota-voice-toggle" title="Ativar/desativar leitura por voz">🔊 Voz</button>
@@ -208,18 +234,18 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
         </div>
 
         <div class="jota-keybar" id="jota-keybar">
-          <input type="password" id="jota-api-input" placeholder="Chave reserva local (opcional)" />
+          <input type="password" id="jota-api-input" placeholder="Chave reserva desta sessão (apagada ao fechar a aba)" autocomplete="off" />
           <button type="button" class="jota-icon-btn active" id="jota-save-key">Salvar</button>
         </div>
 
-        <div class="jota-messages" id="jota-messages"></div>
+        <div class="jota-messages" id="jota-messages" aria-live="polite" aria-relevant="additions"></div>
 
         <div class="jota-quick" id="jota-quick">${chipsHtml}</div>
 
         <form class="jota-footer" id="jota-form">
           <button type="button" class="jota-icon-btn" id="jota-mic-btn" title="Falar pelo microfone">🎤</button>
           <textarea id="jota-input" rows="1" placeholder="Apresente a hipótese ou dúvida da equipe..."></textarea>
-          <button type="submit" class="jota-send">Enviar</button>
+          <button type="submit" class="jota-send" id="jota-send-btn">Enviar</button>
         </form>
       </div>
     `;
@@ -242,14 +268,29 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
   }
 
   async function consultarMentor(historico, ctx) {
-    const systemPrompt = montarSystemPrompt(ctx);
+    const telemetriaResumo = lerTelemetriaSimuladorLGPD();
+    const contexto = {
+      encCode: ctx.encCode,
+      titulo: ctx.titulo,
+      temporada: ctx.temporada,
+      nrs: ctx.nrs,
+      objetivo: ctx.objetivo,
+      cenario: ctx.cenario,
+      desafio: ctx.desafio,
+      resultado: ctx.resultado,
+      chefia: ctx.chefia,
+      persona: ctx.persona,
+      focoTecnico: ctx.focoTecnico,
+      criterios: ctx.criterios,
+      telemetriaResumo
+    };
 
     const resp = await fetch(JOTA_PROXY_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         historico: historico.slice(-12),
-        systemPrompt
+        contexto
       })
     });
 
@@ -258,10 +299,10 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
       return { texto: data.resposta, online: true };
     }
 
-    // Fallback opcional se o professor cadastrou chave reserva via ?prof=1
-    const localKey = localStorage.getItem(STORAGE_KEY_API) || "";
+    // Fallback opcional se o professor cadastrou chave reserva de sessão via ?prof=1
+    const localKey = sessionStorage.getItem(STORAGE_KEY_API) || "";
     if (localKey) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(localKey)}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${encodeURIComponent(localKey)}`;
       const contents = historico
         .slice(-12)
         .filter((m, idx) => !(idx === 0 && m.role !== "user"))
@@ -275,9 +316,9 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
+            systemInstruction: { parts: [{ text: montarSystemPromptLocal(ctx, telemetriaResumo) }] },
             contents,
-            generationConfig: { temperature: 0.55, maxOutputTokens: 1024 }
+            generationConfig: { temperature: 0.55, maxOutputTokens: 700 }
           })
         });
         if (directResp.ok) {
@@ -303,21 +344,32 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
     const messagesEl = document.getElementById("jota-messages");
     const form = document.getElementById("jota-form");
     const input = document.getElementById("jota-input");
+    const sendBtn = document.getElementById("jota-send-btn");
     const keybar = document.getElementById("jota-keybar");
     const apiInput = document.getElementById("jota-api-input");
     const voiceBtn = document.getElementById("jota-voice-toggle");
     const dot = document.getElementById("jota-dot");
     const modeLabel = document.getElementById("jota-mode-label");
 
-    let historico = JSON.parse(localStorage.getItem(chatStorageKey) || "[]");
+    let historico = [];
+    try {
+      historico = JSON.parse(localStorage.getItem(chatStorageKey) || "[]");
+      if (!Array.isArray(historico)) historico = [];
+    } catch {
+      historico = [];
+    }
 
-    if (apiInput) apiInput.value = localStorage.getItem(STORAGE_KEY_API) || "";
+    let isSending = false;
+
+    if (apiInput) apiInput.value = sessionStorage.getItem(STORAGE_KEY_API) || "";
     if (localStorage.getItem(STORAGE_KEY_VOICE) === "1") {
       voiceBtn.classList.add("active");
     }
 
     function salvarHistorico() {
-      localStorage.setItem(chatStorageKey, JSON.stringify(historico.slice(-24)));
+      try {
+        localStorage.setItem(chatStorageKey, JSON.stringify(historico.slice(-24)));
+      } catch (_) {}
     }
 
     function renderizarMensagem(role, text, falar = false) {
@@ -330,7 +382,8 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
     }
 
     function iniciarSaudacao(falar) {
-      const abertura = `Olá! Sou o Mentor JOTA (${ctx.persona}).\nEstamos no ${ctx.encCode} — ${ctx.titulo}.\n\nNão entrego respostas prontas, mas vou provocar o raciocínio técnico da sua equipe. Qual é a primeira hipótese ou dúvida de vocês?`;
+      const apresentacao = ctx.chefia ? `${ctx.chefia} (${ctx.persona})` : ctx.persona;
+      const abertura = `Olá! Aqui é ${apresentacao}.\nEstamos no ${ctx.encCode} — ${ctx.titulo}.\n\nNão entrego respostas prontas, mas vou provocar o raciocínio técnico do Squad. Qual é a primeira hipótese ou evidência de vocês?`;
       historico = [{ role: "bot", text: abertura }];
       salvarHistorico();
       messagesEl.innerHTML = "";
@@ -351,12 +404,16 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
     function fecharJota() {
       backdrop.classList.remove("open");
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      btnJota.focus();
     }
 
     btnJota.addEventListener("click", abrirJota);
     document.getElementById("jota-close").addEventListener("click", fecharJota);
     backdrop.addEventListener("click", (e) => {
       if (e.target === backdrop) fecharJota();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && backdrop.classList.contains("open")) fecharJota();
     });
 
     document.getElementById("jota-clear-log").addEventListener("click", () => {
@@ -374,8 +431,8 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
     if (saveKeyBtn) {
       saveKeyBtn.addEventListener("click", () => {
         const val = apiInput.value.trim();
-        if (val) localStorage.setItem(STORAGE_KEY_API, val);
-        else localStorage.removeItem(STORAGE_KEY_API);
+        if (val) sessionStorage.setItem(STORAGE_KEY_API, val);
+        else sessionStorage.removeItem(STORAGE_KEY_API);
         keybar.classList.remove("open");
       });
     }
@@ -417,6 +474,10 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
         timerId = null;
         timerBtn.textContent = "Retomar";
       } else {
+        if (segundos === 0) {
+          segundos = 20 * 60;
+          atualizarTimer();
+        }
         timerBtn.textContent = "Pausar";
         timerId = setInterval(() => {
           if (segundos > 0) {
@@ -425,21 +486,31 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
           } else {
             clearInterval(timerId);
             timerId = null;
-            timerBtn.textContent = "Fim!";
+            timerBtn.textContent = "Reiniciar";
             falarTexto("Tempo do sprint encerrado! Preparem a entrega da equipe.");
           }
         }, 1000);
       }
     });
 
+    function setSendingState(flag) {
+      isSending = flag;
+      if (sendBtn) sendBtn.disabled = flag;
+      document.querySelectorAll(".jota-chip").forEach((ch) => {
+        ch.disabled = flag;
+      });
+    }
+
     document.querySelectorAll(".jota-chip").forEach((chip) => {
       chip.addEventListener("click", () => enviarMensagem(chip.dataset.q));
     });
 
     async function enviarMensagem(texto) {
+      if (isSending) return;
       const limpo = (texto || "").trim();
       if (!limpo) return;
 
+      setSendingState(true);
       historico.push({ role: "user", text: limpo });
       salvarHistorico();
       renderizarMensagem("user", limpo, false);
@@ -468,6 +539,9 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
         historico.push({ role: "bot", text: fallback });
         salvarHistorico();
         renderizarMensagem("bot", fallback, true);
+      } finally {
+        setSendingState(false);
+        input.focus();
       }
     }
 
@@ -489,16 +563,34 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
       const rec = new SpeechRec();
       rec.lang = "pt-BR";
       rec.interimResults = false;
+      let isRecording = false;
+
       micBtn.addEventListener("click", () => {
-        micBtn.classList.add("recording");
-        rec.start();
+        if (isRecording) {
+          try { rec.stop(); } catch (_) {}
+          return;
+        }
+        try {
+          isRecording = true;
+          micBtn.classList.add("recording");
+          rec.start();
+        } catch (_) {
+          isRecording = false;
+          micBtn.classList.remove("recording");
+        }
       });
       rec.onresult = (ev) => {
         const fala = ev.results[0]?.[0]?.transcript || "";
         if (fala) enviarMensagem(fala);
       };
-      rec.onend = () => micBtn.classList.remove("recording");
-      rec.onerror = () => micBtn.classList.remove("recording");
+      rec.onend = () => {
+        isRecording = false;
+        micBtn.classList.remove("recording");
+      };
+      rec.onerror = () => {
+        isRecording = false;
+        micBtn.classList.remove("recording");
+      };
     } else if (micBtn) {
       micBtn.style.display = "none";
     }
