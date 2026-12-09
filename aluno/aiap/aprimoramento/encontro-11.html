@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Encontro 11 — Simulação Física Kit Massinha — Fluxo Empurrado × Puxado e SMED | SENAI</title>
+  <title>Encontro 11 — Fábrica Puxada — Dinâmica Kanban, Supermercado FIFO, Milk Run e Lei de Little | SENAI</title>
   <link rel="stylesheet" href="../../../css/aluno.css" />
 </head>
 <body>
@@ -17,7 +17,7 @@
           <p>Assistente de Produção (AIAP) • SENAI/SC Joinville Norte</p>
         </div>
       </div>
-      <span class="tag-turno">Turno: 4h • Simulação Física Lean</span>
+      <span class="tag-turno">Turno: 4h • Dinâmica Kanban &amp; Fluxo Puxado</span>
     </div>
   </header>
 
@@ -26,46 +26,59 @@
     <section class="hero-card">
       <div class="badges">
         <span class="badge cyan">Bloco 4: Estoque no escuro</span>
-        <span class="badge amber">Lean + Takt-Time + SMED</span>
-        <span class="badge violet">Simulação Física em Bancada (Kit Massinha + Balança)</span>
+        <span class="badge amber">Lean + FIFO + Kanban + Milk Run</span>
+        <span class="badge violet">Dinâmica Física em Sala (Fábrica de Massinha &amp; Cartões Kanban) + PraxisVirtual (B4_KANBAN)</span>
       </div>
-      <h2>Simulação Física Kit Massinha — Fluxo Empurrado × Puxado e SMED</h2>
+      <h2>Fábrica Puxada — Dinâmica Kanban, Supermercado FIFO, Milk Run e Lei de Little</h2>
       <div class="objetivo-box">
         <strong>Objetivo do Encontro</strong>
-        Vivenciar na prática, com simulação física em bancada (Kit Massinha), a diferença entre produção empurrada e fluxo puxado (Kanban), medindo Takt-time, WIP, refugo e redução de setup (SMED).
+        Vivenciar na prática, pela Dinâmica Física &#39;Fábrica Puxada&#39; em sala (Kit Massinha + Cartões Kanban/QR + Mini-Supermercado FIFO + Bandeja Milk Run), a transição de produção empurrada para fluxo puxado, medindo Takt-Time, WIP, Lead Time (Lei de Little) e calibrando o circuito e-Kanban no PraxisVirtual.
       </div>
     </section>
 
     <section class="grid-2">
       <article class="card cenario">
         <h3>Cenário da Aula (Briefing de Turno)</h3>
-        <p>Bloco 4 (&#39;Estoque no escuro&#39;)! Antes de mexer no Almoxarifado 3D da Planta PraxisVirtual, os Squads vão operar uma mini-fábrica física de peças moldadas com massinha (pesadas na balança): na Rodada 1 sem Kanban (empurrada) e na Rodada 2 com fluxo puxado e Troca Rápida SMED.</p>
+        <p>Bloco 4 (&#39;Estoque no escuro&#39;)! Na Planta PraxisVirtual, caixas antigas ficam esquecidas no fundo das estantes enquanto lotes novos saem primeiro, provocando superestoque em uma linha e ruptura súbita na outra. Hoje o Squad monta uma linha física em bancada para dominar Kanban/FIFO/Milk Run antes de calibrar o Almoxarifado Central 3D.</p>
       </article>
 
       <article class="card desafio">
         <h3>Desafio / Missão de Hoje</h3>
-        <p>Rodada 1 (Empurrada): lotes grandes sem limite de WIP e troca desorganizada de cor/molde. Diagnóstico dos números na planilha T12 com Helena (Especialista Lean no JOTA). Rodada 2 (Puxada + SMED): implantação de cartões Kanban, limite de WIP e separação Setup Interno × Externo, comprovando queda de refugo e setup.</p>
+        <p>Parte 1 (95 min — Dinâmica Física em Sala): 3 estações em linha (E1 Moldagem Massinha → E2 Conferência/Peso na Balança → E3 Inspeção/Embalagem) + Mini-Supermercado FIFO + Operador Milk Run com bandeja em janela fixa de 2 min. Rodada 1 (Empurrado: sem limite de WIP) × Rodada 2 (Puxado: cartões Kanban Verde/Amarelo/Vermelho + QR + FIFO + Milk Run). Parte 2 (55 min — PraxisVirtual B4_KANBAN): calibrar o Simulador 8h de Kanban/FIFO/Milk Run na Sala B4 e validar com Carlos/Helena no JOTA.</p>
       </article>
     </section>
 
+    <section class="jota-banner" style="border-left: 4px solid #10b981; margin: 4px 0;">
+      <div>
+        <div class="badges">
+          <span class="badge emerald">Simulador 3D • PraxisVirtual</span>
+          <span class="badge cyan">Cenário: B4_KANBAN</span>
+        </div>
+        <h3>PraxisVirtual — Sala B4 (Supermercado FIFO, e-Kanban QR e Simulador de Turno 8h)</h3>
+        <p>Após rodar a Dinâmica Física &#39;Fábrica Puxada&#39; em sala, entre na Sala B4 do PraxisVirtual, calibre o Supermercado FIFO, cartões Kanban e janela Milk Run na simulação de 8h sem rupturas.</p>
+      </div>
+      <a class="btn-jota" href="../../../simulador/?enc=11&cenario=B4_KANBAN" target="_blank" rel="noopener noreferrer" style="background: #10b981; color: #052e16;">
+        Abrir Supermercado Kanban (B4_KANBAN) &nearr;
+      </a>
+    </section>
     <section class="card">
       <h3>Roteiro do Turno (4h = 220 min líquidos + 20 min intervalo)</h3>
       <div class="steps-list">
         <div class="step-item">
-          <span class="step-time">Etapa 1 (25 min)</span>
-          <div><strong>Regras da Mini-Fábrica Kit Massinha &amp; Takt-Time:</strong> Calcular o Takt-Time da demanda (ex.: 20 peças em 10 min = 30 s/peça), distribuir estações (Preparação, Moldagem, Qualidade/Balança, Abastecimento).</div>
+          <span class="step-time">Etapa 1 (20 min)</span>
+          <div><strong>Regras da &#39;Fábrica Puxada&#39;, Takt-Time e Lei de Little:</strong> Calcular o Takt-Time do pedido, organizar as 3 bancadas em linha, o Mini-Supermercado FIFO (entrada por trás / saída pela frente) e os cartões Kanban Verde/Amarelo/Vermelho.</div>
         </div>
         <div class="step-item">
-          <span class="step-time">Etapa 2 (65 min)</span>
-          <div><strong>Rodada 1 (Empurrado) + Apontamento T12:</strong> Executar a produção empurrada em lotes, cronometrar a troca de cor/molde (setup) e registrar WIP sobrando e refugo de massa na Planilha T12.</div>
+          <span class="step-time">Etapa 2 (45 min)</span>
+          <div><strong>Rodada 1 (Empurrado) + Apontamento T12:</strong> Operar sem limite de estoque (cada posto produz no ritmo máximo), registrando pilhas de WIP, Lead Time alto, rupturas e refugo na balança na Planilha T12.</div>
         </div>
         <div class="step-item">
-          <span class="step-time">Etapa 3 (80 min)</span>
-          <div><strong>Kaizen SMED + Rodada 2 (Fluxo Puxado com Kanban):</strong> Separar atividades de setup Interno × Externo (SMED), ativar sinalização Kanban puxada, rodar a Rodada 2 e analisar o ganho com Helena (JOTA).</div>
+          <span class="step-time">Etapa 3 (55 min)</span>
+          <div><strong>Rodada 2 (Puxado com Cartões Kanban + Milk Run) + JOTA:</strong> Implantar produção somente por cartão Kanban vazio + rota cíclica de bandeja Milk Run (entrega cheios + recolhe vazios), comparando WIP e Lead Time (Lei de Little) com Helena (JOTA).</div>
         </div>
         <div class="step-item">
-          <span class="step-time">Etapa 4 (50 min)</span>
-          <div><strong>Quadro Comparativo SMED &amp; Entrega T12 no AVA:</strong> Consolidar o comparativo Rodada 1 × Rodada 2 e o Quadro SMED na Planilha T12 e postar no AVA.</div>
+          <span class="step-time">Etapa 4 (100 min)</span>
+          <div><strong>Simulador 8h no PraxisVirtual (B4_KANBAN) &amp; Entrega T12:</strong> Calibrar Flow Rack FIFO, cartões Kanban, ponto de pedido e ciclo Milk Run na Sala B4 até zerar rupturas em 8h, consolidar a Planilha T12 e protocolar no AVA.</div>
         </div>
       </div>
     </section>
@@ -78,11 +91,11 @@
           <div class="ava-tpl-row">
             <div>
               <span class="badge cyan">T12 • .xlsx</span>
-              <strong>Planilha Kit Massinha (Empurrado × Puxado) e Quadro SMED</strong>
+              <strong>Planilha Dinâmica Fábrica Puxada — Kanban, FIFO, Milk Run e Lei de Little</strong>
             </div>
             <div class="ava-tpl-btns">
               <a class="btn-sim-action primary" href="../../../templates-ava/editor.html?t=T12" target="_blank" rel="noopener noreferrer">Preencher Online (PDF) &nearr;</a>
-              <a class="btn-sim-action" href="../../../templates-ava/arquivos/T12_Planilha_Kit_Massinha_SMED.xlsx" download>Baixar .xlsx</a>
+              <a class="btn-sim-action" href="../../../templates-ava/arquivos/T12_Dinamica_Fabrica_Puxada_Kanban_FIFO.xlsx" download>Baixar .xlsx</a>
             </div>
           </div>
       </div>
@@ -90,7 +103,7 @@
     <section class="grid-2">
       <article class="card resultado">
         <h3>Resultado Esperado (Protocolo no AVA)</h3>
-        <p>Planilha Kit Massinha (Empurrado × Puxado) + Quadro Comparativo SMED Antes × Depois (Template T12) no AVA.</p>
+        <p>Estação B4_KANBAN validada (0 rupturas em 8h) + Planilha Dinâmica Fábrica Puxada (Empurrado × Puxado, Kanban, FIFO e Lei de Little — Template T12) no AVA.</p>
       </article>
 
       <article class="card">
@@ -99,19 +112,19 @@
           <li class="crit-item crit-critical">
             <label>
               <input type="checkbox" data-item="1" />
-              <span class="crit-text"><em class="crit-tag critical">CRÍTICO</em> C3 (Fluxo): Calculou corretamente o Takt-Time e comprovou redução de WIP/refugo entre fluxo empurrado e puxado (T12).</span>
+              <span class="crit-text"><em class="crit-tag critical">CRÍTICO</em> C3 (Fluxo): Comprovou na Dinâmica Fábrica Puxada (T12) a queda de WIP, refugo e Lead Time (Lei de Little) do fluxo empurrado para o puxado.</span>
             </label>
           </li>
           <li class="crit-item crit-critical">
             <label>
               <input type="checkbox" data-item="2" />
-              <span class="crit-text"><em class="crit-tag critical">CRÍTICO</em> C3 (SMED): Separou corretamente atividades de Setup Interno e Setup Externo reduzindo o tempo de máquina parada.</span>
+              <span class="crit-text"><em class="crit-tag critical">CRÍTICO</em> C3 (Kanban/FIFO): Validou o Supermercado FIFO (trás → frente), gatilho e-Kanban QR e ciclo Milk Run sem rupturas nem superestoque na Sala B4 (B4_KANBAN).</span>
             </label>
           </li>
           <li class="crit-item crit-desirable">
             <label>
               <input type="checkbox" data-item="3" />
-              <span class="crit-text"><em class="crit-tag desirable">DESEJÁVEL</em> Conectou as lições do Kit Massinha à parada de 150 s de Setup Lento observada na Linha B do PraxisVirtual.</span>
+              <span class="crit-text"><em class="crit-tag desirable">DESEJÁVEL</em> Dimensionou o número de cartões Kanban e ponto de pedido (faixa amarela) justificando o equilíbrio entre estoque de segurança e WIP.</span>
             </label>
           </li>
         </ul>
@@ -124,17 +137,17 @@
         <div class="card">
           <h3>Capacidades</h3>
           <ul>
-            <li>Comparar empiricamente fluxo empurrado e fluxo puxado por indicadores reais (WIP, refugo, Takt-time).</li>
-            <li>Diferenciar Setup Interno de Setup Externo aplicando Troca Rápida (SMED).</li>
-            <li>Trabalhar de forma sincronizada em célula produtiva com papéis definidos.</li>
+            <li>Comparar empiricamente fluxo empurrado e fluxo puxado por indicadores reais (Takt-Time, WIP, Lead Time e rupturas).</li>
+            <li>Dimensionar e operar Supermercado FIFO (PEPS), cartões Kanban/e-Kanban (QR Code) e rota cíclica Milk Run.</li>
+            <li>Aplicar a Lei de Little (Lead Time = WIP / Taxa de Saída) para eliminar superprodução e desabastecimento.</li>
           </ul>
         </div>
         <div class="card">
           <h3>Conhecimentos</h3>
           <ul>
-            <li>Sistema Toyota de Produção: Empurrado × Puxado, Takt-Time, Tempo de Ciclo e WIP.</li>
-            <li>Kanban físico, controle de refugo e 7+1 desperdícios (superprodução e estoque).</li>
-            <li>SMED (Single Minute Exchange of Die): separação de setup interno e externo.</li>
+            <li>Sistema Toyota de Produção: Empurrado × Puxado, Takt-Time, Tempo de Ciclo, WIP e Lei de Little.</li>
+            <li>Supermercado de peças, endereçamento (rua-módulo-nível), regra FIFO (PEPS) e cartões Kanban / e-Kanban QR Code.</li>
+            <li>Rota cíclica Milk Run (janela fixa: entrega cheios + coleta vazios) sob cuidados da NR-11.</li>
           </ul>
         </div>
       </div>
@@ -166,25 +179,25 @@
   "encCode": "ENC 11",
   "storageId": "aiap_aprim_enc11",
   "chefia": "Helena (Especialista Lean & PCP)",
-  "persona": "Especialista Lean Manufacturing — Simulação Kit Massinha & SMED",
-  "focoTecnico": "Cálculo de Takt-Time, comparação Empurrado × Puxado (WIP e superprodução), e separação rigorosa de Setup Interno (máquina parada) × Setup Externo (preparação antecipada) no SMED.",
+  "persona": "Especialista Lean Manufacturing — Dinâmica Fábrica Puxada (Kanban, FIFO & Milk Run)",
+  "focoTecnico": "Comparação Empurrado × Puxado na Dinâmica de Massinha com Cartões Kanban, Supermercado FIFO (trás→frente), rota Milk Run (janela fixa), Lei de Little (WIP × Lead Time) e calibração do simulador 8h na Sala B4.",
   "perguntasGuia": [
-    "Na Rodada 1, por que produzir mais peças do que o pedido do cliente aumentou o estoque intermediário (WIP) e o desperdício na balança?",
-    "Quais etapas da troca de molde/cor vocês conseguiram puxar para Setup Externo (antes de parar a bancada)?",
-    "Como essa mesma lógica SMED reduz os 150 segundos de Setup Lento da Linha B no PraxisVirtual?"
+    "Na Rodada 1 (Empurrado), por que produzir mais rápido que o Takt-Time aumentou o WIP e fez o Lead Time disparar (Lei de Little)?",
+    "No Flow Rack FIFO da Sala B4, o que acontece com a rastreabilidade se colocarmos caixas novas pela frente?",
+    "Se reduzirmos os cartões Kanban sem encurtar a janela do Milk Run, por que o Andon Vermelho dispara na Linha B?"
   ],
   "chips": [
     {
-      "label": "Calcular Takt-Time",
-      "prompt": "Helena, queremos conferir nosso cálculo de Takt-Time e comparar com o tempo de ciclo real."
+      "label": "Lei de Little & WIP",
+      "prompt": "Helena, ajude nosso Squad a calcular WIP e Lead Time comparando a Rodada Empurrada e a Puxada (T12)."
     },
     {
-      "label": "Interno × Externo SMED",
-      "prompt": "Ajude a validar quais atividades da nossa troca de lote podem virar Setup Externo."
+      "label": "Calibrar Kanban 8h",
+      "prompt": "Como equilibrar cartões Kanban, faixa amarela e janela Milk Run sem ruptura nem superestoque?"
     },
     {
-      "label": "Analisar Rodada 1 × 2",
-      "prompt": "Nossos números do Kit Massinha (T12) provam a vantagem do fluxo puxado?"
+      "label": "Regra FIFO e QR Code",
+      "prompt": "Por que o e-Kanban QR Code precisa ser bipado no início do consumo da caixa?"
     }
   ]
 }

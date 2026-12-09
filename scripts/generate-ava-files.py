@@ -363,13 +363,13 @@ def build_excel_templates():
         ws.column_dimensions[get_column_letter(col)].width = w
     wb.save(os.path.join(OUT_DIR, "T04_Planilha_Pareto_80_20.xlsx"))
 
-    # 3. T12 — Planilha Kit Massinha (Empurrado x Puxado) + Quadro SMED
+    # 3. T12 — Dinamica Fabrica Puxada (Kit Massinha + Kanban + FIFO + Milk Run + Lei de Little)
     wb = openpyxl.Workbook()
     ws1 = wb.active
-    ws1.title = "1_Kit_Massinha"
-    setup_sheet_banner(ws1, "T12 — SIMULAÇÃO FÍSICA KIT MASSINHA (EMPURRADO × PUXADO)", "Apontamento de Takt-Time, WIP, Refugo e Produtividade — Bloco 4 (Encontro 11)", 5)
+    ws1.title = "1_Fabrica_Puxada"
+    setup_sheet_banner(ws1, "T12 — DINÂMICA FÁBRICA PUXADA (EMPURRADO × PUXADO · KANBAN · LEI DE LITTLE)", "Apontamento de Takt-Time, Refugo, WIP, Taxa de Saída (λ), Lead Time e Rupturas — Bloco 4 (Encontro 11)", 5)
 
-    h1 = ["Indicador Operacional", "Rodada 1 (Empurrado)", "Rodada 2 (Puxado / Kanban)", "Variação / Ganho", "Unidade"]
+    h1 = ["Indicador Operacional", "Rodada 1 (Empurrado)", "Rodada 2 (Puxado / Kanban + FIFO)", "Variação / Ganho", "Unidade"]
     for i, h in enumerate(h1, 1):
         c = ws1.cell(5, i, h)
         c.font = FONT_HEAD
@@ -383,55 +383,56 @@ def build_excel_templates():
         ("Peças Conformes (Peso/Forma OK)", 0, 0, "=C10-B10", "peças"),
         ("Refugo / Peças Reprovadas", "=B9-B10", "=C9-C10", "=C11-B11", "peças"),
         ("Taxa de Refugo (%)", "=IF(B9>0,B11/B9,0)", "=IF(C9>0,C11/C9,0)", "=C12-B12", "%"),
-        ("Estoque Intermediário (WIP sobrando)", 0, 0, "=C13-B13", "peças"),
-        ("Massa Desperdiçada (Balança)", 0, 0, "=C14-B14", "gramas"),
+        ("Estoque Intermediário Médio (WIP)", 0, 0, "=C13-B13", "peças"),
+        ("Taxa de Saída (λ = Conformes / Tempo min)", "=IF(B6>0,B10/(B6/60),0)", "=IF(C6>0,C10/(C6/60),0)", "=C14-B14", "peças/min"),
+        ("Lead Time — Lei de Little (W = WIP / λ)", "=IF(B14>0,B13/B14,0)", "=IF(C14>0,C13/C14,0)", "=C15-B15", "minutos"),
+        ("Rupturas de Abastecimento (Paradas por falta)", 0, 0, "=C16-B16", "eventos"),
+        ("Massa Desperdiçada (Balança)", 0, 0, "=C17-B17", "gramas"),
     ]
     for idx, row in enumerate(rows_km, 6):
         for c_i, val in enumerate(row, 1):
             ws1.cell(idx, c_i, val)
         style_range(ws1, idx, idx, 1, 5, fill=(FILL_ALT if idx % 2 == 1 else None))
-    for r_pct in [12]:
-        ws1.cell(r_pct, 2).number_format = "0.0%"
-        ws1.cell(r_pct, 3).number_format = "0.0%"
-        ws1.cell(r_pct, 4).number_format = "+0.0%;-0.0%;0.0%"
+    ws1.cell(12, 2).number_format = "0.0%"
+    ws1.cell(12, 3).number_format = "0.0%"
+    ws1.cell(12, 4).number_format = "+0.0%;-0.0%;0.0%"
+    for r_dec in [8, 14, 15]:
+        ws1.cell(r_dec, 2).number_format = "0.00"
+        ws1.cell(r_dec, 3).number_format = "0.00"
+        ws1.cell(r_dec, 4).number_format = "+0.00;-0.00;0.00"
 
-    for col, w in enumerate([36, 22, 24, 18, 14], 1):
+    for col, w in enumerate([40, 22, 30, 18, 14], 1):
         ws1.column_dimensions[get_column_letter(col)].width = w
 
-    ws2 = wb.create_sheet("2_Quadro_SMED")
-    setup_sheet_banner(ws2, "T12 — QUADRO COMPARATIVO DE TROCA RÁPIDA (SMED)", "Separação Setup Interno (máquina parada) × Setup Externo (preparação prévia)", 6)
-    h2 = ["Etapa", "Atividade de Troca / Setup", "Tempo Antes (s)", "Tipo Atual (Interno/Externo)", "Ação SMED (Converter / Simplificar)", "Tempo Interno Depois (s)"]
+    ws2 = wb.create_sheet("2_Kanban_FIFO_MilkRun")
+    setup_sheet_banner(ws2, "T12 — DIMENSIONAMENTO DO SUPERMERCADO FIFO, CARTÕES KANBAN E ROTA MILK RUN", "Preencha após a Dinâmica Física em sala e a simulação 8h no Almoxarifado Central (B4_KANBAN)", 7)
+    h2 = ["Linha / Estação", "Endereço FIFO (Rua-Módulo-Nível)", "Cartões Kanban (un)", "Ponto de Pedido (Amarelo)", "Janela Milk Run (min)", "WIP Máximo (Cartões × 3)", "Rupturas no Turno 8h (B4_KANBAN)"]
     for i, h in enumerate(h2, 1):
         c = ws2.cell(5, i, h)
         c.font = FONT_HEAD
         c.fill = FILL_CYAN
         c.border = BORDER_ALL
-    smed_seed = [
-        (1, "Buscar moldes/ferramentas no almoxarifado", 45, "Interno", "Separar kit ao lado do posto antes de parar (Externo)", 0),
-        (2, "Limpar bancada e retirar sobras do lote anterior", 25, "Interno", "Padronizar bandeja de troca rápida", 10),
-        (3, "Trocar gabarito/molde e ajustar fixação", 50, "Interno", "Substituir ajuste manual por encaixe/pino rápido", 20),
-        (4, "Conferir primeira peça na balança (peso padrão)", 30, "Interno", "Usar gabarito visual passa/não-passa", 15),
+    kb_seed = [
+        ("Linha A — Montagem", "R01-M01-N01", 4, 2, 20, "=C6*3", 0),
+        ("Linha B — Acabamento", "R01-M02-N01", 3, 1, 20, "=C7*3", 0),
+        ("Linha C — Expedição", "R01-M03-N01", 3, 1, 20, "=C8*3", 0),
+        ("Pulmão Auxiliar / Retornáveis", "R02-M01-N02", 2, 1, 20, "=C9*3", 0),
     ]
-    for idx, row in enumerate(smed_seed, 6):
+    for idx, row in enumerate(kb_seed, 6):
         for c_i, val in enumerate(row, 1):
             ws2.cell(idx, c_i, val)
-        style_range(ws2, idx, idx, 1, 6, fill=(FILL_ALT if idx % 2 == 1 else None))
-    for r in range(10, 14):
-        ws2.cell(r, 1, r - 5)
-        ws2.cell(r, 3, 0)
-        ws2.cell(r, 6, 0)
-        style_range(ws2, r, r, 1, 6)
-    ws2.cell(14, 1, "TOTAL TEMPO DE PARADA DE SETUP (s)")
-    ws2.merge_cells("A14:B14")
-    ws2.cell(14, 3, "=SUM(C6:C13)")
-    ws2.cell(14, 4, "Redução %:")
-    ws2.cell(14, 5, "=IF(C14>0,(C14-F14)/C14,0)")
-    ws2.cell(14, 5).number_format = "0.0%"
-    ws2.cell(14, 6, "=SUM(F6:F13)")
-    style_range(ws2, 14, 14, 1, 6, font=FONT_BOLD, fill=FILL_OK)
-    for col, w in enumerate([10, 38, 16, 24, 38, 22], 1):
+        style_range(ws2, idx, idx, 1, 7, fill=(FILL_ALT if idx % 2 == 1 else None))
+    ws2.cell(10, 1, "TOTAL / RESUMO DA PLANTA")
+    ws2.cell(10, 2, "Flow Rack FIFO (PEPS)")
+    ws2.cell(10, 3, "=SUM(C6:C9)")
+    ws2.cell(10, 4, "=SUM(D6:D9)")
+    ws2.cell(10, 5, "=AVERAGE(E6:E9)")
+    ws2.cell(10, 6, "=SUM(F6:F9)")
+    ws2.cell(10, 7, "=SUM(G6:G9)")
+    style_range(ws2, 10, 10, 1, 7, font=FONT_BOLD, fill=FILL_OK)
+    for col, w in enumerate([26, 28, 18, 22, 20, 22, 26], 1):
         ws2.column_dimensions[get_column_letter(col)].width = w
-    wb.save(os.path.join(OUT_DIR, "T12_Planilha_Kit_Massinha_SMED.xlsx"))
+    wb.save(os.path.join(OUT_DIR, "T12_Dinamica_Fabrica_Puxada_Kanban_FIFO.xlsx"))
 
     # 4. T15 — SIPOC + Impacto x Esforco (Orcamento) + 5W2H
     wb = openpyxl.Workbook()
@@ -881,43 +882,49 @@ def build_docx_templates():
             desejaveis=["Demonstrou escuta ativa, autocontrole e argumentação baseada em fatos durante o debate."]
         ),
         dict(
-            filename="T13_Relatorio_Lab_Plasticos_e_Kanban.docx",
+            filename="T13_Relatorio_Lab_Plasticos_Setup_SMED.docx",
             code="T13",
-            title="Relatório Técnico Lab. de Plásticos + Configuração Supermercado FIFO, e-Kanban e Milk Run",
+            title="Relatório Técnico Lab. de Plásticos — Análise Real de Setup de Máquina e Plano SMED",
             bloco="Bloco 4",
             encontro="12",
-            objetivo="Conectar observações reais do Laboratório de Plásticos ao dimensionamento do Supermercado FIFO, e-Kanban QR Code e rota Milk Run no PraxisVirtual.",
-            instrucoes="Preencha a Seção 1 durante a visita guiada ao Lab. de Plásticos e a Seção 2 após validar o cenário B4_KANBAN no PraxisVirtual.",
+            objetivo="Analisar exclusivamente a troca de molde/preparação real de máquina no Laboratório de Plásticos (SENAI), classificar Setup Interno × Externo (SMED) e aplicar a melhoria na Linha B do PraxisVirtual (150 s → ≤ 55 s).",
+            instrucoes="Preencha a Seção 1 durante a observação cronometrada de setup no Laboratório de Plásticos (SENAI — foco exclusivo em preparação/troca de máquina) e a Seção 2 após otimizar o SMED da Linha B no PraxisVirtual e exportar o CSV Fluxo & SMED (B4).",
             sections=[
                 dict(
-                    titulo="1. Roteiro de Observação — Visita Técnica ao Laboratório de Plásticos (SENAI)",
+                    titulo="1. Cronoanálise Real do Setup de Máquina — Laboratório de Plásticos (SENAI)",
                     tabela=dict(
-                        headers=["Aspecto Observado no Lab. Plásticos", "Como funciona na prática?", "Como aplicar na Planta PraxisVirtual?"],
+                        headers=["Etapa Observada no Setup / Troca de Molde", "Tempo Real (s)", "Classificação Atual (Interno/Externo)", "Ação SMED (Converter p/ Externo ou Agilizar Interno + NR-12)", "Tempo Projetado (s)"],
                         rows=[
-                            ["Abastecimento de matéria-prima (resina/insumos)", "", ""],
-                            ["Identificação, endereçamento e giro FIFO (PEPS)", "", ""],
-                            ["Controle de refugo/borra e contentores retornáveis", "", ""],
-                            ["Cuidados de SST (temperatura, NR-12, EPIs)", "", ""],
+                            ["1. Separação prévia de molde, ferramentas, resinas e documentação", "", "", "", ""],
+                            ["2. Parada segura, bloqueio NR-12 e verificação térmica/proteções", "", "", "", ""],
+                            ["3. Retirada e limpeza do molde/ferramental anterior", "", "", "", ""],
+                            ["4. Posicionamento, fixação e conexões do novo molde", "", "", "", ""],
+                            ["5. Ajuste de parâmetros da máquina (pressão/temperatura/ciclo) e purga", "", "", "", ""],
+                            ["6. Inspeção dimensional/visual da 1ª peça aprovada e liberação", "", "", "", ""],
+                            ["TOTAL DO SETUP (Máquina Parada — Interno)", "", "—", "Redução Projetada (%):", ""],
                         ],
-                        widths=[2860, 3250, 3250]
+                        widths=[2800, 1100, 1600, 2660, 1200]
                     )
                 ),
                 dict(
-                    titulo="2. Esquema de Endereçamento FIFO, e-Kanban QR Code e Rota Milk Run (B4_KANBAN)",
+                    titulo="2. Transferência SMED para a Linha B da Planta PraxisVirtual (150 s → ≤ 55 s)",
                     tabela=dict(
-                        headers=["Parâmetro Logístico", "Configuração Definida pelo Squad"],
+                        headers=["Parâmetro SMED & Confiabilidade (Linha B)", "Registro Técnico Validado pelo Squad"],
                         rows=[
-                            ["Padrão de Endereçamento (Rua-Módulo-Nível-Posição)", ""],
-                            ["Regra de Abastecimento Flow Rack (Entrada × Retirada FIFO)", ""],
-                            ["Gatilhos e-Kanban QR Code (Verde / Amarelo / Vermelho)", ""],
-                            ["Rota Cíclica Milk Run (Sequência A→B→C + coleta de vazios)", ""],
+                            ["Setup Interno Antes × Depois na Linha B (meta ≤ 55 s) e Redução %", ""],
+                            ["Etapas Convertidas para Setup Externo (preparação antes da parada)", ""],
+                            ["Trava de Segurança NR-12 / LOTO mantida como etapa obrigatória", ""],
+                            ["Impacto estimado na Disponibilidade (OEE) e confirmação do CSV Fluxo & SMED (B4)", ""],
                         ],
                         widths=[3860, 5500]
                     )
                 )
             ],
-            criticos=["Aplicou corretamente a lógica FIFO (PEPS) e fluxo puxado sem superestoque ou ruptura (C3).", "Relacionou evidências concretas do Lab. de Plásticos à planta simulada."],
-            desejaveis=["Integrou etiquetas QR Code (e-Kanban) e SMED à janela fixa da rota Milk Run (D3)."]
+            criticos=[
+                "Classificou corretamente Setup Interno × Externo na análise real do Lab. de Plásticos e converteu etapas na Linha B atingindo ≤ 55 s (C3).",
+                "Preservou integralmente travas NR-12, inspeção da 1ª peça e uso de EPIs obrigatórios durante a troca de máquina (C1)."
+            ],
+            desejaveis=["Quantificou o ganho de Disponibilidade no OEE conectando a visita ao Lab. de Plásticos ao CSV Fluxo & SMED (B4) (D3)."]
         ),
         dict(
             filename="T14_Roteiro_Radio_Fabrica_e_CONAMA275.docx",
@@ -1142,7 +1149,7 @@ def build_docx_templates():
                             ["Bloco 1", "Mapa de Riscos (T01) + Rel. 5S (T02) + Pareto/CSV (T03/T04) + APR (T05) + .simlab B1", ""],
                             ["Bloco 2", "RNC/OP (T06) + Triagem (T07) + CSI Ishikawa/5P (T08) + Poka-Yoke (T09)", ""],
                             ["Bloco 3", "Ergonomia & Checklist CNV (T10) + Ata Júri Simulado (T11)", ""],
-                            ["Bloco 4", "Kit Massinha/SMED (T12) + Lab. Plásticos/Kanban (T13) + Rádio/CONAMA (T14) + SIPOC/5W2H (T15)", ""],
+                            ["Bloco 4", "Fábrica Puxada/Kanban/FIFO (T12) + Lab. Plásticos Setup/SMED (T13) + Rádio/CONAMA (T14) + SIPOC/5W2H (T15)", ""],
                             ["Bloco 5", "Lab. Smart 4.0 (T16) + Crise/POP NBR 9050 (T17) + Prova Individual .simlab (T18) + Hackathon/Pitch (T19)", ""],
                         ],
                         widths=[1160, 6400, 1800]

@@ -193,31 +193,39 @@ window.AVA_TEMPLATES = [
     id: "T12",
     bloco: 4,
     encontro: "11",
-    titulo: "Planilha Kit Massinha (Empurrado × Puxado) e SMED",
+    titulo: "Planilha Dinâmica Fábrica Puxada — Kanban, FIFO, Milk Run e Lei de Little",
     tipo: "xlsx",
-    arquivo: "arquivos/T12_Planilha_Kit_Massinha_SMED.xlsx",
-    resumo: "Calculadora ao vivo de Takt-time, refugo, WIP (Empurrado × Puxado) e redução de setup Interno × Externo (SMED).",
-    special: "massinha-smed",
+    arquivo: "arquivos/T12_Dinamica_Fabrica_Puxada_Kanban_FIFO.xlsx",
+    resumo: "Calculadora ao vivo da Dinâmica Fábrica Puxada (Empurrado × Puxado): Takt-time, refugo, WIP, Lei de Little (Lead Time) e dimensionamento FIFO/Kanban/Milk Run.",
+    special: "fabrica-puxada",
     campos: [
-      { id: "km_analise", tipo: "textarea", label: "Análise Lean do Squad (O que mudou do fluxo empurrado para o puxado com SMED?)", placeholder: "Compare WIP, refugo na balança, cumprimento do Takt-Time e ganho de tempo na troca rápida..." }
+      { id: "fifo_cfg", tipo: "table", label: "Dimensionamento do Supermercado FIFO, Cartões Kanban e Milk Run (Sala + B4_KANBAN)", cols: ["Linha / Estação", "Endereço FIFO (Rua-Módulo-Nível)", "Cartões Kanban", "Ponto de Pedido (Amarelo)", "Janela Milk Run (min)"], rows: [
+        ["Linha A — Montagem", "R01-M01-N01", "4", "2", "20"],
+        ["Linha B — Acabamento", "R01-M02-N01", "3", "1", "20"],
+        ["Linha C — Expedição", "R01-M03-N01", "3", "1", "20"]
+      ]},
+      { id: "km_analise", tipo: "textarea", label: "Análise Lean do Squad (Empurrado × Puxado, Lei de Little e Simulação 8h B4_KANBAN)", placeholder: "Compare WIP, Lead Time pela Lei de Little (W = WIP / λ), rupturas, uso de cartões Kanban/QR Code e o giro FIFO..." }
     ]
   },
   {
     id: "T13",
     bloco: 4,
     encontro: "12",
-    titulo: "Relatório Lab. Plásticos + Supermercado FIFO e Milk Run",
+    titulo: "Relatório Lab. Plásticos — Análise Real de Setup de Máquina e Plano SMED",
     tipo: "docx",
-    arquivo: "arquivos/T13_Relatorio_Lab_Plasticos_e_Kanban.docx",
-    resumo: "Roteiro de observação da visita ao Lab. de Plásticos conectado à configuração FIFO, e-Kanban QR Code e Milk Run (B4_KANBAN).",
+    arquivo: "arquivos/T13_Relatorio_Lab_Plasticos_Setup_SMED.docx",
+    resumo: "Cronoanálise exclusiva do setup real de máquina no Laboratório de Plásticos (SENAI) + classificação Interno × Externo (SMED) + otimização da Linha B (150 s → ≤ 55 s).",
+    special: "smed-setup",
     campos: [
-      { id: "visita_plast", tipo: "table", label: "Observações da Visita Técnica ao Laboratório de Plásticos (SENAI)", cols: ["Aspecto", "Como ocorre no Lab. Plásticos", "Aplicação na Planta PraxisVirtual"], rows: [
-        ["Abastecimento de matéria-prima", "", ""],
-        ["Endereçamento e giro FIFO (PEPS)", "", ""],
-        ["Refugo e contentores retornáveis", "", ""],
-        ["Segurança (NR-12 / temperatura / EPIs)", "", ""]
+      { id: "visita_setup", tipo: "table", label: "Cronoanálise Real do Setup de Máquina — Laboratório de Plásticos (SENAI)", cols: ["Etapa Observada (Troca/Preparação de Molde)", "Tempo Real (s)", "Tipo Atual (Interno/Externo)", "Ação SMED (Externar / Agilizar + NR-12)", "Tempo Projetado (s)"], rows: [
+        ["Separação prévia de molde/ferramentas/resina", "", "Interno", "", ""],
+        ["Parada segura, bloqueio NR-12 e verificação térmica", "", "Interno", "", ""],
+        ["Retirada e limpeza do molde anterior", "", "Interno", "", ""],
+        ["Posicionamento, fixação e conexões do novo molde", "", "Interno", "", ""],
+        ["Ajuste de parâmetros (pressão/temp./ciclo) e purga", "", "Interno", "", ""],
+        ["Inspeção da 1ª peça aprovada e liberação", "", "Interno", "", ""]
       ]},
-      { id: "kanban_cfg", tipo: "textarea", label: "Configuração Validada no PraxisVirtual (B4_KANBAN): Endereçamento, e-Kanban e Milk Run", placeholder: "Descreva rua-módulo-nível, gatilhos Verde/Amarelo/Vermelho, rota cíclica A→B→C e coleta de vazios..." }
+      { id: "smed_linhab", tipo: "textarea", label: "Transferência SMED para a Linha B do PraxisVirtual (150 s → ≤ 55 s) e Evidência CSV B4", placeholder: "Detalhe quais etapas foram convertidas para Setup Externo na Linha B, qual trava NR-12 permaneceu obrigatória e o ganho na Disponibilidade do OEE..." }
     ]
   },
   {

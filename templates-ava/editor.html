@@ -435,44 +435,84 @@
       renderPareto();
     }
 
-    if (tpl.special === "massinha-smed") {
-      saved.km = saved.km || { tempo: 600, demanda: 20, prod1: 24, ok1: 18, wip1: 9, prod2: 20, ok2: 20, wip2: 1, smedAntes: 150, smedDepois: 45 };
+    if (tpl.special === "fabrica-puxada") {
+      saved.fp = saved.fp || { tempo: 600, demanda: 20, prod1: 24, ok1: 18, wip1: 9, rup1: 3, prod2: 20, ok2: 20, wip2: 2, rup2: 0 };
       specialZone.innerHTML = `
         <section class="section-box">
-          <h2>1. Calculadora Kit Massinha (Empurrado × Puxado) &amp; SMED</h2>
-          <div class="kpi-strip" id="km-kpis"></div>
+          <h2>1. Calculadora Dinâmica Fábrica Puxada (Empurrado × Puxado · Lei de Little)</h2>
+          <div class="kpi-strip" id="fp-kpis"></div>
           <table class="edit-table">
-            <thead><tr><th>Parâmetro</th><th>Rodada 1 (Empurrado)</th><th>Rodada 2 (Puxado / Kanban)</th></tr></thead>
+            <thead><tr><th>Parâmetro</th><th>Rodada 1 (Empurrado)</th><th>Rodada 2 (Puxado / Kanban + FIFO)</th></tr></thead>
             <tbody>
-              <tr><td>Tempo Disponível (s) / Demanda (peças)</td><td><input type="number" id="km-tempo" value="${saved.km.tempo}" /></td><td><input type="number" id="km-demanda" value="${saved.km.demanda}" /></td></tr>
-              <tr><td>Peças Produzidas (Total)</td><td><input type="number" id="km-prod1" value="${saved.km.prod1}" /></td><td><input type="number" id="km-prod2" value="${saved.km.prod2}" /></td></tr>
-              <tr><td>Peças Conformes (OK na balança)</td><td><input type="number" id="km-ok1" value="${saved.km.ok1}" /></td><td><input type="number" id="km-ok2" value="${saved.km.ok2}" /></td></tr>
-              <tr><td>Estoque em Processo Sobrando (WIP)</td><td><input type="number" id="km-wip1" value="${saved.km.wip1}" /></td><td><input type="number" id="km-wip2" value="${saved.km.wip2}" /></td></tr>
-              <tr><td>Tempo Setup Interno (Antes × Depois SMED em s)</td><td><input type="number" id="km-smedAntes" value="${saved.km.smedAntes}" /></td><td><input type="number" id="km-smedDepois" value="${saved.km.smedDepois}" /></td></tr>
+              <tr><td>Tempo Disponível (s) / Demanda (peças)</td><td><input type="number" id="fp-tempo" value="${saved.fp.tempo}" /></td><td><input type="number" id="fp-demanda" value="${saved.fp.demanda}" /></td></tr>
+              <tr><td>Peças Produzidas (Total)</td><td><input type="number" id="fp-prod1" value="${saved.fp.prod1}" /></td><td><input type="number" id="fp-prod2" value="${saved.fp.prod2}" /></td></tr>
+              <tr><td>Peças Conformes (OK na balança)</td><td><input type="number" id="fp-ok1" value="${saved.fp.ok1}" /></td><td><input type="number" id="fp-ok2" value="${saved.fp.ok2}" /></td></tr>
+              <tr><td>Estoque em Processo Médio (WIP em peças)</td><td><input type="number" id="fp-wip1" value="${saved.fp.wip1}" /></td><td><input type="number" id="fp-wip2" value="${saved.fp.wip2}" /></td></tr>
+              <tr><td>Rupturas de Abastecimento (Paradas)</td><td><input type="number" id="fp-rup1" value="${saved.fp.rup1}" /></td><td><input type="number" id="fp-rup2" value="${saved.fp.rup2}" /></td></tr>
             </tbody>
           </table>
         </section>
       `;
-      function renderKm() {
-        const k = saved.km;
+      function renderFp() {
+        const k = saved.fp;
         const takt = k.demanda > 0 ? (k.tempo / k.demanda).toFixed(1) : "0";
         const ref1 = k.prod1 > 0 ? (((k.prod1 - k.ok1) / k.prod1) * 100).toFixed(1) : "0";
         const ref2 = k.prod2 > 0 ? (((k.prod2 - k.ok2) / k.prod2) * 100).toFixed(1) : "0";
-        const smedRed = k.smedAntes > 0 ? (((k.smedAntes - k.smedDepois) / k.smedAntes) * 100).toFixed(1) : "0";
-        document.getElementById("km-kpis").innerHTML = `
+        const minTot = k.tempo > 0 ? k.tempo / 60 : 1;
+        const lam1 = k.ok1 / minTot;
+        const lam2 = k.ok2 / minTot;
+        const lt1 = lam1 > 0 ? (k.wip1 / lam1).toFixed(2) : "0.00";
+        const lt2 = lam2 > 0 ? (k.wip2 / lam2).toFixed(2) : "0.00";
+        document.getElementById("fp-kpis").innerHTML = `
           <div class="kpi-card"><small>TAKT-TIME</small><strong>${takt} s/peça</strong></div>
           <div class="kpi-card"><small>REFUGO (R1 → R2)</small><strong>${ref1}% → ${ref2}%</strong></div>
-          <div class="kpi-card"><small>WIP SOBRANDO (R1 → R2)</small><strong>${k.wip1} → ${k.wip2} pç</strong></div>
-          <div class="kpi-card ${Number(smedRed) >= 30 ? "ok" : "warn"}"><small>REDUÇÃO SETUP SMED</small><strong>-${smedRed}%</strong></div>
+          <div class="kpi-card ${k.wip2 < k.wip1 ? "ok" : "warn"}"><small>LEAD TIME · LEI DE LITTLE</small><strong>${lt1} → ${lt2} min</strong></div>
+          <div class="kpi-card ${k.rup2 === 0 ? "ok" : "warn"}"><small>RUPTURAS (R1 → R2)</small><strong>${k.rup1} → ${k.rup2}</strong></div>
         `;
       }
-      ["tempo","demanda","prod1","ok1","wip1","prod2","ok2","wip2","smedAntes","smedDepois"].forEach((id) => {
-        document.getElementById(`km-${id}`).addEventListener("input", (e) => {
-          saved.km[id] = Number(e.target.value) || 0;
-          persist(); renderKm();
+      ["tempo","demanda","prod1","ok1","wip1","rup1","prod2","ok2","wip2","rup2"].forEach((id) => {
+        document.getElementById(`fp-${id}`).addEventListener("input", (e) => {
+          saved.fp[id] = Number(e.target.value) || 0;
+          persist(); renderFp();
         });
       });
-      renderKm();
+      renderFp();
+    }
+
+    if (tpl.special === "smed-setup") {
+      saved.smed = saved.smed || { labAntes: 420, labDepois: 180, linhaAntes: 150, linhaDepois: 50, trocasTurno: 4 };
+      specialZone.innerHTML = `
+        <section class="section-box">
+          <h2>1. Calculadora de Redução de Setup SMED (Lab. Plásticos + Linha B PraxisVirtual)</h2>
+          <div class="kpi-strip" id="smed-kpis"></div>
+          <table class="edit-table">
+            <thead><tr><th>Cenário de Troca de Máquina</th><th>Setup Interno Antes (s)</th><th>Setup Interno Depois SMED (s)</th></tr></thead>
+            <tbody>
+              <tr><td>Setup Real Observado — Lab. de Plásticos (SENAI)</td><td><input type="number" id="smed-labAntes" value="${saved.smed.labAntes}" /></td><td><input type="number" id="smed-labDepois" value="${saved.smed.labDepois}" /></td></tr>
+              <tr><td>Setup Linha B — Planta PraxisVirtual (Meta ≤ 55 s)</td><td><input type="number" id="smed-linhaAntes" value="${saved.smed.linhaAntes}" /></td><td><input type="number" id="smed-linhaDepois" value="${saved.smed.linhaDepois}" /></td></tr>
+              <tr><td>Trocas de Lote por Turno (8h) na Linha B</td><td colspan="2"><input type="number" id="smed-trocasTurno" value="${saved.smed.trocasTurno}" /></td></tr>
+            </tbody>
+          </table>
+        </section>
+      `;
+      function renderSmed() {
+        const s = saved.smed;
+        const redLab = s.labAntes > 0 ? (((s.labAntes - s.labDepois) / s.labAntes) * 100).toFixed(1) : "0";
+        const redLinha = s.linhaAntes > 0 ? (((s.linhaAntes - s.linhaDepois) / s.linhaAntes) * 100).toFixed(1) : "0";
+        const ganhoMin = (((s.linhaAntes - s.linhaDepois) * s.trocasTurno) / 60).toFixed(1);
+        document.getElementById("smed-kpis").innerHTML = `
+          <div class="kpi-card ${Number(redLab) >= 30 ? "ok" : "warn"}"><small>REDUÇÃO LAB. PLÁSTICOS</small><strong>-${redLab}%</strong></div>
+          <div class="kpi-card ${s.linhaDepois <= 55 ? "ok" : "warn"}"><small>LINHA B (META ≤ 55 s)</small><strong>${s.linhaDepois} s (-${redLinha}%)</strong></div>
+          <div class="kpi-card ok"><small>TEMPO PRODUTIVO RECUPERADO/TURNO</small><strong>+${ganhoMin} min</strong></div>
+        `;
+      }
+      ["labAntes","labDepois","linhaAntes","linhaDepois","trocasTurno"].forEach((id) => {
+        document.getElementById(`smed-${id}`).addEventListener("input", (e) => {
+          saved.smed[id] = Number(e.target.value) || 0;
+          persist(); renderSmed();
+        });
+      });
+      renderSmed();
     }
 
     if (tpl.special === "budget-5w2h") {

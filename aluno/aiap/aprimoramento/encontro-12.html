@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Encontro 12 — Visita Lab. Plásticos + Supermercado FIFO, e-Kanban e Milk Run | SENAI</title>
+  <title>Encontro 12 — Visita Técnica Lab. Plásticos — Análise Real de Setup de Máquina (SMED) | SENAI</title>
   <link rel="stylesheet" href="../../../css/aluno.css" />
 </head>
 <body>
@@ -17,7 +17,7 @@
           <p>Assistente de Produção (AIAP) • SENAI/SC Joinville Norte</p>
         </div>
       </div>
-      <span class="tag-turno">Turno: 4h • Visita + Fluxo Puxado</span>
+      <span class="tag-turno">Turno: 4h • Visita Setup Real &amp; SMED</span>
     </div>
   </header>
 
@@ -26,25 +26,25 @@
     <section class="hero-card">
       <div class="badges">
         <span class="badge cyan">Bloco 4: Estoque no escuro</span>
-        <span class="badge amber">NR-11 + FIFO + Kanban/Milk Run</span>
-        <span class="badge violet">Visita Técnica (Lab. Plásticos) + PraxisVirtual (B4_KANBAN)</span>
+        <span class="badge amber">NR-12 + SMED (Troca Rápida) + OEE</span>
+        <span class="badge violet">Visita Técnica (Lab. Plásticos — Setup Real) + PraxisVirtual (Otimizador SMED B4)</span>
       </div>
-      <h2>Visita Lab. Plásticos + Supermercado FIFO, e-Kanban e Milk Run</h2>
+      <h2>Visita Técnica Lab. Plásticos — Análise Real de Setup de Máquina (SMED)</h2>
       <div class="objetivo-box">
         <strong>Objetivo do Encontro</strong>
-        Observar fluxos reais de abastecimento, armazenagem e refugo no Laboratório de Plásticos do SENAI e configurar o Supermercado FIFO (PEPS), e-Kanban QR Code, rota Milk Run e SMED no PraxisVirtual.
+        Observar e cronometrar um setup real de máquina no Laboratório de Plásticos do SENAI separando atividades de Setup Interno (máquina parada) e Setup Externo (preparação antecipada) segundo a metodologia SMED, aplicando a mesma redução ao setup de 150 s da Linha B no PraxisVirtual.
       </div>
     </section>
 
     <section class="grid-2">
       <article class="card cenario">
         <h3>Cenário da Aula (Briefing de Turno)</h3>
-        <p>Na Planta PraxisVirtual, caixas antigas ficam esquecidas no fundo das estantes enquanto lotes novos saem primeiro, provocando rupturas súbitas nas Linhas A, B e C. Hoje o Squad visita o Laboratório de Plásticos do SENAI para coletar referências reais e implanta o fluxo puxado na Sala B4 do simulador.</p>
+        <p>No Bloco 1, o Pareto revelou uma parada crítica recorrente de 150 segundos de &#39;Setup Lento&#39; na Linha B, derrubando a Disponibilidade do OEE. Hoje o Squad visita o Laboratório de Plásticos do SENAI especificamente para analisar e cronometrar um setup real de máquina (troca/preparação de molde e periféricos) e transferir o método SMED para a Planta PraxisVirtual.</p>
       </article>
 
       <article class="card desafio">
         <h3>Desafio / Missão de Hoje</h3>
-        <p>Visita técnica orientada ao Laboratório de Plásticos do SENAI (90 min com roteiro objetivo T13) + operação na Sala B4 do PraxisVirtual (`B4_KANBAN` — Quadro Kanban/e-Kanban QR Code + Carrinho Milk Run &amp; SMED) + revisão com Carlos (JOTA).</p>
+        <p>Visita técnica ao Laboratório de Plásticos do SENAI (90 min, foco exclusivo em Análise de Setup de Máquina sob NR-12) com cronoanálise de cada micro-etapa no roteiro T13 + operação no Otimizador SMED da Sala B4 do PraxisVirtual (150 s → ≤ 55 s sem violar NR-12 + exportação do CSV Fluxo &amp; SMED B4) + defesa com Carlos (JOTA).</p>
       </article>
     </section>
 
@@ -52,13 +52,13 @@
       <div>
         <div class="badges">
           <span class="badge emerald">Simulador 3D • PraxisVirtual</span>
-          <span class="badge cyan">Cenário: B4_KANBAN</span>
+          <span class="badge cyan">Cenário: B4_SMED</span>
         </div>
-        <h3>PraxisVirtual — Sala B4 (Almoxarifado FIFO, e-Kanban QR e Milk Run)</h3>
-        <p>Com o Portão B4 liberado, entre no Almoxarifado Central, valide o Supermercado FIFO / e-Kanban QR Code e configure a rota Milk Run + SMED da Linha B.</p>
+        <h3>PraxisVirtual — Sala B4 &amp; Linha B (Otimizador SMED: 150s → ≤55s + OEE + CSV B4)</h3>
+        <p>Após cronometrar o setup real de máquina no Laboratório de Plásticos, abra o cenário B4_SMED, reclassifique as 6 etapas da Linha B (150s → ≤55s) respeitando NR-12, confira o ganho de OEE e exporte o CSV Fluxo &amp; SMED.</p>
       </div>
-      <a class="btn-jota" href="../../../simulador/?enc=12&cenario=B4_KANBAN" target="_blank" rel="noopener noreferrer" style="background: #10b981; color: #052e16;">
-        Abrir Almoxarifado B4 (B4_KANBAN) &nearr;
+      <a class="btn-jota" href="../../../simulador/?enc=12&cenario=B4_SMED" target="_blank" rel="noopener noreferrer" style="background: #10b981; color: #052e16;">
+        Abrir Otimizador SMED (B4_SMED) &nearr;
       </a>
     </section>
     <section class="card">
@@ -66,19 +66,19 @@
       <div class="steps-list">
         <div class="step-item">
           <span class="step-time">Etapa 1 (20 min)</span>
-          <div><strong>Briefing de Visita Técnica &amp; EPIs Obrigatórios:</strong> Alinhar regras de segurança do Laboratório de Plásticos e distribuir os 4 focos de observação do roteiro T13.</div>
+          <div><strong>Briefing NR-12, EPIs e Roteiro de Cronoanálise SMED:</strong> Alinhar regras rígidas de segurança do Lab. de Plásticos (zonas aquecidas, proteções NR-12, EPIs) e dividir funções no Squad (cronometrista, anotador de etapas, analista de deslocamentos/ferramentas).</div>
         </div>
         <div class="step-item">
           <span class="step-time">Etapa 2 (85 min)</span>
-          <div><strong>Visita Técnica ao Laboratório de Plásticos (SENAI):</strong> Observar abastecimento de resina/componentes, identificação de lotes/moldes, giro FIFO, controle de refugo e contentores retornáveis.</div>
+          <div><strong>Visita Lab. Plásticos — Análise Real de Setup de Máquina:</strong> Acompanhar e cronometrar cada etapa da preparação/troca de molde na máquina, registrando tempos reais, ferramentas utilizadas, deslocamentos e classificando Setup Interno × Externo no T13.</div>
         </div>
         <div class="step-item">
           <span class="step-time">Etapa 3 (65 min)</span>
-          <div><strong>Operação Puxada no PraxisVirtual (B4_KANBAN):</strong> Acessar a Sala B4, validar o Supermercado Flow-Rack FIFO, gatilhos e-Kanban QR Code e rota Milk Run + SMED (Linha B) e debater com Carlos (JOTA).</div>
+          <div><strong>Otimizador SMED no PraxisVirtual (Linha B: 150s → ≤55s):</strong> Aplicar o método SMED na Sala B4 convertendo preparações para Externo e usando engate rápido nos apertos internos (sem violar NR-12), exportar o CSV Fluxo &amp; SMED (B4) e validar com Carlos (JOTA).</div>
         </div>
         <div class="step-item">
           <span class="step-time">Etapa 4 (50 min)</span>
-          <div><strong>Relatório Lab. Plásticos + Esquema FIFO/Milk Run (T13):</strong> Consolidar o Relatório Técnico T13 conectando a visita real à planta simulada e protocolar no AVA.</div>
+          <div><strong>Relatório Técnico de Setup &amp; Plano SMED (T13) no AVA:</strong> Consolidar o comparativo Antes × Depois do Lab. de Plásticos + Linha B no Template T13 e protocolar T13 + CSV B4 no AVA.</div>
         </div>
       </div>
     </section>
@@ -91,11 +91,11 @@
           <div class="ava-tpl-row">
             <div>
               <span class="badge cyan">T13 • .docx</span>
-              <strong>Relatório Lab. Plásticos + Supermercado FIFO, e-Kanban e Milk Run</strong>
+              <strong>Relatório Lab. Plásticos — Análise Real de Setup de Máquina e Plano SMED</strong>
             </div>
             <div class="ava-tpl-btns">
               <a class="btn-sim-action primary" href="../../../templates-ava/editor.html?t=T13" target="_blank" rel="noopener noreferrer">Preencher Online (PDF) &nearr;</a>
-              <a class="btn-sim-action" href="../../../templates-ava/arquivos/T13_Relatorio_Lab_Plasticos_e_Kanban.docx" download>Baixar .docx</a>
+              <a class="btn-sim-action" href="../../../templates-ava/arquivos/T13_Relatorio_Lab_Plasticos_Setup_SMED.docx" download>Baixar .docx</a>
             </div>
           </div>
       </div>
@@ -103,7 +103,7 @@
     <section class="grid-2">
       <article class="card resultado">
         <h3>Resultado Esperado (Protocolo no AVA)</h3>
-        <p>Estações B4_KANBAN e B4_MILKRUN_SMED validadas no PraxisVirtual + Relatório Lab. Plásticos &amp; Esquema FIFO/Milk Run (Template T13) no AVA.</p>
+        <p>Estação SMED validada no PraxisVirtual (≤ 55 s) + CSV Fluxo &amp; SMED (B4) + Relatório Lab. Plásticos: Cronoanálise de Setup &amp; Plano SMED (Template T13) no AVA.</p>
       </article>
 
       <article class="card">
@@ -112,19 +112,19 @@
           <li class="crit-item crit-critical">
             <label>
               <input type="checkbox" data-item="1" />
-              <span class="crit-text"><em class="crit-tag critical">CRÍTICO</em> C3 (Fluxo): Validou corretamente o Supermercado FIFO (entrada por trás, retirada pela frente) e gatilhos e-Kanban QR Code (B4_KANBAN).</span>
+              <span class="crit-text"><em class="crit-tag critical">CRÍTICO</em> C3 (SMED): Cronometrou e classificou corretamente as etapas de setup do Lab. de Plásticos em Interno × Externo propondo reduções viáveis no T13.</span>
             </label>
           </li>
           <li class="crit-item crit-critical">
             <label>
               <input type="checkbox" data-item="2" />
-              <span class="crit-text"><em class="crit-tag critical">CRÍTICO</em> C3 (Milk Run/SMED): Estruturou a rota cíclica Milk Run (entrega cheios + coleta vazios) e separação SMED na Sala B4.</span>
+              <span class="crit-text"><em class="crit-tag critical">CRÍTICO</em> C3/C1 (Linha B + NR-12): Reduziu o setup da Linha B no PraxisVirtual de 150 s para ≤ 55 s sem violar a NR-12 e exportou o CSV Fluxo &amp; SMED (B4).</span>
             </label>
           </li>
           <li class="crit-item crit-desirable">
             <label>
               <input type="checkbox" data-item="3" />
-              <span class="crit-text"><em class="crit-tag desirable">DESEJÁVEL</em> Correlacionou com clareza as observações reais do Laboratório de Plásticos às melhorias da Planta PraxisVirtual no Template T13.</span>
+              <span class="crit-text"><em class="crit-tag desirable">DESEJÁVEL</em> Calculou o ganho percentual de tempo de máquina disponível e propôs melhorias de baixo custo (kit de ferramentas, engate rápido, pré-aquecimento externo).</span>
             </label>
           </li>
         </ul>
@@ -137,17 +137,17 @@
         <div class="card">
           <h3>Capacidades</h3>
           <ul>
-            <li>Relacionar fluxos reais de armazenagem, abastecimento e refugo a melhorias de estoque.</li>
-            <li>Configurar supermercado de peças com endereçamento lógico e regra FIFO (PEPS).</li>
-            <li>Integrar e-Kanban (QR Code), rota cíclica Milk Run e SMED mantendo as linhas sem ruptura.</li>
+            <li>Analisar e cronometrar etapas reais de setup de máquinas industriais em ambiente produtivo.</li>
+            <li>Aplicar a metodologia SMED diferenciando rigorosamente Setup Interno (máquina parada) de Setup Externo (preparação antecipada) com respeito integral à NR-12.</li>
+            <li>Quantificar o ganho de disponibilidade produtiva (OEE) gerado pela Troca Rápida de Ferramentas.</li>
           </ul>
         </div>
         <div class="card">
           <h3>Conhecimentos</h3>
           <ul>
-            <li>Supermercado de peças, endereçamento (rua-módulo-nível-posição) e regra FIFO (PEPS).</li>
-            <li>Kanban físico, e-Kanban (etiquetas QR Code) e rota cíclica Milk Run.</li>
-            <li>Integração SMED + abastecimento puxado sob cuidados da NR-11.</li>
+            <li>Metodologia SMED (Single Minute Exchange of Die): 4 estágios (observar, separar Interno×Externo, converter Interno em Externo, agilizar Interno).</li>
+            <li>Preparação de máquinas (Preset), troca de moldes/gabaritos, engates rápidos, quadro sombra 5S e padronização de setup.</li>
+            <li>Segurança NR-12 em operações de preparação/troca de ferramenta e impacto do setup na Disponibilidade (OEE).</li>
           </ul>
         </div>
       </div>
@@ -157,7 +157,7 @@
       <div>
         <div class="badges">
           <span class="badge emerald">Chefia / Apoio Socrático • Mentor JOTA</span>
-          <span class="badge cyan">Carlos (Supervisor de Produção &amp; Logística)</span>
+          <span class="badge cyan">Carlos (Supervisor de Produção &amp; SMED)</span>
         </div>
         <h3>Portal do Mentor JOTA</h3>
         <p>Converse com a chefia/especialista deste encontro para testar hipóteses, validar normas e revisar a entrega do Squad sem respostas prontas.</p>
@@ -178,26 +178,26 @@
 {
   "encCode": "ENC 12",
   "storageId": "aiap_aprim_enc12",
-  "chefia": "Carlos (Supervisor de Produção & Logística)",
-  "persona": "Supervisor de Produção e Logística Interna — Planta PraxisVirtual",
-  "focoTecnico": "Supermercado FIFO (Flow Rack), endereçamento rua-módulo-nível, e-Kanban QR Code (faixas Verde/Amarela/Vermelha), rota Milk Run (entrega + coleta de vazios) e conexão com o Lab. de Plásticos.",
+  "chefia": "Carlos (Supervisor de Produção & SMED)",
+  "persona": "Supervisor de Produção e Especialista em Troca Rápida (SMED) — Planta PraxisVirtual",
+  "focoTecnico": "Análise real de setup de máquina no Lab. de Plásticos (troca de molde/preparação), metodologia SMED (Setup Interno × Externo, conversão e engate rápido), proibição absoluta de burlar NR-12 com máquina em movimento e impacto na Disponibilidade/OEE.",
   "perguntasGuia": [
-    "No Flow Rack da Sala B4, o que acontece com o prazo/rastreabilidade dos lotes se o abastecedor colocar caixas novas pela frente?",
-    "Por que o carrinho Milk Run recolhe os contentores vazios na mesma viagem em que abastece as Linhas A, B e C?",
-    "Qual prática observada no Laboratório de Plásticos do SENAI vocês trouxeram para eliminar o 'estoque no escuro' da planta?"
+    "No setup que vocês cronometraram no Lab. de Plásticos, quais desperdícios de busca por ferramentas, regulagem ou deslocamento podem virar Setup Externo?",
+    "Na Linha B do PraxisVirtual, por que soltar e travar o gabarito NÃO pode ser marcado como Setup Externo (NR-12), e como reduzimos esse tempo de forma segura?",
+    "Se cortarmos o setup da Linha B de 150 s para menos de 55 s, qual é o ganho direto na Disponibilidade da máquina ao longo de um turno com várias trocas?"
   ],
   "chips": [
     {
-      "label": "Validar FIFO e QR",
-      "prompt": "Carlos, queremos testar nossa regra de reposição FIFO e os gatilhos e-Kanban QR Code."
+      "label": "Setup Lab. Plásticos",
+      "prompt": "Carlos, ajude a classificar quais etapas do setup observado no Lab. de Plásticos são Internas ou Externas."
     },
     {
-      "label": "Rota Milk Run + SMED",
-      "prompt": "Como sincronizar a janela fixa do Milk Run com a troca rápida SMED da Linha B?"
+      "label": "SMED Linha B & NR-12",
+      "prompt": "Como baixar o setup de 150 s para <= 55 s na Linha B sem violar a segurança NR-12?"
     },
     {
-      "label": "Conectar Lab. Plásticos",
-      "prompt": "Como relacionar o controle de insumos e refugo do Lab. de Plásticos ao nosso relatório T13?"
+      "label": "Impacto no OEE",
+      "prompt": "Como calcular no Relatório T13 o ganho de disponibilidade trazido pela troca rápida SMED?"
     }
   ]
 }
