@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Encontro 04 — Pareto 80/20 (.CSV), APR e Rodada Depois | SENAI</title>
+  <title>Encontro 04 — Priorização com Pareto (80/20), APR e Rodada Depois | SENAI</title>
   <link rel="stylesheet" href="../../../css/aluno.css" />
 </head>
 <body>
@@ -17,7 +17,7 @@
           <p>Assistente de Produção (AIAP) • SENAI/SC Joinville Norte</p>
         </div>
       </div>
-      <span class="tag-turno">Turno: 4h • Aula Prática</span>
+      <span class="tag-turno">Turno: 4h • Dados &amp; Intervenção</span>
     </div>
   </header>
 
@@ -25,86 +25,122 @@
 
     <section class="hero-card">
       <div class="badges">
-        <span class="badge cyan">Bloco 1 • Fechamento e Entrega</span>
-        <span class="badge amber">Pareto 80/20 &bull; APR</span>
-        <span class="badge violet">PraxisVirtual (B1_DEPOIS) + Meta &ge; 30%</span>
+        <span class="badge cyan">Bloco 1: A planta não para de parar</span>
+        <span class="badge amber">NR-01 + APR + Pareto 80/20</span>
+        <span class="badge violet">Oficina de Dados (.CSV) + APR + PraxisVirtual (B1_DEPOIS)</span>
       </div>
-      <h2>Priorização com Pareto 80/20 (.CSV), APR e Rodada Depois</h2>
+      <h2>Priorização com Pareto (80/20), APR e Rodada Depois</h2>
       <div class="objetivo-box">
         <strong>Objetivo do Encontro</strong>
-        Priorizar as causas críticas de parada com o Diagrama de Pareto (80/20), elaborar a Análise Preliminar de Risco (APR) das intervenções e executar a Rodada "Depois" no PraxisVirtual para comprovar redução de paradas igual ou superior a 30%.
+        Tabulando o CSV real do simulador, construir o Gráfico de Pareto (80/20), elaborar a APR antes de intervir no layout e comprovar redução &gt;= 30% nas paradas na Rodada &#39;Depois&#39;.
       </div>
     </section>
 
     <section class="grid-2">
       <article class="card cenario">
         <h3>Cenário da Aula (Briefing de Turno)</h3>
-        <p>Com os dados da Rodada "Antes" em mãos, a gerência da <strong>Planta Industrial PraxisVirtual</strong> autorizou a janela de intervenção do Squad. Antes de movimentar qualquer carga ou liberar corredores, a Segurança exige a <strong>APR (Análise Preliminar de Risco)</strong> aprovada e a comprovação numérica do ganho após as melhorias.</p>
+        <p>Com os dados do Encontro 03 em mãos, Helena (Analista de PCP/Qualidade) exige priorização estatística pelo Princípio de Pareto (80/20) e Fernanda (SST) só libera as correções físicas na planta após aprovação da Análise Preliminar de Risco (APR). Meta do Bloco 1: cortar ao menos 30% das paradas.</p>
       </article>
 
       <article class="card desafio">
         <h3>Desafio / Missão de Hoje</h3>
-        <p>Construir o <strong>Gráfico de Pareto 80/20</strong> a partir do CSV Antes, preencher a <strong>APR</strong>, alternar o PraxisVirtual para a <strong>Rodada "Depois"</strong>, aplicar as ações corretivas de 5S/NR-23 e exportar o <strong>CSV (Depois)</strong> e o arquivo final <strong><code>PraxisVirtual_Squad_B1.simlab</code></strong>.</p>
+        <p>Importação do CSV (Antes) no Template T04 para construir o Gráfico de Pareto (80/20); preenchimento da APR de intervenção (Template T05); execução da Rodada &#39;Depois&#39; no PraxisVirtual (B1_DEPOIS) aplicando correções 5S/NR-23; validação do ganho real Antes × Depois com Helena (JOTA).</p>
       </article>
     </section>
 
-    <section class="jota-banner" style="border-left: 4px solid #10b981; margin: 20px 0;">
+    <section class="jota-banner" style="border-left: 4px solid #10b981; margin: 4px 0;">
       <div>
         <div class="badges">
           <span class="badge emerald">Simulador 3D • PraxisVirtual</span>
           <span class="badge cyan">Cenário: B1_DEPOIS</span>
         </div>
-        <h3>Planta Industrial PraxisVirtual — Rodada "Depois" e Fechamento Bloco 1</h3>
-        <p>Abra o simulador em nova aba, avance para a Rodada "Depois" no Painel de Turno, aplique as ações 5S nos pontos críticos e valide a redução de paradas &ge; 30%.</p>
+        <h3>PraxisVirtual — Rodada Depois, CSV Comparativo e .simlab B1</h3>
+        <p>Após montar o Pareto (T04) e aprovar a APR (T05), avance para a Rodada &#39;Depois&#39;, aplique as correções 5S/NR-23 e exporte o CSV Depois + .simlab B1.</p>
       </div>
       <a class="btn-jota" href="../../../simulador/?enc=04&cenario=B1_DEPOIS" target="_blank" rel="noopener noreferrer" style="background: #10b981; color: #052e16;">
-        Abrir Planta PraxisVirtual &nearr;
+        Executar Rodada Depois (B1_DEPOIS) &nearr;
       </a>
     </section>
-
     <section class="card">
-      <h3>Roteiro do Turno (4h)</h3>
+      <h3>Roteiro do Turno (4h = 220 min líquidos + 20 min intervalo)</h3>
       <div class="steps-list">
         <div class="step-item">
-          <span class="step-time">Etapa 1</span>
-          <div><strong>Pareto 80/20 e APR:</strong> Ordenar as paradas do <code>CSV (Antes)</code>, calcular frequência acumulada (Pareto) e preencher a APR para remoção de obstruções e reorganização.</div>
+          <span class="step-time">Etapa 1 (20 min)</span>
+          <div><strong>Briefing — Regra 80/20 e Gatilho de Segurança APR:</strong> Revisar cálculo de % acumulado no Pareto e a obrigatoriedade da APR antes de qualquer intervenção física.</div>
         </div>
         <div class="step-item">
-          <span class="step-time">Etapa 2</span>
-          <div><strong>Rodada "Depois" no PraxisVirtual (B1_DEPOIS):</strong> Alternar para Rodada "Depois", aplicar as correções 5S/NR-23 nos pontos críticos e medir o novo tempo total de paradas.</div>
+          <span class="step-time">Etapa 2 (70 min)</span>
+          <div><strong>Oficina de Dados (T04 Pareto) + APR (T05):</strong> Tabular o CSV Antes no Template T04, identificar as causas vitais (80%) e elaborar a APR (T05) cobrindo óleo, hidrante, carrinho e cabos.</div>
         </div>
         <div class="step-item">
-          <span class="step-time">Etapa 3</span>
-          <div><strong>Pacote de Entrega do Bloco 1:</strong> Exportar <code>CSV (Depois)</code>, <code>Espaguete (PNG)</code> e <code>PraxisVirtual_Squad_B1.simlab</code> para postagem com a APR no AVA.</div>
+          <span class="step-time">Etapa 3 (70 min)</span>
+          <div><strong>Rodada Depois no PraxisVirtual (B1_DEPOIS):</strong> Aplicar as ações corretivas 5S/NR-23 na planta 3D, rodar o turno Depois, exportar CSV Depois, Espaguete Depois e .simlab B1, atualizando o comparativo T04/T05.</div>
+        </div>
+        <div class="step-item">
+          <span class="step-time">Etapa 4 (60 min)</span>
+          <div><strong>Defesa de Resultados (Helena JOTA) e Entrega AVA:</strong> Validar se a meta &gt;= 30% foi comprovada com dados e protocolar T04 + T05 + CSVs + .simlab B1 no AVA.</div>
         </div>
       </div>
     </section>
 
+    <section class="card ava-templates-card">
+      <h3>Entregável Real &amp; Templates Prontos para o AVA</h3>
+      <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:12px;">Use os modelos padronizados abaixo (preenchendo online para gerar PDF limpo ou baixando em Excel/Word) e protocole na tarefa deste encontro no AVA.</p>
+      <div class="ava-tpl-list">
+        
+          <div class="ava-tpl-row">
+            <div>
+              <span class="badge cyan">T04 • .xlsx</span>
+              <strong>Planilha e Gráfico de Pareto (80/20) com Importador CSV</strong>
+            </div>
+            <div class="ava-tpl-btns">
+              <a class="btn-sim-action primary" href="../../../templates-ava/editor.html?t=T04" target="_blank" rel="noopener noreferrer">Preencher Online (PDF) &nearr;</a>
+              <a class="btn-sim-action" href="../../../templates-ava/arquivos/T04_Planilha_Pareto_80_20.xlsx" download>Baixar .xlsx</a>
+            </div>
+          </div>
+          <div class="ava-tpl-row">
+            <div>
+              <span class="badge cyan">T05 • .docx</span>
+              <strong>APR de Abastecimento e Ficha Técnica SP1</strong>
+            </div>
+            <div class="ava-tpl-btns">
+              <a class="btn-sim-action primary" href="../../../templates-ava/editor.html?t=T05" target="_blank" rel="noopener noreferrer">Preencher Online (PDF) &nearr;</a>
+              <a class="btn-sim-action" href="../../../templates-ava/arquivos/T05_APR_Abastecimento.docx" download>Baixar .docx</a>
+            </div>
+          </div>
+      </div>
+    </section>
     <section class="grid-2">
       <article class="card resultado">
-        <h3>Resultado Esperado (Entrega)</h3>
-        <p>Meta de redução de paradas <strong>&ge; 30%</strong> atingida no Painel de Turno + pacote completo (CSVs Antes/Depois, Gráfico de Pareto, PNG do Espaguete, APR e arquivo <code>.simlab</code> íntegro).</p>
+        <h3>Resultado Esperado (Protocolo no AVA)</h3>
+        <p>Planilha Pareto (T04) + APR e Ficha SP1 (T05) + CSVs Antes/Depois + Espaguete PNG + arquivo .simlab B1 no AVA.</p>
       </article>
 
       <article class="card">
-        <h3>Critérios de Avaliação (Conferência)</h3>
+        <h3>Critérios de Avaliação MSEP (Conferência)</h3>
         <ul class="checklist" data-storage="aiap_aprim_enc04">
-          <li>
+          <li class="crit-item crit-critical">
             <label>
               <input type="checkbox" data-item="1" />
-              <span>Elaborou o Gráfico de Pareto 80/20 corretamente a partir dos dados reais do <code>CSV (Antes)</code>.</span>
+              <span class="crit-text"><em class="crit-tag critical">CRÍTICO</em> C5 (Causa Raiz): Construiu corretamente o Gráfico de Pareto identificando as causas vitais (80/20) a partir do CSV.</span>
             </label>
           </li>
-          <li>
+          <li class="crit-item crit-critical">
             <label>
               <input type="checkbox" data-item="2" />
-              <span>Preencheu a APR identificando riscos e medidas de controle antes da intervenção física.</span>
+              <span class="crit-text"><em class="crit-tag critical">CRÍTICO</em> C1 (SST): Elaborou APR coerente com os riscos da intervenção antes de executar a Rodada Depois.</span>
             </label>
           </li>
-          <li>
+          <li class="crit-item crit-critical">
             <label>
               <input type="checkbox" data-item="3" />
-              <span>Atingiu redução &ge; 30% na Rodada "Depois" e exportou o <code>CSV (Depois)</code> e o <code>.simlab</code>.</span>
+              <span class="crit-text"><em class="crit-tag critical">CRÍTICO</em> C3 (Fluxo): Comprovou redução &gt;= 30% no tempo de paradas no comparativo Antes × Depois (arquivo .simlab íntegro).</span>
+            </label>
+          </li>
+          <li class="crit-item crit-desirable">
+            <label>
+              <input type="checkbox" data-item="4" />
+              <span class="crit-text"><em class="crit-tag desirable">DESEJÁVEL</em> Evidenciou também redução de distância percorrida comparando os Diagramas Espaguete Antes × Depois.</span>
             </label>
           </li>
         </ul>
@@ -117,17 +153,17 @@
         <div class="card">
           <h3>Capacidades</h3>
           <ul>
-            <li>Priorizar problemas operacionais utilizando ferramentas da qualidade (Diagrama de Pareto).</li>
-            <li>Avaliar riscos de tarefas não rotineiras por meio de Análise Preliminar de Risco (APR).</li>
-            <li>Comprovar ganhos de produtividade comparando indicadores Antes x Depois.</li>
+            <li>Estratificar dados de parada em planilha e construir Gráfico de Pareto (80/20).</li>
+            <li>Elaborar Análise Preliminar de Risco (APR) coerente com atividades de abastecimento.</li>
+            <li>Comprovar ganhos operacionais comparando indicadores Antes × Depois.</li>
           </ul>
         </div>
         <div class="card">
           <h3>Conhecimentos</h3>
           <ul>
-            <li>Princípio de Pareto (80/20): frequência absoluta, relativa e percentual acumulado.</li>
-            <li>Análise Preliminar de Risco (APR): etapa da tarefa, perigo/risco e medida preventiva.</li>
-            <li>Indicadores de desempenho operacional (redução percentual de paradas).</li>
+            <li>Diagrama de Pareto (ordenação decrescente, frequência e % acumulado).</li>
+            <li>Análise Preliminar de Risco (APR) e medidas de controle preventivo.</li>
+            <li>Indicadores comparativos de parada e eficiência de fluxo (Ficha SP1).</li>
           </ul>
         </div>
       </div>
@@ -136,13 +172,14 @@
     <section class="jota-banner">
       <div>
         <div class="badges">
-          <span class="badge emerald">Apoio ao Aprendiz • Mentor JOTA</span>
+          <span class="badge emerald">Chefia / Apoio Socrático • Mentor JOTA</span>
+          <span class="badge cyan">Helena (Analista PCP &amp; Qualidade)</span>
         </div>
         <h3>Portal do Mentor JOTA</h3>
-        <p>Ambiente de apoio interativo para tirar dúvidas técnicas e validar seu raciocínio durante o desafio.</p>
+        <p>Converse com a chefia/especialista deste encontro para testar hipóteses, validar normas e revisar a entrega do Squad sem respostas prontas.</p>
       </div>
       <a class="btn-jota" id="btn-jota" href="#">
-        Acessar Portal do Mentor JOTA &rarr;
+        Falar com Helena (JOTA) &rarr;
       </a>
     </section>
 
@@ -152,32 +189,43 @@
 
   <div class="toast" id="toast"></div>
 
-  <!-- Configuração Socrática Exclusiva do Encontro 04 -->
+  <!-- Configuração Socrática Exclusiva do Encontro 04 (gerada via Fonte Única JSON) -->
   <script id="jota-config" type="application/json">
-  {
-    "encCode": "ENC 04",
-    "storageId": "aiap_aprim_enc04",
-    "persona": "Engenheiro de Melhoria Contínua e Segurança — PraxisVirtual",
-    "focoTecnico": "Construção do Diagrama de Pareto (ordenação decrescente e % acumulado), estruturação de APR antes de intervir no layout e validação comparativa Antes x Depois (meta >= 30%).",
-    "perguntasGuia": [
-      "No Gráfico de Pareto do seu Squad, quais causas representam os 80% mais críticos do tempo total de parada?",
-      "Antes de mover caixas e desobstruir corredores na Rodada Depois, quais riscos ergonômicos ou de queda vocês previram na APR?",
-      "Qual foi o percentual exato de redução obtido entre o CSV Antes e o CSV Depois?"
-    ],
-    "chips": [
-      { "label": "Montar Pareto 80/20", "prompt": "Como calcular o percentual acumulado para o Gráfico de Pareto com nosso CSV?" },
-      { "label": "Validar APR", "prompt": "Ajude a revisar os perigos e medidas de controle da nossa APR de intervenção 5S." },
-      { "label": "Conferir Entrega B1", "prompt": "Quais arquivos exatos devemos anexar no AVA para fechar o Bloco 1?" }
-    ]
-  }
+{
+  "encCode": "ENC 04",
+  "storageId": "aiap_aprim_enc04",
+  "chefia": "Helena (Analista PCP & Qualidade)",
+  "persona": "Analista de Dados, PCP e Melhoria Contínua — Planta PraxisVirtual",
+  "focoTecnico": "Gráfico de Pareto (ordenação decrescente e % acumulado 80/20), APR pré-intervenção e comprovação quantitativa da meta >= 30% no fechamento do Bloco 1.",
+  "perguntasGuia": [
+    "No Pareto do seu Squad, quais duas categorias somam os ~75–80% críticos das paradas e por que Setup Lento ficou para blocos futuros?",
+    "Quais perigos da Rodada Depois vocês controlaram na APR antes de mexer no óleo no piso e no cabo exposto?",
+    "Os números do CSV Depois comprovam a meta >= 30% com integridade?"
+  ],
+  "chips": [
+    {
+      "label": "Validar Pareto 80/20",
+      "prompt": "Helena, queremos conferir se nossa leitura dos 80% vitais no Gráfico de Pareto está correta."
+    },
+    {
+      "label": "Revisar APR",
+      "prompt": "Verifique se falta algum risco crítico ou controle preventivo na nossa APR (T05)."
+    },
+    {
+      "label": "Fechar Bloco 1 (AVA)",
+      "prompt": "Quais evidências exatas fecham a entrega do Bloco 1 no AVA?"
+    }
+  ]
+}
   </script>
 
   <script>
     const list = document.querySelector(".checklist");
     if (list) {
       const key = "chk_" + list.dataset.storage;
-      const saved = JSON.parse(localStorage.getItem(key) || "{}");
-      list.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(key) || "{}"); } catch (_) {}
+      list.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
         const id = cb.dataset.item;
         if (saved[id]) cb.checked = true;
         cb.addEventListener("change", () => {

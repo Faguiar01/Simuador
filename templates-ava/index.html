@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Central de Templates AVA — SENAI / MSEP</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .tpl-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .tpl-actions .btn { padding: 8px 12px; font-size: 0.78rem; flex: 1; min-width: 130px; }
+    .search-input {
+      background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border);
+      border-radius: 999px; padding: 8px 16px; font-size: 0.86rem; min-width: 240px;
+    }
+    .search-input:focus { outline: 2px solid var(--cyan); border-color: var(--cyan); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="../index.html">
+        <div class="brand-icon">AVA</div>
+        <div>
+          <h1>Central de Templates AVA — MSEP</h1>
+          <p>Entregáveis Reais • HTML Interativo (PDF) + Excel (.xlsx) &amp; Word (.docx)</p>
+        </div>
+      </a>
+      <div class="btn-row">
+        <a class="btn btn-ghost" href="../trilha.html?etapa=aprendizagem&curso=assistente-producao&uc=aprimoramento-profissional">&larr; Trilha AIAP</a>
+        <a class="btn btn-cyan" href="../docente-auditoria.html">Consolidador Docente</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-text">
+        <div class="badges">
+          <span class="badge cyan">20 Templates Prontos (T01–T20)</span>
+          <span class="badge emerald">Formato Duplo: Web/PDF + Office</span>
+        </div>
+        <h2>Kit de Entregáveis Reais para o AVA da Turma</h2>
+        <p>Cada encontro conta com modelo estruturado no padrão SENAI/MSEP (LGPD por Squad). Os aprendizes podem preencher online e exportar PDF limpo, ou baixar diretamente os arquivos <code>.xlsx</code> (com fórmulas) e <code>.docx</code> para edição e postagem no AVA.</p>
+      </div>
+    </section>
+
+    <section class="controls-bar">
+      <div class="filters" id="bloco-filters">
+        <button class="filter-btn active" data-b="all">Todos (20)</button>
+        <button class="filter-btn" data-b="1">Bloco 1 (T01–T05)</button>
+        <button class="filter-btn" data-b="2">Bloco 2 (T06–T09)</button>
+        <button class="filter-btn" data-b="3">Bloco 3 (T10–T11)</button>
+        <button class="filter-btn" data-b="4">Bloco 4 (T12–T15)</button>
+        <button class="filter-btn" data-b="5">Bloco 5 (T16–T20)</button>
+      </div>
+      <input type="search" id="tpl-search" class="search-input" placeholder="Buscar por ferramenta, NR ou código..." aria-label="Buscar templates" />
+    </section>
+
+    <section class="grid-3" id="tpl-grid"></section>
+  </main>
+
+  <script src="templates-catalog.js"></script>
+  <script>
+    const grid = document.getElementById("tpl-grid");
+    const searchInput = document.getElementById("tpl-search");
+    let activeBloco = "all";
+
+    function escapeHtml(v) {
+      return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      const q = (searchInput.value || "").trim().toLowerCase();
+      const items = (window.AVA_TEMPLATES || []).filter((t) => {
+        if (activeBloco !== "all" && String(t.bloco) !== activeBloco) return false;
+        if (!q) return true;
+        return `${t.id} ${t.titulo} ${t.resumo} enc ${t.encontro} ${t.tipo}`.toLowerCase().includes(q);
+      });
+
+      if (!items.length) {
+        grid.innerHTML = `<div class="alert-box" style="grid-column:1/-1;">Nenhum template encontrado para o filtro aplicado.</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map((t) => {
+        const extLabel = t.tipo === "xlsx" ? "Baixar .xlsx (Excel)" : "Baixar .docx (Word)";
+        const specialBadge = t.special ? `<span class="badge violet">Interativo + Cálculos</span>` : "";
+        return `
+          <article class="card-link">
+            <div>
+              <div class="badges">
+                <span class="badge cyan">${escapeHtml(t.id)} • ENC ${escapeHtml(t.encontro)}</span>
+                <span class="badge ${t.tipo === "xlsx" ? "emerald" : "amber"}">Bloco ${t.bloco} • .${escapeHtml(t.tipo)}</span>
+                ${specialBadge}
+              </div>
+              <div class="card-title">${escapeHtml(t.titulo)}</div>
+              <p class="card-desc" style="margin-top:8px;">${escapeHtml(t.resumo)}</p>
+            </div>
+            <div class="tpl-actions">
+              <a class="btn btn-emerald" href="editor.html?t=${encodeURIComponent(t.id)}">Preencher Online (PDF)</a>
+              <a class="btn btn-ghost" href="${escapeHtml(t.arquivo)}" download>${extLabel}</a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll("#bloco-filters .filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#bloco-filters .filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeBloco = btn.dataset.b;
+        render();
+      });
+    });
+
+    searchInput.addEventListener("input", render);
+    render();
+  </script>
+</body>
+</html>

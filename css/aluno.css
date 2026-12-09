@@ -734,3 +734,37 @@ details.msep-details .details-body {
     height: 400px;
   }
 }
+
+/* =========================================================
+   TEMPLATES AVA, CRITÉRIOS CRÍTICOS/DESEJÁVEIS & ACESSIBILIDADE
+   ========================================================= */
+.ava-templates-card {
+  border-left: 5px solid var(--violet);
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.09), var(--bg-card));
+}
+.ava-templates-card h3 { color: var(--violet); }
+.ava-tpl-list { display: grid; gap: 10px; }
+.ava-tpl-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 12px 14px; border-radius: 12px;
+  background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(167, 139, 250, 0.28);
+}
+.ava-tpl-row strong { display: block; margin-top: 4px; font-size: 0.92rem; color: var(--text-main); }
+.ava-tpl-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.crit-tag {
+  display: inline-block; font-style: normal; font-size: 0.66rem; font-weight: 900;
+  padding: 2px 7px; border-radius: 999px; margin-right: 6px; letter-spacing: 0.4px;
+  vertical-align: middle;
+}
+.crit-tag.critical {
+  background: rgba(244, 63, 94, 0.22); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.55);
+}
+.crit-tag.desirable {
+  background: rgba(34, 211, 238, 0.16); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.42);
+}
+
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2.5px solid var(--cyan);
+  outline-offset: 2px;
+}

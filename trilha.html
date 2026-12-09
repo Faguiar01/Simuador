@@ -43,10 +43,15 @@
           <p>Planejamento de Encontros & Gestão da UC</p>
         </div>
       </a>
-      <div class="progress-box">
-        <span id="progress-text">0/20 concluídos</span>
-        <div class="progress-bar-wrap">
-          <div class="progress-bar-fill" id="progress-fill"></div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="btn-theme-toggle" type="button">☀️ Modo Projeção</button>
+        <a class="btn btn-ghost" href="templates-ava/index.html">Templates AVA</a>
+        <a class="btn btn-ghost" href="docente-auditoria.html">Consolidador .simlab</a>
+        <div class="progress-box">
+          <span id="progress-text">0/20 concluídos</span>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="progress-fill"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -64,6 +69,13 @@
 
     <section class="controls-bar">
       <div class="filters" id="season-filters"></div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="btn-export-progress" type="button" style="padding:7px 12px;font-size:0.78rem;">Exportar Progresso</button>
+        <label class="btn btn-ghost" style="padding:7px 12px;font-size:0.78rem;cursor:pointer;">
+          Importar Progresso
+          <input type="file" id="in-import-progress" accept=".json" hidden />
+        </label>
+      </div>
     </section>
 
     <div id="board-container" style="display:grid;gap:28px;"></div>
@@ -116,6 +128,10 @@
             <ul id="m-criterios"></ul>
           </article>
         </section>
+        <article class="panel">
+          <h3>Templates Prontos para o AVA (Web/PDF + Excel/Word)</h3>
+          <div id="m-templates"></div>
+        </article>
       </div>
 
       <div class="modal-footer">
@@ -124,6 +140,7 @@
           <button class="btn btn-ghost" id="btn-next">Próximo &rarr;</button>
         </div>
         <div class="btn-row">
+          <a class="btn btn-ghost" id="btn-open-docente" href="#">Página Docente</a>
           <button class="btn btn-ghost" id="btn-copy-aluno-link">Copiar Link do Aluno</button>
           <a class="btn btn-ghost" id="btn-open-aluno" href="#" target="_blank">Abrir Página do Aluno ↗</a>
           <button class="btn btn-cyan" id="btn-copy-prompt">Copiar Prompt do JOTA</button>

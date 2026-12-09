@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consolidador Docente (.simlab) — PraxisVirtual / SENAI</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.08), rgba(15, 23, 42, 0.72));
+      border-radius: 16px;
+      padding: 30px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .dropzone.dragover {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.16);
+    }
+    .dropzone h3 { font-size: 1.05rem; margin-bottom: 6px; color: var(--text-main); }
+    .dropzone p { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px; }
+
+    .kpi-grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; }
+    .kpi-card-doc {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    }
+    .kpi-card-doc span { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); }
+    .kpi-card-doc strong { display: block; font-size: 1.35rem; margin-top: 4px; }
+    .kpi-card-doc.danger strong { color: #fb7185; }
+    .kpi-card-doc.ok strong { color: #34d399; }
+    .kpi-card-doc.warn strong { color: #fbbf24; }
+
+    .table-wrap {
+      overflow-x: auto; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+    }
+    table.audit-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 980px; }
+    table.audit-table th, table.audit-table td {
+      padding: 10px 11px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); text-align: left;
+    }
+    table.audit-table th {
+      background: var(--bg-surface); color: var(--cyan); font-size: 0.74rem;
+      text-transform: uppercase; letter-spacing: 0.5px; position: sticky; top: 0;
+    }
+    table.audit-table tr.row-tampered { background: rgba(244, 63, 94, 0.12); }
+
+    .st-pill {
+      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; white-space: nowrap;
+    }
+    .st-ok { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .st-parcial { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .st-pend { background: rgba(148, 163, 184, 0.2); color: var(--text-muted); }
+    .st-danger { background: rgba(244, 63, 94, 0.25); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.55); }
+
+    .detail-backdrop {
+      position: fixed; inset: 0; background: rgba(4, 8, 18, 0.82); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 18px; z-index: 120;
+    }
+    .detail-backdrop.open { display: flex; }
+    .detail-box {
+      background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 16px;
+      width: 100%; max-width: 780px; max-height: 88vh; overflow-y: auto; padding: 22px 24px;
+    }
+    body.theme-light .dropzone { background: #ffffff; }
+    body.theme-light .st-ok { background: #dcfce7; color: #065f46; }
+    body.theme-light .st-parcial { background: #fef3c7; color: #92400e; }
+    body.theme-light .st-danger { background: #ffe4e6; color: #be123c; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <div class="brand-icon">DOC</div>
+        <div>
+          <h1>Consolidador Docente — Auditoria em Lote (.simlab)</h1>
+          <p>Validação SHA-256 • Critérios C1–C6 • Recuperação Paralela &amp; Exportação CSV</p>
+        </div>
+      </a>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="btn-theme-toggle" type="button">☀️ Modo Projeção</button>
+        <a class="btn btn-ghost" href="templates-ava/index.html">Templates AVA</a>
+        <a class="btn btn-ghost" href="trilha.html?etapa=aprendizagem&curso=assistente-producao&uc=aprimoramento-profissional">&larr; Trilha AIAP</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-text">
+        <div class="badges">
+          <span class="badge cyan">100% Client-Side (LGPD)</span>
+          <span class="badge emerald">Verificação SHA-256 v1 &amp; v2</span>
+        </div>
+        <h2>Corrija e Audite Todos os Arquivos <code>.simlab</code> da Turma em Segundos</h2>
+        <p>Arraste ou selecione de uma só vez os arquivos <code>.simlab</code> baixados do AVA (ex.: 6 Squads do Bloco 1 ou 30 aprendizes da Prova Individual do Encontro 17). O painel valida integridade SHA-256, recalcula C1–C6, aponta quem precisa de recuperação paralela e gera a planilha consolidada da turma.</p>
+      </div>
+    </section>
+
+    <section class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Carregar arquivos .simlab da turma">
+      <h3>Arraste os arquivos <code>.simlab</code> aqui ou clique para selecionar em lote</h3>
+      <p>Aceita múltiplos arquivos <code>.simlab</code> / <code>.json</code> simultaneamente. Nenhum dado sai do seu computador.</p>
+      <label class="btn btn-emerald" style="cursor:pointer;">
+        Selecionar Arquivos .simlab da Turma
+        <input type="file" id="file-input" accept=".simlab,.json" multiple hidden />
+      </label>
+    </section>
+
+    <section class="kpi-grid-5" id="kpi-strip"></section>
+
+    <section class="controls-bar">
+      <div class="filters" id="audit-filters">
+        <button class="filter-btn active" data-f="all">Todos</button>
+        <button class="filter-btn" data-f="ok">Conformes (Sem Pendência Crítica)</button>
+        <button class="filter-btn" data-f="rec">Recuperação Paralela</button>
+        <button class="filter-btn" data-f="alert">Adulterados / Alertas</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-cyan" id="btn-export-csv" type="button" disabled>Exportar Planilha da Turma (.CSV)</button>
+        <button class="btn btn-ghost" id="btn-clear-all" type="button" disabled>Limpar Lista</button>
+      </div>
+    </section>
+
+    <section class="table-wrap">
+      <table class="audit-table">
+        <thead>
+          <tr>
+            <th>Equipe / Código</th>
+            <th>Cenário / Rodada</th>
+            <th>SHA-256</th>
+            <th>EPIs</th>
+            <th>5S (B1)</th>
+            <th>Redução B1</th>
+            <th>Estações B2–B5</th>
+            <th>C1</th>
+            <th>C2</th>
+            <th>C3</th>
+            <th>C4</th>
+            <th>C5</th>
+            <th>C6</th>
+            <th>Situação MSEP</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody id="audit-tbody">
+          <tr>
+            <td colspan="15" style="text-align:center;padding:28px;color:var(--text-muted);">
+              Nenhum arquivo <code>.simlab</code> carregado ainda. Arraste os arquivos baixados do AVA acima para iniciar a auditoria em lote.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <div class="detail-backdrop" id="detail-backdrop" role="dialog" aria-modal="true" aria-label="Detalhes da auditoria">
+    <div class="detail-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+        <h2 id="detail-title" style="font-size:1.1rem;">Detalhes do Registro</h2>
+        <button class="btn btn-ghost" id="detail-close" type="button" style="padding:6px 12px;">✕ Fechar</button>
+      </div>
+      <div id="detail-body"></div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script type="module" src="js/docenteAuditoria.js"></script>
+</body>
+</html>

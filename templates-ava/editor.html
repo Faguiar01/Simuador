@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Editor de Template AVA — SENAI / MSEP</title>
+  <style>
+    :root {
+      --bg: #0b1120; --surface: #0f172a; --card: #162038; --text: #f1f5f9;
+      --muted: #94a3b8; --cyan: #22d3ee; --emerald: #10b981; --amber: #f59e0b;
+      --danger: #ef4444; --border: rgba(56, 189, 248, 0.28);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 50px;
+    }
+    .toolbar {
+      position: sticky; top: 0; z-index: 30; background: rgba(15,23,42,0.96);
+      border-bottom: 1px solid var(--border); padding: 12px 20px; backdrop-filter: blur(8px);
+    }
+    .toolbar-inner {
+      max-width: 1020px; margin: 0 auto; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 8px;
+      border: 1px solid var(--border); background: #1e293b; color: var(--text);
+      font-weight: 700; font-size: 0.82rem; cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--emerald), #06b6d4); color: #04101f; border-color: transparent; }
+    .btn-cyan { background: var(--cyan); color: #04101f; border-color: transparent; }
+    .btn-danger { background: rgba(239,68,68,0.18); border-color: var(--danger); color: #fecaca; }
+
+    .sheet {
+      max-width: 980px; margin: 22px auto; background: #ffffff; color: #0f172a;
+      border-radius: 14px; padding: 28px 32px; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .sheet-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding: 14px 18px; background: #0f172a; color: #f8fafc; border-radius: 10px;
+      margin-bottom: 18px;
+    }
+    .sheet-head h1 { font-size: 1.15rem; }
+    .sheet-head p { font-size: 0.8rem; color: #94a3b8; }
+    .pill { background: #0284c7; color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; }
+
+    .meta-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; margin-bottom: 18px;
+    }
+    .meta-grid label, .field-wrap label {
+      display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; font-weight: 700; color: #334155;
+    }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px;
+      font-family: inherit; font-size: 0.88rem; color: #0f172a; background: #ffffff;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .section-box { margin-top: 18px; }
+    .section-box h2 {
+      font-size: 0.95rem; background: #e0f2fe; color: #0f172a;
+      padding: 8px 12px; border-left: 4px solid #0284c7; border-radius: 6px; margin-bottom: 10px;
+    }
+    table.edit-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-bottom: 8px; }
+    table.edit-table th, table.edit-table td { border: 1px solid #cbd5e1; padding: 6px; vertical-align: top; }
+    table.edit-table th { background: #0f172a; color: #fff; text-align: left; font-size: 0.78rem; }
+    table.edit-table td input, table.edit-table td select { border: 1px solid #e2e8f0; padding: 5px 6px; font-size: 0.82rem; }
+
+    .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+    .kpi-card { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; }
+    .kpi-card small { display: block; font-size: 0.72rem; color: #475569; font-weight: 700; }
+    .kpi-card strong { font-size: 1.05rem; color: #0f172a; }
+    .kpi-card.ok { background: #dcfce7; border-color: #16a34a; }
+    .kpi-card.warn { background: #fee2e2; border-color: #dc2626; }
+
+    /* Canvas interativo Mapa de Riscos (T01) */
+    .risk-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; padding: 10px; background: #f1f5f9; border-radius: 8px; }
+    .risk-canvas-wrap { border: 2px solid #0f172a; border-radius: 8px; overflow: hidden; background: #e2e8f0; }
+    #risk-canvas { width: 100%; height: auto; display: block; cursor: crosshair; }
+
+    .save-badge { font-size: 0.76rem; color: #34d399; font-weight: 700; }
+
+    @media (max-width: 720px) {
+      .meta-grid { grid-template-columns: 1fr; }
+      .sheet { padding: 16px; margin: 10px; }
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar, .no-print { display: none !important; }
+      .sheet { box-shadow: none; margin: 0; max-width: 100%; padding: 8px; border-radius: 0; }
+      textarea, input, select { border-color: #94a3b8; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <div class="toolbar-inner">
+      <div class="btn-row">
+        <a class="btn" href="index.html">&larr; Central AVA</a>
+        <span class="save-badge" id="save-status">Auto-save ativo</span>
+      </div>
+      <div class="btn-row">
+        <a class="btn" id="btn-download-office" href="#" download>Baixar Office</a>
+        <button class="btn btn-danger" id="btn-reset" type="button">Limpar Campos</button>
+        <button class="btn btn-primary" id="btn-print" type="button">Salvar PDF / Imprimir (AVA)</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="sheet" id="sheet-root">
+    <div class="sheet-head">
+      <div>
+        <h1 id="tpl-title">Carregando template...</h1>
+        <p id="tpl-sub">SENAI/SC Joinville Norte • UC Aprimoramento Profissional (80h)</p>
+      </div>
+      <span class="pill" id="tpl-pill">T01</span>
+    </div>
+
+    <section class="meta-grid">
+      <label>Código do Squad / Individual (LGPD)
+        <input type="text" id="meta-squad" placeholder="Ex.: Squad_01" />
+      </label>
+      <label>Data / Turno
+        <input type="text" id="meta-data" placeholder="Ex.: 10/03/2027 • Manhã" />
+      </label>
+      <label>Papéis Rotativos (LT / RT / SST / F4 / PV)
+        <input type="text" id="meta-papeis" placeholder="LT:A1 | RT:A2 | SST:A3 | F4:A4 | PV:A5" />
+      </label>
+    </section>
+
+    <div id="special-zone"></div>
+    <div id="fields-zone"></div>
+  </main>
+
+  <script src="templates-catalog.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const tplId = (params.get("t") || "T01").toUpperCase();
+    const tpl = (window.AVA_TEMPLATES || []).find((x) => x.id === tplId) || window.AVA_TEMPLATES[0];
+    const storageKey = `ava_tpl_data_${tpl.id}`;
+
+    function escapeHtml(v) {
+      return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    document.title = `${tpl.id} — ${tpl.titulo} | SENAI AVA`;
+    document.getElementById("tpl-title").textContent = `${tpl.id} — ${tpl.titulo}`;
+    document.getElementById("tpl-sub").textContent = `SENAI/SC Joinville Norte • Bloco ${tpl.bloco} • Encontro ${tpl.encontro} • MSEP`;
+    document.getElementById("tpl-pill").textContent = `${tpl.id} • ENC ${tpl.encontro}`;
+
+    const dlBtn = document.getElementById("btn-download-office");
+    dlBtn.href = tpl.arquivo;
+    dlBtn.textContent = tpl.tipo === "xlsx" ? "Baixar Excel (.xlsx)" : "Baixar Word (.docx)";
+
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch { saved = {}; }
+
+    function persist() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(saved));
+        document.getElementById("save-status").textContent = "Salvo localmente ✓";
+      } catch (_) {}
+    }
+
+    // Metadados LGPD
+    ["squad", "data", "papeis"].forEach((k) => {
+      const el = document.getElementById(`meta-${k}`);
+      el.value = saved[`meta_${k}`] || "";
+      el.addEventListener("input", () => {
+        saved[`meta_${k}`] = el.value;
+        persist();
+      });
+    });
+
+    // =========================================================================
+    // MODULOS INTERATIVOS ESPECIAIS (T01 Mapa Riscos, T04 Pareto, T12, T15)
+    // =========================================================================
+    const specialZone = document.getElementById("special-zone");
+
+    if (tpl.special === "risk-map") {
+      specialZone.innerHTML = `
+        <section class="section-box">
+          <h2>1. Mapa de Riscos Interativo sobre a Planta Baixa 2D (PraxisVirtual)</h2>
+          <div class="risk-controls no-print">
+            <label style="font-size:0.78rem;font-weight:700;">Grupo de Risco:
+              <select id="rm-group" style="width:auto;">
+                <option value="#16a34a|Físico">Verde — Físico (Ruído/Calor)</option>
+                <option value="#dc2626|Químico">Vermelho — Químico (Óleo/Poeira)</option>
+                <option value="#78350f|Biológico">Marrom — Biológico</option>
+                <option value="#eab308|Ergonômico">Amarelo — Ergonômico (Peso/Postura)</option>
+                <option value="#2563eb|Acidentes">Azul — Acidentes (Queda/Choque/Incêndio)</option>
+              </select>
+            </label>
+            <label style="font-size:0.78rem;font-weight:700;">Intensidade:
+              <select id="rm-size" style="width:auto;">
+                <option value="16|P">Pequeno (Leve)</option>
+                <option value="26|M" selected>Médio (Moderado)</option>
+                <option value="38|G">Grande (Elevado)</option>
+              </select>
+            </label>
+            <label class="btn" style="padding:6px 10px;background:#0f172a;color:#fff;font-size:0.76rem;">
+              Carregar Planta 2D (PNG)
+              <input type="file" id="rm-bg-upload" accept="image/*" hidden />
+            </label>
+            <button type="button" class="btn" id="rm-undo" style="padding:6px 10px;font-size:0.76rem;">Desfazer</button>
+            <button type="button" class="btn btn-danger" id="rm-clear" style="padding:6px 10px;font-size:0.76rem;">Limpar Círculos</button>
+          </div>
+          <p class="no-print" style="font-size:0.8rem;color:#475569;margin-bottom:8px;">Clique em qualquer ponto da planta abaixo para posicionar o círculo proporcional do risco. Você também pode carregar o PNG exportado no botão "Planta 2D Limpa" do PraxisVirtual.</p>
+          <div class="risk-canvas-wrap">
+            <canvas id="risk-canvas" width="900" height="540"></canvas>
+          </div>
+        </section>
+      `;
+
+      const canvas = document.getElementById("risk-canvas");
+      const ctx = canvas.getContext("2d");
+      let bgImg = null;
+      saved.riskDots = Array.isArray(saved.riskDots) ? saved.riskDots : [];
+
+      function drawSchematicPlant() {
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(18, 18, 864, 504);
+
+        const drawRoom = (x, y, w, h, label, bg) => {
+          ctx.fillStyle = bg; ctx.fillRect(x, y, w, h);
+          ctx.strokeStyle = "#475569"; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
+          ctx.fillStyle = "#0f172a"; ctx.font = "bold 13px Segoe UI, sans-serif";
+          ctx.textAlign = "center"; ctx.fillText(label, x + w / 2, y + h / 2 + 4);
+        };
+        drawRoom(22, 22, 240, 120, "ESCRITÓRIO / VESTIÁRIO NR-6", "#dbeafe");
+        drawRoom(266, 22, 300, 120, "RECEBIMENTO / QUALIDADE (B2)", "#e0e7ff");
+        drawRoom(570, 22, 308, 120, "ALMOXARIFADO / FIFO (B4)", "#dcfce7");
+        drawRoom(22, 146, 856, 70, "CORREDOR PRINCIPAL (5S / NR-23 / MILK RUN)", "#fef9c3");
+        drawRoom(46, 232, 230, 220, "LINHA DE MONTAGEM A", "#f1f5f9");
+        drawRoom(335, 232, 230, 220, "LINHA DE MONTAGEM B (SMED)", "#f1f5f9");
+        drawRoom(624, 232, 230, 220, "LINHA DE MONTAGEM C", "#f1f5f9");
+        drawRoom(22, 464, 856, 54, "CORREDOR SUL / ECOPONTO CONAMA 275 (LESTE)", "#f8fafc");
+      }
+
+      function redrawRiskMap() {
+        if (bgImg) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+        } else {
+          drawSchematicPlant();
+        }
+        saved.riskDots.forEach((d) => {
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = d.color + "aa";
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = d.color;
+          ctx.stroke();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 12px Segoe UI, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(d.tag, d.x, d.y + 4);
+        });
+      }
+
+      canvas.addEventListener("click", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * canvas.width;
+        const y = ((e.clientY - rect.top) / rect.height) * canvas.height;
+        const [color, nome] = document.getElementById("rm-group").value.split("|");
+        const [rStr, szTag] = document.getElementById("rm-size").value.split("|");
+        saved.riskDots.push({ x: Math.round(x), y: Math.round(y), r: Number(rStr), color, tag: `${nome[0]}-${szTag}` });
+        persist();
+        redrawRiskMap();
+      });
+
+      document.getElementById("rm-undo").onclick = () => { saved.riskDots.pop(); persist(); redrawRiskMap(); };
+      document.getElementById("rm-clear").onclick = () => { saved.riskDots = []; persist(); redrawRiskMap(); };
+      document.getElementById("rm-bg-upload").onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => { bgImg = img; redrawRiskMap(); };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      };
+      redrawRiskMap();
+    }
+
+    if (tpl.special === "pareto") {
+      saved.paretoRows = saved.paretoRows || [
+        { cat: "Desabastecimento", antes: 480, depois: 210 },
+        { cat: "Obstrucao_5S", antes: 330, depois: 120 },
+        { cat: "Setup_Lento", antes: 150, depois: 150 },
+        { cat: "Peca_Fora_Especificacao", antes: 120, depois: 120 }
+      ];
+
+      specialZone.innerHTML = `
+        <section class="section-box">
+          <h2>1. Calculadora Automática de Pareto (80/20) e Importação de CSV PraxisVirtual</h2>
+          <div class="risk-controls no-print">
+            <label class="btn" style="padding:6px 10px;background:#0f172a;color:#fff;font-size:0.78rem;">
+              Importar CSV (Antes)
+              <input type="file" id="csv-antes-in" accept=".csv,.txt" hidden />
+            </label>
+            <label class="btn" style="padding:6px 10px;background:#065f46;color:#fff;font-size:0.78rem;">
+              Importar CSV (Depois)
+              <input type="file" id="csv-depois-in" accept=".csv,.txt" hidden />
+            </label>
+            <span style="font-size:0.78rem;color:#475569;">Ou edite diretamente os valores em segundos na tabela abaixo:</span>
+          </div>
+          <div class="kpi-strip" id="pareto-kpis"></div>
+          <table class="edit-table">
+            <thead><tr><th>Categoria</th><th>Antes (s)</th><th>Depois (s)</th><th>Redução (s)</th><th>% Indiv. (Antes)</th><th>% Acumulado</th><th>Zona 80/20</th></tr></thead>
+            <tbody id="pareto-body"></tbody>
+          </table>
+          <div id="pareto-svg-wrap" style="margin-top:12px;"></div>
+        </section>
+      `;
+
+      function parseSimCsv(text) {
+        const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter(Boolean);
+        if (lines.length < 2) return {};
+        const header = lines[0].split(";");
+        const idxCat = header.findIndex((h) => h.toLowerCase().includes("categoria"));
+        const idxSeg = header.findIndex((h) => h.toLowerCase().includes("tempo_parada"));
+        const totals = {};
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(";");
+          const cat = (cols[idxCat] || "").trim();
+          const seg = Number(String(cols[idxSeg] || "0").replace(",", ".")) || 0;
+          if (cat) totals[cat] = (totals[cat] || 0) + seg;
+        }
+        return totals;
+      }
+
+      function renderPareto() {
+        const sorted = [...saved.paretoRows].sort((a, b) => Number(b.antes) - Number(a.antes));
+        const totalAntes = sorted.reduce((s, r) => s + (Number(r.antes) || 0), 0);
+        const totalDepois = sorted.reduce((s, r) => s + (Number(r.depois) || 0), 0);
+        const redSeg = totalAntes - totalDepois;
+        const redPct = totalAntes > 0 ? (redSeg / totalAntes) * 100 : 0;
+
+        document.getElementById("pareto-kpis").innerHTML = `
+          <div class="kpi-card"><small>TOTAL ANTES</small><strong>${totalAntes} s</strong></div>
+          <div class="kpi-card"><small>TOTAL DEPOIS</small><strong>${totalDepois} s</strong></div>
+          <div class="kpi-card ${redPct >= 30 ? "ok" : "warn"}"><small>REDUÇÃO GLOBAL (META ≥ 30%)</small><strong>-${redPct.toFixed(1).replace(".", ",")}% (${redSeg} s)</strong></div>
+        `;
+
+        let acc = 0;
+        const tbody = document.getElementById("pareto-body");
+        tbody.innerHTML = sorted.map((r, idx) => {
+          const pct = totalAntes > 0 ? (r.antes / totalAntes) * 100 : 0;
+          acc += pct;
+          const zona = acc <= 80.5 ? "Vital (80%)" : "Demais (20%)";
+          return `
+            <tr>
+              <td><b>${escapeHtml(r.cat)}</b></td>
+              <td><input type="number" min="0" data-pidx="${idx}" data-field="antes" value="${r.antes}" /></td>
+              <td><input type="number" min="0" data-pidx="${idx}" data-field="depois" value="${r.depois}" /></td>
+              <td>${r.antes - r.depois} s</td>
+              <td>${pct.toFixed(1).replace(".", ",")}%</td>
+              <td><b>${acc.toFixed(1).replace(".", ",")}%</b></td>
+              <td>${zona}</td>
+            </tr>
+          `;
+        }).join("");
+
+        tbody.querySelectorAll("input").forEach((inp) => {
+          inp.addEventListener("change", () => {
+            const i = Number(inp.dataset.pidx);
+            const f = inp.dataset.field;
+            const targetCat = sorted[i].cat;
+            const real = saved.paretoRows.find((x) => x.cat === targetCat);
+            if (real) real[f] = Number(inp.value) || 0;
+            persist();
+            renderPareto();
+          });
+        });
+
+        // Mini gráfico SVG Pareto
+        const maxVal = Math.max(...sorted.map((r) => Math.max(r.antes, r.depois)), 1);
+        const barW = 140;
+        let acc2 = 0;
+        const pts = [];
+        const bars = sorted.map((r, i) => {
+          const x = 55 + i * 195;
+          const hA = Math.round((r.antes / maxVal) * 160);
+          const hD = Math.round((r.depois / maxVal) * 160);
+          acc2 += totalAntes > 0 ? (r.antes / totalAntes) * 100 : 0;
+          pts.push(`${x + 45},${190 - Math.round((acc2 / 100) * 160)}`);
+          return `
+            <rect x="${x}" y="${190 - hA}" width="42" height="${hA}" fill="#0284c7" rx="4"/>
+            <rect x="${x + 48}" y="${190 - hD}" width="42" height="${hD}" fill="#10b981" rx="4"/>
+            <text x="${x + 45}" y="210" text-anchor="middle" font-size="11" fill="#0f172a">${escapeHtml(r.cat.slice(0, 18))}</text>
+          `;
+        }).join("");
+
+        document.getElementById("pareto-svg-wrap").innerHTML = `
+          <svg viewBox="0 0 860 230" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;">
+            <line x1="40" y1="190" x2="830" y2="190" stroke="#475569" stroke-width="1.5"/>
+            <line x1="40" y1="${190 - 128}" x2="830" y2="${190 - 128}" stroke="#f59e0b" stroke-dasharray="5,4"/>
+            <text x="825" y="${186 - 128}" text-anchor="end" font-size="11" fill="#b45309">80%</text>
+            ${bars}
+            <polyline fill="none" stroke="#ef4444" stroke-width="2.5" points="${pts.join(" ")}"/>
+            <text x="55" y="20" font-size="11" fill="#0284c7">■ Antes (s)</text>
+            <text x="140" y="20" font-size="11" fill="#10b981">■ Depois (s)</text>
+            <text x="235" y="20" font-size="11" fill="#ef4444">— % Acumulado (Antes)</text>
+          </svg>
+        `;
+      }
+
+      document.getElementById("csv-antes-in").onchange = async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const map = parseSimCsv(await f.text());
+        Object.entries(map).forEach(([cat, val]) => {
+          const row = saved.paretoRows.find((r) => r.cat === cat);
+          if (row) row.antes = val; else saved.paretoRows.push({ cat, antes: val, depois: 0 });
+        });
+        persist(); renderPareto();
+      };
+      document.getElementById("csv-depois-in").onchange = async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const map = parseSimCsv(await f.text());
+        Object.entries(map).forEach(([cat, val]) => {
+          const row = saved.paretoRows.find((r) => r.cat === cat);
+          if (row) row.depois = val; else saved.paretoRows.push({ cat, antes: 0, depois: val });
+        });
+        persist(); renderPareto();
+      };
+      renderPareto();
+    }
+
+    if (tpl.special === "massinha-smed") {
+      saved.km = saved.km || { tempo: 600, demanda: 20, prod1: 24, ok1: 18, wip1: 9, prod2: 20, ok2: 20, wip2: 1, smedAntes: 150, smedDepois: 45 };
+      specialZone.innerHTML = `
+        <section class="section-box">
+          <h2>1. Calculadora Kit Massinha (Empurrado × Puxado) &amp; SMED</h2>
+          <div class="kpi-strip" id="km-kpis"></div>
+          <table class="edit-table">
+            <thead><tr><th>Parâmetro</th><th>Rodada 1 (Empurrado)</th><th>Rodada 2 (Puxado / Kanban)</th></tr></thead>
+            <tbody>
+              <tr><td>Tempo Disponível (s) / Demanda (peças)</td><td><input type="number" id="km-tempo" value="${saved.km.tempo}" /></td><td><input type="number" id="km-demanda" value="${saved.km.demanda}" /></td></tr>
+              <tr><td>Peças Produzidas (Total)</td><td><input type="number" id="km-prod1" value="${saved.km.prod1}" /></td><td><input type="number" id="km-prod2" value="${saved.km.prod2}" /></td></tr>
+              <tr><td>Peças Conformes (OK na balança)</td><td><input type="number" id="km-ok1" value="${saved.km.ok1}" /></td><td><input type="number" id="km-ok2" value="${saved.km.ok2}" /></td></tr>
+              <tr><td>Estoque em Processo Sobrando (WIP)</td><td><input type="number" id="km-wip1" value="${saved.km.wip1}" /></td><td><input type="number" id="km-wip2" value="${saved.km.wip2}" /></td></tr>
+              <tr><td>Tempo Setup Interno (Antes × Depois SMED em s)</td><td><input type="number" id="km-smedAntes" value="${saved.km.smedAntes}" /></td><td><input type="number" id="km-smedDepois" value="${saved.km.smedDepois}" /></td></tr>
+            </tbody>
+          </table>
+        </section>
+      `;
+      function renderKm() {
+        const k = saved.km;
+        const takt = k.demanda > 0 ? (k.tempo / k.demanda).toFixed(1) : "0";
+        const ref1 = k.prod1 > 0 ? (((k.prod1 - k.ok1) / k.prod1) * 100).toFixed(1) : "0";
+        const ref2 = k.prod2 > 0 ? (((k.prod2 - k.ok2) / k.prod2) * 100).toFixed(1) : "0";
+        const smedRed = k.smedAntes > 0 ? (((k.smedAntes - k.smedDepois) / k.smedAntes) * 100).toFixed(1) : "0";
+        document.getElementById("km-kpis").innerHTML = `
+          <div class="kpi-card"><small>TAKT-TIME</small><strong>${takt} s/peça</strong></div>
+          <div class="kpi-card"><small>REFUGO (R1 → R2)</small><strong>${ref1}% → ${ref2}%</strong></div>
+          <div class="kpi-card"><small>WIP SOBRANDO (R1 → R2)</small><strong>${k.wip1} → ${k.wip2} pç</strong></div>
+          <div class="kpi-card ${Number(smedRed) >= 30 ? "ok" : "warn"}"><small>REDUÇÃO SETUP SMED</small><strong>-${smedRed}%</strong></div>
+        `;
+      }
+      ["tempo","demanda","prod1","ok1","wip1","prod2","ok2","wip2","smedAntes","smedDepois"].forEach((id) => {
+        document.getElementById(`km-${id}`).addEventListener("input", (e) => {
+          saved.km[id] = Number(e.target.value) || 0;
+          persist(); renderKm();
+        });
+      });
+      renderKm();
+    }
+
+    if (tpl.special === "budget-5w2h") {
+      saved.budget = saved.budget || {
+        teto: 5000,
+        itens: [
+          { nome: "Sinalização 5S e faixas piso", imp: 5, esf: 1, custo: 600, ok: true, who: "SST/5S", when: "Semana 1" },
+          { nome: "Gabarito Poka-Yoke pino-guia", imp: 5, esf: 2, custo: 1200, ok: true, who: "F4", when: "Semana 2" },
+          { nome: "Carrinho auxiliar ergonômico NR-11", imp: 4, esf: 2, custo: 1850, ok: true, who: "RT", when: "Semana 2" },
+          { nome: "Painel Andon luminoso + sensores", imp: 5, esf: 4, custo: 3400, ok: false, who: "F4", when: "Fase 2" }
+        ]
+      };
+      specialZone.innerHTML = `
+        <section class="section-box">
+          <h2>1. Priorização Orçamentária (Impacto × Esforço) e 5W2H — Teto Operacional</h2>
+          <div class="kpi-strip" id="bud-kpis"></div>
+          <table class="edit-table">
+            <thead><tr><th>Aprovar</th><th>Melhoria (What)</th><th>Impacto (1-5)</th><th>Esforço (1-5)</th><th>Custo (R$)</th><th>Quem (Who)</th><th>Quando (When)</th></tr></thead>
+            <tbody id="bud-body"></tbody>
+          </table>
+        </section>
+      `;
+      function renderBudget() {
+        const b = saved.budget;
+        const gasto = b.itens.filter((i) => i.ok).reduce((s, i) => s + (Number(i.custo) || 0), 0);
+        const saldo = b.teto - gasto;
+        document.getElementById("bud-kpis").innerHTML = `
+          <div class="kpi-card"><small>TETO ORÇAMENTÁRIO</small><strong>R$ ${b.teto.toLocaleString("pt-BR")}</strong></div>
+          <div class="kpi-card"><small>TOTAL APROVADO</small><strong>R$ ${gasto.toLocaleString("pt-BR")}</strong></div>
+          <div class="kpi-card ${saldo >= 0 ? "ok" : "warn"}"><small>SALDO (${saldo >= 0 ? "DENTRO DO TETO" : "ESTOUROU TETO!"})</small><strong>R$ ${saldo.toLocaleString("pt-BR")}</strong></div>
+        `;
+        const tb = document.getElementById("bud-body");
+        tb.innerHTML = b.itens.map((it, idx) => `
+          <tr>
+            <td style="text-align:center;"><input type="checkbox" data-bi="${idx}" data-bf="ok" ${it.ok ? "checked" : ""} /></td>
+            <td><input type="text" data-bi="${idx}" data-bf="nome" value="${escapeHtml(it.nome)}" /></td>
+            <td><input type="number" min="1" max="5" data-bi="${idx}" data-bf="imp" value="${it.imp}" /></td>
+            <td><input type="number" min="1" max="5" data-bi="${idx}" data-bf="esf" value="${it.esf}" /></td>
+            <td><input type="number" min="0" data-bi="${idx}" data-bf="custo" value="${it.custo}" /></td>
+            <td><input type="text" data-bi="${idx}" data-bf="who" value="${escapeHtml(it.who)}" /></td>
+            <td><input type="text" data-bi="${idx}" data-bf="when" value="${escapeHtml(it.when)}" /></td>
+          </tr>
+        `).join("");
+        tb.querySelectorAll("input").forEach((el) => {
+          el.addEventListener("change", () => {
+            const i = Number(el.dataset.bi);
+            const f = el.dataset.bf;
+            b.itens[i][f] = f === "ok" ? el.checked : (["imp","esf","custo"].includes(f) ? Number(el.value) || 0 : el.value);
+            persist(); renderBudget();
+          });
+        });
+      }
+      renderBudget();
+    }
+
+    // =========================================================================
+    // CAMPOS GENÉRICOS (TABELAS E TEXTAREAS)
+    // =========================================================================
+    const fieldsZone = document.getElementById("fields-zone");
+    (tpl.campos || []).forEach((campo) => {
+      const sec = document.createElement("section");
+      sec.className = "section-box";
+      sec.innerHTML = `<h2>${escapeHtml(campo.label)}</h2>`;
+
+      if (campo.tipo === "textarea") {
+        const ta = document.createElement("textarea");
+        ta.placeholder = campo.placeholder || "";
+        ta.value = saved[campo.id] || "";
+        ta.addEventListener("input", () => { saved[campo.id] = ta.value; persist(); });
+        sec.appendChild(ta);
+      } else if (campo.tipo === "table") {
+        const tableData = Array.isArray(saved[campo.id]) ? saved[campo.id] : campo.rows.map((r) => [...r]);
+        saved[campo.id] = tableData;
+        const tbl = document.createElement("table");
+        tbl.className = "edit-table";
+        tbl.innerHTML = `<thead><tr>${campo.cols.map((c) => `<th>${escapeHtml(c)}</th>`).join("")}</tr></thead>`;
+        const tb = document.createElement("tbody");
+        tableData.forEach((row, rIdx) => {
+          const tr = document.createElement("tr");
+          row.forEach((cellVal, cIdx) => {
+            const td = document.createElement("td");
+            const inp = document.createElement("input");
+            inp.type = "text";
+            inp.value = cellVal;
+            inp.addEventListener("input", () => {
+              tableData[rIdx][cIdx] = inp.value;
+              persist();
+            });
+            td.appendChild(inp);
+            tr.appendChild(td);
+          });
+          tb.appendChild(tr);
+        });
+        tbl.appendChild(tb);
+        sec.appendChild(tbl);
+      }
+      fieldsZone.appendChild(sec);
+    });
+
+    document.getElementById("btn-print").onclick = () => window.print();
+    document.getElementById("btn-reset").onclick = () => {
+      if (!confirm("Deseja limpar todos os campos preenchidos neste template?")) return;
+      localStorage.removeItem(storageKey);
+      location.reload();
+    };
+  </script>
+</body>
+</html>

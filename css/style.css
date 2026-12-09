@@ -369,3 +369,71 @@ main {
   display: none;
   z-index: 200;
 }
+
+/* Selos de Critérios MSEP & Templates AVA */
+.crit-tag {
+  display: inline-block;
+  font-style: normal;
+  font-size: 0.66rem;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-right: 6px;
+  letter-spacing: 0.4px;
+  vertical-align: middle;
+}
+.crit-tag.critical { background: rgba(244, 63, 94, 0.2); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.5); }
+.crit-tag.desirable { background: rgba(34, 211, 238, 0.16); color: var(--cyan); border: 1px solid rgba(34, 211, 238, 0.42); }
+
+.ava-tpl-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid var(--border);
+  margin-top: 8px;
+}
+
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2.5px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+/* Modo Projeção (Tema Claro de Alto Contraste para Data-Show em Sala) */
+body.theme-light {
+  --bg-base: #f1f5f9;
+  --bg-surface: #ffffff;
+  --bg-card: #ffffff;
+  --bg-elevated: #e2e8f0;
+  --border: rgba(15, 23, 42, 0.16);
+  --border-strong: rgba(2, 132, 199, 0.55);
+  --cyan: #0369a1;
+  --cyan-glow: rgba(2, 132, 199, 0.14);
+  --emerald: #047857;
+  --emerald-glow: rgba(4, 120, 87, 0.18);
+  --amber: #b45309;
+  --violet: #6d28d9;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  background: #f1f5f9;
+}
+body.theme-light header { background: rgba(255, 255, 255, 0.96); }
+body.theme-light .hero,
+body.theme-light .card-link,
+body.theme-light .panel.jota { background: #ffffff; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08); }
+body.theme-light .card-link.featured { background: linear-gradient(150deg, rgba(16, 185, 129, 0.09) 0%, #ffffff 65%); }
+body.theme-light .badge.cyan { background: #e0f2fe; color: #0369a1; }
+body.theme-light .badge.emerald { background: #dcfce7; color: #065f46; }
+body.theme-light .badge.amber { background: #fef3c7; color: #92400e; }
+body.theme-light .badge.violet { background: #ede9fe; color: #5b21b6; }
+body.theme-light .btn-emerald { color: #ffffff; }
+body.theme-light .btn-cyan { color: #ffffff; }
+body.theme-light .filter-btn.active { color: #ffffff; }
+body.theme-light .ava-tpl-row { background: #f8fafc; }
+body.theme-light .crit-tag.critical { background: #ffe4e6; color: #be123c; }
+body.theme-light .crit-tag.desirable { background: #e0f2fe; color: #0369a1; }
+body.theme-light .modal-header { background: rgba(255, 255, 255, 0.98); }
