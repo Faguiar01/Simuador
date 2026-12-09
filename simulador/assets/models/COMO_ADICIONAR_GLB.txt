@@ -1,5 +1,35 @@
-COMO ADICIONAR MODELOS 3D GRATUITOS (.GLB):
-1. Baixe modelos gratuitos (.glb, ate 2 MB por maquina) no Sketchfab (CC0/CC-BY) ou Poly Pizza.
-2. Salve o arquivo nesta pasta (ex.: assets/models/esteira_industrial.glb).
-3. Abra cenario.json e altere "glbUrl": null para "glbUrl": "assets/models/esteira_industrial.glb".
-4. Registre autor, link e licenca no arquivo CREDITOS_LICENCAS.md.
+COMO ADICIONAR MODELOS 3D REALISTAS (.GLB) NO PRAXISVIRTUAL PRO
+================================================================
+
+O PraxisVirtual Pro suporta substituição automática (plug-and-play) de avatares e máquinas 3D por arquivos .glb realistas sem alterar nenhum código JavaScript!
+
+1. FONTES GRATUITAS RECOMENDADAS (SEM PRECISAR MODELAR DO ZERO):
+   - Personagens / Chefias (NPCs):
+     * Mixamo (mixamo.com) — escolha personagens com roupa social/industrial e animação "Idle" (exporte FBX -> converta para GLB no Blender ou gltf.report)
+     * Avaturn (avaturn.me) ou Ready Player Me — gera avatares humanos hiper-realistas já em .glb!
+     * Quaternius (quaternius.com) — pacotes gratuitos CC0 leves para web
+   - Equipamentos Industriais (Empilhadeira, Caminhão Baú, CNC, Robô 4.0):
+     * Sketchfab (sketchfab.com -> filtrar por "Downloadable" + licença CC0/CC-BY + formato glTF/GLB)
+     * Poly Pizza (poly.pizza) e Kenney (kenney.nl) — modelos muito leves (< 2 MB) otimizados para laboratório escolar
+
+2. ONDE SALVAR OS ARQUIVOS:
+   Coloque seus arquivos .glb nesta pasta:
+   simulador/assets/models/
+
+   Exemplos:
+   - simulador/assets/models/fernanda_sst.glb
+   - simulador/assets/models/carlos_supervisor.glb
+   - simulador/assets/models/empilhadeira.glb
+   - simulador/assets/models/caminhao_bau.glb
+   - simulador/assets/models/cnc_industrial.glb
+   - simulador/assets/models/robo_smart40.glb
+
+3. COMO ATIVAR NO simulador/plant.json:
+   - Para cada Chefia (npcs[]), preencha o campo "glbUrl": "assets/models/fernanda_sst.glb"
+   - Para equipamentos (modelosCustom), preencha:
+       "caminhao": "assets/models/caminhao_bau.glb",
+       "empilhadeira": "assets/models/empilhadeira.glb",
+       "cnc": "assets/models/cnc_industrial.glb",
+       "roboSmart40": "assets/models/robo_smart40.glb"
+
+   Dica de desempenho: mantenha cada .glb abaixo de 3–5 MB para carregar rápido nos computadores da escola.

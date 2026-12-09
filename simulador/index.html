@@ -31,10 +31,33 @@
       <div class="metric"><span class="label">5S / NR-23</span><span class="value" id="hud-obs">0/8 INSP.</span></div>
       <div class="metric"><span class="label">EPIs (NR-6)</span><span class="value status-warn" id="hud-epi">PENDENTE</span></div>
       <div class="metric"><span class="label">FPS</span><span class="value" id="hud-fps">--</span></div>
-      <button id="btn-turno" class="btn-secondary">Painel de Turno / CSV</button>
-      <button id="btn-toggle-2d" class="btn-primary">Modo 2D (Planta Baixa)</button>
+      <button id="btn-jota-radio" class="btn-radio" title="Falar com Fernanda, Carlos, Helena ou Roberto">📻 Chefias (JOTA)</button>
+      <button id="btn-quality" class="btn-secondary" title="Alternar qualidade gráfica (Alto / Econômico)">✨ Alto</button>
+      <button id="btn-turno" class="btn-secondary">Turno / CSV</button>
+      <button id="btn-toggle-2d" class="btn-primary">Modo 2D</button>
     </div>
   </header>
+
+  <aside id="mission-tracker" aria-label="Objetivos do cenário">
+    <div class="tracker-head">
+      <strong id="tracker-title">Missão do Turno</strong>
+      <button id="tracker-toggle" class="tracker-btn" type="button" title="Recolher/Expandir">−</button>
+    </div>
+    <ul id="tracker-list"></ul>
+  </aside>
+
+  <div id="minimap-box" title="Clique para alternar Planta Baixa 2D completa (Tecla M)">
+    <div class="minimap-head">
+      <span id="minimap-sector">Campus 68m × 44m</span>
+      <span class="minimap-hint">M · 2D</span>
+    </div>
+    <canvas id="minimap-canvas" width="220" height="142"></canvas>
+    <div class="minimap-legend">
+      <span><i style="background:#22c55e"></i>Você</span>
+      <span><i style="background:#22d3ee"></i>Missão [E]</span>
+      <span><i style="background:#a855f7"></i>Chefia</span>
+    </div>
+  </div>
 
   <div id="event-toast" class="hidden"></div>
 
@@ -43,12 +66,23 @@
     <span id="interact-label">Interagir</span>
   </div>
 
+  <div id="touch-controls" class="hidden" aria-label="Controles Touch">
+    <div class="touch-dpad">
+      <button type="button" id="touch-up" class="touch-btn up">▲</button>
+      <button type="button" id="touch-left" class="touch-btn left">◀</button>
+      <button type="button" id="touch-right" class="touch-btn right">▶</button>
+      <button type="button" id="touch-down" class="touch-btn down">▼</button>
+    </div>
+    <button type="button" id="touch-interact" class="touch-act-btn">E · INTERAGIR</button>
+  </div>
+
   <footer id="hud-controls">
     <span><b>WASD</b> / Setas: Mover</span>
     <span><b>Arrastar Mouse</b>: Câmera</span>
-    <span><b>E</b>: Interagir / Inspecionar</span>
-    <span><b>M</b>: Modo 2D</span>
-    <span><b>Ctrl+Shift+P</b>: Painel Docente</span>
+    <span><b>E</b>: Interagir</span>
+    <span><b>M</b>: Planta 2D</span>
+    <span><b>J</b>: Rádio Chefias</span>
+    <span><b>Ctrl+Shift+P</b>: Docente</span>
   </footer>
 
   <div id="ihm-overlay" class="hidden">
@@ -58,6 +92,29 @@
         <button id="ihm-close" class="btn-close" aria-label="Fechar">✕</button>
       </div>
       <div id="ihm-body"></div>
+    </div>
+  </div>
+
+  <div id="jota-radio-overlay" class="hidden" role="dialog" aria-label="Rádio das Chefias Mentor JOTA">
+    <div class="radio-drawer">
+      <div class="radio-header">
+        <div>
+          <h3 id="jota-radio-title">📻 Rádio JOTA — Chefias da Planta</h3>
+          <div id="jota-radio-telemetry" class="radio-telemetry">Sintonizando telemetria LGPD...</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button id="jota-radio-voice" class="btn-secondary" type="button" title="Ouvir a resposta da chefia em voz alta">🔇 Voz desligada</button>
+          <button id="jota-radio-close" class="btn-close" aria-label="Fechar Rádio">✕</button>
+        </div>
+      </div>
+      <div id="jota-radio-tabs" class="radio-tabs"></div>
+      <div id="jota-radio-messages" class="radio-messages"></div>
+      <div id="jota-radio-chips" class="radio-chips"></div>
+      <div class="radio-input-row">
+        <button type="button" id="jota-radio-mic" class="btn-secondary" title="Falar pelo microfone (pt-BR)">🎤</button>
+        <input type="text" id="jota-radio-input" placeholder="Fale ou digite para a chefia..." autocomplete="off" />
+        <button type="button" id="jota-radio-send" class="btn-primary">Enviar</button>
+      </div>
     </div>
   </div>
 

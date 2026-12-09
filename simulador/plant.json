@@ -1,0 +1,189 @@
+{
+  "meta": {
+    "nome": "Planta Industrial PraxisVirtual Pro",
+    "versao": "4.0 Modular",
+    "dimensoes": {
+      "minX": -34,
+      "maxX": 34,
+      "minZ": -21.5,
+      "maxZ": 22.5,
+      "larguraTotalM": 68,
+      "comprimentoTotalM": 44
+    }
+  },
+  "modelosCustom": {
+    "caminhao": null,
+    "empilhadeira": null,
+    "cnc": null,
+    "roboSmart40": null
+  },
+  "walkableZones": [
+    {
+      "id": "Zone_Escritorio",
+      "minX": -19.55,
+      "maxX": -6.45,
+      "minZ": -21.05,
+      "maxZ": -11.9
+    },
+    {
+      "id": "Zone_Campus_Fabril",
+      "minX": -33.55,
+      "maxX": 33.55,
+      "minZ": -12.6,
+      "maxZ": 22.05
+    }
+  ],
+  "sectors": [
+    {
+      "id": "S1_Gestao_Vestiario",
+      "nome": "S1 · Escritório & Vestiário NR-6",
+      "cor": "#38bdf8",
+      "bounds": { "minX": -20, "maxX": -6, "minZ": -21.5, "maxZ": -5.5 }
+    },
+    {
+      "id": "S2_Recebimento_Qualidade",
+      "nome": "S2 · Recebimento OP, Poka-Yoke & Quarentena",
+      "cor": "#818cf8",
+      "bounds": { "minX": -8, "maxX": 6, "minZ": -12.5, "maxZ": -5.5 }
+    },
+    {
+      "id": "S3_Almoxarifado_Kanban",
+      "nome": "S3 · Almoxarifado FIFO, e-Kanban & Milk Run",
+      "cor": "#4ade80",
+      "bounds": { "minX": 6, "maxX": 20, "minZ": -12.5, "maxZ": -5.5 }
+    },
+    {
+      "id": "S4_Producao_SMED",
+      "nome": "S4 · Linhas A/B/C & Célula SMED/Ergonomia",
+      "cor": "#facc15",
+      "bounds": { "minX": -20, "maxX": 20, "minZ": -5.5, "maxZ": 22.5 }
+    },
+    {
+      "id": "S5_Manutencao_LOTO_Oficina",
+      "nome": "S5 · Manutenção LOTO (NR-10/12) & Oficina Poka-Yoke",
+      "cor": "#f97316",
+      "bounds": { "minX": -34, "maxX": -20, "minZ": -12.5, "maxZ": 22.5 }
+    },
+    {
+      "id": "S6_Docas_Ambiental",
+      "nome": "S6 · Docas Logísticas & Central CONAMA 275 / NR-25",
+      "cor": "#10b981",
+      "bounds": { "minX": 20, "maxX": 34, "minZ": -12.5, "maxZ": 22.5 }
+    }
+  ],
+  "npcs": [
+    {
+      "id": "NPC_Fernanda",
+      "nome": "Fernanda",
+      "cargo": "Eng. SST & Meio Ambiente",
+      "chefia": "Fernanda (Eng. SST & Meio Ambiente)",
+      "setor": "S1 / Vestiário NR-6",
+      "glbUrl": null,
+      "alturaM": 1.66,
+      "x": -15.4,
+      "z": -8.8,
+      "rotY": 0.45,
+      "corUniforme": "#047857",
+      "corCapacete": "#ffffff",
+      "saudacao": "Olá Squad! Sou Fernanda, Engenheira de SST e Meio Ambiente. Antes de qualquer operação, valide EPIs com CA válido (NR-06), APR e segregação CONAMA 275 / NR-25."
+    },
+    {
+      "id": "NPC_Carlos",
+      "nome": "Carlos",
+      "cargo": "Supervisor de Produção",
+      "chefia": "Carlos (Supervisor de Produção)",
+      "setor": "S4 / Corredor Principal",
+      "x": -4.2,
+      "z": -3.2,
+      "rotY": 0.15,
+      "corUniforme": "#1d4ed8",
+      "corCapacete": "#facc15",
+      "saudacao": "E aí equipe! Sou o Carlos, Supervisor de Produção. As Linhas A, B e C precisam rodar no Takt-Time sem paradas nem rupturas — quero ver números reais no CSV e no Milk Run!"
+    },
+    {
+      "id": "NPC_Helena",
+      "nome": "Helena",
+      "cargo": "Analista PCP & Qualidade",
+      "chefia": "Helena (Analista PCP & Qualidade)",
+      "setor": "S2 / Recebimento & Qualidade",
+      "glbUrl": null,
+      "alturaM": 1.65,
+      "x": -3.4,
+      "z": -7.9,
+      "rotY": 0.0,
+      "corUniforme": "#6d28d9",
+      "corCapacete": "#38bdf8",
+      "saudacao": "Bem-vindos! Sou Helena, Analista de PCP e Qualidade. Conferência OP × Lote × Desenho sem achismo, Poka-Yoke com 0% de escape e decisões baseadas em Pareto e orçamento!"
+    },
+    {
+      "id": "NPC_Roberto",
+      "nome": "Roberto",
+      "cargo": "Líder do 2º Turno",
+      "chefia": "Roberto (Líder do 2º Turno)",
+      "setor": "S4B / Célula SMED & Ergonomia",
+      "x": -11.5,
+      "z": 13.6,
+      "rotY": 3.0,
+      "corUniforme": "#b45309",
+      "corCapacete": "#f97316",
+      "saudacao": "Sou Roberto, Líder do 2º Turno. Herdo o estado da planta quando vocês saem! Preciso de ergonomia NR-17 resolvida, passagem de turno clara em CNV e POP fácil de ler."
+    }
+  ],
+  "objetivosCenario": {
+    "B1_DIAG": [
+      "Validar os 3 EPIs com CA válido no Vestiário (NR-06)",
+      "Percorrer as alas da fábrica e baixar a Planta 2D Limpa",
+      "Conversar com Fernanda (SST) no Vestiário ou Rádio JOTA"
+    ],
+    "B1_5S": [
+      "Equipar EPIs NR-06 e abrir o Portão B1",
+      "Inspecionar os 8 pontos críticos 5S / NR-23 na planta (Rodada Antes)",
+      "Registrar evidências para o Relatório Fotográfico T02 (AVA)"
+    ],
+    "B1_ANTES": [
+      "Rodar cronômetro do turno na Rodada Antes",
+      "Inspecionar pontos críticos e mapear deslocamento no Espaguete",
+      "Exportar CSV (Antes) e Espaguete PNG para o Template T03"
+    ],
+    "B1_DEPOIS": [
+      "Alternar para Rodada Depois após aprovar APR (T05)",
+      "Corrigir obstruções 5S/NR-23 atingindo redução >= 30%",
+      "Exportar CSV (Depois) + .simlab B1 para Pareto (T04)"
+    ],
+    "B2_CONF": [
+      "Entrar na Sala B2 (Portão B2 liberado após EPIs)",
+      "Auditar os 6 lotes reais (OP-2026-408 × Etiqueta × Desenho)",
+      "Segregar divergentes na Quarentena e exportar Espelho RNC (T06)"
+    ],
+    "B2_POKAYOKE": [
+      "Acessar a Bancada Poka-Yoke na Sala B2",
+      "Configurar as 3 camadas de proteção (Controle + Gestão Visual)",
+      "Rodar Lote-Teste de 10 peças atingindo 0% de escape"
+    ],
+    "B3_ERGO": [
+      "Ir à Célula Ergonômica Sul / Linha B",
+      "Ajustar sliders NR-11/NR-17 (meta >= 30% dentro de R$ 3.500)",
+      "Validar passagem de turno em CNV com Roberto (2º Turno)"
+    ],
+    "B4_KANBAN": [
+      "Entrar no Almoxarifado S3 (Portão B4 liberado)",
+      "Simular ciclo de 8h Kanban/FIFO/Milk Run sem ruptura",
+      "Reclassificar etapas SMED (150s → <= 55s) e exportar CSV B4"
+    ],
+    "B4_RESIDUOS": [
+      "Ir à Central Ambiental CONAMA 275 / NR-25 (Ala Leste S6)",
+      "Triar os 6 resíduos sem contaminação cruzada + Logística Reversa",
+      "Revisar roteiro da Rádio da Fábrica com Fernanda (JOTA)"
+    ],
+    "B5_SMART40": [
+      "Ir ao Laboratório Smart 4.0 (Ala Sul S5C)",
+      "Instalar sensores (indutivo/óptico/capacitivo) + 3 regras CLP",
+      "Estabilizar 3 ciclos PDCA atualizando o Painel Andon 4.0 3D"
+    ],
+    "B5_AUDIT": [
+      "Iniciar sessão limpa individual (código LGPD)",
+      "Concluir todas as estações C1–C6 + Bloqueio LOTO (Ala Oeste S5)",
+      "Exportar .simlab individual SHA-256 sem edição manual"
+    ]
+  }
+}

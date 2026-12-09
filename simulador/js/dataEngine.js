@@ -10,8 +10,25 @@ export const KEY_HASHES = {
   DOCENTE: '3aed4aba2aa35f02d767b8b3275828bf4ef827408f39010bdbcce2efb42c2363'
 };
 
-const STORAGE_KEY = 'nortemetais_simlab_v26_autosave';
+const STORAGE_KEY = 'praxisvirtual_simlab_autosave';
+const LEGACY_STORAGE_KEY = 'nortemetais_simlab_v26_autosave';
 const CHECKSUM_SALT = 'NM_SIMLAB_40_V26_INTEGRITY_2027';
+
+function canonicalize(value) {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (value && typeof value === 'object') {
+    const out = {};
+    Object.keys(value).sort().forEach((k) => {
+      if (value[k] !== undefined) out[k] = canonicalize(value[k]);
+    });
+    return out;
+  }
+  return value;
+}
+
+function sanitizeCsvField(val) {
+  return String(val ?? '').replace(/[;\r\n]+/g, ' ').trim();
+}
 
 export function formatTimestamp(date = new Date()) {
   const pad = (n) => String(n).padStart(2, '0');
@@ -20,8 +37,9 @@ export function formatTimestamp(date = new Date()) {
 
 export function createInitialSession() {
   return {
-    versao: '2.6 Final',
+    versao: '3.0 MSEP',
     seed: 'B1_SEED_2027',
+    cenarioAtivo: 'B1_DIAG',
     autenticado: false,
     modoReposicao: false,
     equipe: 'Squad_01',
@@ -37,6 +55,8 @@ export function createInitialSession() {
     tempoDecorridoSeg: 0,
     obstaculosInspecionados: {},
     obstaculosCorrigidos: {},
+    missoesBlocos: {},
+    tentativasMissoes: {},
     eventosRegistradosAntes: [],
     eventosRegistradosDepois: [],
     distanciaAntesM: 0,
@@ -72,31 +92,56 @@ export function validateTeacherPassword(inputPwd) {
 
 // Recalcula evidências pedagógicas C1 a C6 (apoio ao julgamento docente - Seção 2)
 export function evaluateCriteria(session, cenario) {
-  const corrigidosCount = Object.values(session.obstaculosCorrigidos).filter(Boolean).length;
+  session.criterios = session.criterios || {};
+  session.obstaculosInspecionados = session.obstaculosInspecionados || {};
+  session.obstaculosCorrigidos = session.obstaculosCorrigidos || {};
+  const mb = session.missoesBlocos || {};
   const inspecionadosCount = Object.values(session.obstaculosInspecionados).filter(Boolean).length;
 
-  // C1: EPIs + desobstrução NR-23/SST (Obs_Hidrante_01, Obs_OleoPiso_01, Obs_FioExposto_01)
+  // C1: EPIs + desobstrução NR-23/SST (Obs_Hidrante_01, Obs_OleoPiso_01, Obs_FioExposto_01), Ergonomia B3 e LOTO NR-10/12
   const c1ObsOk = session.obstaculosCorrigidos['Obs_Hidrante_01'] &&
                   session.obstaculosCorrigidos['Obs_OleoPiso_01'] &&
                   session.obstaculosCorrigidos['Obs_FioExposto_01'];
-  if (session.epiEquipado && c1ObsOk && session.violacoesEPI === 0) {
-    session.criterios.C1_SST_NR12 = 'OK';
-  } else if (session.violacoesEPI > 0) {
+  if (session.violacoesEPI > 0) {
     session.criterios.C1_SST_NR12 = `ALERTA(${session.violacoesEPI}_VIOL)`;
+  } else if (session.epiEquipado && (c1ObsOk || mb.B3_ERGO || mb.B5_LOTO)) {
+    session.criterios.C1_SST_NR12 = 'OK';
   } else {
     session.criterios.C1_SST_NR12 = session.epiEquipado ? 'PARCIAL' : 'PEND';
   }
 
-  // C2 e C3 (no Bloco 1, C3 monitora melhoria de desabastecimento / C2 permanece PEND para B2)
-  session.criterios.C2_Qualidade = 'PEND';
+  // C2: Qualidade (Conferência OP x Lote, Quarentena e Poka-Yoke no Bloco 2)
+  if (mb.B2_CONF_OP && mb.B2_POKAYOKE) {
+    session.criterios.C2_Qualidade = 'OK';
+  } else if (mb.B2_CONF_OP || mb.B2_CONF_QUAR || mb.B2_POKAYOKE) {
+    session.criterios.C2_Qualidade = 'PARCIAL';
+  } else {
+    session.criterios.C2_Qualidade = 'PEND';
+  }
+
+  // C3: Fluxo (Redução >= 30% no B1 e/ou Kanban + Milk Run/SMED no B4)
   const resumo = computeDowntimeSummary(session, cenario);
-  session.criterios.C3_Fluxo = resumo.reducaoPct >= 30 ? 'OK' : 'PEND';
+  if (resumo.reducaoPct >= 30 || (mb.B4_KANBAN && mb.B4_MILKRUN_SMED)) {
+    session.criterios.C3_Fluxo = 'OK';
+  } else if (mb.B4_KANBAN || mb.B4_MILKRUN_SMED || resumo.reducaoPct > 0) {
+    session.criterios.C3_Fluxo = 'PARCIAL';
+  } else {
+    session.criterios.C3_Fluxo = 'PEND';
+  }
 
-  // C4: Descarte irregular (Obs_DescarteIrregular_01)
-  session.criterios.C4_CONAMA = session.obstaculosCorrigidos['Obs_DescarteIrregular_01'] ? 'OK' : 'PEND';
+  // C4: Resíduos / CONAMA 275 (Obs_DescarteIrregular_01 no B1 ou Ecoponto B4_RESIDUOS)
+  session.criterios.C4_CONAMA = (session.obstaculosCorrigidos['Obs_DescarteIrregular_01'] || mb.B4_RESIDUOS)
+    ? 'OK'
+    : 'PEND';
 
-  // C5: Causa Raiz (inspeção dos 8 pontos + CSV gerado)
-  session.criterios.C5_CausaRaiz = inspecionadosCount >= 8 ? 'OK' : 'PEND';
+  // C5: Causa Raiz (inspeção dos 8 pontos no B1 ou auditoria Smart 4.0 / B5)
+  if (inspecionadosCount >= 8 || mb.B5_SMART40) {
+    session.criterios.C5_CausaRaiz = 'OK';
+  } else if (inspecionadosCount > 0) {
+    session.criterios.C5_CausaRaiz = 'PARCIAL';
+  } else {
+    session.criterios.C5_CausaRaiz = 'PEND';
+  }
 
   // C6: Ética e integridade (.simlab checksum + ausência de brute-force de códigos)
   if (session.adulterado) {
@@ -155,9 +200,25 @@ export function saveToLocalStorage(session) {
 
 export function loadFromLocalStorage() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (raw) {
+        try {
+          localStorage.setItem(STORAGE_KEY, raw);
+        } catch (_) {}
+      }
+    }
     if (!raw) return null;
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object') {
+      parsed.obstaculosInspecionados = parsed.obstaculosInspecionados || {};
+      parsed.obstaculosCorrigidos = parsed.obstaculosCorrigidos || {};
+      parsed.missoesBlocos = parsed.missoesBlocos || {};
+      parsed.tentativasMissoes = parsed.tentativasMissoes || {};
+      parsed.historicoAuditoria = parsed.historicoAuditoria || [];
+    }
+    return parsed;
   } catch {
     return null;
   }
@@ -165,10 +226,11 @@ export function loadFromLocalStorage() {
 
 export function clearLocalStorage() {
   localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(LEGACY_STORAGE_KEY);
 }
 
-// Geração e validação do arquivo .simlab com Checksum SHA-256 anti-adulteração (Seção 5.3)
-function buildCanonicalPayload(session) {
+// Geração e validação do arquivo .simlab com Checksum SHA-256 anti-adulteração (v2 + fallback v1)
+function buildCanonicalPayloadV1(session) {
   return JSON.stringify({
     versao: session.versao,
     seed: session.seed,
@@ -188,19 +250,49 @@ function buildCanonicalPayload(session) {
   });
 }
 
-export function exportSimlabFile(session, blocoTag = 'B1') {
-  const payloadStr = buildCanonicalPayload(session);
+export function buildCanonicalPayloadV2(session) {
+  return JSON.stringify(canonicalize({
+    versao: session.versao,
+    seed: session.seed,
+    cenarioAtivo: session.cenarioAtivo || null,
+    modoReposicao: !!session.modoReposicao,
+    equipe: session.equipe,
+    papeis: session.papeis || {},
+    blocosLiberados: session.blocosLiberados || [1],
+    epiEquipado: !!session.epiEquipado,
+    epiJustificativa: String(session.epiJustificativa || ''),
+    violacoesEPI: Number(session.violacoesEPI || 0),
+    tentativasChaveInvalidas: Number(session.tentativasChaveInvalidas || 0),
+    rodadaAtual: session.rodadaAtual || 'Antes',
+    rodadaStatus: session.rodadaStatus || 'nao_iniciada',
+    obstaculosInspecionados: session.obstaculosInspecionados || {},
+    obstaculosCorrigidos: session.obstaculosCorrigidos || {},
+    missoesBlocos: session.missoesBlocos || {},
+    tentativasMissoes: session.tentativasMissoes || {},
+    distanciaAntesM: Number((session.distanciaAntesM || 0).toFixed(2)),
+    distanciaDepoisM: Number((session.distanciaDepoisM || 0).toFixed(2)),
+    criterios: session.criterios || {}
+  }));
+}
+
+export function buildSimlabFileObject(session) {
+  const payloadStr = buildCanonicalPayloadV2(session);
   const checksum = sha256Sync(payloadStr + '|' + CHECKSUM_SALT);
 
-  const fileObj = {
-    formato: 'NorteMetais_SimLab_State',
+  return {
+    formato: 'PraxisVirtual_SimLab_State',
+    schemaChecksum: 2,
     geradoEm: formatTimestamp(),
     checksumSHA256: checksum,
     dados: session
   };
+}
 
+export function exportSimlabFile(session, blocoTag = 'B1') {
+  const fileObj = buildSimlabFileObject(session);
   const blob = new Blob([JSON.stringify(fileObj, null, 2)], { type: 'application/json;charset=utf-8' });
-  const filename = `NorteMetais_${session.equipe}_${blocoTag}.simlab`;
+  const safeEquipe = String(session.equipe || 'Squad').replace(/[^a-zA-Z0-9_-]/g, '_');
+  const filename = `PraxisVirtual_${safeEquipe}_${blocoTag}.simlab`;
   triggerDownload(blob, filename);
   return filename;
 }
@@ -211,7 +303,15 @@ export function parseAndVerifySimlabFile(jsonText) {
     throw new Error('Arquivo .simlab inválido ou corrompido.');
   }
   const loaded = parsed.dados;
-  const expectedChecksum = sha256Sync(buildCanonicalPayload(loaded) + '|' + CHECKSUM_SALT);
+  loaded.obstaculosInspecionados = loaded.obstaculosInspecionados || {};
+  loaded.obstaculosCorrigidos = loaded.obstaculosCorrigidos || {};
+  loaded.missoesBlocos = loaded.missoesBlocos || {};
+  loaded.tentativasMissoes = loaded.tentativasMissoes || {};
+
+  const schemaVersion = Number(parsed.schemaChecksum || 1);
+  const expectedChecksum = schemaVersion >= 2
+    ? sha256Sync(buildCanonicalPayloadV2(loaded) + '|' + CHECKSUM_SALT)
+    : sha256Sync(buildCanonicalPayloadV1(loaded) + '|' + CHECKSUM_SALT);
   const isValid = expectedChecksum === parsed.checksumSHA256;
 
   if (!isValid) {
@@ -222,10 +322,10 @@ export function parseAndVerifySimlabFile(jsonText) {
     loaded.historicoAuditoria.push({
       ts: formatTimestamp(),
       evento: 'CHECKSUM_INVALIDO',
-      detalhe: 'Divergência de assinatura SHA-256 ao carregar arquivo .simlab.'
+      detalhe: `Divergência de assinatura SHA-256 (schema v${schemaVersion}) ao carregar arquivo .simlab.`
     });
   }
-  return { session: loaded, integrityOk: isValid };
+  return { session: loaded, integrityOk: isValid, schemaVersion, geradoEm: parsed.geradoEm || null };
 }
 
 // Exportação CSV Estatística Padrão Excel Brasil (UTF-8 BOM, ; e vírgula decimal - Seção 5.3)
@@ -248,7 +348,7 @@ export function exportParadasCSV(session, cenario, rodada = 'Antes') {
     cenario.paradasAntes.forEach((ev, idx) => {
       const ts = formatTimestamp(new Date(baseDate.getTime() - (10 - idx) * 60000));
       rows.push([
-        ts, session.equipe, papeisStr, 'Bloco_1', 'Antes', ev.linha,
+        ts, sanitizeCsvField(session.equipe), sanitizeCsvField(papeisStr), 'Bloco_1', 'Antes', ev.linha,
         c.C1_SST_NR12, c.C2_Qualidade, c.C3_Fluxo, c.C4_CONAMA, c.C5_CausaRaiz, c.C6_Etica,
         ev.categoria, String(ev.tempoParadaSeg).replace('.', ',')
       ].join(';'));
@@ -287,7 +387,7 @@ export function exportParadasCSV(session, cenario, rodada = 'Antes') {
 
       const ts = formatTimestamp(new Date(baseDate.getTime() - (10 - idx) * 60000));
       rows.push([
-        ts, session.equipe, papeisStr, 'Bloco_1', 'Depois', ev.linha,
+        ts, sanitizeCsvField(session.equipe), sanitizeCsvField(papeisStr), 'Bloco_1', 'Depois', ev.linha,
         c.C1_SST_NR12, c.C2_Qualidade, c.C3_Fluxo, c.C4_CONAMA, c.C5_CausaRaiz, c.C6_Etica,
         ev.categoria, String(val).replace('.', ',')
       ].join(';'));
@@ -296,7 +396,89 @@ export function exportParadasCSV(session, cenario, rodada = 'Antes') {
 
   const csvContent = '\uFEFF' + rows.join('\r\n');
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const filename = `NorteMetais_Paradas_${session.equipe}_Bloco1_${rodada}.csv`;
+  const safeEquipe = String(session.equipe || 'Squad').replace(/[^a-zA-Z0-9_-]/g, '_');
+  const filename = `PraxisVirtual_Paradas_${safeEquipe}_Bloco1_${rodada}.csv`;
+  triggerDownload(blob, filename);
+  return filename;
+}
+
+// 2º CSV Estatístico — Simulação de Fluxo Puxado (Kanban/FIFO/Milk Run) & Troca Rápida SMED (Bloco 4)
+export function buildFluxoSmedCSVContent(session) {
+  const mb = session.missoesBlocos || {};
+  const kb = mb.B4_KANBAN_SIM || {};
+  const smed = mb.B4_SMED_DETALHE || {};
+  const ts = formatTimestamp();
+  const eq = sanitizeCsvField(session.equipe || 'Squad');
+
+  const header = [
+    'Timestamp', 'Equipe', 'Tipo_Registro', 'Item_ou_Etapa',
+    'Parametro_ou_Antes_Seg', 'Config_ou_Depois_Seg', 'Indicador_ou_Ganho', 'Status'
+  ].join(';');
+  const rows = [header];
+
+  rows.push([
+    ts, eq, 'KANBAN_SIM_8H',
+    sanitizeCsvField(`FlowRack:${kb.fluxo || 'NA'} | Gatilho:${kb.gatilho || 'NA'}`),
+    String(kb.cartoes ?? 0).replace('.', ','),
+    String(kb.cicloMilkRunMin ?? 0).replace('.', ','),
+    sanitizeCsvField(`Rupturas:${kb.rupturas ?? 'NA'} | WIP:${kb.wipTotal ?? 'NA'} caixas`),
+    mb.B4_KANBAN ? 'CONFORME' : 'PENDENTE'
+  ].join(';'));
+
+  const etapas = Array.isArray(smed.etapas) ? smed.etapas : [];
+  etapas.forEach((et) => {
+    const ganho = Math.max(0, Number(et.antesSeg || 0) - Number(et.depoisSeg || 0));
+    rows.push([
+      ts, eq, 'SMED_ETAPA',
+      sanitizeCsvField(et.nome),
+      String(et.antesSeg ?? 0).replace('.', ','),
+      String(et.depoisSeg ?? 0).replace('.', ','),
+      String(ganho).replace('.', ','),
+      sanitizeCsvField(et.modo || 'interno_atual')
+    ].join(';'));
+  });
+
+  rows.push([
+    ts, eq, 'SMED_TOTAL',
+    'Setup Linha B (Meta <= 55 s)',
+    String(smed.antesSeg ?? 150).replace('.', ','),
+    String(smed.depoisSeg ?? 150).replace('.', ','),
+    `${Number(smed.reducaoPct || 0).toFixed(1).replace('.', ',')}%`,
+    mb.B4_MILKRUN_SMED ? 'CONFORME' : 'PENDENTE'
+  ].join(';'));
+
+  return '\uFEFF' + rows.join('\r\n');
+}
+
+export function exportFluxoSmedCSV(session) {
+  const csvContent = buildFluxoSmedCSVContent(session);
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const safeEquipe = String(session.equipe || 'Squad').replace(/[^a-zA-Z0-9_-]/g, '_');
+  const filename = `PraxisVirtual_SMED_Fluxo_${safeEquipe}_B4.csv`;
+  triggerDownload(blob, filename);
+  return filename;
+}
+
+export function exportRncEspelhoCSV(session) {
+  const det = session.missoesBlocos?.B2_CONF_DETALHE || {};
+  const lotes = Array.isArray(det.lotes) ? det.lotes : [];
+  const ts = formatTimestamp();
+  const eq = sanitizeCsvField(session.equipe || 'Squad');
+
+  const header = ['Timestamp', 'Equipe', 'OP', 'Lote', 'Material_Classificado', 'Decisao', 'Motivo_RNC', 'Acertou'].join(';');
+  const rows = [header];
+  lotes.forEach((l) => {
+    rows.push([
+      ts, eq, 'OP-2026-408', sanitizeCsvField(l.id),
+      sanitizeCsvField(l.material), sanitizeCsvField(l.decisao),
+      sanitizeCsvField(l.motivo), l.ok ? 'SIM' : 'NAO'
+    ].join(';'));
+  });
+
+  const csvContent = '\uFEFF' + rows.join('\r\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const safeEquipe = String(session.equipe || 'Squad').replace(/[^a-zA-Z0-9_-]/g, '_');
+  const filename = `PraxisVirtual_RNC_6Lotes_${safeEquipe}_B2.csv`;
   triggerDownload(blob, filename);
   return filename;
 }

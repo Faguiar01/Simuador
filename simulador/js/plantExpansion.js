@@ -105,27 +105,36 @@ function makeKanbanBoardTexture() {
   return tex;
 }
 
-function makeAndon40Texture() {
-  const c = document.createElement('canvas');
-  c.width = 1024;
-  c.height = 256;
-  const ctx = c.getContext('2d');
+function drawAndon40Canvas(canvas, summary = {}) {
+  const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#020617';
   ctx.fillRect(0, 0, 1024, 256);
-  ctx.strokeStyle = '#38bdf8';
+  ctx.strokeStyle = summary.smart40 ? '#22c55e' : '#38bdf8';
   ctx.lineWidth = 8;
   ctx.strokeRect(8, 8, 1008, 240);
 
-  ctx.fillStyle = '#38bdf8';
-  ctx.font = 'bold 30px Segoe UI, sans-serif';
+  ctx.fillStyle = summary.smart40 ? '#4ade80' : '#38bdf8';
+  ctx.font = 'bold 28px Segoe UI, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('PAINEL ANDON 4.0 — PLANTA INDUSTRIAL PRAXISVIRTUAL', 512, 56);
+  const hdr = summary.smart40
+    ? 'PAINEL ANDON 4.0 — MALHA SENSORES + CLP CONECTADA'
+    : 'PAINEL ANDON 4.0 — PLANTA INDUSTRIAL PRAXISVIRTUAL';
+  ctx.fillText(hdr, 512, 54);
+
+  const colorFor = (st) => st === 'parada' ? '#ef4444' : (st === 'alerta' ? '#f59e0b' : '#22c55e');
+  const labelFor = (st) => st === 'parada' ? 'PARADA' : (st === 'alerta' ? 'ALERTA' : 'OPERANDO');
+
+  const stA = summary.lineA || 'normal';
+  const stB = summary.lineB || 'normal';
+  const stC = summary.lineC || 'normal';
+  const redPct = Number(summary.reducaoPct || 0);
+  const metaTxt = redPct >= 30 ? `-${redPct.toFixed(0)}% OK ✓` : `-${redPct.toFixed(0)}% (META 30%)`;
 
   const cards = [
-    { x: 44,  title: 'LINHA A', value: 'OPERANDO', col: '#22c55e' },
-    { x: 288, title: 'LINHA B', value: 'SMED / QUAL.', col: '#f59e0b' },
-    { x: 532, title: 'LINHA C', value: 'OPERANDO', col: '#22c55e' },
-    { x: 776, title: 'META B1–B5', value: 'PARADAS -30%', col: '#38bdf8' }
+    { x: 44,  title: 'LINHA A', value: labelFor(stA), col: colorFor(stA) },
+    { x: 288, title: 'LINHA B (SMED)', value: labelFor(stB), col: colorFor(stB) },
+    { x: 532, title: 'LINHA C', value: labelFor(stC), col: colorFor(stC) },
+    { x: 776, title: 'PARADAS B1–B5', value: metaTxt, col: redPct >= 30 ? '#22c55e' : '#38bdf8' }
   ];
   cards.forEach(({ x, title, value, col }) => {
     ctx.fillStyle = '#0f172a';
@@ -134,16 +143,29 @@ function makeAndon40Texture() {
     ctx.lineWidth = 4;
     ctx.strokeRect(x, 82, 208, 138);
     ctx.fillStyle = '#94a3b8';
-    ctx.font = 'bold 20px Segoe UI, sans-serif';
+    ctx.font = 'bold 19px Segoe UI, sans-serif';
     ctx.fillText(title, x + 104, 122);
     ctx.fillStyle = col;
-    ctx.font = 'bold 26px Segoe UI, sans-serif';
-    ctx.fillText(value, x + 104, 182);
+    ctx.font = 'bold 24px Segoe UI, sans-serif';
+    ctx.fillText(value, x + 104, 182, 192);
   });
+}
 
-  const tex = new THREE.CanvasTexture(c);
+function makeAndon40Dynamic() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 256;
+  drawAndon40Canvas(canvas, {});
+  const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  return {
+    canvas,
+    tex,
+    update(summary) {
+      drawAndon40Canvas(canvas, summary);
+      tex.needsUpdate = true;
+    }
+  };
 }
 
 function makeSimplePallet(woodMat) {
@@ -308,6 +330,20 @@ export function buildPlantExpansion(scene, addCollider, animRegistry) {
   quarSign.position.set(0, 2.35, -1.55);
   quarGroup.add(quarSign);
 
+  // Caixas extras que aparecem na Quarentena quando o Squad bloqueia os lotes divergentes no B2_CONF
+  const extraQuar = new THREE.Group();
+  extraQuar.visible = false;
+  [[-0.25, 0.80, -0.05], [0.28, 0.80, 0.05]].forEach(([bx, by, bz]) => {
+    const qBox = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.42, 0.44), cartonMat);
+    qBox.position.set(bx, by, bz);
+    qBox.castShadow = true;
+    const redTag = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.03), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x991b1b, emissiveIntensity: 0.7 }));
+    redTag.position.set(bx, by + 0.03, bz + 0.23);
+    extraQuar.add(qBox, redTag);
+  });
+  quarGroup.add(extraQuar);
+  if (animRegistry) animRegistry.b2QuarantineExtra = extraQuar;
+
   scene.add(quarGroup);
   addCollider('B2_Baia_Quarentena', 3.8, -10.7, 2.35, 1.7);
 
@@ -466,8 +502,9 @@ export function buildPlantExpansion(scene, addCollider, animRegistry) {
   addCollider('B4_Ecoponto_CONAMA', 19.25, 3.5, 0.85, 4.5);
 
   // =========================================================================
-  // 4. PAINEL ANDON 4.0 DIGITAL SUSPENSO (CENTRAL — BLOCO 5)
+  // 4. PAINEL ANDON 4.0 DIGITAL SUSPENSO DINÂMICO (CENTRAL — BLOCO 5)
   // =========================================================================
+  const andonDynamic = makeAndon40Dynamic();
   const andonGroup = new THREE.Group();
   andonGroup.name = 'Painel_Andon_40';
   andonGroup.position.set(0, 4.45, -5.35);
@@ -477,7 +514,7 @@ export function buildPlantExpansion(scene, addCollider, animRegistry) {
   const andonFace = new THREE.Mesh(
     new THREE.PlaneGeometry(4.84, 1.12),
     new THREE.MeshStandardMaterial({
-      map: makeAndon40Texture(),
+      map: andonDynamic.tex,
       emissive: 0x0c4a6e,
       emissiveIntensity: 0.35,
       roughness: 0.2
@@ -493,7 +530,10 @@ export function buildPlantExpansion(scene, addCollider, animRegistry) {
     andonGroup.add(rod);
   }
   scene.add(andonGroup);
-  if (animRegistry) animRegistry.andonBoard = andonGroup;
+  if (animRegistry) {
+    animRegistry.andonBoard = andonGroup;
+    animRegistry.updateAndon40 = andonDynamic.update;
+  }
   // =========================================================================
   // 5. ANEXO NORTE — ESCRITÓRIO MODERNO DA FÁBRICA + PORTA AUTOMÁTICA DE VIDRO
   //    Área interna: X [-20.0 a -6.0] (14m), Z [-21.5 a -12.5] (9m), H = 3.65m

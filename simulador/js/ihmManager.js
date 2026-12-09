@@ -1,9 +1,18 @@
 import {
   validateBlockKey, validateTeacherPassword, evaluateCriteria,
-  computeDowntimeSummary, exportParadasCSV, exportSimlabFile,
+  computeDowntimeSummary, exportParadasCSV, exportFluxoSmedCSV, exportSimlabFile,
   parseAndVerifySimlabFile, saveToLocalStorage, clearLocalStorage,
   createInitialSession, formatTimestamp
 } from './dataEngine.js';
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 export function createIHMManager(ctx) {
   const overlay = document.getElementById('ihm-overlay');
@@ -17,6 +26,7 @@ export function createIHMManager(ctx) {
   function open(title, html, canClose = true) {
     allowClose = canClose;
     ctx.state.uiOpen = true;
+    ctx.clearKeys?.();
     titleEl.textContent = title;
     bodyEl.innerHTML = html;
     closeBtn.style.display = canClose ? 'inline-flex' : 'none';
@@ -37,15 +47,16 @@ export function createIHMManager(ctx) {
     const insp = Object.values(s.obstaculosInspecionados || {}).filter(Boolean).length;
     const fix = Object.values(s.obstaculosCorrigidos || {}).filter(Boolean).length;
 
+    const safeEq = escapeHtml(s.equipe);
     open('Sessão Encontrada neste Computador — PraxisVirtual', `
       <div class="ihm-info">
         Foi detectado um progresso salvo automaticamente neste navegador:<br/>
-        <b>Equipe:</b> ${s.equipe} &nbsp;|&nbsp; <b>Rodada:</b> Bloco 1 (${s.rodadaAtual}) &nbsp;|&nbsp; <b>EPIs NR-6:</b> ${s.epiEquipado ? 'Equipados' : 'Pendente'} &nbsp;|&nbsp; <b>5S:</b> ${insp}/8 insp., ${fix}/8 corr.
+        <b>Equipe:</b> ${safeEq} &nbsp;|&nbsp; <b>Rodada:</b> Bloco 1 (${escapeHtml(s.rodadaAtual)}) &nbsp;|&nbsp; <b>EPIs NR-6:</b> ${s.epiEquipado ? 'Equipados' : 'Pendente'} &nbsp;|&nbsp; <b>5S:</b> ${insp}/8 insp., ${fix}/8 corr.
       </div>
       <p style="margin-top:12px;">Se você é de outro turno ou outra equipe usando este computador do laboratório, inicie um novo Squad ou carregue seu arquivo <code>.simlab</code>.</p>
       <div class="ihm-actions space-between" style="margin-top:18px;">
         <button class="btn-secondary" id="btn-new-squad">Iniciar Novo Squad / Trocar Turno</button>
-        <button class="btn-success" id="btn-resume-saved">Continuar Sessão (${s.equipe})</button>
+        <button class="btn-success" id="btn-resume-saved">Continuar Sessão (${safeEq})</button>
       </div>
     `, false);
 
@@ -63,7 +74,7 @@ export function createIHMManager(ctx) {
       <p class="ihm-lead">Identifique sua equipe apenas pelo código do Squad (sem nomes pessoais).</p>
 
       <label class="field-block" style="margin-top:12px;">Código do Squad
-        <input type="text" id="in-squad" value="${s.equipe}" placeholder="Ex: Squad_01" autocomplete="off" />
+        <input type="text" id="in-squad" value="${escapeHtml(s.equipe)}" placeholder="Ex: Squad_01" autocomplete="off" />
       </label>
 
       <details id="login-advanced" style="margin-top:14px; border:1px solid rgba(148,163,184,0.25); border-radius:8px; padding:10px 12px; background:rgba(15,23,42,0.45);">
@@ -73,11 +84,11 @@ export function createIHMManager(ctx) {
         <div style="margin-top:12px;">
           <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:8px;">Papéis rotativos (pseudônimos padrão A1–A5):</p>
           <div class="roles-grid">
-            <label>LT (Tempo)<input type="text" id="r-lt" value="${s.papeis.LT || 'A1'}" maxlength="6"/></label>
-            <label>RT (Relator)<input type="text" id="r-rt" value="${s.papeis.RT || 'A2'}" maxlength="6"/></label>
-            <label>SST/5S<input type="text" id="r-sst" value="${s.papeis.SST || 'A3'}" maxlength="6"/></label>
-            <label>F4 (4.0)<input type="text" id="r-f4" value="${s.papeis.F4 || 'A4'}" maxlength="6"/></label>
-            <label>PV (Porta-voz)<input type="text" id="r-pv" value="${s.papeis.PV || 'A5'}" maxlength="6"/></label>
+            <label>LT (Tempo)<input type="text" id="r-lt" value="${escapeHtml(s.papeis?.LT || 'A1')}" maxlength="6"/></label>
+            <label>RT (Relator)<input type="text" id="r-rt" value="${escapeHtml(s.papeis?.RT || 'A2')}" maxlength="6"/></label>
+            <label>SST/5S<input type="text" id="r-sst" value="${escapeHtml(s.papeis?.SST || 'A3')}" maxlength="6"/></label>
+            <label>F4 (4.0)<input type="text" id="r-f4" value="${escapeHtml(s.papeis?.F4 || 'A4')}" maxlength="6"/></label>
+            <label>PV (Porta-voz)<input type="text" id="r-pv" value="${escapeHtml(s.papeis?.PV || 'A5')}" maxlength="6"/></label>
           </div>
 
           <div class="form-grid" style="margin-top:10px; align-items:end;">
@@ -111,7 +122,7 @@ export function createIHMManager(ctx) {
         allowClose = true;
         close();
       } catch (err) {
-        document.getElementById('login-msg').innerHTML = `<div class="ihm-alert">${err.message}</div>`;
+        document.getElementById('login-msg').innerHTML = `<div class="ihm-alert">${escapeHtml(err.message)}</div>`;
       }
     };
 
@@ -148,11 +159,10 @@ export function createIHMManager(ctx) {
   }
 
   function openBriefingModal() {
-    open('BRIEFING DO SUPERVISOR DE TURNO — PLANTA PRAXISVIRTUAL (TURNO 1 → 2)', `
+    open('BRIEFING DE TURNO — PLANTA PRAXISVIRTUAL PRO (6 SETORES · 68m × 44m)', `
       <div class="briefing-box">
-        <p>"Bem-vindos à <b>Planta Industrial PraxisVirtual</b>. Na última semana, nossas três linhas de montagem (<b>A, B e C</b>) sofreram quedas severas de produtividade na troca de turno.</p>
-        <p style="margin-top:10px;">Antes de entrar no galpão, caminhem até o <b>círculo luminoso [E]</b> da <b>Central de EPIs (NR-6)</b> no Vestiário e equipem os EPIs obrigatórios. Em seguida, inspecionem corredores, hidrantes e linhas de produção, identifiquem obstruções e falhas de 5S e registrem os motivos de parada da planta.</p>
-        <p style="margin-top:10px;color:#fbbf24;"><b>Meta da equipe:</b> reduzir o tempo total de paradas em pelo menos <b>30%</b>."</p>
+        <p>"Bem-vindos ao <b>Campus Fabril PraxisVirtual</b> (6 setores integrados: Escritório/Vestiário, Recebimento/Qualidade B2, Almoxarifado Kanban B4, Linhas A/B/C + Célula Ergonômica/SMED, Manutenção LOTO & Oficina Poka-Yoke, Docas Logísticas & Central CONAMA 275).</p>
+        <p style="margin-top:10px;">Antes de entrar no galpão, caminhem até o <b>círculo luminoso [E]</b> da <b>Central de EPIs (NR-6)</b> no Vestiário. Usem o <b>Minimapa 2D</b> (canto inferior direito) para localizar suas missões e acionem as chefias (<b>Fernanda, Carlos, Helena e Roberto</b>) pessoalmente na planta ou pelo botão <b>📻 Chefias (JOTA)</b>."</p>
       </div>
       <div class="ihm-actions">
         <button class="btn-success" id="btn-start-mission">Iniciar Missão no Vestiário</button>
@@ -163,40 +173,108 @@ export function createIHMManager(ctx) {
 
   function openVestiarioIHM() {
     const s = ctx.session;
-    open('IHM Vestiário — Seleção de EPIs Obrigatórios (NR-6)', `
-      <p>Selecione exatamente os <b>3 EPIs obrigatórios com CA válido</b> e descarte itens inadequados ou danificados para liberar o <b>Portao_Bloco1_EPI</b>:</p>
-      <div class="ihm-checklist">
-        <label class="ihm-item"><input type="checkbox" id="epi-calcado" ${s.epiEquipado ? 'checked' : ''}> Calçado de segurança com biqueira (CA válido)</label>
-        <label class="ihm-item"><input type="checkbox" id="epi-oculos" ${s.epiEquipado ? 'checked' : ''}> Óculos de proteção incolor (CA válido)</label>
-        <label class="ihm-item"><input type="checkbox" id="epi-auricular" ${s.epiEquipado ? 'checked' : ''}> Protetor auricular tipo plug/concha (CA válido)</label>
-        <label class="ihm-item"><input type="checkbox" id="epi-bad1"> Óculos riscado sem CA (item danificado)</label>
-        <label class="ihm-item"><input type="checkbox" id="epi-bad2"> Luva de malha rasgada (sem proteção)</label>
-        <label class="ihm-item"><input type="checkbox" id="epi-bad3"> Boné de tecido comum (não é EPI)</label>
+    const epiItems = [
+      { id: 'calcado', icon: '🥾', nome: 'Calçado de Segurança (Biqueira)', ca: 'CA 41.280 · Válido 2028', cond: 'Solado antiderrapante e biqueira íntegros.', expect: 'equip', slot: 'Pés' },
+      { id: 'oculos', icon: '🥽', nome: 'Óculos Incolor Antirrisco', ca: 'CA 35.112 · Válido 2027', cond: 'Lente limpa, haste firme e proteção lateral.', expect: 'equip', slot: 'Olhos' },
+      { id: 'auricular', icon: '🎧', nome: 'Protetor Auricular Concha 21 dB', ca: 'CA 19.445 · Válido 2028', cond: 'Espumas e arco sem fissuras.', expect: 'equip', slot: 'Ouvidos' },
+      { id: 'bad_oculos', icon: '🕶️', nome: 'Óculos Escuro Trincado', ca: 'CA 11.004 · VENCIDO (2023)', cond: 'Lente riscada/trincada com CA expirado.', expect: 'reject', slot: null },
+      { id: 'bad_luva', icon: '🧤', nome: 'Luva de Malha Rasgada', ca: 'CA 14.090 · AVARIADA', cond: 'Costura aberta no polegar (risco de enrosco).', expect: 'reject', slot: null },
+      { id: 'bad_bone', icon: '🧢', nome: 'Boné de Tecido Comum', ca: 'SEM NÚMERO DE CA', cond: 'Acessório de uniforme — não protege contra impacto.', expect: 'reject', slot: null }
+    ];
+
+    const decisions = {};
+    epiItems.forEach((it) => {
+      decisions[it.id] = s.epiEquipado ? it.expect : '';
+    });
+
+    open('Bancada Vestiário — Inspeção de CA e Equipagem NR-06', `
+      <p class="ihm-lead">Inspecione o <b>Certificado de Aprovação (CA)</b>, a validade e a integridade física de cada item da bancada. Escolha <b>Equipar</b> apenas nos 3 EPIs conformes e <b>Reprovar</b> nos itens vencidos/avariados:</p>
+
+      <div class="kpi-grid" style="margin-top:8px;">
+        <div class="kpi-box"><small>PROTEÇÃO PÉS</small><strong id="slot-calcado" class="status-warn">PENDENTE</strong></div>
+        <div class="kpi-box"><small>PROTEÇÃO OLHOS</small><strong id="slot-oculos" class="status-warn">PENDENTE</strong></div>
+        <div class="kpi-box"><small>PROTEÇÃO OUVIDOS</small><strong id="slot-auricular" class="status-warn">PENDENTE</strong></div>
+        <div class="kpi-box"><small>ITENS INSPECIONADOS</small><strong id="slot-count">0 / 6</strong></div>
       </div>
-      <label class="field-block">Justificativa técnica NR-6 (obrigatória):
-        <input type="text" id="epi-just" value="${s.epiJustificativa || ''}" placeholder="Ex: Proteção contra impacto nos pés, projeção de partículas e ruído industrial" />
+
+      <div class="epi-bench-grid">
+        ${epiItems.map((it) => `
+          <div class="epi-card" id="epi-card-${it.id}">
+            <div class="epi-card-top">
+              <span class="epi-icon">${it.icon}</span>
+              <div>
+                <strong style="font-size:12px;display:block;line-height:1.2;">${it.nome}</strong>
+                <span class="epi-ca-tag">${it.ca}</span>
+              </div>
+            </div>
+            <div class="epi-cond">${it.cond}</div>
+            <div class="epi-btn-row">
+              <button type="button" class="btn-secondary" id="btn-eq-${it.id}">✓ Equipar</button>
+              <button type="button" class="btn-secondary" id="btn-rj-${it.id}">✕ Reprovar</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <label class="field-block" style="margin-top:12px;">Justificativa técnica NR-06 (por que esses EPIs são obrigatórios no galpão?):
+        <input type="text" id="epi-just" value="${escapeHtml(s.epiJustificativa || '')}" placeholder="Ex: Proteção contra impacto nos pés, projeção de partículas e ruído industrial" />
       </label>
       <div id="epi-msg"></div>
       <div class="ihm-actions">
-        <button class="btn-success" id="btn-confirm-epi">Validar EPIs e Abrir Portão B1</button>
+        <button class="btn-success" id="btn-confirm-epi">Homologar Inspeção NR-06 e Abrir Portão B1</button>
       </div>
     `);
 
+    function syncBenchUI() {
+      let decided = 0;
+      epiItems.forEach((it) => {
+        const d = decisions[it.id];
+        if (d) decided++;
+        const card = document.getElementById(`epi-card-${it.id}`);
+        const bEq = document.getElementById(`btn-eq-${it.id}`);
+        const bRj = document.getElementById(`btn-rj-${it.id}`);
+        card.className = `epi-card${d === 'equip' ? ' equip' : (d === 'reject' ? ' reject' : '')}`;
+        bEq.className = `btn-secondary${d === 'equip' ? ' picked-ok' : ''}`;
+        bRj.className = `btn-secondary${d === 'reject' ? ' picked-rej' : ''}`;
+      });
+      ['calcado', 'oculos', 'auricular'].forEach((id) => {
+        const el = document.getElementById(`slot-${id}`);
+        const ok = decisions[id] === 'equip';
+        el.textContent = ok ? 'EQUIPADO ✓' : 'PENDENTE';
+        el.className = ok ? 'status-ok' : 'status-warn';
+      });
+      document.getElementById('slot-count').textContent = `${decided} / 6`;
+    }
+
+    epiItems.forEach((it) => {
+      document.getElementById(`btn-eq-${it.id}`).onclick = () => {
+        decisions[it.id] = 'equip';
+        syncBenchUI();
+      };
+      document.getElementById(`btn-rj-${it.id}`).onclick = () => {
+        decisions[it.id] = 'reject';
+        syncBenchUI();
+      };
+    });
+    syncBenchUI();
+
     document.getElementById('btn-confirm-epi').onclick = () => {
-      const ok = document.getElementById('epi-calcado').checked &&
-                 document.getElementById('epi-oculos').checked &&
-                 document.getElementById('epi-auricular').checked;
-      const bad = document.getElementById('epi-bad1').checked ||
-                  document.getElementById('epi-bad2').checked ||
-                  document.getElementById('epi-bad3').checked;
+      let errors = 0;
+      epiItems.forEach((it) => {
+        const wrong = decisions[it.id] !== it.expect;
+        if (wrong) {
+          errors++;
+          document.getElementById(`epi-card-${it.id}`).classList.add('err');
+        }
+      });
       const just = document.getElementById('epi-just').value.trim();
 
-      if (!ok || bad) {
-        document.getElementById('epi-msg').innerHTML = `<div class="ihm-alert">NR-6 não atendida: marque apenas os 3 EPIs obrigatórios com CA válido e descarte itens danificados/inadequados.</div>`;
+      if (errors > 0) {
+        document.getElementById('epi-msg').innerHTML = `<div class="ihm-alert">Inspeção NR-06 reprovada (${errors} item(ns) em vermelho): equipe apenas os 3 EPIs com CA válido e íntegros, e reprove os itens vencidos, rasgados ou sem CA.</div>`;
         return;
       }
       if (just.length < 10) {
-        document.getElementById('epi-msg').innerHTML = `<div class="ihm-alert">Preencha uma justificativa técnica NR-6 antes de prosseguir.</div>`;
+        document.getElementById('epi-msg').innerHTML = `<div class="ihm-alert">Preencha uma justificativa técnica NR-06 (mín. 10 caracteres) antes de liberar o portão.</div>`;
         return;
       }
 
@@ -296,14 +374,16 @@ export function createIHMManager(ctx) {
       <div class="ihm-section-actions">
         <button class="btn-success" id="btn-csv-antes">Exportar CSV (Antes)</button>
         <button class="btn-success" id="btn-csv-depois">Exportar CSV (Depois)</button>
+        <button class="btn-secondary" id="btn-csv-b4">Exportar CSV Fluxo & SMED (B4)</button>
         <button class="btn-secondary" id="btn-export-png">Salvar Espaguete (PNG)</button>
+        <button class="btn-secondary" id="btn-export-floorplan">Planta 2D Limpa (Mapa de Riscos)</button>
         <button class="btn-primary" id="btn-save-simlab">Salvar Estado (.simlab)</button>
       </div>
 
       ${resumo.metaAtingida ? `
         <div class="ava-card">
           <h4>Meta do Bloco 1 Atingida (Redução ≥ 30%) — Orientação de Entrega no AVA</h4>
-          <p>Anexe na tarefa do Bloco 1 no AVA da turma: <b>1)</b> CSVs Paradas (Antes e Depois) para o Gráfico de Pareto; <b>2)</b> Imagem PNG do Diagrama Espaguete; <b>3)</b> Arquivo <b>PraxisVirtual_${s.equipe}_B1.simlab</b>; <b>4)</b> APR e Ficha Técnica SP1.</p>
+          <p>Anexe na tarefa do Bloco 1 no AVA da turma: <b>1)</b> CSVs Paradas (Antes e Depois) para o Gráfico de Pareto; <b>2)</b> Imagem PNG do Diagrama Espaguete; <b>3)</b> Arquivo <b>PraxisVirtual_${escapeHtml(s.equipe)}_B1.simlab</b>; <b>4)</b> APR e Ficha Técnica SP1.</p>
         </div>` : ''}
     `);
 
@@ -311,18 +391,22 @@ export function createIHMManager(ctx) {
       ctx.session.rodadaAtual = ctx.session.rodadaAtual === 'Antes' ? 'Depois' : 'Antes';
       ctx.session.rodadaStatus = 'nao_iniciada';
       ctx.session.tempoDecorridoSeg = 0;
+      ctx.resetFiredEvents?.();
       saveToLocalStorage(ctx.session);
-      ctx.syncUI();
+      ctx.syncWorldFromSession();
       openTurnoPanel();
     };
     document.getElementById('btn-start-timer').onclick = () => {
       ctx.session.rodadaStatus = ctx.session.rodadaStatus === 'em_andamento' ? 'pausada' : 'em_andamento';
+      saveToLocalStorage(ctx.session);
       ctx.syncUI();
       openTurnoPanel();
     };
     document.getElementById('btn-csv-antes').onclick = () => exportParadasCSV(ctx.session, ctx.cenario, 'Antes');
     document.getElementById('btn-csv-depois').onclick = () => exportParadasCSV(ctx.session, ctx.cenario, 'Depois');
+    document.getElementById('btn-csv-b4').onclick = () => exportFluxoSmedCSV(ctx.session);
     document.getElementById('btn-export-png').onclick = () => ctx.exportSpaghettiPNG();
+    document.getElementById('btn-export-floorplan').onclick = () => ctx.exportCleanFloorplanPNG?.();
     document.getElementById('btn-save-simlab').onclick = () => exportSimlabFile(ctx.session, 'B1');
   }
 
@@ -351,15 +435,15 @@ export function createIHMManager(ctx) {
     const s = ctx.session;
     const c = evaluateCriteria(s, ctx.cenario);
     open('Painel Docente — Controle de Aula & Evidências C1–C6', `
-      ${s.adulterado ? `<div class="ihm-alert"><b>AVISO DE INTEGRIDADE:</b> O arquivo .simlab carregado falhou na verificação SHA-256. Evidência <b>C6_Etica = ADULTERADO</b>.</div>` : `<div class="ihm-info">Integridade SHA-256 do estado: <b>VÁLIDA</b> | Equipe: <b>${s.equipe}</b></div>`}
+      ${s.adulterado ? `<div class="ihm-alert"><b>AVISO DE INTEGRIDADE:</b> O arquivo .simlab carregado falhou na verificação SHA-256. Evidência <b>C6_Etica = ADULTERADO</b>.</div>` : `<div class="ihm-info">Integridade SHA-256 do estado: <b>VÁLIDA</b> | Equipe: <b>${escapeHtml(s.equipe)}</b></div>`}
 
       <div class="kpi-grid" style="margin-top:10px;">
-        <div class="kpi-box"><small>C1 (SST/NR-12)</small><strong>${c.C1_SST_NR12}</strong></div>
-        <div class="kpi-box"><small>C2 (QUALIDADE)</small><strong>${c.C2_Qualidade}</strong></div>
-        <div class="kpi-box"><small>C3 (FLUXO)</small><strong>${c.C3_Fluxo}</strong></div>
-        <div class="kpi-box"><small>C4 (CONAMA)</small><strong>${c.C4_CONAMA}</strong></div>
-        <div class="kpi-box"><small>C5 (CAUSA RAIZ)</small><strong>${c.C5_CausaRaiz}</strong></div>
-        <div class="kpi-box"><small>C6 (ÉTICA/HASH)</small><strong>${c.C6_Etica}</strong></div>
+        <div class="kpi-box"><small>C1 (SST/NR-12)</small><strong>${escapeHtml(c.C1_SST_NR12)}</strong></div>
+        <div class="kpi-box"><small>C2 (QUALIDADE)</small><strong>${escapeHtml(c.C2_Qualidade)}</strong></div>
+        <div class="kpi-box"><small>C3 (FLUXO)</small><strong>${escapeHtml(c.C3_Fluxo)}</strong></div>
+        <div class="kpi-box"><small>C4 (CONAMA)</small><strong>${escapeHtml(c.C4_CONAMA)}</strong></div>
+        <div class="kpi-box"><small>C5 (CAUSA RAIZ)</small><strong>${escapeHtml(c.C5_CausaRaiz)}</strong></div>
+        <div class="kpi-box"><small>C6 (ÉTICA/HASH)</small><strong>${escapeHtml(c.C6_Etica)}</strong></div>
       </div>
 
       <div class="ihm-section-actions" style="margin-top:14px;">
@@ -371,9 +455,11 @@ export function createIHMManager(ctx) {
           </select>
         </label>
         <label class="field-block" style="flex:1;">Modo Reposição (Pseudônimo)
-          <input type="text" id="doc-rep" placeholder="Ex: Squad02_A3_Rep" value="${s.modoReposicao ? s.equipe : ''}" />
+          <input type="text" id="doc-rep" placeholder="Ex: Squad02_A3_Rep" value="${s.modoReposicao ? escapeHtml(s.equipe) : ''}" />
         </label>
       </div>
+
+      <div id="doc-load-msg"></div>
 
       <div class="ihm-section-actions">
         <button class="btn-secondary" id="btn-doc-apply-rep">Ativar Reposição</button>
@@ -384,10 +470,11 @@ export function createIHMManager(ctx) {
 
     document.getElementById('doc-timescale').onchange = (e) => { ctx.state.timeScale = Number(e.target.value); };
     document.getElementById('btn-doc-apply-rep').onclick = () => {
-      const pseudo = document.getElementById('doc-rep').value.trim();
+      const pseudo = document.getElementById('doc-rep').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
       if (pseudo) {
         ctx.session.equipe = pseudo;
         ctx.session.modoReposicao = true;
+        ctx.session.historicoAuditoria = ctx.session.historicoAuditoria || [];
         ctx.session.historicoAuditoria.push({ ts: formatTimestamp(), evento: 'MODO_REPOSICAO', detalhe: pseudo });
         saveToLocalStorage(ctx.session);
         ctx.syncUI();
@@ -397,9 +484,14 @@ export function createIHMManager(ctx) {
     document.getElementById('doc-load-simlab').onchange = async (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      const { session, integrityOk } = parseAndVerifySimlabFile(await file.text());
-      ctx.applyLoadedSession(session, integrityOk);
-      renderTeacherDashboard();
+      try {
+        const { session, integrityOk } = parseAndVerifySimlabFile(await file.text());
+        ctx.applyLoadedSession(session, integrityOk);
+        renderTeacherDashboard();
+      } catch (err) {
+        const msgBox = document.getElementById('doc-load-msg');
+        if (msgBox) msgBox.innerHTML = `<div class="ihm-alert">Erro ao carregar arquivo .simlab: ${escapeHtml(err.message)}</div>`;
+      }
     };
     document.getElementById('btn-doc-reset').onclick = () => {
       clearLocalStorage();

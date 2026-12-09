@@ -2,16 +2,21 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
   createInitialSession, loadFromLocalStorage, saveToLocalStorage,
-  evaluateCriteria, triggerDownload
+  evaluateCriteria, computeDowntimeSummary, triggerDownload
 } from './dataEngine.js';
 import {
   buildWarehouse, buildGate, buildConveyorLine, buildObstacle, buildAvatar, createInteractPad
 } from './sceneBuilder.js';
 import { buildPlantExpansion } from './plantExpansion.js';
+import { createSpatialPhysics } from './core/spatialPhysics.js';
+import { buildCampusSectors } from './core/sectorBuilder.js';
+import { buildChefiaNPCs } from './core/npcManagers.js';
+import { createJotaRadio } from './core/jotaRadio.js';
+import { createHudEnhancer } from './core/hudEnhancer.js';
 import { initScenarioMissions, syncScenarioMissionPads } from './scenarioMissions.js';
 import { createIHMManager } from './ihmManager.js';
 
-// Parâmetros vindos do Portal (ex.: ?enc=01&cenario=B1_DIAG)
+// Parâmetros vindos do Portal (ex.: ?enc=12&cenario=B4_KANBAN)
 const urlParams = new URLSearchParams(window.location.search);
 const launchContext = {
   enc: urlParams.get('enc') ? urlParams.get('enc').padStart(2, '0') : null,
@@ -37,6 +42,12 @@ const state = {
 };
 
 let cenario = null;
+let plant = null;
+let physics = null;
+let npcControllers = [];
+let jotaRadio = null;
+let hudEnhancer = null;
+
 const savedLocal = loadFromLocalStorage();
 let session = savedLocal || createInitialSession();
 let avatarObj = null;
@@ -52,14 +63,14 @@ const hudObs = document.getElementById('hud-obs');
 const hudFps = document.getElementById('hud-fps');
 const btnToggle2D = document.getElementById('btn-toggle-2d');
 const btnTurno = document.getElementById('btn-turno');
+const btnJotaRadio = document.getElementById('btn-jota-radio');
 const interactPrompt = document.getElementById('interact-prompt');
 const interactLabel = document.getElementById('interact-label');
 const eventToast = document.getElementById('event-toast');
 
-// Atualiza título e badge de Encontro/Cenário no HUD quando aberto pelo Portal
 document.title = launchContext.enc
-  ? `PraxisVirtual • ENC ${launchContext.enc}`
-  : 'PraxisVirtual • SENAI / MSEP';
+  ? `PraxisVirtual Pro • ENC ${launchContext.enc}`
+  : 'PraxisVirtual Pro • SENAI / MSEP';
 
 const hudBrand = document.querySelector('#hud-top .brand');
 if (hudBrand && (launchContext.enc || launchContext.cenario)) {
@@ -77,7 +88,7 @@ if (hudBrand && (launchContext.enc || launchContext.cenario)) {
 
 // Renderer PBR
 const container = document.getElementById('viewport');
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
@@ -88,51 +99,57 @@ container.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x1b2636);
-scene.fog = new THREE.Fog(0x1b2636, 38, 76);
+scene.fog = new THREE.Fog(0x1b2636, 56, 128);
 
 const pmremGenerator = new THREE.PMREMGenerator(renderer);
 scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
 
-const camera3D = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 130);
+const camera3D = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 175);
 camera3D.name = 'Avatar_Camera';
 
 function createOrthoCamera() {
   const aspect = window.innerWidth / window.innerHeight;
-  const viewH = 36;
-  const viewW = viewH * aspect;
-  const cam = new THREE.OrthographicCamera(-viewW / 2, viewW / 2, viewH / 2, -viewH / 2, 0.5, 80);
-  cam.position.set(0, 38, -4.5);
+  const viewH = 49;
+  const viewW = Math.max(viewH * aspect, 72);
+  const actualH = viewW / aspect;
+  const cam = new THREE.OrthographicCamera(-viewW / 2, viewW / 2, actualH / 2, -actualH / 2, 0.5, 110);
+  cam.position.set(0, 52, 0.5);
   cam.up.set(0, 0, -1);
-  cam.lookAt(0, 0, -4.5);
+  cam.lookAt(0, 0, 0.5);
   return cam;
 }
 let camera2D = createOrthoCamera();
 
-// Colisões AABB 2D
+// Colisões AABB 2D delegadas ao motor espacial modular (spatialPhysics.js)
 function addCollider(id, x, z, width, depth, active = true) {
+  if (physics) {
+    const col = physics.addCollider(id, x, z, width, depth, active);
+    state.colliders = physics.colliders;
+    return col;
+  }
   const col = { id, minX: x - width / 2, maxX: x + width / 2, minZ: z - depth / 2, maxZ: z + depth / 2, active };
   state.colliders.push(col);
   return col;
 }
 
 let epiWarnCooldown = 0;
+let gateWarnCooldown = 0;
 function collidesAt(x, z, radius = 0.42) {
-  if (x - radius < -19.6 || x + radius > 19.6 || z + radius > 12.1 || z - radius < -21.1) return true;
-  if (z < -12.3 && x + radius > -6.3) return true;
-  for (const c of state.colliders) {
-    if (!c.active) continue;
-    if (x + radius > c.minX && x - radius < c.maxX && z + radius > c.minZ && z - radius < c.maxZ) {
-      if (c.id === 'Portao_Bloco1_EPI' && !session.epiEquipado && epiWarnCooldown <= 0) {
-        epiWarnCooldown = 3.0;
-        session.violacoesEPI++;
-        evaluateCriteria(session, cenario);
-        saveToLocalStorage(session);
-        showToast('BLOQUEIO NR-6: Pise no círculo [E] da Central de EPIs no Vestiário antes de entrar na fábrica! (Registrado em C1)', 'danger');
-      }
-      return true;
-    }
+  if (!physics) return false;
+  const hit = physics.checkCollision(x, z, radius);
+  if (!hit.blocked) return false;
+
+  if (hit.colliderId === 'Portao_Bloco1_EPI' && !session.epiEquipado && epiWarnCooldown <= 0) {
+    epiWarnCooldown = 3.0;
+    session.violacoesEPI++;
+    evaluateCriteria(session, cenario);
+    saveToLocalStorage(session);
+    showToast('BLOQUEIO NR-6: Pise no círculo [E] da Central de EPIs no Vestiário antes de entrar na fábrica! (Registrado em C1)', 'danger');
+  } else if ((hit.colliderId === 'Portao_Bloco2' || hit.colliderId === 'Portao_Bloco4') && gateWarnCooldown <= 0) {
+    gateWarnCooldown = 3.0;
+    showToast('Setor bloqueado neste cenário. Siga os círculos [E] ativos no Minimapa.', 'warn');
   }
-  return false;
+  return true;
 }
 
 function showToast(msg, type = 'warn') {
@@ -197,13 +214,13 @@ function exportSpaghettiPNG() {
   ctx2d.drawImage(renderer.domElement, 0, 0);
 
   ctx2d.fillStyle = 'rgba(15, 23, 42, 0.88)';
-  ctx2d.fillRect(16, 16, 660, 74);
+  ctx2d.fillRect(16, 16, 680, 74);
   ctx2d.strokeStyle = '#22d3ee';
   ctx2d.lineWidth = 2;
-  ctx2d.strokeRect(16, 16, 660, 74);
+  ctx2d.strokeRect(16, 16, 680, 74);
   ctx2d.fillStyle = '#f8fafc';
   ctx2d.font = 'bold 20px Segoe UI, sans-serif';
-  ctx2d.fillText('DIAGRAMA ESPAGUETE — PraxisVirtual (Planta Industrial)', 30, 46);
+  ctx2d.fillText('DIAGRAMA ESPAGUETE — PraxisVirtual Pro (68m × 44m)', 30, 46);
   const dist = session.rodadaAtual === 'Antes' ? session.distanciaAntesM : session.distanciaDepoisM;
   const tagEnc = launchContext.enc ? `ENC ${launchContext.enc}` : 'Bloco1';
   ctx2d.fillStyle = '#38bdf8';
@@ -217,6 +234,51 @@ function exportSpaghettiPNG() {
   if (!prev2D) set2DMode(false);
 }
 
+function exportCleanFloorplanPNG() {
+  const prev2D = state.mode2D;
+  const prevSpaghettiVis = spaghettiMesh ? spaghettiMesh.visible : false;
+  if (spaghettiMesh) spaghettiMesh.visible = false;
+  if (!prev2D) set2DMode(true);
+  renderer.render(scene, camera2D);
+
+  const out = document.createElement('canvas');
+  out.width = renderer.domElement.width;
+  out.height = renderer.domElement.height;
+  const ctx2d = out.getContext('2d');
+  ctx2d.drawImage(renderer.domElement, 0, 0);
+
+  ctx2d.fillStyle = 'rgba(15, 23, 42, 0.90)';
+  ctx2d.fillRect(16, 16, 700, 74);
+  ctx2d.strokeStyle = '#10b981';
+  ctx2d.lineWidth = 2;
+  ctx2d.strokeRect(16, 16, 700, 74);
+  ctx2d.fillStyle = '#f8fafc';
+  ctx2d.font = 'bold 20px Segoe UI, sans-serif';
+  ctx2d.fillText('PLANTA BAIXA 2D — PraxisVirtual Pro (Mapa de Riscos)', 30, 46);
+  ctx2d.fillStyle = '#34d399';
+  ctx2d.font = '15px Segoe UI, sans-serif';
+  ctx2d.fillText(`Equipe: ${session.equipe} | Campus 68m × 44m (6 Setores) | SENAI/SC Joinville Norte`, 30, 74);
+
+  out.toBlob((blob) => {
+    triggerDownload(blob, `PraxisVirtual_Planta2D_${session.equipe}.png`);
+  }, 'image/png');
+
+  if (spaghettiMesh) spaghettiMesh.visible = prevSpaghettiVis;
+  if (!prev2D) set2DMode(false);
+}
+
+function refreshAndon40Board() {
+  if (typeof state.animRegistry.updateAndon40 !== 'function') return;
+  const resumo = cenario ? computeDowntimeSummary(session, cenario) : { reducaoPct: 0 };
+  state.animRegistry.updateAndon40({
+    lineA: state.animRegistry.lines?.Linha_A?.status || 'normal',
+    lineB: state.animRegistry.lines?.Linha_B?.status || 'normal',
+    lineC: state.animRegistry.lines?.Linha_C?.status || 'normal',
+    reducaoPct: resumo.reducaoPct || 0,
+    smart40: !!session.missoesBlocos?.B5_SMART40
+  });
+}
+
 const appContext = {
   state,
   get cenario() { return cenario; },
@@ -224,8 +286,13 @@ const appContext = {
   syncUI,
   syncWorldFromSession,
   exportSpaghettiPNG,
+  exportCleanFloorplanPNG,
+  clearKeys,
+  resetFiredEvents() { firedEvents.clear(); },
   resetSessionInMemory(freshSession) {
     session = freshSession;
+    session.cenarioAtivo = launchContext.cenario || 'B1_DIAG';
+    firedEvents.clear();
     if (avatarObj && cenario) {
       avatarObj.root.position.set(cenario.avatar.spawn.x, 0, cenario.avatar.spawn.z);
     }
@@ -234,13 +301,14 @@ const appContext = {
   applyLoadedSession(loadedSession, integrityOk) {
     session = loadedSession;
     session.autenticado = true;
+    firedEvents.clear();
     saveToLocalStorage(session);
     syncWorldFromSession();
     showToast(
       integrityOk
         ? `Estado .simlab carregado com sucesso (${session.equipe}).`
-        : `Estado .simlab carregado (${session.equipe}).`,
-      'ok'
+        : `ALERTA: Arquivo .simlab com integridade SHA-256 comprometida (${session.equipe}).`,
+      integrityOk ? 'ok' : 'danger'
     );
   }
 };
@@ -263,6 +331,9 @@ function syncUI() {
   const mm = String(Math.floor(remaining / 60)).padStart(2, '0');
   const ss = String(remaining % 60).padStart(2, '0');
   hudClock.textContent = `${mm}:${ss}`;
+
+  hudEnhancer?.updateMissionTracker();
+  jotaRadio?.refreshTelemetry();
 }
 
 function syncWorldFromSession() {
@@ -273,8 +344,19 @@ function syncWorldFromSession() {
     state.triggerPads['Trigger_Vestiario'].setState(session.epiEquipado ? 'green' : 'cyan');
   }
 
+  if (launchContext.cenario) {
+    session.cenarioAtivo = launchContext.cenario;
+  }
+
+  const cenKey = launchContext.cenario;
+  const cenCfg = cenKey && cenario?.cenarios?.[cenKey];
+  const allowedGates = cenCfg && Array.isArray(cenCfg.portoesLiberados)
+    ? new Set(cenCfg.portoesLiberados)
+    : null;
+
   Object.values(state.gates).forEach((g) => {
-    const open = !!session.epiEquipado;
+    const unlockedByScenario = !allowedGates || allowedGates.has(g.cfg.id) || (session.blocosLiberados || []).includes(g.cfg.bloco);
+    const open = unlockedByScenario && !!session.epiEquipado;
     g.isOpen = open;
     g.collider.active = !open;
     g.beaconMat.color.setHex(open ? 0x22c55e : 0xef4444);
@@ -286,7 +368,7 @@ function syncWorldFromSession() {
     const insp = !!session.obstaculosInspecionados[o.cfg.id];
     o.problemGroup.visible = !fixed;
     o.fixedGroup.visible = fixed;
-    if (fixed) o.collider.active = false;
+    o.collider.active = !fixed && o.hasSolidBlock;
     o.marker.visible = !fixed;
     o.markerMat.color.setHex(insp ? 0x38bdf8 : 0xf59e0b);
     o.markerMat.emissive.setHex(insp ? 0x38bdf8 : 0xf59e0b);
@@ -298,9 +380,33 @@ function syncWorldFromSession() {
     }
   });
 
+  // Sincronização reativa 3D dos novos equipamentos dos Blocos 2 a 5
+  const mb = session.missoesBlocos || {};
+  if (state.animRegistry.b2QuarantineExtra) {
+    state.animRegistry.b2QuarantineExtra.visible = !!(mb.B2_CONF_OP || mb.B2_CONF_QUAR);
+  }
+  if (state.animRegistry.lotoPanel) {
+    state.animRegistry.lotoPanel.setLocked(!!mb.B5_LOTO);
+  }
+  if (state.animRegistry.smart40Lab) {
+    state.animRegistry.smart40Lab.setActive(!!mb.B5_SMART40);
+  }
+  if (state.animRegistry.ergoCell) {
+    const ec = mb.B3_ERGO_CONFIG;
+    state.animRegistry.ergoCell.applyConfig(
+      ec
+        ? { alturaCm: ec.alturaCm, temCarrinho: ec.transporte !== 'manual' }
+        : { alturaCm: mb.B3_ERGO ? 88 : 28, temCarrinho: !!mb.B3_ERGO }
+    );
+  }
+  refreshAndon40Board();
+
+  const fallbackPos = avatarObj
+    ? { x: avatarObj.root.position.x, z: avatarObj.root.position.z }
+    : { x: -12.0, z: -17.6 };
   state.spaghettiPoints = session.rodadaAtual === 'Antes'
-    ? (session.spaghettiAntes.length ? session.spaghettiAntes : [{ x: avatarObj.root.position.x, z: avatarObj.root.position.z }])
-    : (session.spaghettiDepois.length ? session.spaghettiDepois : [{ x: avatarObj.root.position.x, z: avatarObj.root.position.z }]);
+    ? (session.spaghettiAntes?.length ? session.spaghettiAntes : [fallbackPos])
+    : (session.spaghettiDepois?.length ? session.spaghettiDepois : [fallbackPos]);
   updateSpaghettiGeometry();
   syncScenarioMissionPads(session);
   syncUI();
@@ -308,9 +414,25 @@ function syncWorldFromSession() {
 
 // Controles
 const keys = {};
+function clearKeys() {
+  Object.keys(keys).forEach((k) => { keys[k] = false; });
+}
+let dirtySave = false;
+let autosaveAccum = 0;
+function flushPendingSave() {
+  if (dirtySave) {
+    saveToLocalStorage(session);
+    dirtySave = false;
+    autosaveAccum = 0;
+  }
+}
+window.addEventListener('blur', clearKeys);
+window.addEventListener('pagehide', flushPendingSave);
+window.addEventListener('beforeunload', flushPendingSave);
+
 let camYaw = 3.02;
 let camPitch = 0.25;
-let camDist = 3.8;
+let camDist = 3.9;
 let isDragging = false;
 let prevMouse = { x: 0, y: 0 };
 
@@ -320,9 +442,16 @@ function updateCamera3D() {
   const horiz = camDist * Math.cos(camPitch);
   const vert = camDist * Math.sin(camPitch);
   const inOffice = p.z < -12.3;
-  const camX = THREE.MathUtils.clamp(p.x + horiz * Math.sin(camYaw), -19.2, inOffice ? -6.5 : 19.2);
-  const camY = THREE.MathUtils.clamp(p.y + 1.52 + vert, 0.6, inOffice ? 3.3 : 6.8);
-  const camZ = THREE.MathUtils.clamp(p.z + horiz * Math.cos(camYaw), inOffice ? -20.9 : -11.9, 11.8);
+  const dims = plant?.meta?.dimensoes || { minX: -34, maxX: 34, minZ: -21.5, maxZ: 22.5 };
+
+  const minX = inOffice ? -19.2 : dims.minX + 0.8;
+  const maxX = inOffice ? -6.5 : dims.maxX - 0.8;
+  const minZ = inOffice ? -20.9 : -11.9;
+  const maxZ = inOffice ? -12.6 : dims.maxZ - 0.8;
+
+  const camX = THREE.MathUtils.clamp(p.x + horiz * Math.sin(camYaw), minX, maxX);
+  const camY = THREE.MathUtils.clamp(p.y + 1.52 + vert, 0.6, inOffice ? 3.3 : 7.0);
+  const camZ = THREE.MathUtils.clamp(p.z + horiz * Math.cos(camYaw), minZ, maxZ);
   camera3D.position.set(camX, camY, camZ);
   camera3D.lookAt(p.x, p.y + 1.38, p.z);
 }
@@ -330,7 +459,7 @@ function updateCamera3D() {
 function set2DMode(flag) {
   state.mode2D = flag;
   btnToggle2D.classList.toggle('active', state.mode2D);
-  btnToggle2D.textContent = state.mode2D ? 'Voltar para Visão 3D' : 'Modo 2D (Planta Baixa)';
+  btnToggle2D.textContent = state.mode2D ? 'Voltar 3D' : 'Modo 2D';
   scene.traverse((obj) => {
     if (obj.userData.hideIn2D) obj.visible = !state.mode2D;
   });
@@ -338,17 +467,29 @@ function set2DMode(flag) {
 
 btnToggle2D.addEventListener('click', () => set2DMode(!state.mode2D));
 btnTurno.addEventListener('click', () => ihm.openTurnoPanel());
+btnJotaRadio?.addEventListener('click', () => {
+  if (jotaRadio?.isOpen()) jotaRadio.close();
+  else jotaRadio?.open();
+});
 
 window.addEventListener('keydown', (e) => {
   if (e.ctrlKey && e.shiftKey && e.code === 'KeyP') {
     e.preventDefault();
+    if (jotaRadio?.isOpen()) jotaRadio.close();
     ihm.openTeacherPanel();
     return;
   }
+  const tag = (document.activeElement?.tagName || '').toUpperCase();
+  const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  if (e.code === 'Escape') {
+    if (jotaRadio?.isOpen()) { jotaRadio.close(); return; }
+    if (state.uiOpen) { ihm.close(); return; }
+  }
+  if (state.uiOpen || typing) return;
   keys[e.code] = true;
-  if (e.code === 'KeyM' && !state.uiOpen) set2DMode(!state.mode2D);
-  if (e.code === 'Escape' && state.uiOpen) ihm.close();
-  if (e.code === 'KeyE' && !state.uiOpen && activeInteractable) activeInteractable.onInteract();
+  if (e.code === 'KeyM') set2DMode(!state.mode2D);
+  if (e.code === 'KeyJ') jotaRadio?.open();
+  if (e.code === 'KeyE' && activeInteractable) activeInteractable.onInteract();
 });
 window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
@@ -364,9 +505,28 @@ window.addEventListener('mousemove', (e) => {
   camPitch = THREE.MathUtils.clamp(camPitch + (e.clientY - prevMouse.y) * 0.005, 0.08, 1.05);
   prevMouse = { x: e.clientX, y: e.clientY };
 });
+
+// Arrastar dedo no canvas para girar câmera em tablets/mobile
+let touchDragging = false;
+let prevTouch = { x: 0, y: 0 };
+renderer.domElement.addEventListener('touchstart', (e) => {
+  if (state.uiOpen || state.mode2D || e.touches.length !== 1) return;
+  touchDragging = true;
+  prevTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+}, { passive: true });
+renderer.domElement.addEventListener('touchmove', (e) => {
+  if (!touchDragging || state.uiOpen || state.mode2D || e.touches.length !== 1) return;
+  const tx = e.touches[0].clientX;
+  const ty = e.touches[0].clientY;
+  camYaw -= (tx - prevTouch.x) * 0.007;
+  camPitch = THREE.MathUtils.clamp(camPitch + (ty - prevTouch.y) * 0.005, 0.08, 1.05);
+  prevTouch = { x: tx, y: ty };
+}, { passive: true });
+renderer.domElement.addEventListener('touchend', () => { touchDragging = false; }, { passive: true });
+
 renderer.domElement.addEventListener('wheel', (e) => {
   if (state.uiOpen || state.mode2D) return;
-  camDist = THREE.MathUtils.clamp(camDist + e.deltaY * 0.004, 2.2, 9.0);
+  camDist = THREE.MathUtils.clamp(camDist + e.deltaY * 0.004, 2.2, 10.5);
 });
 window.addEventListener('resize', () => {
   camera3D.aspect = window.innerWidth / window.innerHeight;
@@ -389,9 +549,11 @@ function updateShiftSimulation(dt) {
         const st = ev.categoria === 'Setup_Lento' ? 'alerta' : 'parada';
         lineObj.status = st;
         lineObj.setStatus(st);
+        refreshAndon40Board();
         setTimeout(() => {
           lineObj.status = 'normal';
           lineObj.setStatus('normal');
+          refreshAndon40Board();
         }, 5500);
       }
       showToast(`[${ev.linha}] ${ev.categoria}: ${ev.descricao}`, ev.categoria === 'Setup_Lento' ? 'warn' : 'danger');
@@ -408,11 +570,20 @@ function updateShiftSimulation(dt) {
 }
 
 async function init() {
-  const resp = await fetch('cenario.json');
-  cenario = await resp.json();
+  const [respCen, respPlant] = await Promise.all([
+    fetch('cenario.json'),
+    fetch('plant.json')
+  ]);
+  cenario = await respCen.json();
+  plant = await respPlant.json();
+
+  physics = createSpatialPhysics(plant.walkableZones);
+  state.colliders = physics.colliders;
 
   buildWarehouse(scene, renderer, addCollider, state.animRegistry);
   buildPlantExpansion(scene, addCollider, state.animRegistry);
+  buildCampusSectors(scene, addCollider, state.animRegistry, plant.modelosCustom || {});
+
   cenario.portoes.forEach((g) => buildGate(scene, g, addCollider, state.gates));
   cenario.linhas.forEach((l) => buildConveyorLine(scene, l, addCollider, state.animRegistry));
   cenario.obstaculos.forEach((o) => {
@@ -445,12 +616,48 @@ async function init() {
     });
   });
 
+  jotaRadio = createJotaRadio({
+    getSession: () => session,
+    getCenario: () => cenario,
+    launchContext,
+    npcs: plant.npcs || [],
+    onOpenChange: (open) => {
+      state.uiOpen = open;
+      clearKeys();
+      if (open) interactPrompt.classList.add('hidden');
+    }
+  });
+
+  npcControllers = buildChefiaNPCs(
+    scene,
+    plant.npcs || [],
+    addCollider,
+    createInteractPad,
+    state,
+    (npc) => jotaRadio.open(npc),
+    cenario.avatar.glbUrl
+  );
+
   initScenarioMissions({
     scene, state, launchContext, ihm,
     getSession: () => session,
     getCenario: () => cenario,
     exportSpaghettiPNG,
-    showToast
+    showToast,
+    onMissionUpdated: () => syncWorldFromSession()
+  });
+
+  hudEnhancer = createHudEnhancer({
+    plant,
+    cenario,
+    launchContext,
+    state,
+    renderer,
+    keys,
+    getSession: () => session,
+    getAvatar: () => avatarObj,
+    getActiveInteractable: () => activeInteractable,
+    toggle2D: () => set2DMode(!state.mode2D)
   });
 
   syncWorldFromSession();
@@ -465,7 +672,7 @@ async function init() {
   if (launchContext.cenario && !launchContext.cenario.startsWith('B1_')) {
     setTimeout(() => {
       showToast(
-        `PraxisVirtual [ENC ${launchContext.enc || '--'} · ${launchContext.cenario}]: Planta Expandida v3.0 ativa — siga os círculos [E] do cenário.`,
+        `PraxisVirtual Pro [ENC ${launchContext.enc || '--'} · ${launchContext.cenario}]: Campus 68m×44m ativo — acompanhe o Minimapa e as missões [E]!`,
         'ok'
       );
     }, 800);
@@ -484,9 +691,15 @@ function animate() {
   const elapsed = clock.elapsedTime;
 
   if (epiWarnCooldown > 0) epiWarnCooldown -= dt;
+  if (gateWarnCooldown > 0) gateWarnCooldown -= dt;
   if (state.activeEventBannerTimer > 0) {
     state.activeEventBannerTimer -= dt;
     if (state.activeEventBannerTimer <= 0) eventToast.classList.add('hidden');
+  }
+
+  if (dirtySave) {
+    autosaveAccum += dt;
+    if (autosaveAccum >= 3.0) flushPendingSave();
   }
 
   fpsFrames++; fpsAccum += dt;
@@ -521,21 +734,25 @@ function animate() {
   });
 
   state.floorPads.forEach((pad) => pad.update(elapsed));
+  const playerPos = avatarObj ? avatarObj.root.position : null;
+  npcControllers.forEach((npc) => npc.update(dt, elapsed, playerPos));
 
-  Object.values(state.gates).forEach((g) => {
-    const od = state.animRegistry.officeDoor;
-  if (od && avatarObj) {
-    const distDoor = Math.hypot(avatarObj.root.position.x - od.doorX, avatarObj.root.position.z - od.doorZ);
-    const open = distDoor < 3.4;
-    od.leftLeaf.position.x = THREE.MathUtils.lerp(od.leftLeaf.position.x, open ? -1.65 : -0.60, Math.min(1, dt * 6));
-    od.rightLeaf.position.x = THREE.MathUtils.lerp(od.rightLeaf.position.x, open ? 1.65 : 0.60, Math.min(1, dt * 6));
-    if (od.sensorLedMat) {
-      od.sensorLedMat.color.setHex(open ? 0x22c55e : 0x38bdf8);
-      od.sensorLedMat.emissive.setHex(open ? 0x22c55e : 0x38bdf8);
+  // Animação contínua das esteiras e subconjuntos nas Linhas A, B e C (sincronizada com as cabines de entrada/saída)
+  Object.values(state.animRegistry.lines).forEach((ln) => {
+    const speed = ln.status === 'normal' ? 0.82 : (ln.status === 'alerta' ? 0.28 : 0);
+    if (speed > 0) {
+      if (ln.beltTex) {
+        const tileMeters = (ln.beltLengthM || 8.38) / 9;
+        ln.beltTex.offset.y = (ln.beltTex.offset.y + (dt * speed) / tileMeters) % 1;
+      }
+      const span = ln.maxZ - ln.minZ;
+      ln.parts.forEach((part) => {
+        part.position.z += dt * speed;
+        if (part.position.z > ln.maxZ) part.position.z -= span;
+        // Oculta apenas enquanto a peça está dentro da cabine blindada de entrada/saída
+        part.visible = part.position.z > (ln.minZ + 0.18) && part.position.z < (ln.maxZ - 0.18);
+      });
     }
-  }
-    const targetX = g.isOpen ? g.openX : g.closedX;
-    g.panel.position.x = THREE.MathUtils.lerp(g.panel.position.x, targetX, Math.min(1, dt * 6));
   });
 
   if (session.autenticado) updateShiftSimulation(dt);
@@ -595,8 +812,8 @@ function animate() {
       state.telemetryTimer = 0;
       const pos = avatarObj.root.position;
       const last = state.spaghettiPoints[state.spaghettiPoints.length - 1];
-      const step = Math.hypot(pos.x - last.x, pos.z - last.z);
-      if (step >= 0.05) {
+      const step = last ? Math.hypot(pos.x - last.x, pos.z - last.z) : 0;
+      if (step >= 0.25) {
         state.spaghettiPoints.push({ x: Number(pos.x.toFixed(2)), z: Number(pos.z.toFixed(2)) });
         if (session.rodadaAtual === 'Antes') {
           session.distanciaAntesM += step;
@@ -605,7 +822,7 @@ function animate() {
           session.distanciaDepoisM += step;
           session.spaghettiDepois = state.spaghettiPoints;
         }
-        saveToLocalStorage(session);
+        dirtySave = true;
         updateSpaghettiGeometry();
         syncUI();
       }
@@ -632,6 +849,7 @@ function animate() {
     updateCamera3D();
   }
 
+  hudEnhancer?.updateMinimap(elapsed);
   renderer.render(scene, state.mode2D ? camera2D : camera3D);
 }
 
