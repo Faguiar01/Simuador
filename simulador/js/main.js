@@ -13,6 +13,10 @@ import { buildCampusSectors } from './core/sectorBuilder.js';
 import { buildChefiaNPCs } from './core/npcManagers.js';
 import { createJotaRadio } from './core/jotaRadio.js';
 import { createHudEnhancer } from './core/hudEnhancer.js';
+import { buildLineOperators } from './core/avatarFactory.js';
+import { createAudioEngine } from './core/audioEngine.js';
+import { createSimEngine } from './core/simEngine.js';
+import { createAnalyticsDrawer } from './core/analyticsDrawer.js';
 import { initScenarioMissions, syncScenarioMissionPads } from './scenarioMissions.js';
 import { createIHMManager } from './ihmManager.js';
 
@@ -45,8 +49,13 @@ let cenario = null;
 let plant = null;
 let physics = null;
 let npcControllers = [];
+let lineOperators = [];
 let jotaRadio = null;
 let hudEnhancer = null;
+let analyticsDrawer = null;
+let simEngine = null;
+const audioEngine = createAudioEngine();
+let liveBoardTimer = 0;
 
 const savedLocal = loadFromLocalStorage();
 let session = savedLocal || createInitialSession();
@@ -60,10 +69,13 @@ const hudClock = document.getElementById('hud-clock');
 const hudDistance = document.getElementById('hud-distance');
 const hudEpi = document.getElementById('hud-epi');
 const hudObs = document.getElementById('hud-obs');
+const hudOee = document.getElementById('hud-oee');
 const hudFps = document.getElementById('hud-fps');
 const btnToggle2D = document.getElementById('btn-toggle-2d');
 const btnTurno = document.getElementById('btn-turno');
 const btnJotaRadio = document.getElementById('btn-jota-radio');
+const btnAnalytics = document.getElementById('btn-analytics');
+const btnAudioToggle = document.getElementById('btn-audio-toggle');
 const interactPrompt = document.getElementById('interact-prompt');
 const interactLabel = document.getElementById('interact-label');
 const eventToast = document.getElementById('event-toast');
@@ -268,31 +280,90 @@ function exportCleanFloorplanPNG() {
 }
 
 function refreshAndon40Board() {
-  if (typeof state.animRegistry.updateAndon40 !== 'function') return;
   const resumo = cenario ? computeDowntimeSummary(session, cenario) : { reducaoPct: 0 };
-  state.animRegistry.updateAndon40({
-    lineA: state.animRegistry.lines?.Linha_A?.status || 'normal',
-    lineB: state.animRegistry.lines?.Linha_B?.status || 'normal',
-    lineC: state.animRegistry.lines?.Linha_C?.status || 'normal',
-    reducaoPct: resumo.reducaoPct || 0,
-    smart40: !!session.missoesBlocos?.B5_SMART40
-  });
+  const snap = simEngine?.getSnapshot?.() || null;
+  if (snap) {
+    session.oeeSnapshot = {
+      oee: snap.oee.global,
+      disponibilidade: snap.oee.disponibilidade,
+      performance: snap.oee.performance,
+      qualidade: snap.oee.qualidade,
+      wipMedio: snap.little.wip,
+      leadTimeMin: snap.little.leadTimeMin,
+      gargalo: snap.gargalo,
+      smedLinhaBSeg: snap.smedLinhaBSeg
+    };
+  }
+  if (typeof state.animRegistry.updateAndon40 === 'function') {
+    state.animRegistry.updateAndon40({
+      lineA: state.animRegistry.lines?.Linha_A?.status || 'normal',
+      lineB: state.animRegistry.lines?.Linha_B?.status || 'normal',
+      lineC: state.animRegistry.lines?.Linha_C?.status || 'normal',
+      desA: snap?.lines?.Linha_A?.state,
+      desB: snap?.lines?.Linha_B?.state,
+      desC: snap?.lines?.Linha_C?.state,
+      bufA: snap?.lines?.Linha_A?.inputBuffer,
+      bufC: snap?.lines?.Linha_C?.inputBuffer,
+      smedSeg: snap?.smedLinhaBSeg ?? 150,
+      oeeGlobal: snap?.oee?.global ?? 0,
+      gargalo: snap?.gargalo || 'Linha_B',
+      wip: snap?.little?.wip ?? 0,
+      leadTimeMin: snap?.little?.leadTimeMin ?? 0,
+      activeFailures: snap?.activeFailures?.length || 0,
+      reducaoPct: resumo.reducaoPct || 0,
+      smart40: !!session.missoesBlocos?.B5_SMART40
+    });
+  }
+  if (snap && state.animRegistry.smart40Lab?.updateTelemetry) {
+    state.animRegistry.smart40Lab.updateTelemetry(snap);
+  }
+  if (hudOee && snap) {
+    hudOee.textContent = `${snap.oee.global.toFixed(1)}%`;
+    hudOee.className = `value ${snap.oee.global >= 75 ? 'status-ok' : (snap.oee.global >= 55 ? 'status-warn' : 'status-danger')}`;
+  }
+}
+
+function buildDeterministicSeed() {
+  const base = cenario?.meta?.seed || 'B1_SEED_2027';
+  const cen = launchContext.cenario || session.cenarioAtivo || 'B1_DIAG';
+  return `${base}_${session.equipe || 'Squad_01'}_${cen}`;
 }
 
 const appContext = {
   state,
+  audioEngine,
+  get simEngine() { return simEngine; },
+  get analyticsDrawer() { return analyticsDrawer; },
   get cenario() { return cenario; },
   get session() { return session; },
   syncUI,
   syncWorldFromSession,
   exportSpaghettiPNG,
   exportCleanFloorplanPNG,
+  showToast,
   clearKeys,
-  resetFiredEvents() { firedEvents.clear(); },
+  applyAvatarPreset(presetId) {
+    session.avatarPreset = presetId || 'ana_fem';
+    if (avatarObj?.applyPreset) avatarObj.applyPreset(session.avatarPreset);
+    saveToLocalStorage(session);
+  },
+  resetFiredEvents() {
+    firedEvents.clear();
+    if (simEngine) {
+      session.seed = buildDeterministicSeed();
+      simEngine.reset(session.seed);
+      simEngine.syncModifiers(session);
+    }
+  },
   resetSessionInMemory(freshSession) {
     session = freshSession;
     session.cenarioAtivo = launchContext.cenario || 'B1_DIAG';
+    session.seed = buildDeterministicSeed();
     firedEvents.clear();
+    if (simEngine) {
+      simEngine.reset(session.seed);
+      simEngine.syncModifiers(session);
+    }
     if (avatarObj && cenario) {
       avatarObj.root.position.set(cenario.avatar.spawn.x, 0, cenario.avatar.spawn.z);
     }
@@ -302,6 +373,13 @@ const appContext = {
     session = loadedSession;
     session.autenticado = true;
     firedEvents.clear();
+    if (session.avatarPreset && avatarObj?.applyPreset) {
+      avatarObj.applyPreset(session.avatarPreset);
+    }
+    if (simEngine) {
+      simEngine.reset(session.seed || buildDeterministicSeed());
+      simEngine.syncModifiers(session);
+    }
     saveToLocalStorage(session);
     syncWorldFromSession();
     showToast(
@@ -399,6 +477,9 @@ function syncWorldFromSession() {
         : { alturaCm: mb.B3_ERGO ? 88 : 28, temCarrinho: !!mb.B3_ERGO }
     );
   }
+  if (simEngine) {
+    simEngine.syncModifiers(session);
+  }
   refreshAndon40Board();
 
   const fallbackPos = avatarObj
@@ -468,20 +549,42 @@ function set2DMode(flag) {
 btnToggle2D.addEventListener('click', () => set2DMode(!state.mode2D));
 btnTurno.addEventListener('click', () => ihm.openTurnoPanel());
 btnJotaRadio?.addEventListener('click', () => {
+  if (analyticsDrawer?.isOpen()) analyticsDrawer.close();
   if (jotaRadio?.isOpen()) jotaRadio.close();
   else jotaRadio?.open();
 });
+btnAnalytics?.addEventListener('click', () => {
+  if (jotaRadio?.isOpen()) jotaRadio.close();
+  if (analyticsDrawer?.isOpen()) analyticsDrawer.close();
+  else analyticsDrawer?.open();
+});
+
+function syncAudioBtnLabel() {
+  if (!btnAudioToggle) return;
+  const muted = audioEngine.isMuted();
+  btnAudioToggle.textContent = muted ? '🔇 Mudo' : '🔊 Som';
+  btnAudioToggle.title = muted ? 'Ativar áudio espacial 3D da fábrica' : 'Silenciar áudio espacial 3D da fábrica';
+}
+syncAudioBtnLabel();
+btnAudioToggle?.addEventListener('click', () => {
+  audioEngine.setMuted(!audioEngine.isMuted());
+  syncAudioBtnLabel();
+});
+window.addEventListener('pointerdown', () => audioEngine.unlock(), { once: true });
 
 window.addEventListener('keydown', (e) => {
+  audioEngine.unlock();
   if (e.ctrlKey && e.shiftKey && e.code === 'KeyP') {
     e.preventDefault();
     if (jotaRadio?.isOpen()) jotaRadio.close();
+    if (analyticsDrawer?.isOpen()) analyticsDrawer.close();
     ihm.openTeacherPanel();
     return;
   }
   const tag = (document.activeElement?.tagName || '').toUpperCase();
   const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
   if (e.code === 'Escape') {
+    if (analyticsDrawer?.isOpen()) { analyticsDrawer.close(); return; }
     if (jotaRadio?.isOpen()) { jotaRadio.close(); return; }
     if (state.uiOpen) { ihm.close(); return; }
   }
@@ -489,6 +592,7 @@ window.addEventListener('keydown', (e) => {
   keys[e.code] = true;
   if (e.code === 'KeyM') set2DMode(!state.mode2D);
   if (e.code === 'KeyJ') jotaRadio?.open();
+  if (e.code === 'KeyO') analyticsDrawer?.open();
   if (e.code === 'KeyE' && activeInteractable) activeInteractable.onInteract();
 });
 window.addEventListener('keyup', (e) => { keys[e.code] = false; });
@@ -537,33 +641,34 @@ window.addEventListener('resize', () => {
 
 const firedEvents = new Set();
 function updateShiftSimulation(dt) {
-  if (session.rodadaStatus !== 'em_andamento') return;
-  session.tempoDecorridoSeg += dt * state.timeScale;
+  if (!simEngine) return;
+  const activeRun = session.rodadaStatus === 'em_andamento';
+  // Mesmo antes do aluno dar Play, a planta roda em ritmo ambiente suave (sem avançar o relógio do turno)
+  simEngine.step(dt * (activeRun ? state.timeScale : 0.35));
 
-  for (const ev of cenario.paradasAntes) {
-    const key = `${session.rodadaAtual}_${ev.id}`;
-    if (!firedEvents.has(key) && session.tempoDecorridoSeg >= ev.tempoDisparo) {
-      firedEvents.add(key);
-      const lineObj = state.animRegistry.lines[ev.linha];
-      if (lineObj) {
-        const st = ev.categoria === 'Setup_Lento' ? 'alerta' : 'parada';
-        lineObj.status = st;
-        lineObj.setStatus(st);
-        refreshAndon40Board();
-        setTimeout(() => {
-          lineObj.status = 'normal';
-          lineObj.setStatus('normal');
-          refreshAndon40Board();
-        }, 5500);
-      }
-      showToast(`[${ev.linha}] ${ev.categoria}: ${ev.descricao}`, ev.categoria === 'Setup_Lento' ? 'warn' : 'danger');
+  const snap = simEngine.getSnapshot();
+  Object.entries(snap.lines).forEach(([lineId, desLine]) => {
+    const lineObj = state.animRegistry.lines[lineId];
+    if (!lineObj) return;
+    lineObj.status = desLine.status;
+    lineObj.desState = desLine.state;
+    lineObj.inputBuffer = desLine.inputBuffer;
+    lineObj.scrapCount = desLine.scrapCount;
+    lineObj.setStatus(desLine.status);
+    if (lineObj.setBufferVisual) {
+      lineObj.setBufferVisual(desLine.inputBuffer, desLine.bufferCap, desLine.scrapCount);
     }
-  }
+  });
+
+  if (!activeRun) return;
+  session.tempoDecorridoSeg += dt * state.timeScale;
 
   if (session.tempoDecorridoSeg >= cenario.meta.duracaoTurnoSeg) {
     session.rodadaStatus = 'concluida';
+    refreshAndon40Board();
     saveToLocalStorage(session);
-    showToast(`Turno (${session.rodadaAtual}) concluído! Abra o Painel de Turno para exportar o CSV e .simlab.`, 'ok');
+    audioEngine.playSuccessChime();
+    showToast(`Turno (${session.rodadaAtual}) concluído! OEE final: ${snap.oee.global.toFixed(1)}%. Abra Turno/CSV ou OEE para exportar evidências.`, 'ok');
     ihm.openTurnoPanel();
   }
   syncUI();
@@ -598,7 +703,36 @@ async function init() {
     });
   });
 
-  avatarObj = buildAvatar(scene, cenario.avatar);
+  avatarObj = buildAvatar(scene, cenario.avatar, session.avatarPreset || 'ana_fem');
+  lineOperators = buildLineOperators(scene);
+
+  session.seed = session.seed || buildDeterministicSeed();
+  simEngine = createSimEngine({
+    seed: session.seed,
+    onEvent(ev) {
+      if (!session.autenticado) return;
+      if (ev.categoria === 'Resolvido') {
+        audioEngine.playSuccessChime();
+        showToast(`[CCO] ${ev.descricao}`, 'ok');
+      } else {
+        const sev = ev.categoria === 'Setup_Lento' ? 'warn' : 'danger';
+        audioEngine.playAndonAlarm(sev);
+        showToast(`[${ev.linha}] ${ev.categoria}: ${ev.descricao}`, sev);
+      }
+      refreshAndon40Board();
+    }
+  });
+  simEngine.syncModifiers(session);
+
+  analyticsDrawer = createAnalyticsDrawer({
+    getSimEngine: () => simEngine,
+    getSession: () => session,
+    onOpenChange: (open) => {
+      state.uiOpen = open;
+      clearKeys();
+      if (open) interactPrompt.classList.add('hidden');
+    }
+  });
 
   cenario.triggers.forEach((tr) => {
     const padX = tr.acao === 'vestiario_nr6' ? -17.95 : tr.x;
@@ -619,6 +753,7 @@ async function init() {
   jotaRadio = createJotaRadio({
     getSession: () => session,
     getCenario: () => cenario,
+    getSimSnapshot: () => simEngine?.getSnapshot?.() || null,
     launchContext,
     npcs: plant.npcs || [],
     onOpenChange: (open) => {
@@ -634,12 +769,12 @@ async function init() {
     addCollider,
     createInteractPad,
     state,
-    (npc) => jotaRadio.open(npc),
-    cenario.avatar.glbUrl
+    (npc) => jotaRadio.open(npc)
   );
 
   initScenarioMissions({
-    scene, state, launchContext, ihm,
+    scene, state, launchContext, ihm, audioEngine,
+    getSimEngine: () => simEngine,
     getSession: () => session,
     getCenario: () => cenario,
     exportSpaghettiPNG,
@@ -736,21 +871,59 @@ function animate() {
   state.floorPads.forEach((pad) => pad.update(elapsed));
   const playerPos = avatarObj ? avatarObj.root.position : null;
   npcControllers.forEach((npc) => npc.update(dt, elapsed, playerPos));
+  lineOperators.forEach((op) => {
+    const st = state.animRegistry.lines[op.lineId]?.status || 'normal';
+    op.update(dt, elapsed, st);
+  });
 
-  // Animação contínua das esteiras e subconjuntos nas Linhas A, B e C (sincronizada com as cabines de entrada/saída)
+  const liveSnap = simEngine?.getSnapshot?.() || null;
+  state.animRegistry.milkRun?.update(
+    dt,
+    elapsed,
+    playerPos,
+    !!liveSnap?.milkRunPaused,
+    session.missoesBlocos?.B4_KANBAN ? 1.25 : 0.92
+  );
+  state.animRegistry.forklift?.update(dt, elapsed);
+  state.animRegistry.smart40Lab?.updateRobot(dt, elapsed);
+
+  // Atualiza painéis 3D Andon/SCADA + Analytics Drawer a cada 1s (sem custo por frame)
+  liveBoardTimer += dt;
+  if (liveBoardTimer >= 1.0) {
+    liveBoardTimer = 0;
+    refreshAndon40Board();
+    analyticsDrawer?.refresh();
+  }
+
+  audioEngine.update(
+    dt,
+    playerPos,
+    state.animRegistry.lines,
+    !!session.missoesBlocos?.B5_LOTO,
+    state.animRegistry.milkRun?.getPosition?.() || null
+  );
+
+  // Animação física das esteiras guiada pelo motor DES (buffers, starvation e peças NOK!)
   Object.values(state.animRegistry.lines).forEach((ln) => {
-    const speed = ln.status === 'normal' ? 0.82 : (ln.status === 'alerta' ? 0.28 : 0);
+    const speed = ln.status === 'normal' ? 0.84 : (ln.status === 'alerta' ? 0.24 : 0);
     if (speed > 0) {
       if (ln.beltTex) {
         const tileMeters = (ln.beltLengthM || 8.38) / 9;
         ln.beltTex.offset.y = (ln.beltTex.offset.y + (dt * speed) / tileMeters) % 1;
       }
       const span = ln.maxZ - ln.minZ;
-      ln.parts.forEach((part) => {
+      const starved = ln.desState === 'STARVED';
+      ln.parts.forEach((part, pIdx) => {
         part.position.z += dt * speed;
-        if (part.position.z > ln.maxZ) part.position.z -= span;
-        // Oculta apenas enquanto a peça está dentro da cabine blindada de entrada/saída
-        part.visible = part.position.z > (ln.minZ + 0.18) && part.position.z < (ln.maxZ - 0.18);
+        if (part.position.z > ln.maxZ) {
+          part.position.z -= span;
+          // Marca visualmente uma peça NOK na esteira se houver taxa de refugo ativa
+          const hasScrap = (ln.scrapCount || 0) > 0 && pIdx === 0 && !session.missoesBlocos?.B2_POKAYOKE;
+          if (part.userData.nokBadge) part.userData.nokBadge.visible = hasScrap;
+        }
+        const insideBelt = part.position.z > (ln.minZ + 0.18) && part.position.z < (ln.maxZ - 0.18);
+        const hasSupply = !starved || part.position.z > 0;
+        part.visible = insideBelt && hasSupply;
       });
     }
   });
@@ -792,7 +965,7 @@ function animate() {
       while (diff < -Math.PI) diff += Math.PI * 2;
       avatarObj.visual.rotation.y += diff * Math.min(1, dt * 12);
 
-      if (!avatarObj.usingGLB) {
+      if (!avatarObj.usingGLB && avatarObj.leftLeg) {
         avatarObj.walkCycle += dt * 9.5;
         const swing = Math.sin(avatarObj.walkCycle) * 0.52;
         avatarObj.leftLeg.rotation.x = swing;
@@ -800,7 +973,7 @@ function animate() {
         avatarObj.leftArm.rotation.x = -swing * 0.65;
         avatarObj.rightArm.rotation.x = swing * 0.65;
       }
-    } else if (!avatarObj.usingGLB) {
+    } else if (!avatarObj.usingGLB && avatarObj.leftLeg) {
       avatarObj.leftLeg.rotation.x = THREE.MathUtils.lerp(avatarObj.leftLeg.rotation.x, 0, dt * 10);
       avatarObj.rightLeg.rotation.x = THREE.MathUtils.lerp(avatarObj.rightLeg.rotation.x, 0, dt * 10);
       avatarObj.leftArm.rotation.x = THREE.MathUtils.lerp(avatarObj.leftArm.rotation.x, 0, dt * 10);

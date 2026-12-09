@@ -168,7 +168,12 @@
     "B4_KANBAN": [
       "Entrar no Almoxarifado S3 (Portão B4 liberado)",
       "Simular ciclo de 8h Kanban/FIFO/Milk Run sem ruptura",
-      "Reclassificar etapas SMED (150s → <= 55s) e exportar CSV B4"
+      "Conferir WIP e Lei de Little no painel 📊 OEE (T12)"
+    ],
+    "B4_SMED": [
+      "Entrar na Sala B4 / Linha B após visita ao Lab. Plásticos",
+      "Converter etapas de Setup Interno → Externo (150s → ≤ 55s) com trava NR-12",
+      "Conferir ganho de Disponibilidade no 📊 OEE e exportar CSV B4 (T13)"
     ],
     "B4_RESIDUOS": [
       "Ir à Central Ambiental CONAMA 275 / NR-25 (Ala Leste S6)",
@@ -177,8 +182,13 @@
     ],
     "B5_SMART40": [
       "Ir ao Laboratório Smart 4.0 (Ala Sul S5C)",
-      "Instalar sensores (indutivo/óptico/capacitivo) + 3 regras CLP",
-      "Estabilizar 3 ciclos PDCA atualizando o Painel Andon 4.0 3D"
+      "Instalar sensores (indutivo/óptico/capacitivo) + variáveis CLP/SCADA",
+      "Estabilizar 3 ciclos PDCA animando Robô 6-eixos e OEE 3D real"
+    ],
+    "B5_CRISE": [
+      "Acionar o Terminal CCO no Corredor Principal (ou aguardar injeção docente)",
+      "Resolver as 3 falhas simultâneas: Smart 4.0 (S5C), Kanban (S3) e LOTO (S5A)",
+      "Homologar resposta no CCO e consolidar POP Acessível NBR 9050 (T17)"
     ],
     "B5_AUDIT": [
       "Iniciar sessão limpa individual (código LGPD)",

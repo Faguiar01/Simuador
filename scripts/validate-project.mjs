@@ -154,8 +154,11 @@ if (plant) {
   }
 }
 
-// Checa arquivos essenciais das Sprints B, C e D
+// Checa arquivos essenciais das Sprints B, C, D e Documentos Oficiais AIAP 2027
 for (const reqFile of [
+  "documentos/Plano_de_Ensino_AIAP_Aprimoramento_Profissional_2027.docx",
+  "documentos/Contrato_Pedagogico_Simulador_AIAP_2027.md",
+  "scripts/generate-plano-ensino-docx.py",
   "templates-ava/index.html",
   "templates-ava/editor.html",
   "templates-ava/templates-catalog.js",
@@ -166,12 +169,30 @@ for (const reqFile of [
   "simulador/js/core/assetLoader.js",
   "simulador/js/core/sectorBuilder.js",
   "simulador/js/core/npcManagers.js",
+  "simulador/js/core/avatarFactory.js",
+  "simulador/js/core/pbrMaterials.js",
+  "simulador/js/core/audioEngine.js",
+  "simulador/js/core/prng.js",
+  "simulador/js/core/simEngine.js",
+  "simulador/js/core/analyticsDrawer.js",
   "simulador/js/core/jotaRadio.js",
   "simulador/js/core/hudEnhancer.js",
   "simulador/js/interactiveMissions.js"
 ]) {
-  if (!fs.existsSync(path.join(ROOT, reqFile))) {
+  const full = path.join(ROOT, reqFile);
+  if (!fs.existsSync(full)) {
     errors.push(`Arquivo obrigatório ausente: ${reqFile}`);
+  } else if (fs.statSync(full).size === 0) {
+    errors.push(`Arquivo obrigatório está vazio: ${reqFile}`);
+  }
+}
+
+// Garante assinatura OOXML (PK) no Plano de Ensino .docx oficial
+const planoDocx = path.join(ROOT, "documentos/Plano_de_Ensino_AIAP_Aprimoramento_Profissional_2027.docx");
+if (fs.existsSync(planoDocx)) {
+  const buf = fs.readFileSync(planoDocx);
+  if (buf.length < 15000 || buf[0] !== 0x50 || buf[1] !== 0x4b) {
+    errors.push("documentos/Plano_de_Ensino_AIAP_Aprimoramento_Profissional_2027.docx não parece um arquivo .docx/OOXML válido.");
   }
 }
 

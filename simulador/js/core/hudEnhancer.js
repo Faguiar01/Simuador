@@ -122,9 +122,11 @@ export function createHudEnhancer({
       case 'B2_CONF': return [!!session.epiEquipado, !!mb.B2_CONF_OP, !!mb.B2_CONF_QUAR];
       case 'B2_POKAYOKE': return [!!session.epiEquipado, !!mb.B2_POKAYOKE, !!mb.B2_POKAYOKE];
       case 'B3_ERGO': return [!!session.epiEquipado, !!mb.B3_ERGO, !!mb.B3_ERGO];
-      case 'B4_KANBAN': return [!!session.epiEquipado, !!mb.B4_KANBAN, !!mb.B4_MILKRUN_SMED];
+      case 'B4_KANBAN': return [!!session.epiEquipado, !!mb.B4_KANBAN, !!mb.B4_KANBAN];
+      case 'B4_SMED': return [!!session.epiEquipado, !!mb.B4_MILKRUN_SMED, !!mb.B4_MILKRUN_SMED];
       case 'B4_RESIDUOS': return [!!session.epiEquipado, !!mb.B4_RESIDUOS, !!mb.B4_RESIDUOS];
       case 'B5_SMART40': return [!!session.epiEquipado, !!mb.B5_SMART40, !!mb.B5_SMART40];
+      case 'B5_CRISE': return [!!mb.B5_CRISE_INICIADA, !!(mb.B5_SMART40 && mb.B4_KANBAN && mb.B5_LOTO), !!mb.B5_CRISE];
       case 'B5_AUDIT': return [!!session.autenticado, !!(mb.B5_LOTO && mb.B5_SMART40 && mb.B4_KANBAN && mb.B2_CONF_OP), !!mb.B5_AUDIT_SCORE];
       default: return [!!session.epiEquipado, insp >= 4, corr >= 4];
     }
@@ -216,6 +218,13 @@ export function createHudEnhancer({
         mmCtx.fill();
       }
     });
+
+    // Rebocador Milk Run animado no Minimapa
+    const mrPos = state.animRegistry?.milkRun?.getPosition?.();
+    if (mrPos) {
+      mmCtx.fillStyle = '#facc15';
+      mmCtx.fillRect(mapX(mrPos.x) - 3, mapZ(mrPos.z) - 2, 6, 4);
+    }
 
     // Avatar do jogador + seta de direção
     const avatar = getAvatar?.();

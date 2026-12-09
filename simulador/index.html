@@ -29,9 +29,12 @@
       <div class="metric"><span class="label">TURNO</span><span class="value" id="hud-clock">10:00</span></div>
       <div class="metric"><span class="label">DISTÂNCIA</span><span class="value" id="hud-distance">0,0 m</span></div>
       <div class="metric"><span class="label">5S / NR-23</span><span class="value" id="hud-obs">0/8 INSP.</span></div>
+      <div class="metric"><span class="label">OEE</span><span class="value status-ok" id="hud-oee">--%</span></div>
       <div class="metric"><span class="label">EPIs (NR-6)</span><span class="value status-warn" id="hud-epi">PENDENTE</span></div>
       <div class="metric"><span class="label">FPS</span><span class="value" id="hud-fps">--</span></div>
       <button id="btn-jota-radio" class="btn-radio" title="Falar com Fernanda, Carlos, Helena ou Roberto">📻 Chefias (JOTA)</button>
+      <button id="btn-analytics" class="btn-secondary" title="Painel OEE, Yamazumi, Pareto e Lei de Little (Tecla O)">📊 OEE</button>
+      <button id="btn-audio-toggle" class="btn-secondary" title="Ativar/Silenciar áudio espacial 3D">🔊 Som</button>
       <button id="btn-quality" class="btn-secondary" title="Alternar qualidade gráfica (Alto / Econômico)">✨ Alto</button>
       <button id="btn-turno" class="btn-secondary">Turno / CSV</button>
       <button id="btn-toggle-2d" class="btn-primary">Modo 2D</button>
@@ -81,6 +84,7 @@
     <span><b>Arrastar Mouse</b>: Câmera</span>
     <span><b>E</b>: Interagir</span>
     <span><b>M</b>: Planta 2D</span>
+    <span><b>O</b>: OEE / Gráficos</span>
     <span><b>J</b>: Rádio Chefias</span>
     <span><b>Ctrl+Shift+P</b>: Docente</span>
   </footer>
@@ -114,6 +118,33 @@
         <button type="button" id="jota-radio-mic" class="btn-secondary" title="Falar pelo microfone (pt-BR)">🎤</button>
         <input type="text" id="jota-radio-input" placeholder="Fale ou digite para a chefia..." autocomplete="off" />
         <button type="button" id="jota-radio-send" class="btn-primary">Enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="analytics-overlay" class="hidden" role="dialog" aria-label="Painel OEE e Analytics Industrial">
+    <div class="analytics-drawer">
+      <div class="radio-header">
+        <div>
+          <h3>📊 Analytics Industrial — OEE, Yamazumi, Pareto &amp; Lei de Little</h3>
+          <div id="analytics-sub" class="radio-telemetry">Sincronizando motor DES...</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" id="btn-export-telemetry-csv" class="btn-primary">⬇ Telemetria CSV</button>
+          <button type="button" id="analytics-close" class="btn-close" aria-label="Fechar Analytics">✕</button>
+        </div>
+      </div>
+      <div class="analytics-body">
+        <div id="analytics-kpis" class="an-kpi-grid"></div>
+        <div id="analytics-instr" class="an-instr-strip"></div>
+        <div class="an-chart-card">
+          <h4>Gráfico Yamazumi — Takt-Time (22 s) × Cycle Time das Linhas A, B e C</h4>
+          <canvas id="chart-yamazumi" width="460" height="190"></canvas>
+        </div>
+        <div class="an-chart-card">
+          <h4>Pareto 80/20 de Paradas Reais (Motor DES)</h4>
+          <canvas id="chart-pareto" width="460" height="190"></canvas>
+        </div>
       </div>
     </div>
   </div>

@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { getIndustrialPbrKit } from './core/pbrMaterials.js';
+import { createPlayerAvatarController } from './core/avatarFactory.js';
 
 const gltfLoader = new GLTFLoader();
 
@@ -443,10 +445,15 @@ export function buildWarehouse(scene, renderer, addCollider, animRegistry) {
   fillLight.position.set(-16, 14, -10);
   scene.add(fillLight);
 
+  const pbr = getIndustrialPbrKit(renderer);
+
   const floorMat = new THREE.MeshStandardMaterial({
     map: createFactoryFloorTexture(renderer),
-    roughness: 0.34,
-    metalness: 0.16
+    roughnessMap: pbr.concreteRough,
+    bumpMap: pbr.concreteBump,
+    bumpScale: 0.018,
+    roughness: 0.56,
+    metalness: 0.14
   });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 25), floorMat);
   floor.rotation.x = -Math.PI / 2;
@@ -459,10 +466,22 @@ export function buildWarehouse(scene, renderer, addCollider, animRegistry) {
   wallTexShort.repeat.set(5, 1);
   wallTexShort.needsUpdate = true;
 
-  const wallMatLong = new THREE.MeshStandardMaterial({ map: wallTexLong, roughness: 0.52, metalness: 0.38 });
-  const wallMatShort = new THREE.MeshStandardMaterial({ map: wallTexShort, roughness: 0.52, metalness: 0.38 });
-  const steelDark = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.78 });
-  const yellowPostMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.4, metalness: 0.35 });
+  const wallMatLong = new THREE.MeshStandardMaterial({
+    map: wallTexLong,
+    bumpMap: pbr.corrugatedBump,
+    bumpScale: 0.028,
+    roughness: 0.50,
+    metalness: 0.42
+  });
+  const wallMatShort = new THREE.MeshStandardMaterial({
+    map: wallTexShort,
+    bumpMap: pbr.corrugatedBump,
+    bumpScale: 0.028,
+    roughness: 0.50,
+    metalness: 0.42
+  });
+  const steelDark = pbr.darkSteelMat;
+  const yellowPostMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.36, metalness: 0.38 });
 
   const makeWall = (w, h, d, x, y, z, mat, hide2D = false) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -531,6 +550,72 @@ export function buildWarehouse(scene, renderer, addCollider, animRegistry) {
       scene.add(p);
     }
   }
+
+  // COBERTURA INDUSTRIAL 68m x 44m (Treliças Metálicas Pratt + Claraboias Translúcidas + Eletrocalhas)
+  // Oculta automaticamente no Modo 2D para preservar a Planta Baixa limpa!
+  const roofGroup = new THREE.Group();
+  roofGroup.name = 'Cobertura_Industrial_Galpao';
+  roofGroup.userData.hideIn2D = true;
+
+  const roofDeckMat = new THREE.MeshStandardMaterial({
+    color: 0x334155,
+    bumpMap: pbr.corrugatedBump,
+    bumpScale: 0.03,
+    roughness: 0.55,
+    metalness: 0.62,
+    side: THREE.DoubleSide
+  });
+
+  // Treliças longitudinais (eixo Z) cobrindo todo o campus de X=-34 a X=+34
+  for (let tx = -32; tx <= 32; tx += 8) {
+    const chord = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 35.0), steelDark);
+    chord.position.set(tx, 7.55, 5.0);
+    roofGroup.add(chord);
+    const upperChord = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.22, 35.0), pbr.galvanizedMat);
+    upperChord.position.set(tx, 8.35, 5.0);
+    roofGroup.add(upperChord);
+    for (let tz = -10; tz <= 20; tz += 6) {
+      const strut = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.85, 0.12), pbr.galvanizedMat);
+      strut.position.set(tx, 7.95, tz);
+      roofGroup.add(strut);
+    }
+  }
+
+  // Terças transversais (eixo X) + telhado metálico com faixas de claraboia natural
+  for (let tz = -12; tz <= 22; tz += 6.8) {
+    const purlin = new THREE.Mesh(new THREE.BoxGeometry(68.2, 0.18, 0.18), pbr.galvanizedMat);
+    purlin.position.set(0, 8.48, tz);
+    roofGroup.add(purlin);
+  }
+  const roofStrips = [
+    { z: -9.5, d: 6.2, skylight: false },
+    { z: -4.2, d: 4.4, skylight: true },
+    { z: 1.5, d: 7.0, skylight: false },
+    { z: 7.2, d: 4.4, skylight: true },
+    { z: 13.0, d: 7.2, skylight: false },
+    { z: 19.6, d: 6.0, skylight: false }
+  ];
+  roofStrips.forEach((st) => {
+    const panel = new THREE.Mesh(
+      new THREE.PlaneGeometry(68.4, st.d),
+      st.skylight ? pbr.skylightGlassMat : roofDeckMat
+    );
+    panel.rotation.x = Math.PI / 2;
+    panel.position.set(0, 8.62, st.z);
+    roofGroup.add(panel);
+  });
+
+  // Eletrocalha aérea + tubulação de ar comprimido azul (NR-26) ao longo do corredor principal
+  const tray = new THREE.Mesh(new THREE.BoxGeometry(64.0, 0.08, 0.42), pbr.galvanizedMat);
+  tray.position.set(0, 6.75, -3.2);
+  const airPipe = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.055, 0.055, 64.0, 10),
+    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35, metalness: 0.55 })
+  );
+  airPipe.rotation.z = Math.PI / 2;
+  airPipe.position.set(0, 6.48, -2.85);
+  roofGroup.add(tray, airPipe);
+  scene.add(roofGroup);
 
   const wireMeshMat = new THREE.MeshStandardMaterial({
     map: createWireMeshTexture(), transparent: true, alphaTest: 0.25, side: THREE.DoubleSide, roughness: 0.45, metalness: 0.7
@@ -872,28 +957,89 @@ export function buildConveyorLine(scene, cfg, addCollider, animRegistry) {
 
     const housingMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.32, metalness: 0.82 });
     const copperMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.26, metalness: 0.88 });
+    const nokMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x991b1b, emissiveIntensity: 0.65, roughness: 0.35 });
     const parts = [];
     const minZ = -cfg.comprimento / 2 + 0.22;
     const maxZ = cfg.comprimento / 2 - 0.22;
     const spanZ = maxZ - minZ;
-    const partCount = 5;
+    const partCount = 6;
     for (let i = 0; i < partCount; i++) {
       const unit = new THREE.Group();
       const base = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.16, 0.38), housingMat);
       base.castShadow = true;
       const coil = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.24, 14), copperMat);
       coil.rotation.z = Math.PI / 2; coil.position.y = 0.14;
-      unit.add(base, coil);
+      const nokBadge = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.06, 0.20), nokMat);
+      nokBadge.position.set(0, 0.25, 0);
+      nokBadge.visible = false;
+      unit.add(base, coil, nokBadge);
+      unit.userData.nokBadge = nokBadge;
+      unit.userData.isNok = false;
       unit.position.set(0, 1.10, minZ + (i + 0.5) * (spanZ / partCount));
       group.add(unit);
       parts.push(unit);
     }
 
+    // Rack de Buffer de Entrada (FIFO) na cabeceira da linha (mostra visualmente o estoque 0..6 caixas)
+    const bufferRack = new THREE.Group();
+    bufferRack.position.set(-1.35, 0, minZ + 0.55);
+    const brFrame = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.06, 1.24), alumMat);
+    brFrame.position.y = 0.62;
+    for (const [bx, bz] of [[-0.34, -0.56], [0.34, -0.56], [-0.34, 0.56], [0.34, 0.56]]) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.62, 0.05), steelDark);
+      leg.position.set(bx, 0.31, bz); bufferRack.add(leg);
+    }
+    const bufferBoxes = [];
+    const kltBlueMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 });
+    for (let b = 0; b < 6; b++) {
+      const col = b % 2;
+      const row = Math.floor(b / 2);
+      const boxMesh = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.22, 0.34), kltBlueMat);
+      boxMesh.position.set(-0.17 + col * 0.34, 0.76 + (row >= 2 ? 0.24 : 0), -0.36 + (row % 2) * 0.42);
+      boxMesh.castShadow = true;
+      bufferRack.add(boxMesh);
+      bufferBoxes.push(boxMesh);
+    }
+    const bufLedMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.8 });
+    const bufLed = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.06, 0.08), bufLedMat);
+    bufLed.position.set(0, 0.68, -0.62);
+    bufferRack.add(brFrame, bufLed);
+    group.add(bufferRack);
+
+    // Calha / Caixa Vermelha de Rejeito (NOK / Quarentena na lateral da inspeção)
+    const rejectBin = new THREE.Mesh(
+      new THREE.BoxGeometry(0.54, 0.44, 0.58),
+      new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.42 })
+    );
+    rejectBin.position.set(-1.18, 0.22, 0.35);
+    rejectBin.castShadow = true;
+    const rejectParts = [];
+    for (let r = 0; r < 4; r++) {
+      const rp = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.22), nokMat);
+      rp.position.set(-1.18 + (r % 2 === 0 ? -0.11 : 0.11), 0.46 + Math.floor(r / 2) * 0.13, 0.24 + Math.floor(r / 2) * 0.18);
+      rp.visible = false;
+      group.add(rp);
+      rejectParts.push(rp);
+    }
+    group.add(rejectBin);
+
+    const setBufferVisual = (level, maxCap = 6, scrapCount = 0) => {
+      const visCount = Math.max(0, Math.min(bufferBoxes.length, Math.round(level)));
+      bufferBoxes.forEach((b, idx) => { b.visible = idx < visCount; });
+      const ratio = maxCap > 0 ? level / maxCap : 0;
+      const hex = ratio <= 0.2 ? 0xef4444 : (ratio <= 0.45 ? 0xf59e0b : 0x22c55e);
+      bufLedMat.color.setHex(hex);
+      bufLedMat.emissive.setHex(hex);
+      const visRej = Math.min(rejectParts.length, Math.floor(scrapCount / 2));
+      rejectParts.forEach((rp, idx) => { rp.visible = idx < visRej; });
+    };
+
     animRegistry.lines[cfg.id] = {
       beltTex, parts,
       minZ, maxZ,
       beltLengthM: cfg.comprimento - 0.22,
-      setStatus, status: 'normal'
+      setStatus, setBufferVisual,
+      status: 'normal'
     };
   }
 
@@ -903,7 +1049,7 @@ export function buildConveyorLine(scene, cfg, addCollider, animRegistry) {
 
 function createDetailedPallet() {
   const g = new THREE.Group();
-  const wood = new THREE.MeshStandardMaterial({ color: 0x9a6b39, roughness: 0.88 });
+  const wood = getIndustrialPbrKit().woodPalletMat;
   for (const dz of [-0.52, 0, 0.52]) {
     const runner = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.10, 0.11), wood);
     runner.position.set(0, 0.05, dz); runner.castShadow = true; g.add(runner);
@@ -969,9 +1115,11 @@ export function buildObstacle(scene, cfg, addCollider) {
       b.position.set(x, y, z); b.rotation.y = ry; b.castShadow = true; problemGroup.add(b);
     });
   } else if (cfg.tipoVisual === 'oleo_piso') {
-    const oilMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.05, metalness: 0.92 });
-    const puddle = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.94, 0.015, 24), oilMat);
+    const oilMat = getIndustrialPbrKit().wetOilMat;
+    const puddle = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.94, 0.015, 28), oilMat);
     puddle.position.y = 0.015; puddle.scale.set(1.25, 1, 0.85); problemGroup.add(puddle);
+    const sheen = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.52, 0.017, 18), oilMat);
+    sheen.position.set(0.32, 0.016, -0.18); problemGroup.add(sheen);
     const cone = new THREE.Mesh(new THREE.ConeGeometry(0.20, 0.65, 14), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.38 }));
     cone.position.y = 0.325; cone.castShadow = true; fixedGroup.add(cone);
   } else if (cfg.tipoVisual === 'descarte_irregular') {
@@ -1040,294 +1188,6 @@ export function buildObstacle(scene, cfg, addCollider) {
   };
 }
 
-export function buildAvatar(scene, cfg) {
-  const root = new THREE.Group();
-  root.name = cfg.id;
-  root.position.set(cfg.spawn.x, 0, cfg.spawn.z);
-
-  const visual = new THREE.Group();
-  visual.name = 'Avatar_Visual';
-
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0xd9a06c, roughness: 0.62 });
-  const hairMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.85 });
-  const uniformMat = new THREE.MeshStandardMaterial({ color: 0x172554, roughness: 0.72 });
-  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x0f1b42, roughness: 0.78 });
-  const bootMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.45 });
-  const vestMat = new THREE.MeshStandardMaterial({
-    color: 0xa3e635, emissive: 0x365314, emissiveIntensity: 0.14, roughness: 0.68, side: THREE.DoubleSide
-  });
-  const reflMat = new THREE.MeshStandardMaterial({
-    color: 0xe2e8f0, emissive: 0x94a3b8, emissiveIntensity: 0.35, roughness: 0.25, metalness: 0.45, side: THREE.DoubleSide
-  });
-  const helmetMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.24, metalness: 0.12 });
-
-  const procedural = new THREE.Group();
-
-  const makeLeg = (x) => {
-    const pivot = new THREE.Group();
-    pivot.position.set(x, 0.88, 0);
-    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.088, 0.56, 6, 12), pantsMat);
-    thigh.position.y = -0.38; thigh.castShadow = true; pivot.add(thigh);
-    const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.084, 0.082, 0.055, 12), reflMat);
-    stripe.position.y = -0.62; pivot.add(stripe);
-    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.13, 0.27), bootMat);
-    boot.position.set(0, -0.81, 0.045); boot.castShadow = true; pivot.add(boot);
-    return pivot;
-  };
-  const leftLeg = makeLeg(-0.125);
-  const rightLeg = makeLeg(0.125);
-  procedural.add(leftLeg, rightLeg);
-
-  const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.39, 0.18, 0.22), pantsMat);
-  pelvis.position.y = 0.89; pelvis.castShadow = true; procedural.add(pelvis);
-
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.20, 0.30, 6, 14), uniformMat);
-  torso.scale.set(1.12, 1.0, 0.68); torso.position.y = 1.22; torso.castShadow = true; procedural.add(torso);
-
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.068, 0.12, 12), skinMat);
-  neck.position.y = 1.54; procedural.add(neck);
-
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.135, 18, 16), skinMat);
-  head.scale.set(0.92, 1.05, 0.96); head.position.y = 1.66; head.castShadow = true; procedural.add(head);
-
-  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.138, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
-  hair.position.set(0, 1.68, -0.015); procedural.add(hair);
-
-  const makeArm = (x) => {
-    const pivot = new THREE.Group();
-    pivot.position.set(x, 1.41, 0);
-    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.44, 6, 12), uniformMat);
-    arm.position.y = -0.26; arm.castShadow = true; pivot.add(arm);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 10), skinMat);
-    hand.position.y = -0.56; pivot.add(hand);
-    return pivot;
-  };
-  const leftArm = makeArm(-0.275);
-  const rightArm = makeArm(0.275);
-  procedural.add(leftArm, rightArm);
-
-  // ============================================================
-  // EPIs NR-6 SEPARADOS POR OSSO (TRONCO + CABEÇA) PARA GLB
-  // ============================================================
-  const torsoEpi = new THREE.Group();
-  torsoEpi.name = 'EPI_Tronco';
-  const headEpi = new THREE.Group();
-  headEpi.name = 'EPI_Cabeca';
-
-  const vestTrimMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.75, side: THREE.DoubleSide });
-
-  // Colete anatômico com folga traseira/dianteira calibrada para malha Mixamo (sem vazamento nas costas)
-  const vestShell = new THREE.Mesh(new THREE.CylinderGeometry(0.214, 0.194, 0.36, 30, 1, true), vestMat);
-  vestShell.scale.set(1.04, 1.0, 0.88);
-  vestShell.position.set(0, 1.14, 0.002);
-  vestShell.castShadow = true;
-  torsoEpi.add(vestShell);
-
-  // Acabamento de gola/borda superior e inferior para visual profissional
-  [
-    { y: 1.32, r: 0.215 },
-    { y: 0.96, r: 0.195 }
-  ].forEach(({ y, r }) => {
-    const trim = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.014, 30, 1, true), vestTrimMat);
-    trim.scale.set(1.04, 1.0, 0.88);
-    trim.position.set(0, y, 0.002);
-    torsoEpi.add(trim);
-  });
-
-  // Faixas refletivas horizontais (360° com folga externa de +4mm)
-  [
-    { y: 1.04, rTop: 0.204, rBot: 0.201 },
-    { y: 1.18, rTop: 0.212, rBot: 0.209 }
-  ].forEach(({ y, rTop, rBot }) => {
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, 0.032, 30, 1, true), reflMat);
-    band.scale.set(1.04, 1.0, 0.88);
-    band.position.set(0, y, 0.002);
-    torsoEpi.add(band);
-  });
-
-  // Faixas refletivas verticais (frente e costas) e fecho zíper central
-  [
-    { start: 0.36, len: 0.15, mat: reflMat },
-    { start: -0.51, len: 0.15, mat: reflMat },
-    { start: Math.PI + 0.36, len: 0.15, mat: reflMat },
-    { start: Math.PI - 0.51, len: 0.15, mat: reflMat },
-    { start: -0.04, len: 0.08, mat: vestTrimMat }
-  ].forEach(({ start, len, mat }) => {
-    const strip = new THREE.Mesh(new THREE.CylinderGeometry(0.219, 0.199, 0.354, 10, 1, true, start, len), mat);
-    strip.scale.set(1.04, 1.0, 0.88);
-    strip.position.set(0, 1.14, 0.002);
-    torsoEpi.add(strip);
-  });
-
-   // Capacete industrial oval com folga para cabelo + nervura curva integrada
-  const helmet = new THREE.Mesh(
-    new THREE.SphereGeometry(0.122, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.56),
-    helmetMat
-  );
-  helmet.scale.set(1.02, 0.96, 1.16);
-  helmet.position.set(0, 1.665, 0.006);
-  helmet.castShadow = true;
-  headEpi.add(helmet);
-
-  const helmetRidge = new THREE.Mesh(new THREE.TorusGeometry(0.122, 0.011, 8, 20, Math.PI * 0.72), helmetMat);
-  helmetRidge.rotation.set(0, Math.PI / 2, Math.PI * 0.14);
-  helmetRidge.scale.set(1.16, 0.96, 1.0);
-  helmetRidge.position.set(0, 1.665, 0.006);
-  headEpi.add(helmetRidge);
-
-  const helmetVisor = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.118, 0.132, 0.014, 22, 1, false, -Math.PI * 0.36, Math.PI * 0.72),
-    helmetMat
-  );
-  helmetVisor.scale.set(1.02, 1.0, 1.24);
-  helmetVisor.position.set(0, 1.662, 0.038);
-  headEpi.add(helmetVisor);
-
-  // Protetor auricular encostado às orelhas
-  const earMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35 });
-  const earPadMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.7 });
-  const earArch = new THREE.Mesh(new THREE.TorusGeometry(0.104, 0.006, 8, 20, Math.PI), earPadMat);
-  earArch.position.set(0, 1.595, 0.002);
-  headEpi.add(earArch);
-  for (const ex of [-0.102, 0.102]) {
-    const muff = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.022, 14), earMat);
-    muff.rotation.z = Math.PI / 2;
-    muff.scale.set(1.22, 1.0, 0.92);
-    muff.position.set(ex, 1.595, 0.002);
-    headEpi.add(muff);
-    const cushion = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.01, 14), earPadMat);
-    cushion.rotation.z = Math.PI / 2;
-    cushion.scale.set(1.22, 1.0, 0.92);
-    cushion.position.set(ex * 0.90, 1.595, 0.002);
-    headEpi.add(cushion);
-  }
-
-  // Óculos de proteção NR-6 avançados à frente dos olhos + armação superior
-  const glassesMat = new THREE.MeshStandardMaterial({
-    color: 0xbae6fd, transparent: true, opacity: 0.36, roughness: 0.08, metalness: 0.25, side: THREE.DoubleSide
-  });
-  const glassesVisor = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.088, 0.088, 0.036, 22, 1, true, -1.0, 2.0),
-    glassesMat
-  );
-  glassesVisor.position.set(0, 1.612, 0.044);
-  headEpi.add(glassesVisor);
-
-  const glassesFrame = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.089, 0.089, 0.007, 22, 1, true, -1.02, 2.04),
-    earPadMat
-  );
-  glassesFrame.position.set(0, 1.629, 0.044);
-  headEpi.add(glassesFrame);
-
-  for (const gx of [-0.078, 0.078]) {
-    const temple = new THREE.Mesh(new THREE.BoxGeometry(0.007, 0.007, 0.088), earPadMat);
-    temple.position.set(gx, 1.618, 0.046);
-    headEpi.add(temple);
-  }
-
-  torsoEpi.visible = false;
-  headEpi.visible = false;
-
-  // Controlador unificado compatível com avatarApi.epiGroup.visible
-  const epiGroup = new THREE.Group();
-  const epiParts = [torsoEpi, headEpi];
-  let _epiVisible = false;
-  Object.defineProperty(epiGroup, 'visible', {
-    get() { return _epiVisible; },
-    set(v) {
-      _epiVisible = Boolean(v);
-      epiParts.forEach((p) => { p.visible = _epiVisible; });
-    }
-  });
-
-  visual.add(procedural, torsoEpi, headEpi);
-  root.add(visual);
-  scene.add(root);
-
-  const avatarApi = {
-    root, visual, leftLeg, rightLeg, leftArm, rightArm, epiGroup,
-    walkCycle: 0, usingGLB: false, mixer: null, actions: {}, currentAction: null,
-    setMoving(isMoving) {
-      if (!this.usingGLB || !this.mixer) return;
-      const target = isMoving ? (this.actions.walk || this.actions.idle) : (this.actions.idle || this.actions.walk);
-      if (target && target !== this.currentAction) {
-        if (this.currentAction) this.currentAction.fadeOut(0.18);
-        target.reset().fadeIn(0.18).play();
-        this.currentAction = target;
-      }
-    }
-  };
-
-  if (cfg.glbUrl) {
-    gltfLoader.load(cfg.glbUrl, (gltf) => {
-      const model = gltf.scene;
-      let headBone = null;
-      let spine1Bone = null;
-      let spine2Bone = null;
-      let spineBone = null;
-
-      model.traverse((n) => {
-        if (n.isMesh) {
-          n.castShadow = true;
-          n.receiveShadow = false;
-        }
-        if (n.isBone) {
-          const bn = n.name.toLowerCase();
-          if (!headBone && /head(?!.*end)/.test(bn)) headBone = n;
-          if (!spine1Bone && /spine1/.test(bn)) spine1Bone = n;
-          if (!spine2Bone && /spine2/.test(bn)) spine2Bone = n;
-          if (!spineBone && /spine(?!\d)/.test(bn)) spineBone = n;
-        }
-      });
-
-      const box = new THREE.Box3().setFromObject(model);
-      const size = box.getSize(new THREE.Vector3());
-      if (size.y > 0.01) {
-        const scale = 1.75 / size.y;
-        model.scale.setScalar(scale);
-        model.position.y = -box.min.y * scale;
-      }
-      procedural.visible = false;
-      visual.add(model);
-      avatarApi.usingGLB = true;
-
-      // Acopla cabeça e tronco aos ossos do esqueleto Mixamo ainda em T-Pose
-      root.updateMatrixWorld(true);
-      const torsoBone = spine1Bone || spine2Bone || spineBone;
-      if (headBone) headBone.attach(headEpi);
-      if (torsoBone) torsoBone.attach(torsoEpi);
-      headEpi.visible = avatarApi.epiGroup.visible;
-      torsoEpi.visible = avatarApi.epiGroup.visible;
-
-      const validClips = (gltf.animations || []).filter((c) => c.tracks && c.tracks.length > 0 && c.duration > 0);
-      if (validClips.length > 0) {
-        const mixer = new THREE.AnimationMixer(model);
-        avatarApi.mixer = mixer;
-        validClips.forEach((clip) => {
-          const name = clip.name.toLowerCase();
-          if (name.includes('walk') || name.includes('run')) avatarApi.actions.walk = mixer.clipAction(clip);
-          if (name.includes('idle') || name.includes('stand')) avatarApi.actions.idle = mixer.clipAction(clip);
-        });
-        if (!avatarApi.actions.walk) avatarApi.actions.walk = mixer.clipAction(validClips[validClips.length - 1]);
-        if (!avatarApi.actions.idle) {
-          if (validClips.length > 1) {
-            avatarApi.actions.idle = mixer.clipAction(validClips[0]);
-          } else {
-            const idleClip = validClips[0].clone();
-            idleClip.name = 'Idle_Pose';
-            const idleAct = mixer.clipAction(idleClip);
-            idleAct.timeScale = 0;
-            avatarApi.actions.idle = idleAct;
-          }
-        }
-        avatarApi.currentAction = avatarApi.actions.idle;
-        avatarApi.currentAction.play();
-      }
-    }, undefined, (err) => {
-      console.warn('[PraxisVirtual] Falha ao carregar avatar GLB; mantendo fallback procedural:', err);
-    });
-  }
-
-  return avatarApi;
+export function buildAvatar(scene, cfg, initialPresetId = 'ana_fem') {
+  return createPlayerAvatarController(scene, cfg, initialPresetId);
 }

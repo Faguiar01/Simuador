@@ -90,6 +90,76 @@ function openB5AuditModal({ ihm, getSession, getCenario, showToast, onMissionUpd
   };
 }
 
+function openB5CrisisCcoModal({ ihm, getSession, getCenario, getSimEngine, audioEngine, showToast, onMissionUpdated }) {
+  const s = getSession();
+  const engine = getSimEngine?.();
+  const af = engine?.getActiveFailures?.() || {};
+  const st = ensureMissionStore(s);
+  const started = !!st.B5_CRISE_INICIADA || Object.values(af).some(Boolean);
+  const anyActive = Object.values(af).some(Boolean);
+  const solvedAll = started && !anyActive;
+
+  ihm.open('Central de Controle Operacional (CCO) — Simulado de Crise Total (ENC 16)', `
+    <p class="ihm-lead">No <b>Simulado de Crise Total</b>, 3 falhas simultâneas atingem a planta (ou podem ser injetadas ao vivo pelo docente em <code>Ctrl+Shift+P</code>). Atue nos setores reais da planta para restabelecer o fluxo com segurança NR-12!</p>
+
+    <div class="crisis-grid">
+      <div class="crisis-card ${af.sensor_linha_b ? 'active-fail' : 'ok-fail'}">
+        <strong style="font-size:12.5px;">1. Sensor Óptico Linha B</strong>
+        <p style="font-size:11px;color:#cbd5e1;margin-top:4px;">Status: <b>${af.sensor_linha_b ? '🔴 FALHA ATIVA — Ir ao Lab. Smart 4.0 (S5C)' : '🟢 NORMALIZADO'}</b></p>
+      </div>
+      <div class="crisis-card ${af.milkrun_delay ? 'active-fail' : 'ok-fail'}">
+        <strong style="font-size:12.5px;">2. Atraso Crítico Milk Run</strong>
+        <p style="font-size:11px;color:#cbd5e1;margin-top:4px;">Status: <b>${af.milkrun_delay ? '🔴 LINHA A SEM MATERIAL — Ir à Sala B4 (S3)' : '🟢 EM ROTA FIFO'}</b></p>
+      </div>
+      <div class="crisis-card ${af.overtemp_nr12 ? 'active-fail' : 'ok-fail'}">
+        <strong style="font-size:12.5px;">3. Sobretemperatura / NR-12</strong>
+        <p style="font-size:11px;color:#cbd5e1;margin-top:4px;">Status: <b>${af.overtemp_nr12 ? '🔴 TEMP > 90°C — Aplicar LOTO na Ala Oeste (S5A)' : '🟢 ENERGIA ZERO / SEGURA'}</b></p>
+      </div>
+      <div class="crisis-card ${st.B5_CRISE ? 'ok-fail' : ''}">
+        <strong style="font-size:12.5px;">4. Homologação CCO (ENC 16)</strong>
+        <p style="font-size:11px;color:#cbd5e1;margin-top:4px;">Status: <b>${st.B5_CRISE ? '✓ CRISE CONTROLADA (T17)' : (solvedAll ? 'Pronto para homologar!' : 'Aguardando contenção das 3 falhas')}</b></p>
+      </div>
+    </div>
+
+    <div class="ihm-actions space-between" style="margin-top:14px;">
+      ${!started ? `<button class="btn-danger" id="btn-cco-start">🚨 Iniciar Simulado de Crise (3 Falhas)</button>` : `<button class="btn-secondary" id="btn-cco-close">Ir aos Setores da Planta</button>`}
+      <button class="btn-success" id="btn-cco-homolog" ${solvedAll ? '' : 'disabled'}>✓ Homologar Controle da Crise (C1/C5/C6)</button>
+    </div>
+  `, true);
+
+  const btnStart = document.getElementById('btn-cco-start');
+  if (btnStart) {
+    btnStart.onclick = () => {
+      // Limpa flags temporárias das 3 estações para forçar ação real na planta durante a crise!
+      st.B5_CRISE_INICIADA = true;
+      st.B5_SMART40 = false;
+      st.B4_KANBAN = false;
+      st.B5_LOTO = false;
+      engine?.injectFailure('total_crisis');
+      audioEngine?.playAndonAlarm('danger');
+      saveToLocalStorage(s);
+      onMissionUpdated?.();
+      showToast('CRISE TOTAL DISPARADA! Atue em Smart 4.0 (S5C), Sala B4 (S3) e Painel LOTO (S5A)!', 'danger');
+      ihm.close();
+    };
+  }
+  const btnClose = document.getElementById('btn-cco-close');
+  if (btnClose) btnClose.onclick = () => ihm.close();
+
+  const btnHom = document.getElementById('btn-cco-homolog');
+  if (btnHom) {
+    btnHom.onclick = () => {
+      st.B5_CRISE = true;
+      evaluateCriteria(s, getCenario?.());
+      saveToLocalStorage(s);
+      audioEngine?.playSuccessChime();
+      onMissionUpdated?.();
+      showToast('Crise Total controlada com sucesso! Agora consolide o Diário de Crise e POP NBR 9050 (T17).', 'ok');
+      ihm.close();
+    };
+  }
+}
+
 // =========================================================================
 // PORTA DO ESCRITÓRIO DA FÁBRICA — PONTO DE ENCERRAMENTO DE TURNO
 // =========================================================================
@@ -106,9 +176,11 @@ function isCurrentScenarioReady(session, cen) {
     case 'B2_CONF': return !!st.B2_CONF_OP && !!st.B2_CONF_QUAR;
     case 'B2_POKAYOKE': return !!st.B2_POKAYOKE;
     case 'B3_ERGO': return !!st.B3_ERGO;
-    case 'B4_KANBAN': return !!st.B4_KANBAN && !!st.B4_MILKRUN_SMED;
+    case 'B4_KANBAN': return !!st.B4_KANBAN;
+    case 'B4_SMED': return !!st.B4_MILKRUN_SMED;
     case 'B4_RESIDUOS': return !!st.B4_RESIDUOS;
     case 'B5_SMART40': return !!st.B5_SMART40;
+    case 'B5_CRISE': return !!st.B5_CRISE;
     case 'B5_AUDIT': return getAuditProgress(session).allOk;
     default: return !!session.epiEquipado;
   }
@@ -198,12 +270,12 @@ function openOfficeExitModal({ ihm, getSession, getCenario, launchContext, expor
 // REGISTRO DE CÍRCULOS INTERATIVOS [E] NOS 6 SETORES DA PLANTA 68m × 44m
 // =========================================================================
 export function initScenarioMissions({
-  scene, state, launchContext, ihm, getSession, getCenario, exportSpaghettiPNG, showToast, onMissionUpdated
+  scene, state, launchContext, ihm, audioEngine, getSimEngine, getSession, getCenario, exportSpaghettiPNG, showToast, onMissionUpdated
 }) {
   activeMissionPads.length = 0;
   const cen = launchContext.cenario || 'B1_DIAG';
 
-  const sharedCtx = { ihm, state, getSession, getCenario, showToast, onMissionUpdated };
+  const sharedCtx = { ihm, state, audioEngine, getSimEngine, getSession, getCenario, showToast, onMissionUpdated };
 
   const catalog = [
     {
@@ -250,18 +322,18 @@ export function initScenarioMissions({
     {
       id: 'Mission_B4_Kanban',
       checkFn: (s) => !!ensureMissionStore(s).B4_KANBAN,
-      cenarios: ['B4_KANBAN', 'B5_AUDIT'],
-      label: 'Sala B4 — Simulador Kanban/FIFO 8h & e-Kanban QR',
+      cenarios: ['B4_KANBAN', 'B5_CRISE', 'B5_AUDIT'],
+      label: 'Sala B4 — Fábrica Puxada: Kanban/FIFO 8h & Milk Run',
       x: 7.9, z: -8.8,
-      openFn: () => openB4KanbanShiftSimModal(sharedCtx)
+      openFn: () => { audioEngine?.playScanBeep(); openB4KanbanShiftSimModal(sharedCtx); }
     },
     {
       id: 'Mission_B4_MilkRun_SMED',
       checkFn: (s) => !!ensureMissionStore(s).B4_MILKRUN_SMED,
-      cenarios: ['B4_KANBAN', 'B5_AUDIT'],
-      label: 'Sala B4 — Otimizador SMED (150s → ≤55s) & Milk Run',
+      cenarios: ['B4_KANBAN', 'B4_SMED', 'B5_AUDIT'],
+      label: 'Sala B4 — Otimizador SMED Linha B (150s → ≤55s · NR-12)',
       x: 15.4, z: -7.6,
-      openFn: () => openB4SmedOptimizerModal(sharedCtx)
+      openFn: () => { audioEngine?.playPneumaticHiss(); openB4SmedOptimizerModal(sharedCtx); }
     },
     {
       id: 'Mission_B4_Residuos',
@@ -274,18 +346,26 @@ export function initScenarioMissions({
     {
       id: 'Mission_B5_LOTO',
       checkFn: (s) => !!ensureMissionStore(s).B5_LOTO,
-      cenarios: ['B1_5S', 'B1_DEPOIS', 'B3_ERGO', 'B5_SMART40', 'B5_AUDIT'],
+      cenarios: ['B1_5S', 'B1_DEPOIS', 'B3_ERGO', 'B5_SMART40', 'B5_CRISE', 'B5_AUDIT'],
       label: 'Ala Oeste (S5A) — Painel Elétrico LOTO (NR-10/NR-12)',
       x: -29.8, z: -6.5,
-      openFn: () => openB5LotoMaintenanceModal(sharedCtx)
+      openFn: () => { audioEngine?.playLotoBreaker(true); openB5LotoMaintenanceModal(sharedCtx); }
     },
     {
       id: 'Mission_B5_Smart40',
       checkFn: (s) => !!ensureMissionStore(s).B5_SMART40,
-      cenarios: ['B5_SMART40', 'B5_AUDIT'],
+      cenarios: ['B5_SMART40', 'B5_CRISE', 'B5_AUDIT'],
       label: 'Ala Sul (S5C) — Lab Smart 4.0 (Sensores, CLP & PDCA)',
       x: 9.5, z: 16.4,
-      openFn: () => openB5Smart40ClpModal(sharedCtx)
+      openFn: () => { audioEngine?.playPneumaticHiss(); openB5Smart40ClpModal(sharedCtx); }
+    },
+    {
+      id: 'Mission_B5_Crise_CCO',
+      checkFn: (s) => !!ensureMissionStore(s).B5_CRISE,
+      cenarios: ['B5_CRISE'],
+      label: 'Corredor Principal — Terminal CCO (Simulado de Crise Total)',
+      x: 0.0, z: -3.2,
+      openFn: () => openB5CrisisCcoModal(sharedCtx)
     },
     {
       id: 'Mission_B5_AuditCheck',

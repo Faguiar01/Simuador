@@ -37,9 +37,11 @@ export function formatTimestamp(date = new Date()) {
 
 export function createInitialSession() {
   return {
-    versao: '3.0 MSEP',
+    versao: '4.0 MSEP (PraxisVirtual Pro)',
     seed: 'B1_SEED_2027',
     cenarioAtivo: 'B1_DIAG',
+    avatarPreset: 'ana_fem',
+    oeeSnapshot: null,
     autenticado: false,
     modoReposicao: false,
     equipe: 'Squad_01',
@@ -174,11 +176,15 @@ export function computeDowntimeSummary(session, cenario) {
     });
   }
 
+  const smedDepois = session.missoesBlocos?.B4_SMED_DETALHE?.depoisSeg != null
+    ? Math.max(0, Math.min(base.Setup_Lento, Number(session.missoesBlocos.B4_SMED_DETALHE.depoisSeg)))
+    : (session.missoesBlocos?.B4_MILKRUN_SMED ? 50 : base.Setup_Lento);
+
   const depois = {
     Desabastecimento: Math.max(0, base.Desabastecimento - redDesab),
     Obstrucao_5S: Math.max(0, base.Obstrucao_5S - redObs),
-    Setup_Lento: base.Setup_Lento,
-    Peca_Fora_Especificacao: base.Peca_Fora_Especificacao
+    Setup_Lento: smedDepois,
+    Peca_Fora_Especificacao: session.missoesBlocos?.B2_POKAYOKE ? 20 : base.Peca_Fora_Especificacao
   };
 
   const totalAntes = 1080;
@@ -275,13 +281,40 @@ export function buildCanonicalPayloadV2(session) {
   }));
 }
 
+export function buildCanonicalPayloadV3(session) {
+  return JSON.stringify(canonicalize({
+    versao: session.versao,
+    seed: session.seed,
+    cenarioAtivo: session.cenarioAtivo || null,
+    avatarPreset: session.avatarPreset || 'ana_fem',
+    modoReposicao: !!session.modoReposicao,
+    equipe: session.equipe,
+    papeis: session.papeis || {},
+    blocosLiberados: session.blocosLiberados || [1],
+    epiEquipado: !!session.epiEquipado,
+    epiJustificativa: String(session.epiJustificativa || ''),
+    violacoesEPI: Number(session.violacoesEPI || 0),
+    tentativasChaveInvalidas: Number(session.tentativasChaveInvalidas || 0),
+    rodadaAtual: session.rodadaAtual || 'Antes',
+    rodadaStatus: session.rodadaStatus || 'nao_iniciada',
+    obstaculosInspecionados: session.obstaculosInspecionados || {},
+    obstaculosCorrigidos: session.obstaculosCorrigidos || {},
+    missoesBlocos: session.missoesBlocos || {},
+    tentativasMissoes: session.tentativasMissoes || {},
+    oeeSnapshot: session.oeeSnapshot || null,
+    distanciaAntesM: Number((session.distanciaAntesM || 0).toFixed(2)),
+    distanciaDepoisM: Number((session.distanciaDepoisM || 0).toFixed(2)),
+    criterios: session.criterios || {}
+  }));
+}
+
 export function buildSimlabFileObject(session) {
-  const payloadStr = buildCanonicalPayloadV2(session);
+  const payloadStr = buildCanonicalPayloadV3(session);
   const checksum = sha256Sync(payloadStr + '|' + CHECKSUM_SALT);
 
   return {
     formato: 'PraxisVirtual_SimLab_State',
-    schemaChecksum: 2,
+    schemaChecksum: 3,
     geradoEm: formatTimestamp(),
     checksumSHA256: checksum,
     dados: session
@@ -309,9 +342,14 @@ export function parseAndVerifySimlabFile(jsonText) {
   loaded.tentativasMissoes = loaded.tentativasMissoes || {};
 
   const schemaVersion = Number(parsed.schemaChecksum || 1);
-  const expectedChecksum = schemaVersion >= 2
-    ? sha256Sync(buildCanonicalPayloadV2(loaded) + '|' + CHECKSUM_SALT)
-    : sha256Sync(buildCanonicalPayloadV1(loaded) + '|' + CHECKSUM_SALT);
+  let expectedChecksum;
+  if (schemaVersion >= 3) {
+    expectedChecksum = sha256Sync(buildCanonicalPayloadV3(loaded) + '|' + CHECKSUM_SALT);
+  } else if (schemaVersion === 2) {
+    expectedChecksum = sha256Sync(buildCanonicalPayloadV2(loaded) + '|' + CHECKSUM_SALT);
+  } else {
+    expectedChecksum = sha256Sync(buildCanonicalPayloadV1(loaded) + '|' + CHECKSUM_SALT);
+  }
   const isValid = expectedChecksum === parsed.checksumSHA256;
 
   if (!isValid) {

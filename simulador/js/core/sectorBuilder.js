@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { tryMountCustomGLB } from './assetLoader.js';
+import { getIndustrialPbrKit } from './pbrMaterials.js';
 
 // =========================================================================
 // GERADORES DE TEXTURAS PBR PROCEDURAIS DE ALTA DEFINIÇÃO (CANVAS)
@@ -282,22 +283,23 @@ export function buildCampusSectors(scene, addCollider, animRegistry, customModel
   const root = new THREE.Group();
   root.name = 'Campus_Expansion_68x44';
 
-  const steelDark = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.38, metalness: 0.78 });
-  const steelMid = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.35, metalness: 0.72 });
-  const steelLight = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.28, metalness: 0.82 });
-  const inoxMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.22, metalness: 0.88 });
-  const rubberMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.92, metalness: 0.05 });
-  const wallMat = new THREE.MeshStandardMaterial({ map: makeWallTexture(), roughness: 0.55, metalness: 0.32 });
+  const pbr = getIndustrialPbrKit();
+  const steelDark = pbr.darkSteelMat;
+  const steelMid = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.35, metalness: 0.72, bumpMap: pbr.brushedBump, bumpScale: 0.012 });
+  const steelLight = pbr.galvanizedMat;
+  const inoxMat = pbr.brushedSteelMat;
+  const rubberMat = pbr.rubberMat;
+  const wallMat = new THREE.MeshStandardMaterial({ map: makeWallTexture(), bumpMap: pbr.corrugatedBump, bumpScale: 0.028, roughness: 0.50, metalness: 0.38 });
   const yellowMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.34, metalness: 0.32 });
   const orangeMat = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.35, metalness: 0.4 });
   const blueMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.38, metalness: 0.45 });
   const greenMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.36 });
   const redMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35 });
   const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.42 });
-  const woodMat = new THREE.MeshStandardMaterial({ color: 0x9a6b39, roughness: 0.86 });
+  const woodMat = pbr.woodPalletMat;
   const cartonMat = new THREE.MeshStandardMaterial({ color: 0xb68a58, roughness: 0.85 });
-  const hazardMat = new THREE.MeshStandardMaterial({ map: makeHazardStripeTex(4, 1), roughness: 0.45 });
-  const diamondPlateMat = new THREE.MeshStandardMaterial({ map: makeDiamondPlateTex(), roughness: 0.4, metalness: 0.75 });
+  const hazardMat = pbr.hazardMat;
+  const diamondPlateMat = pbr.diamondPlateMat;
   const ledMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf8fafc, emissiveIntensity: 2.0 });
 
   // =========================================================================
@@ -310,7 +312,8 @@ export function buildCampusSectors(scene, addCollider, animRegistry, customModel
         { x: 0.06, y: 0.04, w: 0.88, h: 0.43, fill: 'rgba(249,115,22,0.13)', border: '#f97316', label: 'S5A · MANUTENÇÃO & LOTO (NR-10/12)' },
         { x: 0.06, y: 0.51, w: 0.88, h: 0.44, fill: 'rgba(129,140,248,0.12)', border: '#818cf8', label: 'S5B · OFICINA POKA-YOKE & CNC' }
       ]),
-      roughness: 0.38, metalness: 0.14
+      roughnessMap: pbr.concreteRough, bumpMap: pbr.concreteBump, bumpScale: 0.016,
+      roughness: 0.56, metalness: 0.14
     })
   );
   westFloor.rotation.x = -Math.PI / 2; westFloor.position.set(-27, 0.002, 5.0); westFloor.receiveShadow = true;
@@ -323,7 +326,8 @@ export function buildCampusSectors(scene, addCollider, animRegistry, customModel
         { x: 0.03, y: 0.08, w: 0.45, h: 0.84, fill: 'rgba(250,204,21,0.11)', border: '#eab308', label: 'S4B · CÉLULA SMED & ERGONOMIA NR-11/17' },
         { x: 0.52, y: 0.08, w: 0.45, h: 0.84, fill: 'rgba(34,211,238,0.11)', border: '#22d3ee', label: 'S5C · LABORATÓRIO SMART 4.0 (CLP & ROBÓTICA)' }
       ]),
-      roughness: 0.36, metalness: 0.16
+      roughnessMap: pbr.concreteRough, bumpMap: pbr.concreteBump, bumpScale: 0.016,
+      roughness: 0.54, metalness: 0.15
     })
   );
   southFloor.rotation.x = -Math.PI / 2; southFloor.position.set(0, 0.002, 17.5); southFloor.receiveShadow = true;
@@ -336,7 +340,8 @@ export function buildCampusSectors(scene, addCollider, animRegistry, customModel
         { x: 0.06, y: 0.04, w: 0.88, h: 0.48, fill: 'rgba(56,189,248,0.12)', border: '#38bdf8', label: 'S6A · DOCAS RECEBIMENTO & EXPEDIÇÃO' },
         { x: 0.06, y: 0.56, w: 0.88, h: 0.39, fill: 'rgba(16,185,129,0.14)', border: '#10b981', label: 'S6B · CENTRAL CONAMA 275 & REVERSA' }
       ]),
-      roughness: 0.38, metalness: 0.14
+      roughnessMap: pbr.concreteRough, bumpMap: pbr.concreteBump, bumpScale: 0.016,
+      roughness: 0.56, metalness: 0.14
     })
   );
   eastFloor.rotation.x = -Math.PI / 2; eastFloor.position.set(27, 0.002, 5.0); eastFloor.receiveShadow = true;
@@ -691,9 +696,73 @@ export function buildCampusSectors(scene, addCollider, animRegistry, customModel
     led.position.set(-0.32 + m * 0.16, 0.92, -0.29);
     clpRack.add(mod, led);
   }
+  const liveScadaCanvas = document.createElement('canvas');
+  liveScadaCanvas.width = 512;
+  liveScadaCanvas.height = 320;
+  const liveScadaTex = new THREE.CanvasTexture(liveScadaCanvas);
+  liveScadaTex.colorSpace = THREE.SRGBColorSpace;
+
+  function drawLiveScada(snap = null, smartActive = false) {
+    const ctx = liveScadaCanvas.getContext('2d');
+    ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, 512, 320);
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 512, 44);
+    ctx.fillStyle = smartActive ? '#4ade80' : '#38bdf8';
+    ctx.font = 'bold 19px Segoe UI'; ctx.textAlign = 'left';
+    ctx.fillText(smartActive ? 'SCADA SMART 4.0 · CLP ON-LINE' : 'SCADA SMART 4.0 · INSTRUMENTAÇÃO', 16, 29);
+
+    const oee = snap?.oee?.global ?? 0;
+    const dPct = snap?.oee?.disponibilidade ?? 0;
+    const pPct = snap?.oee?.performance ?? 0;
+    const qPct = snap?.oee?.qualidade ?? 0;
+    const press = snap?.instrumentacao?.pressaoBar ?? 6.2;
+    const temp = snap?.instrumentacao?.temperaturaC ?? 44.5;
+    const nivel = snap?.instrumentacao?.nivelPct ?? 78;
+    const garg = snap?.gargalo || 'Linha_B';
+
+    ctx.fillStyle = oee >= 75 ? '#22c55e' : (oee >= 55 ? '#f59e0b' : '#ef4444');
+    ctx.font = 'bold 20px monospace';
+    ctx.fillText(`OEE ${oee.toFixed(1)}%   D:${dPct.toFixed(0)}% P:${pPct.toFixed(0)}% Q:${qPct.toFixed(0)}%`, 16, 74);
+
+    // Barras OEE + Variáveis de Instrumentação (ENC 15)
+    const gauges = [
+      { lbl: 'PRESSÃO', val: `${press.toFixed(1)} bar`, frac: Math.min(1, press / 10), col: '#38bdf8' },
+      { lbl: 'TEMP.', val: `${temp.toFixed(0)} °C`, frac: Math.min(1, temp / 100), col: temp > 75 ? '#ef4444' : '#f59e0b' },
+      { lbl: 'NÍVEL', val: `${nivel.toFixed(0)}%`, frac: Math.min(1, nivel / 100), col: '#22c55e' }
+    ];
+    gauges.forEach((g, idx) => {
+      const y = 96 + idx * 52;
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(16, y, 276, 40);
+      ctx.fillStyle = g.col; ctx.fillRect(16, y + 28, Math.round(276 * g.frac), 12);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px Segoe UI';
+      ctx.fillText(g.lbl, 24, y + 19);
+      ctx.fillStyle = g.col; ctx.font = 'bold 15px monospace'; ctx.textAlign = 'right';
+      ctx.fillText(g.val, 284, y + 19);
+      ctx.textAlign = 'left';
+    });
+
+    // Status Sensores P1/P2/P3 + Gargalo
+    ['P1 INDUTIVO', 'P2 ÓPTICO', 'P3 CAPACITIVO'].forEach((lbl, i) => {
+      const y = 96 + i * 52;
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(306, y, 190, 40);
+      ctx.fillStyle = smartActive ? '#22c55e' : '#f59e0b';
+      ctx.beginPath(); ctx.arc(324, y + 20, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px Segoe UI';
+      ctx.fillText(lbl, 340, y + 25);
+    });
+
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(16, 260, 480, 44);
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 14px Segoe UI';
+    ctx.fillText(`GARGALO: ${garg}  |  WIP: ${snap?.little?.wip ?? 0} pç  |  LEAD TIME: ${(snap?.little?.leadTimeMin ?? 0).toFixed(1)} min`, 26, 287);
+
+    ctx.strokeStyle = temp > 75 ? '#ef4444' : (smartActive ? '#22c55e' : '#38bdf8');
+    ctx.lineWidth = 4; ctx.strokeRect(4, 4, 504, 312);
+    liveScadaTex.needsUpdate = true;
+  }
+  drawLiveScada(null, false);
+
   const hmiScreen = new THREE.Mesh(
     new THREE.PlaneGeometry(0.72, 0.44),
-    new THREE.MeshStandardMaterial({ map: makeScadaScreenTex(), emissive: 0x0c4a6e, emissiveIntensity: 0.55 })
+    new THREE.MeshStandardMaterial({ map: liveScadaTex, emissive: 0x0c4a6e, emissiveIntensity: 0.45 })
   );
   hmiScreen.rotation.y = Math.PI;
   hmiScreen.position.set(0, 1.56, -0.475);
@@ -774,7 +843,7 @@ export function buildCampusSectors(scene, addCollider, animRegistry, customModel
     mon.position.set(mx, 1.12, 0.12);
     const scr = new THREE.Mesh(
       new THREE.PlaneGeometry(0.70, 0.38),
-      new THREE.MeshStandardMaterial({ map: makeScadaScreenTex('PAINEL OEE · TURNO', 'CONECTADO AO CLP'), emissive: 0x0c4a6e, emissiveIntensity: 0.5 })
+      new THREE.MeshStandardMaterial({ map: liveScadaTex, emissive: 0x0c4a6e, emissiveIntensity: 0.45 })
     );
     scr.rotation.y = Math.PI; scr.position.set(mx, 1.12, 0.09);
     scadaDesk.add(mon, scr);
@@ -795,13 +864,24 @@ export function buildCampusSectors(scene, addCollider, animRegistry, customModel
   addCollider('S5C_Bancada_Smart40', 8.7, 19.2, 6.2, 1.5);
   addCollider('S5C_Mesa_SCADA', 14.0, 19.4, 2.4, 1.2);
 
+  let smartLabActive = false;
   if (animRegistry) {
     animRegistry.smart40Lab = {
       setActive(ok) {
+        smartLabActive = !!ok;
         sensorLedMats.forEach((m) => {
           m.color.setHex(ok ? 0x22c55e : 0xf59e0b);
           m.emissive.setHex(ok ? 0x22c55e : 0xf59e0b);
         });
+      },
+      updateTelemetry(snap) {
+        drawLiveScada(snap, smartLabActive);
+      },
+      updateRobot(dt, elapsed) {
+        const speed = smartLabActive ? 1.85 : 0.45;
+        robotSlot.rotation.y = Math.sin(elapsed * speed) * (smartLabActive ? 0.85 : 0.25);
+        rArm1.rotation.x = -0.35 + Math.sin(elapsed * speed * 1.4) * 0.22;
+        rArm2.rotation.x = -1.25 + Math.cos(elapsed * speed * 1.4) * 0.25;
       }
     };
   }
@@ -1100,5 +1180,106 @@ export function buildCampusSectors(scene, addCollider, animRegistry, customModel
   addCollider('S6_Logistica_Reversa', 26.5, 19.5, 1.7, 1.9);
 
   scene.add(root);
+
+  // =========================================================================
+  // 8. REBOCADOR ELÉTRICO MILK RUN ANIMADO (ROTA S3 -> LINHAS A/B/C -> S3)
+  // =========================================================================
+  const milkRunGroup = new THREE.Group();
+  milkRunGroup.name = 'MilkRun_Rebocador_3D';
+  const mrChassis = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.42, 1.38), yellowMat);
+  mrChassis.position.set(0, 0.34, 0.42); mrChassis.castShadow = true;
+  const mrBumper = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.14, 0.14), hazardMat);
+  mrBumper.position.set(0, 0.22, 1.12);
+  const mrColumn = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.62, 0.24), steelDark);
+  mrColumn.position.set(0, 0.78, 0.88);
+  const mrBeacon = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.06, 0.07, 0.13, 12),
+    new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 2.2 })
+  );
+  mrBeacon.position.set(0, 1.16, 0.88);
+  // Carreta acoplada com 3 caixas KLT (Azul/Verde/Amarela) que aparecem conforme carga
+  const mrTrailer = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.10, 1.42), steelDark);
+  mrTrailer.position.set(0, 0.24, -1.06); mrTrailer.castShadow = true;
+  const mrLink = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.08, 0.45), inoxMat);
+  mrLink.position.set(0, 0.24, -0.26);
+  const mrBins = [blueMat, greenMat, yellowMat].map((mat, idx) => {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.32, 0.38), mat);
+    b.position.set(0, 0.45, -1.52 + idx * 0.46);
+    b.castShadow = true;
+    milkRunGroup.add(b);
+    return b;
+  });
+  for (const [wx, wz] of [[-0.46, 0.85], [0.46, 0.85], [-0.46, -0.05], [0.46, -0.05], [-0.46, -0.62], [0.46, -0.62], [-0.46, -1.52], [0.46, -1.52]]) {
+    const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.09, 12), rubberMat);
+    wh.rotation.z = Math.PI / 2; wh.position.set(wx, 0.14, wz);
+    milkRunGroup.add(wh);
+  }
+  milkRunGroup.add(mrChassis, mrBumper, mrColumn, mrBeacon, mrTrailer, mrLink);
+
+  // Rota fechada segura pelos corredores amarelos: S3 Entrada -> Corredor Norte -> Sul -> Volta
+  const mrWaypoints = [
+    { x: 13.0, z: -3.2 },
+    { x: -16.4, z: -3.2 },
+    { x: -16.4, z: 10.6 },
+    { x: 14.2, z: 10.6 },
+    { x: 14.2, z: -3.2 }
+  ];
+  milkRunGroup.position.set(mrWaypoints[0].x, 0, mrWaypoints[0].z);
+  scene.add(milkRunGroup);
+
+  if (animRegistry) {
+    let segIdx = 0;
+    let segProg = 0;
+    animRegistry.milkRun = {
+      group: milkRunGroup,
+      beacon: mrBeacon,
+      bins: mrBins,
+      getPosition: () => milkRunGroup.position,
+      update(dt, elapsed, playerPos, paused = false, speedMult = 1.0) {
+        mrBeacon.material.emissiveIntensity = 1.2 + Math.sin(elapsed * 8) * 1.1;
+        if (paused) return;
+
+        // Freia automaticamente por segurança NR-11 quando o aprendiz está à frente
+        const distPlayer = playerPos
+          ? Math.hypot(playerPos.x - milkRunGroup.position.x, playerPos.z - milkRunGroup.position.z)
+          : 99;
+        if (distPlayer < 2.2) return;
+
+        const a = mrWaypoints[segIdx];
+        const b = mrWaypoints[(segIdx + 1) % mrWaypoints.length];
+        const distSeg = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+        const speed = 2.35 * speedMult * (distPlayer < 4.0 ? 0.45 : 1.0);
+        segProg += (dt * speed) / distSeg;
+        if (segProg >= 1) {
+          segProg -= 1;
+          segIdx = (segIdx + 1) % mrWaypoints.length;
+        }
+        const curA = mrWaypoints[segIdx];
+        const curB = mrWaypoints[(segIdx + 1) % mrWaypoints.length];
+        milkRunGroup.position.x = THREE.MathUtils.lerp(curA.x, curB.x, segProg);
+        milkRunGroup.position.z = THREE.MathUtils.lerp(curA.z, curB.z, segProg);
+        const wantYaw = Math.atan2(curB.x - curA.x, curB.z - curA.z);
+        let diff = wantYaw - milkRunGroup.rotation.y;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        milkRunGroup.rotation.y += diff * Math.min(1, dt * 6);
+
+        // Simula entrega de caixas ao longo do loop (recarrega ao passar por S3)
+        mrBins[0].visible = segIdx !== 2;
+        mrBins[1].visible = segIdx < 3;
+        mrBins[2].visible = segIdx !== 3;
+      }
+    };
+
+    animRegistry.forklift = {
+      group: forkSlot,
+      beacon: fBeacon,
+      update(dt, elapsed) {
+        fBeacon.material.emissiveIntensity = 1.3 + Math.sin(elapsed * 7) * 1.0;
+        forkPallet.position.y = 0.23 + (Math.sin(elapsed * 0.9) * 0.5 + 0.5) * 0.42;
+      }
+    };
+  }
+
   return root;
 }

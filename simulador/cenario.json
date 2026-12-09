@@ -16,10 +16,12 @@
     "B2_CONF":     { "titulo": "Bloco 2 · Conferência OP x Etiqueta",    "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2"] },
     "B2_POKAYOKE": { "titulo": "Bloco 2 · Poka-Yoke e Gestão Visual",    "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2"] },
     "B3_ERGO":     { "titulo": "Bloco 3 · Ergonomia NR-11/NR-17",        "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2"] },
-    "B4_KANBAN":   { "titulo": "Bloco 4 · Kanban, Milk Run e SMED",      "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2", "Portao_Bloco4"] },
-    "B4_RESIDUOS": { "titulo": "Bloco 4 · CONAMA 275 e NR-25",           "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2", "Portao_Bloco4"] },
-    "B5_SMART40":  { "titulo": "Bloco 5 · Sensores, CLP e Andon 4.0",    "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2", "Portao_Bloco4"] },
-    "B5_AUDIT":    { "titulo": "Bloco 5 · Auditoria Individual Final",   "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2", "Portao_Bloco4"] }
+    "B4_KANBAN":   { "titulo": "Bloco 4 · Fábrica Puxada (Kanban, FIFO & Milk Run)", "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2", "Portao_Bloco4"] },
+    "B4_SMED":     { "titulo": "Bloco 4 · Setup de Máquina & SMED (Linha B)",         "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2", "Portao_Bloco4"] },
+    "B4_RESIDUOS": { "titulo": "Bloco 4 · CONAMA 275 e NR-25",                        "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2", "Portao_Bloco4"] },
+    "B5_SMART40":  { "titulo": "Bloco 5 · Sensores, Instrumentação, CLP & SCADA",     "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2", "Portao_Bloco4"] },
+    "B5_CRISE":    { "titulo": "Bloco 5 · Simulado de Crise Total (CCO)",             "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2", "Portao_Bloco4"] },
+    "B5_AUDIT":    { "titulo": "Bloco 5 · Auditoria Individual Final",                "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2", "Portao_Bloco4"] }
   },
   "planta": {
     "larguraX": 40,

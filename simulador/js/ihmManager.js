@@ -4,6 +4,7 @@ import {
   parseAndVerifySimlabFile, saveToLocalStorage, clearLocalStorage,
   createInitialSession, formatTimestamp
 } from './dataEngine.js';
+import { AVATAR_PRESETS } from './core/avatarFactory.js';
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -70,12 +71,26 @@ export function createIHMManager(ctx) {
 
   function openLoginModal() {
     const s = ctx.session;
-    open('Acesso à Planta Simulada — PraxisVirtual (LGPD)', `
-      <p class="ihm-lead">Identifique sua equipe apenas pelo código do Squad (sem nomes pessoais).</p>
+    let selectedAvatar = s.avatarPreset || 'ana_fem';
+    open('Acesso à Planta Simulada — PraxisVirtual Pro (LGPD)', `
+      <p class="ihm-lead">Identifique sua equipe apenas pelo código do Squad (sem nomes pessoais) e escolha seu avatar:</p>
 
-      <label class="field-block" style="margin-top:12px;">Código do Squad
+      <label class="field-block" style="margin-top:10px;">Código do Squad
         <input type="text" id="in-squad" value="${escapeHtml(s.equipe)}" placeholder="Ex: Squad_01" autocomplete="off" />
       </label>
+
+      <div style="margin-top:12px;">
+        <span style="font-size:0.82rem;color:#cbd5e1;font-weight:600;display:block;">Escolha seu Avatar Operacional (6 perfis):</span>
+        <div class="avatar-picker-grid" id="avatar-picker">
+          ${AVATAR_PRESETS.map((av) => `
+            <button type="button" class="avatar-opt ${av.id === selectedAvatar ? 'selected' : ''}" data-avatar="${av.id}">
+              <span class="av-ico">${av.badge}</span>
+              <strong>${escapeHtml(av.nome)}</strong>
+              <small>${escapeHtml(av.rotulo)}</small>
+            </button>
+          `).join('')}
+        </div>
+      </div>
 
       <details id="login-advanced" style="margin-top:14px; border:1px solid rgba(148,163,184,0.25); border-radius:8px; padding:10px 12px; background:rgba(15,23,42,0.45);">
         <summary style="cursor:pointer; font-size:0.85rem; color:#94a3b8; user-select:none;">
@@ -112,6 +127,14 @@ export function createIHMManager(ctx) {
       </div>
     `, false);
 
+    document.querySelectorAll('#avatar-picker .avatar-opt').forEach((btn) => {
+      btn.onclick = () => {
+        selectedAvatar = btn.dataset.avatar;
+        document.querySelectorAll('#avatar-picker .avatar-opt').forEach((b) => b.classList.toggle('selected', b === btn));
+        ctx.applyAvatarPreset?.(selectedAvatar);
+      };
+    });
+
     document.getElementById('in-simlab-login').onchange = async (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -144,6 +167,8 @@ export function createIHMManager(ctx) {
       }
 
       ctx.session.equipe = squad;
+      ctx.session.avatarPreset = selectedAvatar;
+      ctx.applyAvatarPreset?.(selectedAvatar);
       ctx.session.papeis = {
         LT: (document.getElementById('r-lt')?.value || '').trim() || 'A1',
         RT: (document.getElementById('r-rt')?.value || '').trim() || 'A2',
@@ -152,8 +177,11 @@ export function createIHMManager(ctx) {
         PV: (document.getElementById('r-pv')?.value || '').trim() || 'A5'
       };
       ctx.session.autenticado = true;
+      ctx.resetFiredEvents?.();
       saveToLocalStorage(ctx.session);
-      ctx.syncUI();
+      ctx.syncWorldFromSession();
+      ctx.audioEngine?.unlock();
+      ctx.audioEngine?.playSuccessChime();
       openBriefingModal();
     };
   }
@@ -282,6 +310,7 @@ export function createIHMManager(ctx) {
       ctx.session.epiJustificativa = just;
       evaluateCriteria(ctx.session, ctx.cenario);
       saveToLocalStorage(ctx.session);
+      ctx.audioEngine?.playEpiClick();
       ctx.syncWorldFromSession();
       close();
     };
@@ -434,8 +463,10 @@ export function createIHMManager(ctx) {
   function renderTeacherDashboard() {
     const s = ctx.session;
     const c = evaluateCriteria(s, ctx.cenario);
-    open('Painel Docente — Controle de Aula & Evidências C1–C6', `
-      ${s.adulterado ? `<div class="ihm-alert"><b>AVISO DE INTEGRIDADE:</b> O arquivo .simlab carregado falhou na verificação SHA-256. Evidência <b>C6_Etica = ADULTERADO</b>.</div>` : `<div class="ihm-info">Integridade SHA-256 do estado: <b>VÁLIDA</b> | Equipe: <b>${escapeHtml(s.equipe)}</b></div>`}
+    const snap = ctx.simEngine?.getSnapshot?.() || null;
+    const af = ctx.simEngine?.getActiveFailures?.() || {};
+    open('Painel Docente — Controle de Aula, Failure Injection & Evidências C1–C6', `
+      ${s.adulterado ? `<div class="ihm-alert"><b>AVISO DE INTEGRIDADE:</b> O arquivo .simlab carregado falhou na verificação SHA-256. Evidência <b>C6_Etica = ADULTERADO</b>.</div>` : `<div class="ihm-info">Integridade SHA-256: <b>VÁLIDA</b> | Equipe: <b>${escapeHtml(s.equipe)}</b> | Seed: <code>${escapeHtml(s.seed || 'N/A')}</code> | OEE: <b>${snap ? snap.oee.global.toFixed(1) + '%' : '--'}</b></div>`}
 
       <div class="kpi-grid" style="margin-top:10px;">
         <div class="kpi-box"><small>C1 (SST/NR-12)</small><strong>${escapeHtml(c.C1_SST_NR12)}</strong></div>
@@ -444,6 +475,18 @@ export function createIHMManager(ctx) {
         <div class="kpi-box"><small>C4 (CONAMA)</small><strong>${escapeHtml(c.C4_CONAMA)}</strong></div>
         <div class="kpi-box"><small>C5 (CAUSA RAIZ)</small><strong>${escapeHtml(c.C5_CausaRaiz)}</strong></div>
         <div class="kpi-box"><small>C6 (ÉTICA/HASH)</small><strong>${escapeHtml(c.C6_Etica)}</strong></div>
+      </div>
+
+      <div style="margin-top:14px;border:1px solid rgba(239,68,68,0.45);border-radius:9px;padding:10px 12px;background:rgba(127,29,29,0.16);">
+        <strong style="font-size:12.5px;color:#fca5a5;">🚨 Failure Injection ao Vivo (Crise Total CCO — ENC 16)</strong>
+        <p style="font-size:11.5px;color:#cbd5e1;margin-top:3px;">Injete falhas em tempo real para testar a resposta coordenada do Squad na planta 3D:</p>
+        <div class="ihm-section-actions" style="margin-top:8px;">
+          <button type="button" class="btn-secondary" id="btn-inj-sensor">${af.sensor_linha_b ? '🔴 Sensor B ATIVO' : '⚡ Falha Sensor Linha B'}</button>
+          <button type="button" class="btn-secondary" id="btn-inj-milkrun">${af.milkrun_delay ? '🔴 Milk Run PARADO' : '🚚 Atraso Milk Run'}</button>
+          <button type="button" class="btn-secondary" id="btn-inj-temp">${af.overtemp_nr12 ? '🔴 Temp > 90°C ATIVO' : '🔥 Sobretemp. NR-12'}</button>
+          <button type="button" class="btn-danger" id="btn-inj-total">🚨 Crise Total (3 falhas)</button>
+          <button type="button" class="btn-success" id="btn-inj-norm">✅ Normalizar Planta</button>
+        </div>
       </div>
 
       <div class="ihm-section-actions" style="margin-top:14px;">
@@ -467,6 +510,16 @@ export function createIHMManager(ctx) {
         <button class="btn-danger" id="btn-doc-reset">Resetar Sessão Local</button>
       </div>
     `);
+
+    const wireInj = (id, fn) => {
+      const el = document.getElementById(id);
+      if (el) el.onclick = () => { fn(); ctx.syncWorldFromSession(); renderTeacherDashboard(); };
+    };
+    wireInj('btn-inj-sensor', () => ctx.simEngine?.injectFailure('sensor_linha_b'));
+    wireInj('btn-inj-milkrun', () => ctx.simEngine?.injectFailure('milkrun_delay'));
+    wireInj('btn-inj-temp', () => ctx.simEngine?.injectFailure('overtemp_nr12'));
+    wireInj('btn-inj-total', () => ctx.simEngine?.injectFailure('total_crisis'));
+    wireInj('btn-inj-norm', () => ctx.simEngine?.normalizeAll());
 
     document.getElementById('doc-timescale').onchange = (e) => { ctx.state.timeScale = Number(e.target.value); };
     document.getElementById('btn-doc-apply-rep').onclick = () => {

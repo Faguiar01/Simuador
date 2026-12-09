@@ -109,45 +109,60 @@ function drawAndon40Canvas(canvas, summary = {}) {
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#020617';
   ctx.fillRect(0, 0, 1024, 256);
-  ctx.strokeStyle = summary.smart40 ? '#22c55e' : '#38bdf8';
+  const crisis = (summary.activeFailures || 0) > 0;
+  ctx.strokeStyle = crisis ? '#ef4444' : (summary.smart40 ? '#22c55e' : '#38bdf8');
   ctx.lineWidth = 8;
   ctx.strokeRect(8, 8, 1008, 240);
 
-  ctx.fillStyle = summary.smart40 ? '#4ade80' : '#38bdf8';
-  ctx.font = 'bold 28px Segoe UI, sans-serif';
+  ctx.fillStyle = crisis ? '#fca5a5' : (summary.smart40 ? '#4ade80' : '#38bdf8');
+  ctx.font = 'bold 26px Segoe UI, sans-serif';
   ctx.textAlign = 'center';
-  const hdr = summary.smart40
-    ? 'PAINEL ANDON 4.0 — MALHA SENSORES + CLP CONECTADA'
-    : 'PAINEL ANDON 4.0 — PLANTA INDUSTRIAL PRAXISVIRTUAL';
-  ctx.fillText(hdr, 512, 54);
+  const hdr = crisis
+    ? '⚠ ALERTA CCO — FALHA ATIVA NA PLANTA · VERIFICAR SMART 4.0 / B4 / LOTO'
+    : (summary.smart40
+      ? 'PAINEL ANDON 4.0 — OEE & TELEMETRIA DES AO VIVO (CLP CONECTADO)'
+      : 'PAINEL ANDON 4.0 — TELEMETRIA AO VIVO · PLANTA PRAXISVIRTUAL PRO');
+  ctx.fillText(hdr, 512, 48);
 
   const colorFor = (st) => st === 'parada' ? '#ef4444' : (st === 'alerta' ? '#f59e0b' : '#22c55e');
-  const labelFor = (st) => st === 'parada' ? 'PARADA' : (st === 'alerta' ? 'ALERTA' : 'OPERANDO');
+  const labelFor = (st, desState) => {
+    if (desState === 'SETUP') return 'SETUP SMED';
+    if (desState === 'STARVED') return 'SEM MAT.';
+    if (desState === 'BLOCKED') return 'BLOQUEADA';
+    if (desState === 'DOWN_FAIL') return 'PARADA';
+    return st === 'parada' ? 'PARADA' : (st === 'alerta' ? 'ALERTA' : 'OPERANDO');
+  };
 
   const stA = summary.lineA || 'normal';
   const stB = summary.lineB || 'normal';
   const stC = summary.lineC || 'normal';
-  const redPct = Number(summary.reducaoPct || 0);
-  const metaTxt = redPct >= 30 ? `-${redPct.toFixed(0)}% OK ✓` : `-${redPct.toFixed(0)}% (META 30%)`;
+  const oeeVal = Number(summary.oeeGlobal ?? 0);
+  const oeeCol = oeeVal >= 75 ? '#22c55e' : (oeeVal >= 55 ? '#f59e0b' : '#ef4444');
+  const wipVal = summary.wip ?? 0;
+  const ltVal = Number(summary.leadTimeMin ?? 0);
 
   const cards = [
-    { x: 44,  title: 'LINHA A', value: labelFor(stA), col: colorFor(stA) },
-    { x: 288, title: 'LINHA B (SMED)', value: labelFor(stB), col: colorFor(stB) },
-    { x: 532, title: 'LINHA C', value: labelFor(stC), col: colorFor(stC) },
-    { x: 776, title: 'PARADAS B1–B5', value: metaTxt, col: redPct >= 30 ? '#22c55e' : '#38bdf8' }
+    { x: 28,  title: 'LINHA A', value: labelFor(stA, summary.desA), sub: `Buf: ${summary.bufA ?? 4}/6`, col: colorFor(stA) },
+    { x: 224, title: 'LINHA B (SMED)', value: labelFor(stB, summary.desB), sub: `Setup: ${summary.smedSeg ?? 150}s`, col: colorFor(stB) },
+    { x: 420, title: 'LINHA C', value: labelFor(stC, summary.desC), sub: `Buf: ${summary.bufC ?? 4}/6`, col: colorFor(stC) },
+    { x: 616, title: 'OEE GLOBAL', value: `${oeeVal.toFixed(1)}%`, sub: `Garg: ${(summary.gargalo || 'Linha_B').replace('Linha_', 'L')}`, col: oeeCol },
+    { x: 812, title: 'LEI DE LITTLE', value: `${ltVal.toFixed(1)} min`, sub: `WIP: ${wipVal} pç`, col: '#38bdf8' }
   ];
-  cards.forEach(({ x, title, value, col }) => {
+  cards.forEach(({ x, title, value, sub, col }) => {
     ctx.fillStyle = '#0f172a';
-    ctx.fillRect(x, 82, 208, 138);
+    ctx.fillRect(x, 72, 184, 156);
     ctx.strokeStyle = col;
     ctx.lineWidth = 4;
-    ctx.strokeRect(x, 82, 208, 138);
+    ctx.strokeRect(x, 72, 184, 156);
     ctx.fillStyle = '#94a3b8';
-    ctx.font = 'bold 19px Segoe UI, sans-serif';
-    ctx.fillText(title, x + 104, 122);
+    ctx.font = 'bold 16px Segoe UI, sans-serif';
+    ctx.fillText(title, x + 92, 104);
     ctx.fillStyle = col;
-    ctx.font = 'bold 24px Segoe UI, sans-serif';
-    ctx.fillText(value, x + 104, 182, 192);
+    ctx.font = 'bold 23px Segoe UI, sans-serif';
+    ctx.fillText(value, x + 92, 154, 170);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = 'bold 15px monospace';
+    ctx.fillText(sub, x + 92, 198, 170);
   });
 }
 

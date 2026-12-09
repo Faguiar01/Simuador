@@ -158,13 +158,14 @@ function render() {
   });
 
   if (!filtered.length) {
-    tbody.innerHTML = `<tr><td colspan="15" style="text-align:center;padding:26px;color:var(--text-muted);">Nenhum registro encontrado para este filtro.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="16" style="text-align:center;padding:26px;color:var(--text-muted);">Nenhum registro encontrado para este filtro.</td></tr>`;
     return;
   }
 
   tbody.innerHTML = filtered.map((r) => {
     const s = r.session;
     const c = r.criterios;
+    const oeeVal = s.oeeSnapshot?.oee != null ? `${Number(s.oeeSnapshot.oee).toFixed(1).replace(".", ",")}%` : "—";
     const epiLabel = s.epiEquipado
       ? (s.violacoesEPI > 0 ? `<span class="st-pill st-danger">OK (${s.violacoesEPI} viol.)</span>` : `<span class="st-pill st-ok">CONFORME</span>`)
       : `<span class="st-pill st-parcial">PENDENTE</span>`;
@@ -177,6 +178,7 @@ function render() {
         <td>${epiLabel}</td>
         <td>${r.insp}/8 insp.<br><small>${r.corr}/8 corr.</small></td>
         <td><strong>-${(r.resumo?.reducaoPct || 0).toFixed(1).replace(".", ",")}%</strong></td>
+        <td><strong>${oeeVal}</strong></td>
         <td><strong>${r.b25.done}/${r.b25.total}</strong></td>
         <td>${badgeForStatus(c.C1_SST_NR12)}</td>
         <td>${badgeForStatus(c.C2_Qualidade)}</td>
@@ -221,8 +223,9 @@ function openDetails(id) {
     <div style="display:grid;gap:14px;">
       <div class="panel">
         <h3>Resumo &amp; Integridade</h3>
-        <p><b>Equipe/Código:</b> ${escapeHtml(s.equipe)} | <b>Papéis:</b> ${escapeHtml(formatPapeisCSV(s.papeis || {}))}</p>
+        <p><b>Equipe/Código:</b> ${escapeHtml(s.equipe)} | <b>Papéis:</b> ${escapeHtml(formatPapeisCSV(s.papeis || {}))} | <b>Seed:</b> <code>${escapeHtml(s.seed || "N/I")}</code></p>
         <p><b>Gerado em:</b> ${escapeHtml(r.geradoEm || "N/I")} | <b>Schema SHA-256:</b> v${r.schemaVersion || 1} — ${r.integrityOk ? "<b>VÁLIDO ✓</b>" : "<b style='color:#fb7185;'>ADULTERADO ⚠</b>"}</p>
+        ${s.oeeSnapshot ? `<p><b>Telemetria DES (v3):</b> OEE <b>${Number(s.oeeSnapshot.oee || 0).toFixed(1)}%</b> (D:${Number(s.oeeSnapshot.disponibilidade || 0).toFixed(0)}% · P:${Number(s.oeeSnapshot.performance || 0).toFixed(0)}% · Q:${Number(s.oeeSnapshot.qualidade || 0).toFixed(0)}%) | WIP: ${s.oeeSnapshot.wipMedio ?? "-"} | Lead Time: ${s.oeeSnapshot.leadTimeMin ?? "-"} min | Gargalo: ${escapeHtml(s.oeeSnapshot.gargalo || "-")}</p>` : ""}
         <p><b>Distância Espaguete:</b> Antes ${Number(s.distanciaAntesM || 0).toFixed(1).replace(".", ",")} m | Depois ${Number(s.distanciaDepoisM || 0).toFixed(1).replace(".", ",")} m</p>
         <p><b>Justificativa NR-6:</b> ${escapeHtml(s.epiJustificativa || "(não preenchida)")}</p>
       </div>
@@ -242,9 +245,9 @@ function openDetails(id) {
 function exportConsolidatedCSV() {
   if (!records.length) return;
   const header = [
-    "Arquivo", "Equipe_LGPD", "Papeis_Squad", "Cenario", "Rodada", "Integridade_SHA256",
+    "Arquivo", "Equipe_LGPD", "Seed_AntiCola", "Papeis_Squad", "Cenario", "Rodada", "Integridade_SHA256",
     "EPIs_NR6", "Violacoes_EPI", "Pontos_5S_Insp", "Pontos_5S_Corr", "Reducao_Paradas_Pct",
-    "Estacoes_B2_B5", "SMED_Depois_Seg", "B2_Lotes_OK", "LOTO_NR10_12",
+    "OEE_Global_Pct", "Estacoes_B2_B5", "SMED_Depois_Seg", "B2_Lotes_OK", "LOTO_NR10_12", "Crise_CCO",
     "C1_SST_NR12", "C2_Qualidade", "C3_Fluxo", "C4_CONAMA", "C5_CausaRaiz", "C6_Etica",
     "Recomendacao_MSEP", "Justificativa_NR6"
   ].join(";");
@@ -257,6 +260,7 @@ function exportConsolidatedCSV() {
     rows.push([
       sanitizeCsv(r.filename),
       sanitizeCsv(s.equipe),
+      sanitizeCsv(s.seed || ""),
       sanitizeCsv(formatPapeisCSV(s.papeis || {})),
       sanitizeCsv(s.cenarioAtivo || "B1"),
       sanitizeCsv(s.rodadaAtual || "-"),
@@ -266,10 +270,12 @@ function exportConsolidatedCSV() {
       `${r.insp}/8`,
       `${r.corr}/8`,
       (r.resumo?.reducaoPct || 0).toFixed(1).replace(".", ","),
+      s.oeeSnapshot?.oee != null ? Number(s.oeeSnapshot.oee).toFixed(1).replace(".", ",") : "-",
       `${r.b25.done}/${r.b25.total}`,
       mb.B4_SMED_DETALHE?.depoisSeg != null ? String(mb.B4_SMED_DETALHE.depoisSeg) : "-",
       mb.B2_CONF_DETALHE?.acertos != null ? `${mb.B2_CONF_DETALHE.acertos}/${mb.B2_CONF_DETALHE.total || 6}` : "-",
       mb.B5_LOTO ? "OK" : "PEND",
+      mb.B5_CRISE ? "OK" : "-",
       sanitizeCsv(c.C1_SST_NR12),
       sanitizeCsv(c.C2_Qualidade),
       sanitizeCsv(c.C3_Fluxo),

@@ -98,7 +98,7 @@ function buildOfflineSocraticReply(npc, userText, session) {
   return `Roberto do 2º Turno falando! Quando eu assumo a planta depois de vocês, preciso de ergonomia dentro da zona neutra na NR-17, transporte sem sobrecarga na NR-11 e passagem de turno clara sem acusações. Qual melhoria prática vocês deixam pronta para a minha equipe?`;
 }
 
-export function createJotaRadio({ getSession, getCenario, launchContext, npcs = [], onOpenChange }) {
+export function createJotaRadio({ getSession, getCenario, getSimSnapshot, launchContext, npcs = [], onOpenChange }) {
   const overlay = document.getElementById('jota-radio-overlay');
   const tabsEl = document.getElementById('jota-radio-tabs');
   const telemetryEl = document.getElementById('jota-radio-telemetry');
@@ -234,10 +234,14 @@ export function createJotaRadio({ getSession, getCenario, launchContext, npcs = 
 
   function buildTelemetrySummary() {
     const s = getSession();
+    const snap = getSimSnapshot?.() || null;
     const insp = Object.values(s.obstaculosInspecionados || {}).filter(Boolean).length;
     const corr = Object.values(s.obstaculosCorrigidos || {}).filter(Boolean).length;
     const doneKeys = Object.keys(s.missoesBlocos || {}).filter((k) => s.missoesBlocos[k] === true);
-    return `Squad=${s.equipe} | Cenário=${launchContext.cenario || s.cenarioAtivo || 'B1_DIAG'} | EPIs=${s.epiEquipado ? 'OK' : 'PEND'} | 5S=${insp}/8 insp, ${corr}/8 corr | Missões=[${doneKeys.join(',') || 'nenhuma'}]`;
+    const desTxt = snap
+      ? ` | OEE=${snap.oee.global.toFixed(1)}% (Garg=${snap.gargalo}, WIP=${snap.little.wip}, SetupB=${snap.smedLinhaBSeg}s${snap.activeFailures.length ? `, CRISE=${snap.activeFailures.join('+')}` : ''})`
+      : '';
+    return `Squad=${s.equipe} | Cenário=${launchContext.cenario || s.cenarioAtivo || 'B1_DIAG'} | EPIs=${s.epiEquipado ? 'OK' : 'PEND'} | 5S=${insp}/8 insp, ${corr}/8 corr${desTxt} | Missões=[${doneKeys.join(',') || 'nenhuma'}]`;
   }
 
   function renderTabs() {
