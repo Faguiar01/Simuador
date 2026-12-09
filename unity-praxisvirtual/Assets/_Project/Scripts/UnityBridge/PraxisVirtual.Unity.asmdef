@@ -1,0 +1,16 @@
+{
+  "name": "PraxisVirtual.Unity",
+  "rootNamespace": "PraxisVirtual.Unity",
+  "references": [
+    "PraxisVirtual.Core"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
