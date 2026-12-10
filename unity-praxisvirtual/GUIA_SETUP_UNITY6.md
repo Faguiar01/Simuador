@@ -18,8 +18,11 @@ Este guia acompanha a fundação já criada em `unity-praxisvirtual/` para evolu
    * `Cinemachine` + `Input System`
    * `Newtonsoft Json` (`com.unity.nuget.newtonsoft-json`)
    * `Test Framework` (para rodar `SimEngineParityTests.cs` no **Window → General → Test Runner → EditMode**!)
-3. Importe gratuitamente da **Unity Asset Store**:
-   * **Starter Assets — Third Person Character Controller** *(Unity Technologies — Free)*
+3. Importe gratuitamente da **Unity Asset Store** (*Window → Package Manager → My Assets* — esses packs ficam no `.gitignore` para não sobrecarregar o GitHub/Vercel):
+   * **Warehouse Pack (Free) — Low-Poly Warehouse Essentials** *(URP nativo: racks, docas seccionais, luminárias High-Bay LED, paleteira manual, caixas KLT)*
+   * **Unity Warehouse** (`Assets/UnityWarehouseSceneHDRP`: *texturas PBR de piso/paredes/painéis CLP, Empilhadeira Forklift, Reachlift, AGV Palletrobot e Worker humanoide animado*)
+4. No menu superior do Unity 6, clique em **`PraxisVirtual → 2. Gerar Galpão Realista 68x44m (1 Clique)`** (converte automaticamente os 112 materiais HDRP para URP PBR, cria SSAO/ACES/Reflection Probes e monta a cena jogável!).
+   * *Nota Windows 11:* caso o Smart App Control bloqueie DLLs locais do Burst, desmarque **Jobs → Burst → Enable Compilation**.
 
 ---
 

@@ -459,7 +459,7 @@ namespace PraxisVirtual.Core
             double warmDisp = _simTimeSec < 5.0
                 ? Math.Min(0.96, 0.64 + Modifiers.Fixed5SCount * 0.028 + (Modifiers.B4SmedSeg <= 55.0 ? 0.08 : 0.0))
                 : Math.Min(1.0, totRun / totPlanned);
-            double warmPerf = (_simTimeSec < 5.0 || totRun < 15.0)
+            double warmPerf = (_simTimeSec < 5.0 || totProduced == 0 || totRun < 15.0)
                 ? (Modifiers.B3ErgoOk ? 0.94 : 0.82)
                 : Math.Min(1.0, totIdealWork / Math.Max(1.0, totRun));
             double warmQual = totProduced == 0
