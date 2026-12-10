@@ -4,6 +4,7 @@
   "references": [
     "PraxisVirtual.Core",
     "PraxisVirtual.Unity",
+    "UnityEngine.UI",
     "Unity.RenderPipelines.Core.Runtime",
     "Unity.RenderPipelines.Universal.Runtime"
   ],

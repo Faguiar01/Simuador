@@ -3,7 +3,8 @@
   "rootNamespace": "PraxisVirtual.Unity",
   "references": [
     "PraxisVirtual.Core",
-    "Unity.InputSystem"
+    "Unity.InputSystem",
+    "UnityEngine.UI"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

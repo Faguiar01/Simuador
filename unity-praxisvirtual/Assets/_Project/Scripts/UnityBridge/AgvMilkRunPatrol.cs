@@ -12,11 +12,13 @@ namespace PraxisVirtual.Unity
     {
         public SimulationRunner runner;
         public Vector3[] waypoints;
-        public float cruiseSpeed = 2.1f;
+        public float cruiseSpeed = 2.0f;
         public float turnSpeed = 5.0f;
+        public float safetySensorRange = 2.35f;
         public Light beaconLight;
 
         private int _index;
+        private bool _blockedByObstacle;
 
         private void Update()
         {
@@ -27,9 +29,9 @@ namespace PraxisVirtual.Unity
 
             if (beaconLight != null)
             {
-                beaconLight.color = broken ? Color.red : new Color(1.0f, 0.65f, 0.05f);
-                beaconLight.intensity = broken
-                    ? 2.2f + Mathf.Sin(Time.time * 12f) * 1.2f
+                beaconLight.color = (broken || _blockedByObstacle) ? Color.red : new Color(1.0f, 0.65f, 0.05f);
+                beaconLight.intensity = (broken || _blockedByObstacle)
+                    ? 2.4f + Mathf.Sin(Time.time * 12f) * 1.2f
                     : 1.4f + Mathf.Sin(Time.time * 4f) * 0.4f;
             }
 
@@ -39,7 +41,7 @@ namespace PraxisVirtual.Unity
             Vector3 toTarget = target - transform.position;
             toTarget.y = 0f;
 
-            if (toTarget.sqrMagnitude < 0.12f)
+            if (toTarget.sqrMagnitude < 0.16f)
             {
                 _index = (_index + 1) % waypoints.Length;
                 return;
@@ -48,7 +50,28 @@ namespace PraxisVirtual.Unity
             Vector3 dir = toTarget.normalized;
             Quaternion targetRot = Quaternion.LookRotation(dir, Vector3.up);
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, Time.deltaTime * turnSpeed);
+
+            // Sensor LiDAR de segurança NR-12: freia automaticamente diante de empilhadeira, aprendiz, paletes ou colunas!
+            _blockedByObstacle = DetectObstacleAhead(dir);
+            if (_blockedByObstacle) return;
+
             transform.position += dir * (cruiseSpeed * Time.deltaTime);
+        }
+
+        private bool DetectObstacleAhead(Vector3 dir)
+        {
+            Vector3 origin = transform.position + Vector3.up * 0.65f;
+            RaycastHit[] hits = Physics.SphereCastAll(origin, 0.62f, dir, safetySensorRange, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < hits.Length; i++)
+            {
+                Collider col = hits[i].collider;
+                if (col == null) continue;
+                if (col.transform.IsChildOf(transform)) continue;
+                string cn = col.name.ToLowerInvariant();
+                if (cn.Contains("piso") || cn.Contains("floor") || cn.Contains("faixa")) continue;
+                return true;
+            }
+            return false;
         }
     }
 }

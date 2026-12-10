@@ -18,15 +18,19 @@ namespace PraxisVirtual.Unity
         public SimulationRunner runner;
         public Camera orbitalCamera;
         public GameObject epiVisualGroup;
+        public Material epiActiveBodyMat;
+        public Material epiActiveHelmetMat;
         public LineRenderer spaghettiLine;
         public Animator characterAnimator;
 
         [Header("Movimentação & Câmera")]
         public float moveSpeed = 4.6f;
         public float gravity = -18f;
-        public float camDist = 5.4f;
-        public float camPitch = 20f;
+        public float camDist = 4.4f;
+        public float camPitch = 18f;
         public float camYaw = 180f;
+        public bool firstPersonMode;
+        public bool mouseLookLocked;
 
         public MvpInteractable NearestInteractable { get; private set; }
         public string LastToastMessage { get; private set; }
@@ -36,6 +40,7 @@ namespace PraxisVirtual.Unity
         private float _velY;
         private Vector3 _lastSpaghettiPos;
         private int _spaghettiCount;
+        private Renderer[] _playerRenderers;
 
         private void Awake()
         {
@@ -46,6 +51,7 @@ namespace PraxisVirtual.Unity
 
         private void Start()
         {
+            _playerRenderers = GetComponentsInChildren<Renderer>(true);
             if (epiVisualGroup != null) epiVisualGroup.SetActive(false);
             if (spaghettiLine != null)
             {
@@ -53,7 +59,55 @@ namespace PraxisVirtual.Unity
                 spaghettiLine.SetPosition(0, new Vector3(transform.position.x, 0.08f, transform.position.z));
                 _spaghettiCount = 1;
             }
-            ShowToast("Bem-vindo ao PraxisVirtual Pro (Unity 6)! Vá até o Vestiário NR-06 [E] para equipar EPIs.");
+            ShowToast("PraxisVirtual Pro (Unity 6)! Arraste o mouse (esq/dir) ou use Q/R para girar a câmera · [V] 1ª/3ª Pessoa · [E] Interagir.");
+        }
+
+        public void ToggleFirstPerson()
+        {
+            firstPersonMode = !firstPersonMode;
+            if (firstPersonMode) camPitch = Mathf.Clamp(camPitch, -45f, 45f);
+            else camPitch = Mathf.Clamp(camPitch, 6f, 65f);
+            SetSelfVisible(!firstPersonMode);
+            ShowToast(firstPersonMode
+                ? "Câmera: 1ª Pessoa (Olhos do Aprendiz) — arraste o mouse ou aperte C para girar livre!"
+                : "Câmera: 3ª Pessoa Orbital.", 3.5f);
+        }
+
+        public void ApplyEpiVisual(bool equipped)
+        {
+            if (epiVisualGroup != null) epiVisualGroup.SetActive(equipped);
+            if (!equipped || _playerRenderers == null) return;
+            foreach (var r in _playerRenderers)
+            {
+                if (r == null) continue;
+                var shared = r.sharedMaterials;
+                bool changed = false;
+                for (int i = 0; i < shared.Length; i++)
+                {
+                    if (shared[i] == null) continue;
+                    string mn = shared[i].name.ToLowerInvariant();
+                    if (mn.Contains("body") && epiActiveBodyMat != null)
+                    {
+                        shared[i] = epiActiveBodyMat;
+                        changed = true;
+                    }
+                    else if ((mn.Contains("helmet") || mn.Contains("helnet")) && epiActiveHelmetMat != null)
+                    {
+                        shared[i] = epiActiveHelmetMat;
+                        changed = true;
+                    }
+                }
+                if (changed) r.sharedMaterials = shared;
+            }
+        }
+
+        private void SetSelfVisible(bool visible)
+        {
+            if (_playerRenderers == null) return;
+            foreach (var r in _playerRenderers)
+            {
+                if (r != null) r.enabled = visible;
+            }
         }
 
         public void ShowToast(string msg, float seconds = 5.0f)
@@ -66,12 +120,39 @@ namespace PraxisVirtual.Unity
         {
             if (ToastTimer > 0f) ToastTimer -= Time.deltaTime;
 
-            ReadInput(out float moveX, out float moveZ, out bool interactPressed, out float mouseDx, out float mouseDy, out float scroll);
+            // Pausa movimentação WASD quando um painel de missão (Blocos 2–5) está aberto ou dirigindo a empilhadeira!
+            if (MissionStationModal.IsAnyOpen || ForkliftDrivable.ActiveDriver != null)
+            {
+                if (mouseLookLocked)
+                {
+                    mouseLookLocked = false;
+                    Cursor.lockState = CursorLockMode.None;
+                    Cursor.visible = true;
+                }
+                if (characterAnimator != null) characterAnimator.SetFloat("Speed", 0f, 0.1f, Time.deltaTime);
+                return;
+            }
 
-            // Câmera orbital (segurar botão direito do mouse para girar)
-            camYaw += mouseDx * 0.25f;
-            camPitch = Mathf.Clamp(camPitch - mouseDy * 0.2f, 12f, 68f);
-            camDist = Mathf.Clamp(camDist - scroll * 0.5f, 3.0f, 14.0f);
+            ReadInput(out float moveX, out float moveZ, out bool interactPressed, out float mouseDx, out float mouseDy, out float scroll, out float keyYaw, out bool toggleView, out bool toggleMouseLock);
+
+            if (toggleView) ToggleFirstPerson();
+
+            if (toggleMouseLock)
+            {
+                mouseLookLocked = !mouseLookLocked;
+                Cursor.lockState = mouseLookLocked ? CursorLockMode.Locked : CursorLockMode.None;
+                Cursor.visible = !mouseLookLocked;
+                ShowToast(mouseLookLocked
+                    ? "Mouse Livre ATIVADO (mova o mouse para olhar 360° · aperte C ou ESC para soltar o cursor)."
+                    : "Cursor liberado para clicar no HUD.", 3.5f);
+            }
+
+            // Girar câmera com arraste do mouse (botão esquerdo OU direito), mouse livre (C) ou teclas Q / R!
+            camYaw += mouseDx * 0.28f + keyYaw * 95f * Time.deltaTime;
+            float minPitch = firstPersonMode ? -55f : -8f;
+            float maxPitch = firstPersonMode ? 55f : 68f;
+            camPitch = Mathf.Clamp(camPitch - mouseDy * 0.22f, minPitch, maxPitch);
+            camDist = Mathf.Clamp(camDist - scroll * 0.5f, 1.8f, 14.0f);
 
             // Movimentação relativa à câmera
             Quaternion yawRot = Quaternion.Euler(0f, camYaw, 0f);
@@ -125,17 +206,34 @@ namespace PraxisVirtual.Unity
                 NearestInteractable.TriggerInteract(this, runner);
             }
 
-            // Posiciona câmera orbital (mantendo dentro dos limites internos do galpão 68x44m)
+            // Posiciona câmera: 1ª Pessoa (Olhos do Aprendiz) OU 3ª Pessoa Orbital com SphereCast anti-parede/anti-teto!
             if (orbitalCamera != null)
             {
                 Quaternion rot = Quaternion.Euler(camPitch, camYaw, 0f);
-                Vector3 pivot = transform.position + Vector3.up * 1.55f;
-                Vector3 desiredPos = pivot - (rot * Vector3.forward * camDist);
-                desiredPos.x = Mathf.Clamp(desiredPos.x, -33.2f, 33.2f);
-                desiredPos.y = Mathf.Clamp(desiredPos.y, 0.7f, 8.6f);
-                desiredPos.z = Mathf.Clamp(desiredPos.z, -20.8f, 21.8f);
-                orbitalCamera.transform.position = desiredPos;
-                orbitalCamera.transform.LookAt(pivot);
+                if (firstPersonMode)
+                {
+                    Vector3 eyePos = transform.position + Vector3.up * 1.62f;
+                    orbitalCamera.transform.position = eyePos;
+                    orbitalCamera.transform.rotation = rot;
+                    transform.rotation = Quaternion.Euler(0f, camYaw, 0f);
+                }
+                else
+                {
+                    Vector3 pivot = transform.position + Vector3.up * 1.55f;
+                    Vector3 backDir = -(rot * Vector3.forward);
+                    float safeDist = camDist;
+                    if (Physics.SphereCast(pivot, 0.22f, backDir, out RaycastHit hit, camDist))
+                    {
+                        if (!hit.transform.IsChildOf(transform))
+                            safeDist = Mathf.Max(0.85f, hit.distance - 0.18f);
+                    }
+                    Vector3 desiredPos = pivot + backDir * safeDist;
+                    desiredPos.x = Mathf.Clamp(desiredPos.x, -40.5f, 40.5f);
+                    desiredPos.y = Mathf.Clamp(desiredPos.y, 0.5f, 8.8f);
+                    desiredPos.z = Mathf.Clamp(desiredPos.z, -24.0f, 24.0f);
+                    orbitalCamera.transform.position = desiredPos;
+                    orbitalCamera.transform.LookAt(pivot);
+                }
             }
         }
 
@@ -156,9 +254,10 @@ namespace PraxisVirtual.Unity
             return best;
         }
 
-        private static void ReadInput(out float mx, out float mz, out bool interact, out float dx, out float dy, out float scroll)
+        private void ReadInput(out float mx, out float mz, out bool interact, out float dx, out float dy, out float scroll,
+            out float keyYaw, out bool toggleView, out bool toggleMouseLock)
         {
-            mx = 0f; mz = 0f; interact = false; dx = 0f; dy = 0f; scroll = 0f;
+            mx = 0f; mz = 0f; interact = false; dx = 0f; dy = 0f; scroll = 0f; keyYaw = 0f; toggleView = false; toggleMouseLock = false;
 #if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current;
             if (kb != null)
@@ -167,12 +266,20 @@ namespace PraxisVirtual.Unity
                 if (kb.sKey.isPressed || kb.downArrowKey.isPressed) mz -= 1f;
                 if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) mx += 1f;
                 if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) mx -= 1f;
+                if (kb.qKey.isPressed) keyYaw -= 1f;
+                if (kb.rKey.isPressed) keyYaw += 1f;
                 interact = kb.eKey.wasPressedThisFrame;
+                toggleView = kb.vKey.wasPressedThisFrame;
+                toggleMouseLock = kb.cKey.wasPressedThisFrame || (mouseLookLocked && kb.escapeKey.wasPressedThisFrame);
             }
             var ms = Mouse.current;
             if (ms != null)
             {
-                if (ms.rightButton.isPressed)
+                Vector2 mPos = ms.position.ReadValue();
+                bool overLeftHud = mPos.x < 245f && mPos.y > Screen.height - 460f;
+                bool overTopHud = mPos.y > Screen.height - 96f;
+                bool dragLeft = ms.leftButton.isPressed && !overLeftHud && !overTopHud;
+                if (mouseLookLocked || ms.rightButton.isPressed || dragLeft)
                 {
                     Vector2 delta = ms.delta.ReadValue();
                     dx = delta.x;
@@ -183,8 +290,13 @@ namespace PraxisVirtual.Unity
 #else
             mx = Input.GetAxisRaw("Horizontal");
             mz = Input.GetAxisRaw("Vertical");
+            if (Input.GetKey(KeyCode.Q)) keyYaw -= 1f;
+            if (Input.GetKey(KeyCode.R)) keyYaw += 1f;
             interact = Input.GetKeyDown(KeyCode.E);
-            if (Input.GetMouseButton(1))
+            toggleView = Input.GetKeyDown(KeyCode.V);
+            toggleMouseLock = Input.GetKeyDown(KeyCode.C) || (mouseLookLocked && Input.GetKeyDown(KeyCode.Escape));
+            bool dragLeft = Input.GetMouseButton(0) && Input.mousePosition.x > 245f && Input.mousePosition.y < Screen.height - 96f;
+            if (mouseLookLocked || Input.GetMouseButton(1) || dragLeft)
             {
                 dx = Input.GetAxis("Mouse X") * 12f;
                 dy = Input.GetAxis("Mouse Y") * 12f;

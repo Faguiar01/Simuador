@@ -99,6 +99,16 @@ namespace PraxisVirtual.Unity
             GameObject prefab = isGood ? okPartPrefab : (nokPartPrefab != null ? nokPartPrefab : okPartPrefab);
             if (prefab == null) return;
             var obj = Instantiate(prefab, spawnPoint.position, spawnPoint.rotation);
+
+            // Se o Poka-Yoke (Bloco 2) estiver instalado, peças NOK são fisicamente desviadas para a lateral de quarentena!
+            if (!isGood && runner != null && runner.Engine != null && runner.Engine.Modifiers.B2PokaYokeOk)
+            {
+                var prb = obj.GetComponent<Rigidbody>();
+                if (prb != null)
+                {
+                    prb.AddForce(transform.right * 2.8f + Vector3.up * 1.1f, ForceMode.VelocityChange);
+                }
+            }
             Destroy(obj, 18f);
         }
 

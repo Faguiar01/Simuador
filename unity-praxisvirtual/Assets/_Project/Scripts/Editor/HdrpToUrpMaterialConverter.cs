@@ -28,17 +28,26 @@ namespace PraxisVirtual.Editor
             int count = ConvertAllWarehouseMaterials();
             EditorUtility.DisplayDialog(
                 "PraxisVirtual — Conversão URP PBR",
-                $"Conversão concluída com sucesso!\n\n{count} materiais HDRP convertidos para URP/Lit com texturas PBR preservadas (Albedo, Normal, Metallic/AO, Vidros e Luzes).",
+                $"Conversão concluída com sucesso!\n\n{count} materiais HDRP (Unity Warehouse + Unity Factory) convertidos para URP/Lit com texturas PBR, acrílicos transparentes e luzes preservados.",
                 "OK"
             );
         }
 
         public static int ConvertAllWarehouseMaterials()
         {
-            const string rootFolder = "Assets/UnityWarehouseSceneHDRP";
-            if (!AssetDatabase.IsValidFolder(rootFolder))
+            string[] roots =
             {
-                Debug.LogWarning("[PraxisVirtual] Pasta Assets/UnityWarehouseSceneHDRP não encontrada. Pulando conversão HDRP.");
+                "Assets/UnityWarehouseSceneHDRP",
+                "Assets/UnityFactorySceneHDRP"
+            };
+            var validRoots = new List<string>();
+            foreach (string r in roots)
+            {
+                if (AssetDatabase.IsValidFolder(r)) validRoots.Add(r);
+            }
+            if (validRoots.Count == 0)
+            {
+                Debug.LogWarning("[PraxisVirtual] Nenhuma pasta UnityWarehouseSceneHDRP / UnityFactorySceneHDRP encontrada.");
                 return 0;
             }
 
@@ -49,7 +58,7 @@ namespace PraxisVirtual.Editor
                 return 0;
             }
 
-            string[] guids = AssetDatabase.FindAssets("t:Material", new[] { rootFolder });
+            string[] guids = AssetDatabase.FindAssets("t:Material", validRoots.ToArray());
             int converted = 0;
 
             try
@@ -72,7 +81,7 @@ namespace PraxisVirtual.Editor
                 AssetDatabase.Refresh();
             }
 
-            Debug.Log($"[PraxisVirtual] {converted} materiais de UnityWarehouseSceneHDRP configurados para URP/Lit PBR.");
+            Debug.Log($"[PraxisVirtual] {converted} materiais (Unity Warehouse + Unity Factory) configurados para URP/Lit PBR.");
             return converted;
         }
 
@@ -92,7 +101,7 @@ namespace PraxisVirtual.Editor
             SavedTex albedo = FirstTex(texMap, "_BaseMap", "_MainTex", "_BaseColorMap", "_MainTex_1");
             SavedTex normal = FirstTex(texMap, "_BumpMap", "_Normal_Map", "_NormalMap");
             SavedTex msao = FirstTex(texMap, "_MetallicGlossMap", "_MSAo_Map", "_MSAo", "_MaskMap", "_SAo_Map");
-            SavedTex ao = FirstTex(texMap, "_OcclusionMap", "_AmbientOccluison_Map", "_Ambient_Occlusion_Map");
+            SavedTex ao = FirstTex(texMap, "_OcclusionMap", "_Ao_Map", "_AmbientOccluison_Map", "_Ambient_Occlusion_Map");
             SavedTex emissive = FirstTex(texMap, "_EmissionMap", "_Emission_Map", "_EmissiveColorMap");
 
             Color baseColor = Color.white;
@@ -104,9 +113,10 @@ namespace PraxisVirtual.Editor
 
             string lower = matName.ToLowerInvariant();
             bool isShadowPlane = lower.Contains("shadow");
-            bool isGlass = lower.Contains("glass");
+            bool isGlass = lower.Contains("glass") || lower.Contains("acryl");
             bool isEmissiveLight = (lower.Contains("light") && !lower.Contains("lightbase") && !lower.Contains("toplight_frame") && !lower.Contains("toplight_wall"))
                                    || lower.Contains("patolamp")
+                                   || lower.Contains("lamp")
                                    || lower == "exit";
 
             // 2. Troca o shader para URP/Lit
@@ -249,10 +259,15 @@ namespace PraxisVirtual.Editor
                 mat.SetFloat("_Metallic", 0.02f);
                 mat.SetFloat("_Smoothness", 0.55f);
             }
-            else if (lower.Contains("steel") || lower.Contains("shelf") || lower.Contains("shutter") || lower.Contains("frame") || lower.Contains("forklift") || lower.Contains("reachlift") || lower.Contains("palletrobot") || lower.Contains("trolley") || lower.Contains("sus") || lower.Contains("almi") || lower.Contains("handrail"))
+            else if (lower.Contains("chrome") || lower.Contains("sus") || lower.Contains("almi") || lower.Contains("bolt") || lower.Contains("screw"))
             {
-                mat.SetFloat("_Metallic", 0.52f);
-                mat.SetFloat("_Smoothness", 0.58f);
+                mat.SetFloat("_Metallic", 0.78f);
+                mat.SetFloat("_Smoothness", 0.72f);
+            }
+            else if (lower.Contains("steel") || lower.Contains("shelf") || lower.Contains("shutter") || lower.Contains("frame") || lower.Contains("forklift") || lower.Contains("reachlift") || lower.Contains("palletrobot") || lower.Contains("trolley") || lower.Contains("handrail") || lower.Contains("arm") || lower.Contains("controller") || lower.Contains("console") || lower.Contains("cart") || lower.Contains("wagon") || lower.Contains("moter") || lower.Contains("pipe"))
+            {
+                mat.SetFloat("_Metallic", 0.50f);
+                mat.SetFloat("_Smoothness", 0.60f);
             }
             else
             {
@@ -266,8 +281,12 @@ namespace PraxisVirtual.Editor
             if (lower.Contains("shelfsteel_beam")) return new Color(0.90f, 0.42f, 0.08f, 1f);
             if (lower.Contains("shelfsteel_pillar")) return new Color(0.14f, 0.32f, 0.62f, 1f);
             if (lower.Contains("shelfsteel_guard") || lower.Contains("bollard")) return new Color(0.94f, 0.76f, 0.08f, 1f);
-            if (lower.Contains("rubber") || lower.Contains("cable") || lower.Contains("gap")) return new Color(0.12f, 0.13f, 0.15f, 1f);
-            if (lower.Contains("steel") || lower.Contains("brace") || lower.Contains("cchannel") || lower.Contains("bentplate")) return new Color(0.32f, 0.36f, 0.40f, 1f);
+            if (lower.Contains("rubber") || lower.Contains("cable") || lower.Contains("gap") || lower.Contains("black") || lower.Contains("belt")) return new Color(0.12f, 0.13f, 0.15f, 1f);
+            if (lower.Contains("redbox") || lower.Contains("sprinkler")) return new Color(0.76f, 0.14f, 0.14f, 1f);
+            if (lower.Contains("chrome") || lower.Contains("sus") || lower.Contains("almi")) return new Color(0.76f, 0.80f, 0.84f, 1f);
+            if (lower.Contains("plastic_white") || lower.Contains("console_box")) return new Color(0.90f, 0.92f, 0.94f, 1f);
+            if (lower.Contains("plastic_gray")) return new Color(0.48f, 0.52f, 0.56f, 1f);
+            if (lower.Contains("steel") || lower.Contains("brace") || lower.Contains("cchannel") || lower.Contains("bentplate") || lower.Contains("frame")) return new Color(0.32f, 0.36f, 0.40f, 1f);
             if (lower.Contains("mirror") || lower.Contains("sus")) return new Color(0.78f, 0.82f, 0.86f, 1f);
             if (lower.Contains("ceiling")) return new Color(0.82f, 0.85f, 0.88f, 1f);
             if (saved.r + saved.g + saved.b < 0.05f) return new Color(0.62f, 0.66f, 0.70f, 1f);

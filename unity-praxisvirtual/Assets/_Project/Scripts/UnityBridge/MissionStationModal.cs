@@ -1,0 +1,816 @@
+using System;
+using System.IO;
+using System.Linq;
+using PraxisVirtual.Core;
+using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+
+namespace PraxisVirtual.Unity
+{
+    /// <summary>
+    /// Controlador dos painéis técnicos interativos dos Blocos 2, 3, 4 e 5 (AIAP 2027)
+    /// + Terminal Corporativo de IA (PraxisOS / J.O.T.A.) nos computadores do Escritório/CCO.
+    /// Zero dependências externas; sincroniza 100% com FactorySimEngine, CriteriaEvaluator e .simlab v3.
+    /// </summary>
+    public sealed class MissionStationModal : MonoBehaviour
+    {
+        public static MissionStationModal Instance { get; private set; }
+        public static bool IsAnyOpen => Instance != null && Instance._activeStation != null;
+
+        public JotaRadioClient jotaClient;
+
+        private MvpInteractable _activeStation;
+        private MvpPlayerController _player;
+        private SimulationRunner _runner;
+        private Vector2 _scroll;
+        private string _feedback = "";
+
+        // Estado B1 Vestiário NR-06 (3 EPIs obrigatórios com CA válido)
+        private bool _epiBoot;
+        private bool _epiGlasses;
+        private bool _epiEarplug;
+
+        // Estado Diálogo com Chefias (Fernanda, Carlos, Helena, Roberto)
+        private string _npcQuestion = "";
+        private string _npcReply = "";
+        private bool _npcLoading;
+        private int _openedFrame;
+
+        // Estado B2 Conferência de 6 Lotes (true = Quarentena, false = Aprovar)
+        private readonly bool[] _b2QuarantineChoice = new bool[6];
+        private static readonly (string Lote, string Desc, bool ShouldQuarantine)[] B2Lotes =
+        {
+            ("LOTE-01", "OP-408 | Parafuso M6x20 | Qtd 500 | Lacre íntegro | Validade OK", false),
+            ("LOTE-02", "OP-408 | Bucha Nylon 12mm | Qtd 480 (NF: 500) | Etiqueta rasurada", true),
+            ("LOTE-03", "OP-409 | Suporte Aço SAE 1020 | Certificado lote OK | Dimensão OK", false),
+            ("LOTE-04", "OP-409 | Anel Vedação NBR | Validade vencida há 45 dias!", true),
+            ("LOTE-05", "OP-410 | Conector Elétrico 24V | Código diferente da OP (12V)", true),
+            ("LOTE-06", "OP-410 | Caixa KLT Azul | Lote conforme plano de inspeção", false)
+        };
+
+        // Estado B2 Poka-Yoke
+        private int _b2PokaChoice = -1;
+
+        // Estado B3 Ergonomia NR-17
+        private float _b3BenchHeightCm = 72f;
+        private bool _b3UsePalletJack;
+        private bool _b3MicroPauses;
+
+        // Estado B3/B5 LOTO 380V (4 passos em ordem obrigatória)
+        private int _lotoStep;
+
+        // Estado B4 Kanban / FIFO
+        private bool _b4FifoEnabled;
+        private int _b4ReorderPoint = 1;
+        private int _b4MaxWip = 18;
+
+        // Estado B4 SMED (true = Externa [preparar fora], false = Interna [máquina parada])
+        private readonly bool[] _smedExternal = new bool[6];
+        private static readonly (string Task, int Sec, bool IdealExternal)[] SmedTasks =
+        {
+            ("1. Buscar ferramentas e gabarito no almoxarifado", 32, true),
+            ("2. Pré-aquecer / conferir molde reserva fora da máquina", 28, true),
+            ("3. Soltar grampo e retirar molde anterior da máquina", 18, false),
+            ("4. Fixar e centrar novo molde na placa", 20, false),
+            ("5. Preparar etiquetas e caixas KLT do próximo lote", 25, true),
+            ("6. Limpar mesa e fazer teste da 1ª peça (ajuste fino)", 27, false)
+        };
+
+        // Estado B4 CONAMA 275 (0=Azul, 1=Vermelho, 2=Amarelo, 3=Verde, 4=Laranja)
+        private readonly int[] _conamaChoice = { 0, 0, 0, 0, 0 };
+        private static readonly string[] ConamaColors = { "AZUL (Papel)", "VERM (Plástico)", "AMAR (Metal)", "VERDE (Vidro)", "LARANJA (Perigoso)" };
+        private static readonly (string Item, int CorrectColorIdx)[] ConamaItems =
+        {
+            ("Caixas de papelão ondulado limpas", 0),
+            ("Filme stretch e sacos de polietileno", 1),
+            ("Cavacos e sucatas de aço/alumínio", 2),
+            ("Frascos de vidro de laboratório", 3),
+            ("Estopas contaminadas com óleo lubrificante", 4)
+        };
+
+        // Estado B5 Smart 4.0 + Terminal IA Corporativo
+        private int _b5Tab; // 0 = CLP/SCADA, 1 = Terminal IA PraxisOS
+        private float _b5TempLimit = 95f;
+        private float _b5PressLimit = 9.0f;
+        private bool _b5SensorReconnect;
+        private string _aiQuestion = "Qual o principal gargalo e a causa raiz da queda de OEE neste turno?";
+        private string _aiAnswer = "Terminal PraxisOS / J.O.T.A. pronto. Envie uma consulta técnica usando a telemetria real deste turno.";
+        private bool _aiLoading;
+
+        private GUIStyle _winStyle;
+        private GUIStyle _headerStyle;
+        private GUIStyle _bodyStyle;
+        private GUIStyle _feedbackStyle;
+
+        private void Awake()
+        {
+            Instance = this;
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        private void Update()
+        {
+            if (_activeStation == null || Time.frameCount <= _openedFrame) return;
+            bool esc = false;
+#if ENABLE_INPUT_SYSTEM
+            if (Keyboard.current != null) esc = Keyboard.current.escapeKey.wasPressedThisFrame;
+#else
+            esc = Input.GetKeyDown(KeyCode.Escape);
+#endif
+            if (esc) Close();
+        }
+
+        public void OpenStation(MvpInteractable station, MvpPlayerController player, SimulationRunner runner)
+        {
+            _activeStation = station;
+            _player = player;
+            _runner = runner;
+            _feedback = "";
+            _scroll = Vector2.zero;
+            _openedFrame = Time.frameCount;
+
+            if (station != null && station.kind == InteractableKind.VestiarioNr06 && runner != null && runner.Session != null)
+            {
+                if (runner.Session.epiEquipado)
+                {
+                    _epiBoot = true;
+                    _epiGlasses = true;
+                    _epiEarplug = true;
+                }
+            }
+            else if (station != null && station.kind == InteractableKind.ChefiaNpc)
+            {
+                _npcLoading = false;
+                _npcQuestion = GetDefaultNpcQuestion(station.itemId);
+                _npcReply = BuildInstantNpcBriefing(station.itemId, runner);
+            }
+        }
+
+        public void Close()
+        {
+            _activeStation = null;
+            _feedback = "";
+        }
+
+        private void EnsureStyles()
+        {
+            if (_winStyle != null) return;
+            _winStyle = new GUIStyle(GUI.skin.window) { fontSize = 15, fontStyle = FontStyle.Bold };
+            _headerStyle = new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, wordWrap = true };
+            _headerStyle.normal.textColor = new Color(0.25f, 0.80f, 1.0f);
+            _bodyStyle = new GUIStyle(GUI.skin.label) { fontSize = 13, wordWrap = true };
+            _bodyStyle.normal.textColor = Color.white;
+            _feedbackStyle = new GUIStyle(GUI.skin.box) { fontSize = 13, wordWrap = true, alignment = TextAnchor.MiddleLeft };
+            _feedbackStyle.normal.textColor = new Color(0.98f, 0.88f, 0.35f);
+        }
+
+        private void OnGUI()
+        {
+            if (_activeStation == null || _runner == null) return;
+            EnsureStyles();
+
+            float w = Mathf.Min(760f, Screen.width - 40f);
+            float h = Mathf.Min(540f, Screen.height - 60f);
+            Rect rect = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
+
+            GUI.color = new Color(0.08f, 0.11f, 0.16f, 0.96f);
+            GUI.Box(new Rect(rect.x - 4, rect.y - 4, rect.width + 8, rect.height + 8), "");
+            GUI.color = Color.white;
+
+            GUILayout.BeginArea(rect, _activeStation.displayLabel, _winStyle);
+            GUILayout.Space(8);
+
+            _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.Height(h - 110f));
+            switch (_activeStation.kind)
+            {
+                case InteractableKind.VestiarioNr06: DrawVestiarioNr06(); break;
+                case InteractableKind.ChefiaNpc: DrawChefiaNpc(); break;
+                case InteractableKind.B2Conferencia: DrawB2Conferencia(); break;
+                case InteractableKind.B2PokaYoke: DrawB2PokaYoke(); break;
+                case InteractableKind.B3Ergonomia: DrawB3Ergonomia(); break;
+                case InteractableKind.B5Loto: DrawB5Loto(); break;
+                case InteractableKind.B4Kanban: DrawB4Kanban(); break;
+                case InteractableKind.B4Smed: DrawB4Smed(); break;
+                case InteractableKind.B4Conama: DrawB4Conama(); break;
+                case InteractableKind.B5Smart40Terminal: DrawB5Smart40Terminal(); break;
+                case InteractableKind.B5Auditoria: DrawB5Auditoria(); break;
+            }
+            GUILayout.EndScrollView();
+
+            if (!string.IsNullOrEmpty(_feedback))
+            {
+                GUILayout.Box(_feedback, _feedbackStyle, GUILayout.MinHeight(34));
+            }
+
+            GUILayout.BeginHorizontal();
+            GUILayout.FlexibleSpace();
+            if (GUILayout.Button("Fechar [ESC]", GUILayout.Width(130), GUILayout.Height(30))) Close();
+            GUILayout.EndHorizontal();
+
+            GUILayout.EndArea();
+        }
+
+        // ---------------------------------------------------------------------
+        // BLOCO 1: VESTIÁRIO NR-06 (LIBERA PORTÃO B1 & EMPILHADEIRA NR-11)
+        // ---------------------------------------------------------------------
+
+        private void DrawVestiarioNr06()
+        {
+            var s = _runner.Session;
+            GUILayout.Label("Bloco 1 (ENC 01–04) · Vestiário Industrial & Retirada de EPIs (NR-06)", _headerStyle);
+            GUILayout.Label(
+                s.epiEquipado
+                    ? "STATUS ATUAL: EPIs NR-06 EQUIPADOS! O Portão do Bloco 1 está aberto e a Empilhadeira das Docas (NR-11) já está liberada para operação."
+                    : "Antes de entrar no chão de fábrica ou operar a Empilhadeira NR-11, confira o CA (Certificado de Aprovação) e marque os 3 EPIs obrigatórios:",
+                _bodyStyle);
+            GUILayout.Space(10);
+
+            _epiBoot = GUILayout.Toggle(_epiBoot, "  Calçado de Segurança com Biqueira Composite (CA 42108) — Impacto de cargas e empilhadeiras");
+            GUILayout.Space(5);
+            _epiGlasses = GUILayout.Toggle(_epiGlasses, "  Óculos de Proteção Antirrisco / Antiembaçante (CA 11268) — Projeção de partículas na produção");
+            GUILayout.Space(5);
+            _epiEarplug = GUILayout.Toggle(_epiEarplug, "  Protetor Auricular Tipo Plug/Concha (CA 14235) — Ruído industrial contínuo (> 85 dB)");
+            GUILayout.Space(14);
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Validar & Equipar EPIs Selecionados", GUILayout.Height(38)))
+            {
+                if (_epiBoot && _epiGlasses && _epiEarplug)
+                {
+                    ApplyEpiEquipSuccess();
+                }
+                else
+                {
+                    IndustrialAudioEngine.PlayChime(false);
+                    _feedback = "NR-06 incompleta! Marque os 3 EPIs obrigatórios (Calçado, Óculos e Protetor Auricular) com CA válido para liberar o acesso.";
+                }
+            }
+
+            if (GUILayout.Button("Selecionar Todos & Equipar Agora (1 Clique)", GUILayout.Height(38)))
+            {
+                _epiBoot = true;
+                _epiGlasses = true;
+                _epiEarplug = true;
+                ApplyEpiEquipSuccess();
+            }
+            GUILayout.EndHorizontal();
+
+            if (s.epiEquipado)
+            {
+                GUILayout.Space(10);
+                GUILayout.Box(
+                    "Próximo passo sugerido: Passe pelo Portão B1 (já liberado!) para inspecionar os desvios 5S ou vá até as Docas (Setor 6 no menu 'Ir para Setor') e aperte [E] na Empilhadeira amarela para pilotar (W/S/A/D, R/F garfos, B buzina)!",
+                    _bodyStyle, GUILayout.MinHeight(48));
+            }
+        }
+
+        private void ApplyEpiEquipSuccess()
+        {
+            var s = _runner.Session;
+            s.epiEquipado = true;
+            s.epiJustificativa = "Calçado biqueira (CA 42108), óculos antirrisco (CA 11268) e protetor auricular (CA 14235) validados na bancada NR-06.";
+            CriteriaEvaluator.Evaluate(s);
+            if (_player != null) _player.ApplyEpiVisual(true);
+            if (_activeStation != null && _activeStation.gateToUnlock != null) _activeStation.gateToUnlock.SetActive(false);
+            IndustrialAudioEngine.PlayChime(true);
+            _feedback = "EPIs NR-06 EQUIPADOS! Uniforme de alta visibilidade e capacete NR-06 ativados, Portão B1 aberto e Empilhadeira NR-11 liberada nas Docas!";
+            if (_player != null)
+            {
+                _player.ShowToast("EPIs NR-06 equipados! Portão B1 aberto e Empilhadeira NR-11 liberada!", 7.0f);
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // DIÁLOGO INTERATIVO COM AS 4 CHEFIAS DA FÁBRICA (SEMPRE VISÍVEL!)
+        // ---------------------------------------------------------------------
+
+        private void DrawChefiaNpc()
+        {
+            var s = _runner.Session;
+            var snap = _runner.LatestSnapshot;
+            string persona = !string.IsNullOrEmpty(_activeStation.npcPersona) ? _activeStation.npcPersona : _activeStation.displayLabel;
+
+            GUILayout.Label($"Atendimento no Chão de Fábrica · {persona}", _headerStyle);
+            if (snap != null)
+            {
+                GUILayout.Label($"Turno atual -> Rodada: {s.rodadaAtual} | EPIs: {(s.epiEquipado ? "EQUIPADOS (OK)" : "PENDENTES")} | OEE: {snap.Oee.GlobalPct:0.0}% | Gargalo: {snap.Gargalo}", _bodyStyle);
+            }
+            GUILayout.Space(8);
+
+            // Caixa principal de resposta da chefia (nunca fica vazia nem some no Modo Cinema!)
+            GUILayout.Box(_npcReply, _bodyStyle, GUILayout.MinHeight(110));
+            GUILayout.Space(6);
+
+            if (_activeStation.itemId == "NPC_Fernanda" && !s.epiEquipado)
+            {
+                GUILayout.Box(
+                    "ATENÇÃO NR-06: Você ainda não pegou seus EPIs! A Bancada do Vestiário (mesa com caixa cinza e luz azul-ciano) fica a 5 metros à direita, ao lado dos armários. Aproxime-se dela e aperte [E] para equipar os 3 EPIs e liberar a Empilhadeira NR-11!",
+                    _feedbackStyle, GUILayout.MinHeight(48));
+                GUILayout.Space(6);
+            }
+
+            GUILayout.Label("Perguntas rápidas para esta chefia:", _headerStyle);
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("1. Qual a prioridade do Squad agora?", GUILayout.Height(30)))
+            {
+                AskActiveNpc("Qual a prioridade técnica do nosso Squad agora considerando o OEE e a segurança?");
+            }
+            if (GUILayout.Button(_activeStation.itemId == "NPC_Fernanda" ? "2. Regras de EPI, LOTO e Empilhadeira" : "2. Como resolver o gargalo / OEE?", GUILayout.Height(30)))
+            {
+                string q2 = _activeStation.itemId == "NPC_Fernanda"
+                    ? "Quais requisitos de NR-06, LOTO (NR-10/12) e NR-11 para empilhadeira devo cumprir?"
+                    : "Como eliminar paradas de SMED, 5S e gargalo nas Linhas A/B/C?";
+                AskActiveNpc(q2);
+            }
+            GUILayout.EndHorizontal();
+
+            GUILayout.Space(8);
+            GUILayout.Label("Ou digite sua própria pergunta técnica:", _bodyStyle);
+            _npcQuestion = GUILayout.TextField(_npcQuestion, GUILayout.Height(30));
+            GUILayout.Space(4);
+
+            GUI.enabled = !_npcLoading;
+            if (GUILayout.Button(_npcLoading ? "Aguardando resposta da chefia..." : "Enviar Pergunta à Chefia", GUILayout.Height(32)))
+            {
+                AskActiveNpc(_npcQuestion);
+            }
+            GUI.enabled = true;
+        }
+
+        private void AskActiveNpc(string question)
+        {
+            if (string.IsNullOrWhiteSpace(question)) return;
+            _npcQuestion = question;
+            JotaRadioClient client = _activeStation.jotaClient != null ? _activeStation.jotaClient : jotaClient;
+            if (client != null)
+            {
+                _npcLoading = true;
+                _npcReply = $"Consultando {_activeStation.npcPersona} com os dados ao vivo do turno...";
+                string persona = !string.IsNullOrEmpty(_activeStation.npcPersona) ? _activeStation.npcPersona : _activeStation.displayLabel;
+                client.AskManager(_activeStation.itemId, persona, question, reply =>
+                {
+                    _npcLoading = false;
+                    _npcReply = reply;
+                    IndustrialAudioEngine.PlayChime(true);
+                });
+            }
+            else
+            {
+                _npcReply = BuildInstantNpcBriefing(_activeStation.itemId, _runner);
+                IndustrialAudioEngine.PlayChime(true);
+            }
+        }
+
+        private static string GetDefaultNpcQuestion(string npcId)
+        {
+            if (npcId == "NPC_Fernanda") return "Quais EPIs (NR-06) e bloqueios LOTO (NR-10/12) são obrigatórios neste turno?";
+            if (npcId == "NPC_Carlos") return "Por que a Linha B está como gargalo e como reduzir o setup SMED?";
+            if (npcId == "NPC_Helena") return "Como validar os 6 lotes da OP, o Poka-Yoke e o Kanban sem gerar WIP excessivo?";
+            return "Como aplicar ergonomia NR-17 e registrar a passagem de turno para a próxima equipe?";
+        }
+
+        private static string BuildInstantNpcBriefing(string npcId, SimulationRunner runner)
+        {
+            var s = runner != null ? runner.Session : null;
+            var snap = runner != null ? runner.LatestSnapshot : null;
+            string oee = snap != null ? $"{snap.Oee.GlobalPct:0.0}%" : "--";
+            string garg = snap != null ? snap.Gargalo : "Linha_B";
+
+            if (npcId == "NPC_Fernanda")
+            {
+                return (s != null && !s.epiEquipado)
+                    ? "Fernanda (Eng. SST): Bem-vindo ao turno! Antes de cruzar o portão ou pilotar a Empilhadeira NR-11, retire seus 3 EPIs com CA válido na Bancada do Vestiário (mesa com luz azul-ciano aqui ao lado). Depois, lembre de validar o Bloqueio LOTO 380V (Oficina Oeste) e o Ecoponto CONAMA 275!"
+                    : $"Fernanda (Eng. SST): Ótimo, seus EPIs NR-06 estão ativos e a Empilhadeira NR-11 está liberada! No chão de fábrica (OEE {oee}), priorize o bloqueio LOTO de 4 passos no painel 380V, a cortina de luz NR-12 do robô na Linha C e a triagem CONAMA 275 nas Docas.";
+            }
+            if (npcId == "NPC_Carlos")
+            {
+                return $"Carlos (Supervisor de Produção): Olha o painel SCADA — estamos com OEE em {oee} e gargalo na {garg}! Faça o diagnóstico 5S na rodada 'Antes', depois mude para 'Depois' no HUD para corrigir os desvios e aplique SMED na Linha B para derrubar o setup de 150 s para menos de 70 s!";
+            }
+            if (npcId == "NPC_Helena")
+            {
+                return $"Helena (Analista PCP & Qualidade): Aqui na Qualidade (S2) precisamos segregar os lotes não conformes da OP-408/409/410 e ativar o Poka-Yoke nas esteiras. Subindo a escada metálica você também acessa o Escritório do PCP (2º andar) para acompanhar Kanban e indicadores! (OEE atual: {oee})";
+            }
+            return $"Roberto (Líder do 2º Turno): O pessoal do turno anterior reclamou de fadiga na Linha B. Ajuste a altura da bancada e auxílio mecânico na Estação NR-17 (Bloco 3), verifique o terminal CLP Smart 4.0 no CCO e feche a Auditoria MSEP com entrega do arquivo .simlab v3! (OEE atual: {oee})";
+        }
+
+        // ---------------------------------------------------------------------
+        // BLOCO 2: CONFERÊNCIA DE 6 LOTES & POKA-YOKE
+        // ---------------------------------------------------------------------
+
+        private void DrawB2Conferencia()
+        {
+            GUILayout.Label("Bloco 2 (ENC 05–06) · Inspeção de Recebimento contra OP & Nota Fiscal", _headerStyle);
+            GUILayout.Label("Marque quais lotes devem ir para QUARENTENA (não conformes) e valide a liberação:", _bodyStyle);
+            GUILayout.Space(6);
+
+            for (int i = 0; i < B2Lotes.Length; i++)
+            {
+                GUILayout.BeginHorizontal("box");
+                GUILayout.Label($"<b>{B2Lotes[i].Lote}</b> — {B2Lotes[i].Desc}", _bodyStyle, GUILayout.ExpandWidth(true));
+                _b2QuarantineChoice[i] = GUILayout.Toggle(_b2QuarantineChoice[i], _b2QuarantineChoice[i] ? "QUARENTENA" : "Aprovar", "Button", GUILayout.Width(115), GUILayout.Height(28));
+                GUILayout.EndHorizontal();
+            }
+
+            GUILayout.Space(8);
+            if (GUILayout.Button("Validar Conferência dos 6 Lotes", GUILayout.Height(34)))
+            {
+                int hits = 0;
+                for (int i = 0; i < B2Lotes.Length; i++)
+                    if (_b2QuarantineChoice[i] == B2Lotes[i].ShouldQuarantine) hits++;
+
+                if (hits == B2Lotes.Length)
+                {
+                    _runner.MarkMissionCompleted("B2_CONF_OP", true);
+                    _runner.MarkMissionCompleted("B2_CONF_QUAR", true);
+                    _activeStation.MarkVisualFixed();
+                    IndustrialAudioEngine.PlayChime(true);
+                    _feedback = "PERFEITO! 6/6 lotes classificados corretamente (Lotes 02, 04 e 05 segregados em Quarentena). Qualidade atualizada!";
+                    _player?.ShowToast("Bloco 2: Conferência de Lotes concluída (6/6)! Taxa de refugo reduzida.");
+                }
+                else
+                {
+                    IndustrialAudioEngine.PlayChime(false);
+                    _feedback = $"Atenção: {hits}/6 acertos. Verifique quantidade da NF, validade vencida e divergência de código de tensão na OP.";
+                }
+            }
+        }
+
+        private void DrawB2PokaYoke()
+        {
+            GUILayout.Label("Bloco 2 (ENC 07–08) · Implantação de Dispositivo Poka-Yoke", _headerStyle);
+            GUILayout.Label("Peças montadas invertidas estão escapando na Linha A/B. Escolha a solução Poka-Yoke definitiva:", _bodyStyle);
+            GUILayout.Space(8);
+
+            string[] opts =
+            {
+                "A) Colocar apenas um cartaz pedindo mais atenção aos operadores.",
+                "B) Instalar pino-guia assimétrico + sensor óptico + desviador automático de rejeito NOK na esteira.",
+                "C) Aumentar a velocidade da esteira para compensar as peças perdidas."
+            };
+            for (int i = 0; i < opts.Length; i++)
+            {
+                if (GUILayout.Toggle(_b2PokaChoice == i, opts[i], "Button", GUILayout.Height(38)))
+                    _b2PokaChoice = i;
+            }
+
+            GUILayout.Space(8);
+            if (GUILayout.Button("Instalar Solução nas Linhas", GUILayout.Height(34)))
+            {
+                if (_b2PokaChoice == 1)
+                {
+                    _runner.MarkMissionCompleted("B2_POKAYOKE", true);
+                    _activeStation.MarkVisualFixed();
+                    IndustrialAudioEngine.PlayChime(true);
+                    _feedback = "POKA-YOKE ATIVO! Desviador físico instalado nas esteiras (peças NOK agora são segregadas automaticamente) e Qualidade próxima de 99%!";
+                    _player?.ShowToast("Poka-Yoke instalado! Observe as esteiras desviando peças NOK automaticamente.");
+                }
+                else
+                {
+                    IndustrialAudioEngine.PlayChime(false);
+                    _feedback = "Essa ação não impede fisicamente o erro humano. Poka-Yoke verdadeiro torna a montagem incorreta impossível ou detectada na hora!";
+                }
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // BLOCO 3: ERGONOMIA NR-17 & PAINEL LOTO 380V (NR-10/NR-12)
+        // ---------------------------------------------------------------------
+
+        private void DrawB3Ergonomia()
+        {
+            GUILayout.Label("Bloco 3 (ENC 09–10) · Adequação Ergonômica NR-17 (Linha B)", _headerStyle);
+            GUILayout.Label("O operador Tiago apresenta sobrecarga lombar e queda de ritmo por fadiga. Ajuste o posto conforme NR-17:", _bodyStyle);
+            GUILayout.Space(8);
+
+            GUILayout.Label($"Altura da bancada de trabalho: {_b3BenchHeightCm:0} cm  (faixa ergonômica recomendada: 90 a 102 cm)", _bodyStyle);
+            _b3BenchHeightCm = GUILayout.HorizontalSlider(_b3BenchHeightCm, 65f, 115f);
+            GUILayout.Space(8);
+
+            _b3UsePalletJack = GUILayout.Toggle(_b3UsePalletJack, " Disponibilizar paleteira hidráulica / mesa pantográfica (evita levantamento manual > 15 kg)");
+            _b3MicroPauses = GUILayout.Toggle(_b3MicroPauses, " Implantar rodízio de tarefas e micropausas de recuperação muscular (NR-17)");
+            GUILayout.Space(10);
+
+            if (GUILayout.Button("Aplicar Melhoria Ergonômica NR-17", GUILayout.Height(34)))
+            {
+                bool heightOk = _b3BenchHeightCm >= 90f && _b3BenchHeightCm <= 102f;
+                if (heightOk && _b3UsePalletJack && _b3MicroPauses)
+                {
+                    _runner.MarkMissionCompleted("B3_ERGO", true);
+                    _activeStation.MarkVisualFixed();
+                    IndustrialAudioEngine.PlayChime(true);
+                    _feedback = "NR-17 APROVADA! Bancada nivelada na cintura, auxílio mecânico ativo e fadiga de turno eliminada no motor DES!";
+                    _player?.ShowToast("Ergonomia NR-17 aplicada na Linha B! Performance sustentada no turno.");
+                }
+                else
+                {
+                    IndustrialAudioEngine.PlayChime(false);
+                    _feedback = "Ajuste incompleto: mantenha a bancada entre 90–102 cm e ative tanto o auxílio mecânico quanto o rodízio/micropausas.";
+                }
+            }
+        }
+
+        private void DrawB5Loto()
+        {
+            GUILayout.Label("Bloco 3/5 (ENC 10 & 16) · Bloqueio de Energias Perigosas LOTO (NR-10 / NR-12)", _headerStyle);
+            GUILayout.Label("Execute os 4 passos obrigatórios de LOTO no Painel 380V NA ORDEM EXATA de segurança:", _bodyStyle);
+            GUILayout.Space(8);
+
+            string[] steps =
+            {
+                "1. Desligar e seccionar o disjuntor geral 380V",
+                "2. Aplicar cadeado de bloqueio individual na alavanca",
+                "3. Fixar etiqueta de identificação (Tagout com nome/setor)",
+                "4. Testar energia zero (acionar botoeira e medir tensão = 0V)"
+            };
+
+            GUILayout.Label($"Progresso LOTO: {_lotoStep}/4 passos validados", _headerStyle);
+            for (int i = 0; i < steps.Length; i++)
+            {
+                bool done = i < _lotoStep;
+                string prefix = done ? "[CONCLUÍDO] " : "";
+                GUI.enabled = !done;
+                if (GUILayout.Button(prefix + steps[i], GUILayout.Height(34)))
+                {
+                    if (i == _lotoStep)
+                    {
+                        _lotoStep++;
+                        IndustrialAudioEngine.PlayChime(true);
+                        if (_lotoStep == 4)
+                        {
+                            _runner.MarkMissionCompleted("B5_LOTO", true);
+                            _activeStation.MarkVisualFixed();
+                            _feedback = "LOTO 100% VALIDADO! Painel 380V em Estado de Energia Zero — risco elétrico e sobretemperatura NR-12 controlados!";
+                            _player?.ShowToast("LOTO 4/4 concluído com segurança! Critério C1 SST atualizado.");
+                        }
+                        else
+                        {
+                            _feedback = $"Passo {_lotoStep} validado! Avance para o próximo passo seguro.";
+                        }
+                    }
+                    else
+                    {
+                        IndustrialAudioEngine.PlayChime(false);
+                        _lotoStep = 0;
+                        _feedback = "ERRO DE SEGURANÇA NR-10/NR-12! Sequência fora de ordem — reinicie o procedimento LOTO desde o Passo 1!";
+                    }
+                }
+                GUI.enabled = true;
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // BLOCO 4: KANBAN/FIFO, SETUP SMED (LAB. PLÁSTICOS) & CONAMA 275
+        // ---------------------------------------------------------------------
+
+        private void DrawB4Kanban()
+        {
+            GUILayout.Label("Bloco 4 (ENC 11) · Sistema Puxado Kanban, FIFO e Lei de Little", _headerStyle);
+            GUILayout.Label("Configure o abastecimento puxado do Almoxarifado S3 para eliminar falta de peças e excesso de estoque (WIP):", _bodyStyle);
+            GUILayout.Space(8);
+
+            _b4FifoEnabled = GUILayout.Toggle(_b4FifoEnabled, " Ativar Flow-Rack FIFO (PEPS: Primeiro que Entra, Primeiro que Sai)");
+            GUILayout.Space(6);
+            GUILayout.Label($"Ponto de Pedido Kanban (caixas no buffer): {_b4ReorderPoint} caixas  (ideal: 2 ou 3 caixas)", _bodyStyle);
+            _b4ReorderPoint = Mathf.RoundToInt(GUILayout.HorizontalSlider(_b4ReorderPoint, 0, 6));
+            GUILayout.Space(6);
+            GUILayout.Label($"Limite Máximo de WIP na Planta: {_b4MaxWip} peças  (meta enxuta: 6 a 12 peças)", _bodyStyle);
+            _b4MaxWip = Mathf.RoundToInt(GUILayout.HorizontalSlider(_b4MaxWip, 4, 24));
+            GUILayout.Space(10);
+
+            if (GUILayout.Button("Implantar Kanban & Acionar Milk Run", GUILayout.Height(34)))
+            {
+                if (_b4FifoEnabled && _b4ReorderPoint >= 2 && _b4ReorderPoint <= 3 && _b4MaxWip >= 6 && _b4MaxWip <= 12)
+                {
+                    _runner.MarkMissionCompleted("B4_KANBAN", true);
+                    _activeStation.MarkVisualFixed();
+                    IndustrialAudioEngine.PlayChime(true);
+                    _feedback = "FLUXO PUXADO KANBAN ATIVO! Lead Time reduzido pela Lei de Little e crise de desabastecimento do Milk Run resolvida!";
+                    _player?.ShowToast("Kanban/FIFO implantado! AGV Milk Run abastecendo em cadência puxada.");
+                }
+                else
+                {
+                    IndustrialAudioEngine.PlayChime(false);
+                    _feedback = "Revise os parâmetros: ative FIFO, defina Ponto de Pedido em 2–3 caixas e limite o WIP entre 6–12 peças.";
+                }
+            }
+        }
+
+        private void DrawB4Smed()
+        {
+            GUILayout.Label("Bloco 4 (ENC 12 · Lab. Plásticos) · Troca Rápida de Ferramenta (SMED)", _headerStyle);
+            GUILayout.Label("Classifique cada atividade de troca de molde na Linha B como INTERNA (máquina parada) ou EXTERNA (preparada com máquina rodando). Meta: Setup < 70 s!", _bodyStyle);
+            GUILayout.Space(6);
+
+            int internalSec = 0;
+            for (int i = 0; i < SmedTasks.Length; i++)
+            {
+                if (!_smedExternal[i]) internalSec += SmedTasks[i].Sec;
+                GUILayout.BeginHorizontal("box");
+                GUILayout.Label($"{SmedTasks[i].Task} ({SmedTasks[i].Sec}s)", _bodyStyle, GUILayout.ExpandWidth(true));
+                _smedExternal[i] = GUILayout.Toggle(_smedExternal[i], _smedExternal[i] ? "EXTERNA (Fora)" : "INTERNA (Parada)", "Button", GUILayout.Width(145), GUILayout.Height(26));
+                GUILayout.EndHorizontal();
+            }
+
+            GUILayout.Label($"Tempo de Máquina Parada Calculado: <b>{internalSec} s</b>  (Antes: 150 s | Meta SMED: ≤ 70 s)", _headerStyle);
+            GUILayout.Space(6);
+
+            if (GUILayout.Button("Validar Plano SMED na Linha B", GUILayout.Height(34)))
+            {
+                bool validLogic = true;
+                for (int i = 0; i < SmedTasks.Length; i++)
+                {
+                    // Não pode marcar tarefas fisicamente internas (retirar/fixar molde) como externas!
+                    if (!SmedTasks[i].IdealExternal && _smedExternal[i]) validLogic = false;
+                }
+
+                if (!validLogic)
+                {
+                    IndustrialAudioEngine.PlayChime(false);
+                    _feedback = "Inviável mecanicamente! Soltar/fixar o molde na placa e testar a 1ª peça exigem máquina parada (atividades INTERNAS).";
+                }
+                else if (internalSec <= 70)
+                {
+                    _runner.MarkMissionCompleted("B4_SMED_DEPOIS_SEG", internalSec);
+                    _runner.MarkMissionCompleted("B4_MILKRUN_SMED", true);
+                    _activeStation.MarkVisualFixed();
+                    IndustrialAudioEngine.PlayChime(true);
+                    _feedback = $"SMED APROVADO! Setup reduzido de 150 s para {internalSec} s (-{Mathf.RoundToInt((150 - internalSec) * 100f / 150f)}%)! Disponibilidade e OEE elevados!";
+                    _player?.ShowToast($"Setup SMED reduzido para {internalSec}s na Linha B!");
+                }
+                else
+                {
+                    IndustrialAudioEngine.PlayChime(false);
+                    _feedback = $"Setup ainda alto ({internalSec} s). Converta busca de ferramentas, pré-aquecimento e etiquetas para atividades EXTERNAS!";
+                }
+            }
+        }
+
+        private void DrawB4Conama()
+        {
+            GUILayout.Label("Bloco 4 (ENC 13–14) · Triagem de Resíduos CONAMA 275 / NR-25", _headerStyle);
+            GUILayout.Label("Selecione o coletor correto da Resolução CONAMA 275 para cada resíduo industrial:", _bodyStyle);
+            GUILayout.Space(6);
+
+            for (int i = 0; i < ConamaItems.Length; i++)
+            {
+                GUILayout.BeginHorizontal("box");
+                GUILayout.Label(ConamaItems[i].Item, _bodyStyle, GUILayout.Width(280));
+                if (GUILayout.Button(ConamaColors[_conamaChoice[i]], GUILayout.Height(28)))
+                {
+                    _conamaChoice[i] = (_conamaChoice[i] + 1) % ConamaColors.Length;
+                }
+                GUILayout.EndHorizontal();
+            }
+
+            GUILayout.Space(8);
+            if (GUILayout.Button("Validar Segregação Ambiental CONAMA 275", GUILayout.Height(34)))
+            {
+                int hits = 0;
+                for (int i = 0; i < ConamaItems.Length; i++)
+                    if (_conamaChoice[i] == ConamaItems[i].CorrectColorIdx) hits++;
+
+                if (hits == ConamaItems.Length)
+                {
+                    _runner.MarkMissionCompleted("B4_RESIDUOS", true);
+                    _activeStation.MarkVisualFixed();
+                    IndustrialAudioEngine.PlayChime(true);
+                    _feedback = "ECOPONTO CONAMA 100% CONFORME (5/5)! Critério C4_CONAMA validado com sucesso!";
+                    _player?.ShowToast("Triagem CONAMA 275 validada (5/5)! Ecoponto regularizado.");
+                }
+                else
+                {
+                    IndustrialAudioEngine.PlayChime(false);
+                    _feedback = $"Atenção: {hits}/5 acertos. Lembre: Papel=Azul, Plástico=Vermelho, Metal=Amarelo, Vidro=Verde, Perigoso/Óleo=Laranja.";
+                }
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // BLOCO 5: TERMINAL CLP SMART 4.0 + COPILOTO CORPORATIVO DE IA (CCO)
+        // ---------------------------------------------------------------------
+
+        private void DrawB5Smart40Terminal()
+        {
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Toggle(_b5Tab == 0, "⚙ CLP & Sensores Smart 4.0 (ENC 15–16)", "Button", GUILayout.Height(30))) _b5Tab = 0;
+            if (GUILayout.Toggle(_b5Tab == 1, "💻 Terminal Corporativo IA (PraxisOS / J.O.T.A.)", "Button", GUILayout.Height(30))) _b5Tab = 1;
+            GUILayout.EndHorizontal();
+            GUILayout.Space(8);
+
+            var snap = _runner.LatestSnapshot;
+            if (_b5Tab == 0)
+            {
+                GUILayout.Label($"Leitura SCADA Atual -> Pressão: {snap.Instrumentacao.PressaoBar:0.0} bar | Temp: {snap.Instrumentacao.TemperaturaC:0.0} °C | Nível: {snap.Instrumentacao.NivelPct:0}%", _headerStyle);
+                GUILayout.Space(6);
+                GUILayout.Label($"Corte Automático de Temperatura (NR-12): {_b5TempLimit:0} °C  (seguro: 65 a 80 °C)", _bodyStyle);
+                _b5TempLimit = GUILayout.HorizontalSlider(_b5TempLimit, 50f, 105f);
+                GUILayout.Space(6);
+                GUILayout.Label($"Alarme de Sobrepressão Pneumática: {_b5PressLimit:0.0} bar  (seguro: 6.5 a 7.8 bar)", _bodyStyle);
+                _b5PressLimit = GUILayout.HorizontalSlider(_b5PressLimit, 5.0f, 10.0f);
+                GUILayout.Space(6);
+                _b5SensorReconnect = GUILayout.Toggle(_b5SensorReconnect, " Recalibrar Sensor Óptico da Linha B e integrar telemetria ao CLP");
+                GUILayout.Space(10);
+
+                if (GUILayout.Button("Gravar Parâmetros no CLP Smart 4.0", GUILayout.Height(34)))
+                {
+                    bool ok = _b5TempLimit >= 65f && _b5TempLimit <= 80f && _b5PressLimit >= 6.5f && _b5PressLimit <= 7.8f && _b5SensorReconnect;
+                    if (ok)
+                    {
+                        _runner.MarkMissionCompleted("B5_SMART40", true);
+                        _activeStation.MarkVisualFixed();
+                        IndustrialAudioEngine.PlayChime(true);
+                        _feedback = "CLP SMART 4.0 CALIBRADO! Sensor óptico da Linha B restabelecido e proteção preditiva ativa (C5 Causa Raiz OK)!";
+                        _player?.ShowToast("Smart 4.0 & CLP configurados! Sensor da Linha B normalizado.");
+                    }
+                    else
+                    {
+                        IndustrialAudioEngine.PlayChime(false);
+                        _feedback = "Parâmetros fora de faixa segura: ajuste Temp em 65–80 °C, Pressão em 6.5–7.8 bar e recalibre o Sensor Óptico.";
+                    }
+                }
+            }
+            else
+            {
+                GUILayout.Label("Terminal PraxisOS / J.O.T.A. — Copiloto Industrial com Telemetria Real do Turno", _headerStyle);
+                GUILayout.Label($"Contexto injetado automaticamente -> OEE: {snap.Oee.GlobalPct:0.0}% | Gargalo: {snap.Gargalo} | WIP: {snap.Little.Wip} | LeadTime: {snap.Little.LeadTimeMin:0.00} min | Temp: {snap.Instrumentacao.TemperaturaC:0.0}°C", _bodyStyle);
+                GUILayout.Space(6);
+                _aiQuestion = GUILayout.TextField(_aiQuestion, GUILayout.Height(30));
+                GUILayout.Space(6);
+
+                GUI.enabled = !_aiLoading;
+                if (GUILayout.Button(_aiLoading ? "Consultando Copiloto Industrial..." : "Enviar Consulta ao Terminal IA", GUILayout.Height(32)))
+                {
+                    if (jotaClient != null)
+                    {
+                        _aiLoading = true;
+                        _aiAnswer = "Processando telemetria do turno no servidor PraxisOS...";
+                        jotaClient.AskManager("CCO_PraxisOS", "Copiloto Industrial MES/SCADA (PraxisOS)", _aiQuestion, reply =>
+                        {
+                            _aiLoading = false;
+                            _aiAnswer = reply;
+                            IndustrialAudioEngine.PlayChime(true);
+                        });
+                    }
+                    else
+                    {
+                        _aiAnswer = $"[Modo Offline] Gargalo atual: {snap.Gargalo} (OEE {snap.Oee.GlobalPct:0.0}%). Verifique paradas de setup/5S e mantenha WIP enxuto pela Lei de Little.";
+                    }
+                }
+                GUI.enabled = true;
+                GUILayout.Space(8);
+                GUILayout.Box(_aiAnswer, _bodyStyle, GUILayout.MinHeight(110));
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // BLOCO 5: AUDITORIA FINAL 9/9 (ENC 17) & EXPORTAÇÃO AVA / DOCENTE
+        // ---------------------------------------------------------------------
+
+        private void DrawB5Auditoria()
+        {
+            var s = _runner.Session;
+            CriteriaEvaluator.Evaluate(s);
+            var resumo = CriteriaEvaluator.ComputeDowntimeSummary(s);
+            var snap = _runner.LatestSnapshot;
+
+            GUILayout.Label("Bloco 5 (ENC 17–20) · Auditoria Integrada MSEP & Entrega Docente", _headerStyle);
+            GUILayout.Label($"OEE Global: {snap.Oee.GlobalPct:0.0}%  |  Redução de Paradas: {resumo.ReducaoPct:0.0}% ({resumo.TotalAntes}s -> {resumo.TotalDepois}s)  |  Meta ≥30%: {(resumo.MetaAtingida ? "ATINGIDA" : "PENDENTE")}", _bodyStyle);
+            GUILayout.Space(6);
+
+            foreach (var kv in s.criterios)
+            {
+                GUILayout.BeginHorizontal("box");
+                GUILayout.Label(kv.Key, _bodyStyle, GUILayout.Width(200));
+                GUILayout.Label($"<b>{kv.Value}</b>", _headerStyle);
+                GUILayout.EndHorizontal();
+            }
+
+            GUILayout.Space(8);
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Concluir Auditoria (B5_AUDIT)", GUILayout.Height(36)))
+            {
+                _runner.MarkMissionCompleted("B5_AUDIT", true);
+                _activeStation.MarkVisualFixed();
+                IndustrialAudioEngine.PlayChime(true);
+                _feedback = "AUDITORIA REGISTRADA! Agora exporte o .simlab v3 (SHA-256) e o CSV de telemetria para entregar ao docente.";
+            }
+            if (GUILayout.Button("Exportar .simlab v3 + CSV", GUILayout.Height(36)))
+            {
+                string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+                string dir = Directory.Exists(desktop) ? desktop : Application.persistentDataPath;
+                string simPath = _runner.ExportSimlabToFolder("FINAL", dir);
+                string csvPath = Path.Combine(dir, $"Telemetria_{s.equipe}_FINAL.csv");
+                File.WriteAllText(csvPath, SimlabSerializer.BuildTelemetryCsv(_runner.Engine.GetHistory(), s.seed));
+                IndustrialAudioEngine.PlayChime(true);
+                _feedback = $"Arquivos salvos na Área de Trabalho!\n1) {Path.GetFileName(simPath)} (arraste no docente-auditoria.html)\n2) {Path.GetFileName(csvPath)}";
+            }
+            GUILayout.EndHorizontal();
+        }
+    }
+}
