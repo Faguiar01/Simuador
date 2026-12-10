@@ -8,13 +8,20 @@
 /[Uu]ser[Ss]ettings/
 /[Mm]emoryCaptures/
 /[Rr]ecordings/
-/Assets/AssetStoreTools*
-
-# Pacotes gratuitos de terceiros da Unity Asset Store (mantidos localmente; reimportar via Package Manager -> My Assets)
-/Assets/UnityWarehouseSceneHDRP/
-/Assets/UnityWarehouseSceneHDRP.meta
-/Assets/WarehousePack/
-/Assets/WarehousePack.meta
+# Ignora automaticamente TODOS os pacotes de terceiros da Unity Asset Store em Assets/
+# (evita lotar o Source Control / GitHub / Vercel quando novos packs forem baixados).
+# Mantem versionados apenas os arquivos proprios do PraxisVirtual Pro:
+/Assets/*
+!/Assets/_Project/
+!/Assets/_Project.meta
+!/Assets/StreamingAssets/
+!/Assets/StreamingAssets.meta
+!/Assets/Resources/
+!/Assets/Resources.meta
+!/Assets/DefaultVolumeProfile.asset
+!/Assets/DefaultVolumeProfile.asset.meta
+!/Assets/UniversalRenderPipelineGlobalSettings.asset
+!/Assets/UniversalRenderPipelineGlobalSettings.asset.meta
 
 *.csproj
 *.unityproj
