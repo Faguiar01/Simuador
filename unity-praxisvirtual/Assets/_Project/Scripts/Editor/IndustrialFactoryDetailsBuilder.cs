@@ -1185,6 +1185,95 @@ namespace PraxisVirtual.Editor
             {
                 BuildOverheadSectorSign(grp.transform, s.id, s.pos, s.rotY, s.title, s.col, 3.8f, 0.68f, s.pos.y > 4.0f, p);
             }
+
+            // Onda C: Placas Normativas NR-26 / NBR 7195, Endereçamento de Porta-Paletes, Faixas de Pedestre e Baia Quarentena B2!
+            BuildIndustrialSignageAndCrosswalks(grp.transform, p);
+        }
+
+        private static void BuildIndustrialSignageAndCrosswalks(Transform parent, DetailPalette p)
+        {
+            var sig = new GameObject("Sinalizacao_NR26_Enderecamento_Quarentena");
+            sig.transform.SetParent(parent, false);
+
+            // 1. Placas Normativas NR-26 / NBR 7195 montadas em pedestais/paredes nos pontos pedagógicos exatos!
+            (string id, Vector3 pos, float rotY, string txt, Color bg, float w, float h)[] nrSigns =
+            {
+                ("NR06_EPI_Obrig",   new Vector3(-11.4f, 2.05f, -5.35f), 180f, "OBRIGATÓRIO USO DE EPI (NR-06)\nCALÇADO · ÓCULOS · PROTETOR AURICULAR", new Color(0.08f, 0.36f, 0.78f), 1.85f, 0.52f),
+                ("NR10_LOTO_380V",   new Vector3(-31.8f, 3.05f,  3.0f),  -90f, "PERIGO · ALTA TENSÃO 380V\nBLOQUEIO LOTO OBRIGATÓRIO (NR-10/12)",   new Color(0.86f, 0.56f, 0.04f), 2.10f, 0.56f),
+                ("NR11_Forklift",    new Vector3( 23.2f, 2.35f,  0.5f),   90f, "ATENÇÃO · TRÁFEGO DE EMPILHADEIRA\nVELOCIDADE MÁX. 5 KM/H · BUZINE (NR-11)", new Color(0.86f, 0.56f, 0.04f), 2.10f, 0.56f),
+                ("NR12_AGV_Aisle",   new Vector3(  5.5f, 2.25f, -5.35f), 180f, "ROTA AUTÔNOMA AGV MILK RUN\nMANTENHA A FAIXA AMARELA DESOBSTRUÍDA",    new Color(0.06f, 0.48f, 0.62f), 2.05f, 0.50f),
+                ("B2_Quarentena",    new Vector3(  4.2f, 2.15f, -12.2f), 180f, "ÁREA DE QUARENTENA · ETIQUETA VERMELHA\nLOTES NÃO CONFORMES (BLOCO 2)", new Color(0.76f, 0.14f, 0.16f), 2.05f, 0.52f),
+                ("CONAMA_275_Doca",  new Vector3( 23.5f, 2.25f, 11.4f),  180f, "CENTRAL AMBIENTAL CONAMA 275 / NR-25\nSEGREGAÇÃO OBRIGATÓRIA DE RESÍDUOS", new Color(0.08f, 0.54f, 0.30f), 2.10f, 0.52f)
+            };
+            foreach (var n in nrSigns)
+            {
+                BuildOverheadSectorSign(sig.transform, n.id, n.pos, n.rotY, n.txt, n.bg, n.w, n.h, false, p);
+                // Poste metálico ancorado no piso para as placas que ficam em áreas abertas
+                if (n.id == "NR11_Forklift" || n.id == "B2_Quarentena" || n.id == "CONAMA_275_Doca")
+                {
+                    Cyl($"Poste_{n.id}", sig.transform, new Vector3(n.pos.x, n.pos.y * 0.5f, n.pos.z), new Vector3(0.07f, n.pos.y * 0.5f, 0.07f), p.Steel, false);
+                }
+            }
+
+            // 2. Etiquetas de Endereçamento Logístico nos Porta-Paletes (RUA A / B / C / D) — realismo de armazém!
+            (string id, Vector3 pos, float rotY, string txt)[] rackTags =
+            {
+                ("End_RuaA", new Vector3( 7.6f, 2.85f, -15.5f), -90f, "RUA A · MÓD 01–05 · FIFO"),
+                ("End_RuaB", new Vector3( 7.6f, 2.85f,  -9.8f), -90f, "RUA B · MÓD 01–04 · KANBAN"),
+                ("End_RuaC", new Vector3(-16.4f, 2.85f, 18.8f), -90f, "RUA C · ESTOQUE SUL OESTE"),
+                ("End_RuaD", new Vector3(  3.6f, 2.85f, 18.8f), -90f, "RUA D · ESTOQUE SUL LESTE")
+            };
+            foreach (var rt in rackTags)
+            {
+                BuildOverheadSectorSign(sig.transform, rt.id, rt.pos, rt.rotY, rt.txt, new Color(0.12f, 0.24f, 0.44f), 1.45f, 0.34f, false, p);
+            }
+
+            // 3. Três Faixas de Pedestre Zebradas nos cruzamentos do corredor principal (NR-11 / NR-26)
+            Vector3[] crossPos =
+            {
+                new Vector3(-14.0f, 0.012f, -4.2f),
+                new Vector3(  0.0f, 0.012f, -4.2f),
+                new Vector3( 17.5f, 0.012f,  3.5f)
+            };
+            float[] crossRot = { 0f, 0f, 90f };
+            for (int c = 0; c < crossPos.Length; c++)
+            {
+                var cw = new GameObject($"Faixa_Pedestre_{c + 1}");
+                cw.transform.SetParent(sig.transform, false);
+                cw.transform.position = crossPos[c];
+                cw.transform.rotation = Quaternion.Euler(0f, crossRot[c], 0f);
+                for (int s = -2; s <= 2; s++)
+                {
+                    Box($"Listra_{s + 3}", cw.transform, new Vector3(s * 0.42f, 0f, 0f), new Vector3(0.22f, 0.008f, 1.85f), p.CeilingWhite, false);
+                }
+            }
+
+            // 4. Baia Física de Quarentena (Etiqueta Vermelha) junto à Sala de Qualidade B2!
+            var quar = new GameObject("Baia_Quarentena_B2");
+            quar.transform.SetParent(sig.transform, false);
+            quar.transform.position = new Vector3(4.2f, 0f, -10.5f);
+            Box("Borda_Quar_N", quar.transform, new Vector3(0f, 0.014f, -0.95f), new Vector3(2.0f, 0.01f, 0.10f), p.Red, false);
+            Box("Borda_Quar_S", quar.transform, new Vector3(0f, 0.014f,  0.95f), new Vector3(2.0f, 0.01f, 0.10f), p.Red, false);
+            Box("Borda_Quar_O", quar.transform, new Vector3(-0.95f, 0.014f, 0f), new Vector3(0.10f, 0.01f, 2.0f), p.Red, false);
+            Box("Borda_Quar_L", quar.transform, new Vector3( 0.95f, 0.014f, 0f), new Vector3(0.10f, 0.01f, 2.0f), p.Red, false);
+            GameObject ep = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/WarehousePack/Prefabs/EuroPallet.prefab");
+            GameObject pb = AssetDatabase.LoadAssetAtPath<GameObject>($"{UwBgPref}/PlasticBox_A.prefab");
+            if (ep != null)
+            {
+                var pInst = (GameObject)PrefabUtility.InstantiatePrefab(ep);
+                pInst.name = "Palete_Quarentena_B2";
+                pInst.transform.SetParent(quar.transform, false);
+                pInst.transform.localPosition = Vector3.zero;
+                AddBoundsBoxCollider(pInst);
+            }
+            if (pb != null)
+            {
+                var bInst = (GameObject)PrefabUtility.InstantiatePrefab(pb);
+                bInst.name = "Caixa_NOK_Quarentena";
+                bInst.transform.SetParent(quar.transform, false);
+                bInst.transform.localPosition = new Vector3(0f, 0.15f, 0f);
+                AddBoundsBoxCollider(bInst);
+            }
         }
 
         public static void BuildOverheadSectorSign(Transform parent, string name, Vector3 pos, float rotY,

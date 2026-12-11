@@ -176,6 +176,7 @@ function isCurrentScenarioReady(session, cen) {
     case 'B2_CONF': return !!st.B2_CONF_OP && !!st.B2_CONF_QUAR;
     case 'B2_POKAYOKE': return !!st.B2_POKAYOKE;
     case 'B3_ERGO': return !!st.B3_ERGO;
+    case 'S5A_LOTO': return !!st.B5_LOTO;
     case 'B4_KANBAN': return !!st.B4_KANBAN;
     case 'B4_SMED': return !!st.B4_MILKRUN_SMED;
     case 'B4_RESIDUOS': return !!st.B4_RESIDUOS;
@@ -346,7 +347,7 @@ export function initScenarioMissions({
     {
       id: 'Mission_B5_LOTO',
       checkFn: (s) => !!ensureMissionStore(s).B5_LOTO,
-      cenarios: ['B1_5S', 'B1_DEPOIS', 'B3_ERGO', 'B5_SMART40', 'B5_CRISE', 'B5_AUDIT'],
+      cenarios: ['B1_5S', 'B1_DEPOIS', 'B3_ERGO', 'S5A_LOTO', 'B5_SMART40', 'B5_CRISE', 'B5_AUDIT'],
       label: 'Ala Oeste (S5A) — Painel Elétrico LOTO (NR-10/NR-12)',
       x: -29.8, z: -6.5,
       openFn: () => { audioEngine?.playLotoBreaker(true); openB5LotoMaintenanceModal(sharedCtx); }

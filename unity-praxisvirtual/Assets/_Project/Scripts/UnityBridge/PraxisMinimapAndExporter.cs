@@ -1,0 +1,290 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+namespace PraxisVirtual.Unity
+{
+    /// <summary>
+    /// Minimapa 2D em tempo real da Planta 68×44 m + Exportador oficial de PNGs para o AVA:
+    /// - Planta_2D_Limpa.png (Encontro 01 — Mapa de Riscos T01)
+    /// - Espaguete_Antes/Depois.png (Encontros 03 e 04 — Diagrama Espaguete + distância real em metros)
+    /// Custo de GPU quase zero (sem segunda câmera de cena — mantém ≥ 60 FPS em Intel UHD!).
+    /// </summary>
+    public sealed class PraxisMinimapAndExporter : MonoBehaviour
+    {
+        public SimulationRunner runner;
+        public MvpPlayerController player;
+
+        public const int TexW = 408;
+        public const int TexH = 264;
+        private const float WorldMinX = -34f;
+        private const float WorldMaxX = 34f;
+        private const float WorldMinZ = -21.5f;
+        private const float WorldMaxZ = 22.5f;
+
+        public Texture2D LiveTexture { get; private set; }
+
+        private Color32[] _cleanFloorPixels;
+        private Color32[] _workPixels;
+        private readonly List<Vector2> _spaghettiWorldPts = new List<Vector2>(512);
+        private Vector2 _lastRecordedPos;
+        private float _refreshTimer;
+        private Transform _agvTransform;
+        private Transform _forkliftTransform;
+
+        private void Awake()
+        {
+            LiveTexture = new Texture2D(TexW, TexH, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            _cleanFloorPixels = new Color32[TexW * TexH];
+            _workPixels = new Color32[TexW * TexH];
+            BakeCleanFloorPlan();
+            LiveTexture.SetPixels32(_cleanFloorPixels);
+            LiveTexture.Apply(false);
+        }
+
+        private void Start()
+        {
+            var agv = FindFirstObjectByType<AgvMilkRunPatrol>();
+            if (agv != null) _agvTransform = agv.transform;
+            var fl = FindFirstObjectByType<ForkliftDrivable>();
+            if (fl != null) _forkliftTransform = fl.transform;
+
+            if (player != null)
+            {
+                _lastRecordedPos = new Vector2(player.transform.position.x, player.transform.position.z);
+                _spaghettiWorldPts.Add(_lastRecordedPos);
+            }
+        }
+
+        public void ResetSpaghetti()
+        {
+            _spaghettiWorldPts.Clear();
+            if (player != null)
+            {
+                _lastRecordedPos = new Vector2(player.transform.position.x, player.transform.position.z);
+                _spaghettiWorldPts.Add(_lastRecordedPos);
+            }
+        }
+
+        private void Update()
+        {
+            if (player != null)
+            {
+                Vector2 cur = new Vector2(player.transform.position.x, player.transform.position.z);
+                if (Vector2.SqrMagnitude(cur - _lastRecordedPos) >= 0.45f * 0.45f)
+                {
+                    _lastRecordedPos = cur;
+                    _spaghettiWorldPts.Add(cur);
+                    if (_spaghettiWorldPts.Count > 2400) _spaghettiWorldPts.RemoveAt(0);
+                }
+            }
+
+            _refreshTimer += Time.unscaledDeltaTime;
+            if (_refreshTimer < 0.12f) return;
+            _refreshTimer = 0f;
+            RedrawLiveMap(includeLiveActors: true);
+        }
+
+        private void BakeCleanFloorPlan()
+        {
+            // Fundo concreto industrial escuro legível
+            Color32 bg = new Color32(28, 36, 48, 255);
+            for (int i = 0; i < _cleanFloorPixels.Length; i++) _cleanFloorPixels[i] = bg;
+
+            // Borda do galpão 68x44m
+            DrawRectOutline(_cleanFloorPixels, 2, 2, TexW - 4, TexH - 4, new Color32(100, 116, 139, 255), 2);
+
+            // Setores coloridos sutis (coordenadas reais do galpão)
+            FillWorldRect(_cleanFloorPixels, -20.0f, -15.5f, -8.0f, -5.5f, new Color32(20, 74, 88, 255));    // S1 Vestiário
+            FillWorldRect(_cleanFloorPixels, -16.8f, -20.5f, -7.6f, -13.5f, new Color32(25, 58, 108, 255));  // CCO 4.0
+            FillWorldRect(_cleanFloorPixels, -7.5f, -13.0f, 5.5f, -5.5f, new Color32(94, 62, 18, 255));      // S2 Qualidade
+            FillWorldRect(_cleanFloorPixels, 6.2f, -18.5f, 22.5f, -6.0f, new Color32(72, 46, 112, 255));     // S3 Almoxarifado
+            FillWorldRect(_cleanFloorPixels, -33.5f, -19.5f, -28.0f, -4.0f, new Color32(62, 42, 92, 255));   // Mezanino PCP 2º andar
+            FillWorldRect(_cleanFloorPixels, -33.5f, -3.0f, -24.5f, 13.0f, new Color32(105, 32, 36, 255));   // S5 Oficina LOTO
+            FillWorldRect(_cleanFloorPixels, 22.5f, -15.0f, 33.5f, 17.0f, new Color32(22, 86, 62, 255));     // S6 Docas/Expedição
+
+            // Linhas A, B e C (esteiras)
+            FillWorldRect(_cleanFloorPixels, -12.6f, -1.5f, -10.4f, 8.8f, new Color32(51, 65, 85, 255));     // Linha A
+            FillWorldRect(_cleanFloorPixels, -1.1f, -1.5f, 1.1f, 8.8f, new Color32(51, 65, 85, 255));        // Linha B
+            FillWorldRect(_cleanFloorPixels, 10.4f, -1.5f, 12.6f, 8.8f, new Color32(51, 65, 85, 255));       // Linha C
+
+            // Porta-paletes Sul
+            FillWorldRect(_cleanFloorPixels, -17.0f, 17.5f, -2.0f, 20.5f, new Color32(68, 52, 34, 255));
+            FillWorldRect(_cleanFloorPixels, 3.0f, 17.5f, 18.0f, 20.5f, new Color32(68, 52, 34, 255));
+
+            // Corredores amarelos principais (rota AGV / segurança NR-26)
+            Color32 yellowAisle = new Color32(217, 175, 36, 255);
+            DrawWorldLine(_cleanFloorPixels, new Vector2(-19f, -4.2f), new Vector2(19f, -4.2f), yellowAisle, 1);
+            DrawWorldLine(_cleanFloorPixels, new Vector2(-19f, 12.8f), new Vector2(19f, 12.8f), yellowAisle, 1);
+            DrawWorldLine(_cleanFloorPixels, new Vector2(-17.5f, -4.2f), new Vector2(-17.5f, 12.8f), yellowAisle, 1);
+            DrawWorldLine(_cleanFloorPixels, new Vector2(17.5f, -4.2f), new Vector2(17.5f, 12.8f), yellowAisle, 1);
+        }
+
+        private void RedrawLiveMap(bool includeLiveActors)
+        {
+            Array.Copy(_cleanFloorPixels, _workPixels, _cleanFloorPixels.Length);
+
+            // Traço do Diagrama Espaguete
+            Color32 spCol = (runner != null && runner.Session != null && runner.Session.rodadaAtual == "Depois")
+                ? new Color32(16, 185, 129, 255)
+                : new Color32(34, 211, 238, 255);
+            for (int i = 1; i < _spaghettiWorldPts.Count; i++)
+            {
+                DrawWorldLine(_workPixels, _spaghettiWorldPts[i - 1], _spaghettiWorldPts[i], spCol, 1);
+            }
+
+            if (includeLiveActors)
+            {
+                // Pontos interativos [E] (Ciano = Missões, Roxo = Chefias, Laranja = 5S)
+                foreach (var it in MvpInteractable.All)
+                {
+                    if (it == null || !it.gameObject.activeInHierarchy) continue;
+                    Color32 col = it.kind == InteractableKind.ChefiaNpc
+                        ? new Color32(168, 85, 247, 255)
+                        : (it.kind == InteractableKind.Obstacle5S ? new Color32(245, 158, 11, 255) : new Color32(34, 211, 238, 255));
+                    DrawWorldDot(_workPixels, new Vector2(it.transform.position.x, it.transform.position.z), col, 3);
+                }
+
+                // AGV & Empilhadeira
+                if (_agvTransform != null)
+                    DrawWorldDot(_workPixels, new Vector2(_agvTransform.position.x, _agvTransform.position.z), new Color32(251, 146, 60, 255), 4);
+                if (_forkliftTransform != null)
+                    DrawWorldDot(_workPixels, new Vector2(_forkliftTransform.position.x, _forkliftTransform.position.z), new Color32(250, 204, 21, 255), 4);
+
+                // Jogador (Verde brilhante + borda branca)
+                if (player != null)
+                {
+                    Vector2 pp = new Vector2(player.transform.position.x, player.transform.position.z);
+                    DrawWorldDot(_workPixels, pp, new Color32(255, 255, 255, 255), 6);
+                    DrawWorldDot(_workPixels, pp, new Color32(34, 197, 94, 255), 4);
+                }
+            }
+
+            LiveTexture.SetPixels32(_workPixels);
+            LiveTexture.Apply(false);
+        }
+
+        public string ExportCleanFloorPlanPng(string folderPath = null)
+        {
+            string dir = ResolveExportDir(folderPath);
+            string team = runner != null && runner.Session != null ? runner.Session.equipe.Replace(" ", "_") : "Squad_01";
+            string file = Path.Combine(dir, $"Planta_2D_Limpa_{team}.png");
+
+            var tex = new Texture2D(TexW, TexH, TextureFormat.RGBA32, false);
+            // Versão clara para impressão/Mapa de Riscos no Word (T01)!
+            Color32[] printPixels = new Color32[TexW * TexH];
+            for (int i = 0; i < _cleanFloorPixels.Length; i++)
+            {
+                Color32 c = _cleanFloorPixels[i];
+                printPixels[i] = new Color32(
+                    (byte)Mathf.Clamp(255 - (255 - c.r) / 2, 175, 248),
+                    (byte)Mathf.Clamp(255 - (255 - c.g) / 2, 175, 248),
+                    (byte)Mathf.Clamp(255 - (255 - c.b) / 2, 175, 248),
+                    255);
+            }
+            DrawRectOutline(printPixels, 2, 2, TexW - 4, TexH - 4, new Color32(15, 23, 42, 255), 2);
+            tex.SetPixels32(printPixels);
+            tex.Apply(false);
+            File.WriteAllBytes(file, tex.EncodeToPNG());
+            Destroy(tex);
+            return file;
+        }
+
+        public string ExportSpaghettiPng(string folderPath = null)
+        {
+            RedrawLiveMap(includeLiveActors: false);
+            string dir = ResolveExportDir(folderPath);
+            string team = runner != null && runner.Session != null ? runner.Session.equipe.Replace(" ", "_") : "Squad_01";
+            string round = runner != null && runner.Session != null ? runner.Session.rodadaAtual : "Antes";
+            string file = Path.Combine(dir, $"Espaguete_{team}_{round}.png");
+            File.WriteAllBytes(file, LiveTexture.EncodeToPNG());
+            return file;
+        }
+
+        private static string ResolveExportDir(string folderPath)
+        {
+            if (!string.IsNullOrEmpty(folderPath))
+            {
+                Directory.CreateDirectory(folderPath);
+                return folderPath;
+            }
+            string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+            string dir = Directory.Exists(desktop) ? desktop : Application.persistentDataPath;
+            Directory.CreateDirectory(dir);
+            return dir;
+        }
+
+        private static Vector2Int WorldToPixel(Vector2 wp)
+        {
+            float nx = Mathf.InverseLerp(WorldMinX, WorldMaxX, wp.x);
+            float nz = Mathf.InverseLerp(WorldMaxZ, WorldMinZ, wp.y); // Norte (-Z) no topo da imagem!
+            return new Vector2Int(Mathf.Clamp(Mathf.RoundToInt(nx * (TexW - 1)), 0, TexW - 1),
+                                  Mathf.Clamp(Mathf.RoundToInt(nz * (TexH - 1)), 0, TexH - 1));
+        }
+
+        private static void FillWorldRect(Color32[] buf, float x0, float z0, float x1, float z1, Color32 col)
+        {
+            var a = WorldToPixel(new Vector2(x0, z0));
+            var b = WorldToPixel(new Vector2(x1, z1));
+            int minX = Mathf.Min(a.x, b.x), maxX = Mathf.Max(a.x, b.x);
+            int minY = Mathf.Min(a.y, b.y), maxY = Mathf.Max(a.y, b.y);
+            for (int y = minY; y <= maxY; y++)
+                for (int x = minX; x <= maxX; x++)
+                    buf[y * TexW + x] = col;
+        }
+
+        private static void DrawRectOutline(Color32[] buf, int x0, int y0, int w, int h, Color32 col, int thick)
+        {
+            for (int t = 0; t < thick; t++)
+            {
+                for (int x = x0; x < x0 + w; x++)
+                {
+                    SetPx(buf, x, y0 + t, col);
+                    SetPx(buf, x, y0 + h - 1 - t, col);
+                }
+                for (int y = y0; y < y0 + h; y++)
+                {
+                    SetPx(buf, x0 + t, y, col);
+                    SetPx(buf, x0 + w - 1 - t, y, col);
+                }
+            }
+        }
+
+        private static void DrawWorldDot(Color32[] buf, Vector2 wp, Color32 col, int r)
+        {
+            var p = WorldToPixel(wp);
+            int r2 = r * r;
+            for (int dy = -r; dy <= r; dy++)
+                for (int dx = -r; dx <= r; dx++)
+                    if (dx * dx + dy * dy <= r2)
+                        SetPx(buf, p.x + dx, p.y + dy, col);
+        }
+
+        private static void DrawWorldLine(Color32[] buf, Vector2 w0, Vector2 w1, Color32 col, int r)
+        {
+            var p0 = WorldToPixel(w0);
+            var p1 = WorldToPixel(w1);
+            int steps = Mathf.Max(Mathf.Abs(p1.x - p0.x), Mathf.Abs(p1.y - p0.y));
+            if (steps == 0) { SetPx(buf, p0.x, p0.y, col); return; }
+            for (int i = 0; i <= steps; i++)
+            {
+                float t = i / (float)steps;
+                int x = Mathf.RoundToInt(Mathf.Lerp(p0.x, p1.x, t));
+                int y = Mathf.RoundToInt(Mathf.Lerp(p0.y, p1.y, t));
+                for (int dy = -r; dy <= r; dy++)
+                    for (int dx = -r; dx <= r; dx++)
+                        SetPx(buf, x + dx, y + dy, col);
+            }
+        }
+
+        private static void SetPx(Color32[] buf, int x, int y, Color32 col)
+        {
+            if (x >= 0 && x < TexW && y >= 0 && y < TexH) buf[y * TexW + x] = col;
+        }
+    }
+}

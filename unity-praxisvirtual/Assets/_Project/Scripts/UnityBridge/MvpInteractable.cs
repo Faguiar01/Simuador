@@ -55,6 +55,8 @@ namespace PraxisVirtual.Unity
         {
             if (problemVisual != null) problemVisual.SetActive(false);
             if (fixedVisual != null) fixedVisual.SetActive(true);
+            var marker = GetComponent<DiegeticStationMarker>();
+            if (marker != null) marker.SetCompleted(true);
         }
 
         public void TriggerInteract(MvpPlayerController player, SimulationRunner runner)

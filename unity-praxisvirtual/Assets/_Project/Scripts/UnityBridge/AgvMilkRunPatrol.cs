@@ -15,10 +15,12 @@ namespace PraxisVirtual.Unity
         public float cruiseSpeed = 2.0f;
         public float turnSpeed = 5.0f;
         public float safetySensorRange = 2.35f;
+        public float stationStopSeconds = 2.2f;
         public Light beaconLight;
 
         private int _index;
         private bool _blockedByObstacle;
+        private float _stationPauseTimer;
 
         private void Update()
         {
@@ -29,13 +31,22 @@ namespace PraxisVirtual.Unity
 
             if (beaconLight != null)
             {
-                beaconLight.color = (broken || _blockedByObstacle) ? Color.red : new Color(1.0f, 0.65f, 0.05f);
+                bool stoppingAtStation = _stationPauseTimer > 0f && !broken && !_blockedByObstacle;
+                beaconLight.color = (broken || _blockedByObstacle)
+                    ? Color.red
+                    : (stoppingAtStation ? new Color(0.10f, 0.85f, 0.45f) : new Color(1.0f, 0.65f, 0.05f));
                 beaconLight.intensity = (broken || _blockedByObstacle)
                     ? 2.4f + Mathf.Sin(Time.time * 12f) * 1.2f
-                    : 1.4f + Mathf.Sin(Time.time * 4f) * 0.4f;
+                    : 1.5f + Mathf.Sin(Time.time * 4f) * 0.4f;
             }
 
             if (broken || paused) return;
+
+            if (_stationPauseTimer > 0f)
+            {
+                _stationPauseTimer -= Time.deltaTime;
+                return;
+            }
 
             Vector3 target = waypoints[_index];
             Vector3 toTarget = target - transform.position;
@@ -44,6 +55,7 @@ namespace PraxisVirtual.Unity
             if (toTarget.sqrMagnitude < 0.16f)
             {
                 _index = (_index + 1) % waypoints.Length;
+                _stationPauseTimer = stationStopSeconds;
                 return;
             }
 

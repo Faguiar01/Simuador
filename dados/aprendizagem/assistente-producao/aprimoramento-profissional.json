@@ -663,7 +663,7 @@
       "tagTurno": "Turno: 4h • LOTO & Júri Ético",
       "simulador": {
         "ativo": true,
-        "cenario": "B3_ERGO",
+        "cenario": "S5A_LOTO",
         "ambiente": "PraxisVirtual — Ala Oeste (S5A: Painel Elétrico 380V LOTO NR-10/NR-12)",
         "chamadaBanner": "Antes do Júri Simulado, vá até a Ala Oeste (Setor 5A) e execute na ordem segura os 4 passos do bloqueio LOTO (Energia Zero) no Painel Elétrico 380V.",
         "textoBotao": "Abrir Painel LOTO (Ala Oeste S5A)"

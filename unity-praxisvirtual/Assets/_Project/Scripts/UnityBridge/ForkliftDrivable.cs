@@ -28,6 +28,7 @@ namespace PraxisVirtual.Unity
         private Transform _forkNode;
         private Vector3 _forkBaseLocalPos;
         private float _forkHeight;
+        private ForkliftCarryablePallet _carriedPallet;
         private readonly List<MeshRenderer> _wheelRenderers = new List<MeshRenderer>();
         private MeshRenderer _beaconRenderer;
         private Transform _boneSpine, _boneLUpLeg, _boneRUpLeg, _boneLLowLeg, _boneRLowLeg;
@@ -89,7 +90,7 @@ namespace PraxisVirtual.Unity
 
             _camYaw = transform.eulerAngles.y;
             IndustrialAudioEngine.PlayChime(true);
-            _driver.ShowToast("Empilhadeira NR-11 ligada! W/S: Andar | A/D: Virar | R/F: Garfos | B: Buzina | E: Descer", 7.0f);
+            _driver.ShowToast("Empilhadeira NR-11 ligada! W/S: Andar | A/D: Virar | R/F: Garfos | G: Engatar Palete | B: Buzina | E: Descer", 7.5f);
         }
 
         private void CacheDriverHumanoidBones(Animator anim)
@@ -161,7 +162,7 @@ namespace PraxisVirtual.Unity
             if (ActiveDriver != this || _driver == null) return;
             if (Time.frameCount <= LastToggleFrame) return;
 
-            ReadDriveInput(out float throttle, out float steer, out float forkDelta, out bool exitPressed, out bool hornPressed, out float mdx, out float mdy, out float scroll);
+            ReadDriveInput(out float throttle, out float steer, out float forkDelta, out bool exitPressed, out bool hornPressed, out bool grabPressed, out float mdx, out float mdy, out float scroll);
 
             if (exitPressed)
             {
@@ -173,6 +174,11 @@ namespace PraxisVirtual.Unity
             {
                 IndustrialAudioEngine.PlayChime(false);
                 _driver.ShowToast("BEEP! Buzina NR-11 acionada em cruzamento de corredor.", 2.2f);
+            }
+
+            if (grabPressed)
+            {
+                ToggleCarryPallet();
             }
 
             // Movimentação realista com checagem física anticolisão contra racks, pilares, paredes e AGV!
@@ -204,11 +210,16 @@ namespace PraxisVirtual.Unity
                 }
             }
 
-            // Elevação somente do carro porta-garfos (Rig_mast_2) com R / F
+            // Elevação somente do carro porta-garfos (Rig_mast_2) com R / F (+ palete engatado acompanha a altura!)
             if (_forkNode != null && Mathf.Abs(forkDelta) > 0.01f)
             {
                 _forkHeight = Mathf.Clamp(_forkHeight + forkDelta * forkLiftSpeed * Time.deltaTime, 0f, maxForkHeight);
                 _forkNode.localPosition = _forkBaseLocalPos + Vector3.up * _forkHeight;
+            }
+            if (_carriedPallet != null)
+            {
+                _carriedPallet.transform.position = transform.TransformPoint(new Vector3(0f, 0.08f + _forkHeight, 1.95f));
+                _carriedPallet.transform.rotation = transform.rotation;
             }
 
             // Câmera orbital seguindo a Empilhadeira com anti-clipping
@@ -253,10 +264,54 @@ namespace PraxisVirtual.Unity
             return false;
         }
 
-        private static void ReadDriveInput(out float throttle, out float steer, out float forkDelta,
-            out bool exit, out bool horn, out float dx, out float dy, out float scroll)
+        private void ToggleCarryPallet()
         {
-            throttle = 0f; steer = 0f; forkDelta = 0f; exit = false; horn = false; dx = 0f; dy = 0f; scroll = 0f;
+            if (_carriedPallet != null)
+            {
+                Vector3 dropPos = transform.TransformPoint(new Vector3(0f, 0f, 2.05f));
+                dropPos.y = 0f;
+                _carriedPallet.transform.position = dropPos;
+                _carriedPallet.transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+                _carriedPallet.SetCarried(false);
+                _carriedPallet = null;
+                IndustrialAudioEngine.PlayChime(true);
+                _driver.ShowToast("Palete depositado com segurança no piso (NR-11)!", 4.5f);
+                return;
+            }
+
+            Vector3 forkTip = transform.TransformPoint(new Vector3(0f, 0.2f, 1.95f));
+            ForkliftCarryablePallet best = null;
+            float bestDist = 2.65f;
+            for (int i = 0; i < ForkliftCarryablePallet.All.Count; i++)
+            {
+                var p = ForkliftCarryablePallet.All[i];
+                if (p == null || p.IsCarried) continue;
+                float d = Vector3.Distance(forkTip, p.transform.position);
+                if (d < bestDist)
+                {
+                    bestDist = d;
+                    best = p;
+                }
+            }
+
+            if (best != null)
+            {
+                _carriedPallet = best;
+                _carriedPallet.SetCarried(true);
+                IndustrialAudioEngine.PlayChime(true);
+                _driver.ShowToast("Palete engatado nos garfos! Eleve um pouco com [R], transporte com cuidado e aperte [G] para depositar.", 5.5f);
+            }
+            else
+            {
+                IndustrialAudioEngine.PlayChime(false);
+                _driver.ShowToast("Aproxime os garfos de um Palete de Doca (< 2,5 m) e aperte [G] para engatar.", 4.0f);
+            }
+        }
+
+        private static void ReadDriveInput(out float throttle, out float steer, out float forkDelta,
+            out bool exit, out bool horn, out bool grab, out float dx, out float dy, out float scroll)
+        {
+            throttle = 0f; steer = 0f; forkDelta = 0f; exit = false; horn = false; grab = false; dx = 0f; dy = 0f; scroll = 0f;
 #if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current;
             if (kb != null)
@@ -269,6 +324,7 @@ namespace PraxisVirtual.Unity
                 if (kb.fKey.isPressed) forkDelta -= 1f;
                 exit = kb.eKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame;
                 horn = kb.bKey.wasPressedThisFrame;
+                grab = kb.gKey.wasPressedThisFrame;
             }
             var ms = Mouse.current;
             if (ms != null)
@@ -287,6 +343,7 @@ namespace PraxisVirtual.Unity
             if (Input.GetKey(KeyCode.F)) forkDelta -= 1f;
             exit = Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Escape);
             horn = Input.GetKeyDown(KeyCode.B);
+            grab = Input.GetKeyDown(KeyCode.G);
             if (Input.GetMouseButton(1) || Input.GetMouseButton(0))
             {
                 dx = Input.GetAxis("Mouse X") * 12f;

@@ -165,6 +165,11 @@
       "Ajustar sliders NR-11/NR-17 (meta >= 30% dentro de R$ 3.500)",
       "Validar passagem de turno em CNV com Roberto (2º Turno)"
     ],
+    "S5A_LOTO": [
+      "Ir à Ala Oeste (Setor 5A — Painel Elétrico 380V)",
+      "Executar os 4 passos LOTO na ordem segura (Energia Zero NR-10/NR-12)",
+      "Fundamentar o Júri Simulado e protocolar Ata/SP3 (T11) no AVA"
+    ],
     "B4_KANBAN": [
       "Entrar no Almoxarifado S3 (Portão B4 liberado)",
       "Simular ciclo de 8h Kanban/FIFO/Milk Run sem ruptura",

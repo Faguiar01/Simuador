@@ -66,8 +66,10 @@ namespace PraxisVirtual.Unity
         private int _b4ReorderPoint = 1;
         private int _b4MaxWip = 18;
 
-        // Estado B4 SMED (true = Externa [preparar fora], false = Interna [máquina parada])
+        // Estado B4 SMED (Estágio 2/3: Externo × Interno + Estágio 4: Engate Rápido & Batente Fixo -> Meta <= 55 s!)
         private readonly bool[] _smedExternal = new bool[6];
+        private bool _smedQuickClamps;
+        private bool _smedStopGauge;
         private static readonly (string Task, int Sec, bool IdealExternal)[] SmedTasks =
         {
             ("1. Buscar ferramentas e gabarito no almoxarifado", 32, true),
@@ -103,6 +105,11 @@ namespace PraxisVirtual.Unity
         private GUIStyle _headerStyle;
         private GUIStyle _bodyStyle;
         private GUIStyle _feedbackStyle;
+        private GUIStyle _cardStyle;
+        private GUIStyle _btnStyle;
+        private GUIStyle _primaryBtnStyle;
+        private GUIStyle _inputStyle;
+        private Texture2D _texBg, _texCard, _texBtn, _texBtnHover, _texPrimary, _texPrimaryHover, _texFeedback, _texVeil;
 
         private void Awake()
         {
@@ -158,15 +165,65 @@ namespace PraxisVirtual.Unity
             _feedback = "";
         }
 
+        private static Texture2D MakeFlatTex(Color c)
+        {
+            var t = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+            t.SetPixel(0, 0, c);
+            t.Apply();
+            return t;
+        }
+
         private void EnsureStyles()
         {
             if (_winStyle != null) return;
-            _winStyle = new GUIStyle(GUI.skin.window) { fontSize = 15, fontStyle = FontStyle.Bold };
+            _texVeil         = MakeFlatTex(new Color(0.02f, 0.04f, 0.08f, 0.72f));
+            _texBg           = MakeFlatTex(new Color(0.05f, 0.08f, 0.14f, 0.97f));
+            _texCard         = MakeFlatTex(new Color(0.09f, 0.13f, 0.21f, 0.96f));
+            _texBtn          = MakeFlatTex(new Color(0.13f, 0.20f, 0.31f, 1.00f));
+            _texBtnHover     = MakeFlatTex(new Color(0.18f, 0.29f, 0.44f, 1.00f));
+            _texPrimary      = MakeFlatTex(new Color(0.06f, 0.56f, 0.40f, 1.00f));
+            _texPrimaryHover = MakeFlatTex(new Color(0.08f, 0.68f, 0.48f, 1.00f));
+            _texFeedback     = MakeFlatTex(new Color(0.12f, 0.17f, 0.26f, 1.00f));
+
+            _winStyle = new GUIStyle(GUI.skin.box)
+            {
+                fontSize = 16,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.UpperCenter,
+                padding = new RectOffset(18, 18, 36, 16)
+            };
+            _winStyle.normal.background = _texBg;
+            _winStyle.normal.textColor = new Color(0.13f, 0.83f, 0.93f);
+
             _headerStyle = new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, wordWrap = true };
-            _headerStyle.normal.textColor = new Color(0.25f, 0.80f, 1.0f);
-            _bodyStyle = new GUIStyle(GUI.skin.label) { fontSize = 13, wordWrap = true };
-            _bodyStyle.normal.textColor = Color.white;
-            _feedbackStyle = new GUIStyle(GUI.skin.box) { fontSize = 13, wordWrap = true, alignment = TextAnchor.MiddleLeft };
+            _headerStyle.normal.textColor = new Color(0.22f, 0.84f, 0.96f);
+
+            _bodyStyle = new GUIStyle(GUI.skin.label) { fontSize = 14, wordWrap = true };
+            _bodyStyle.normal.textColor = new Color(0.93f, 0.96f, 0.99f);
+
+            _cardStyle = new GUIStyle(GUI.skin.box) { padding = new RectOffset(12, 12, 10, 10), margin = new RectOffset(0, 0, 4, 4) };
+            _cardStyle.normal.background = _texCard;
+
+            _btnStyle = new GUIStyle(GUI.skin.button) { fontSize = 14, fontStyle = FontStyle.Bold, padding = new RectOffset(12, 12, 6, 6) };
+            _btnStyle.normal.background = _texBtn;
+            _btnStyle.hover.background = _texBtnHover;
+            _btnStyle.active.background = _texPrimary;
+            _btnStyle.normal.textColor = Color.white;
+            _btnStyle.hover.textColor = Color.white;
+
+            _primaryBtnStyle = new GUIStyle(_btnStyle);
+            _primaryBtnStyle.normal.background = _texPrimary;
+            _primaryBtnStyle.hover.background = _texPrimaryHover;
+            _primaryBtnStyle.normal.textColor = new Color(0.96f, 1f, 0.98f);
+
+            _inputStyle = new GUIStyle(GUI.skin.textField) { fontSize = 14, padding = new RectOffset(10, 10, 6, 6) };
+            _inputStyle.normal.background = _texCard;
+            _inputStyle.focused.background = _texBtnHover;
+            _inputStyle.normal.textColor = Color.white;
+            _inputStyle.focused.textColor = Color.white;
+
+            _feedbackStyle = new GUIStyle(GUI.skin.box) { fontSize = 14, fontStyle = FontStyle.Bold, wordWrap = true, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(12, 12, 8, 8) };
+            _feedbackStyle.normal.background = _texFeedback;
             _feedbackStyle.normal.textColor = new Color(0.98f, 0.88f, 0.35f);
         }
 
@@ -175,18 +232,23 @@ namespace PraxisVirtual.Unity
             if (_activeStation == null || _runner == null) return;
             EnsureStyles();
 
-            float w = Mathf.Min(760f, Screen.width - 40f);
-            float h = Mathf.Min(540f, Screen.height - 60f);
+            // Véu escuro moderno sobre a fábrica 3D (elimina completamente aparência de caixa cinza IMGUI!)
+            GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), _texVeil);
+
+            float w = Mathf.Min(820f, Screen.width - 48f);
+            float h = Mathf.Min(580f, Screen.height - 64f);
             Rect rect = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
 
-            GUI.color = new Color(0.08f, 0.11f, 0.16f, 0.96f);
-            GUI.Box(new Rect(rect.x - 4, rect.y - 4, rect.width + 8, rect.height + 8), "");
-            GUI.color = Color.white;
+            // Borda ciano fina ao redor do modal escuro
+            GUI.DrawTexture(new Rect(rect.x - 2, rect.y - 2, rect.width + 4, rect.height + 4), _texPrimary);
+            GUI.skin.button = _btnStyle;
+            GUI.skin.box = _cardStyle;
+            GUI.skin.textField = _inputStyle;
 
             GUILayout.BeginArea(rect, _activeStation.displayLabel, _winStyle);
-            GUILayout.Space(8);
+            GUILayout.Space(6);
 
-            _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.Height(h - 110f));
+            _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.Height(h - 134f));
             switch (_activeStation.kind)
             {
                 case InteractableKind.VestiarioNr06: DrawVestiarioNr06(); break;
@@ -277,7 +339,11 @@ namespace PraxisVirtual.Unity
             s.epiJustificativa = "Calçado biqueira (CA 42108), óculos antirrisco (CA 11268) e protetor auricular (CA 14235) validados na bancada NR-06.";
             CriteriaEvaluator.Evaluate(s);
             if (_player != null) _player.ApplyEpiVisual(true);
-            if (_activeStation != null && _activeStation.gateToUnlock != null) _activeStation.gateToUnlock.SetActive(false);
+            if (_activeStation != null)
+            {
+                if (_activeStation.gateToUnlock != null) _activeStation.gateToUnlock.SetActive(false);
+                _activeStation.MarkVisualFixed();
+            }
             IndustrialAudioEngine.PlayChime(true);
             _feedback = "EPIs NR-06 EQUIPADOS! Uniforme de alta visibilidade e capacete NR-06 ativados, Portão B1 aberto e Empilhadeira NR-11 liberada nas Docas!";
             if (_player != null)
@@ -603,8 +669,8 @@ namespace PraxisVirtual.Unity
 
         private void DrawB4Smed()
         {
-            GUILayout.Label("Bloco 4 (ENC 12 · Lab. Plásticos) · Troca Rápida de Ferramenta (SMED)", _headerStyle);
-            GUILayout.Label("Classifique cada atividade de troca de molde na Linha B como INTERNA (máquina parada) ou EXTERNA (preparada com máquina rodando). Meta: Setup < 70 s!", _bodyStyle);
+            GUILayout.Label("Bloco 4 (ENC 12 · Lab. Plásticos) · Troca Rápida de Ferramenta (SMED · Meta ≤ 55 s)", _headerStyle);
+            GUILayout.Label("1) Classifique cada atividade em INTERNA (máquina parada NR-12) ou EXTERNA (preparada fora). 2) Aplique agilização mecânica (Estágio 4 SMED) para atingir ≤ 55 s:", _bodyStyle);
             GUILayout.Space(6);
 
             int internalSec = 0;
@@ -617,36 +683,43 @@ namespace PraxisVirtual.Unity
                 GUILayout.EndHorizontal();
             }
 
-            GUILayout.Label($"Tempo de Máquina Parada Calculado: <b>{internalSec} s</b>  (Antes: 150 s | Meta SMED: ≤ 70 s)", _headerStyle);
+            GUILayout.Space(6);
+            GUILayout.Label("Estágio 4 SMED — Agilizar Setup Interno sem violar NR-12:", _headerStyle);
+            _smedQuickClamps = GUILayout.Toggle(_smedQuickClamps, " Instalar grampos de engate rápido 1/4 de volta no molde (-10 s no aperto interno)");
+            _smedStopGauge   = GUILayout.Toggle(_smedStopGauge,   " Implantar batente mecânico de centragem fixa / preset (-8 s no ajuste fino da 1ª peça)");
+            int finalInternalSec = Mathf.Max(20, internalSec - (_smedQuickClamps ? 10 : 0) - (_smedStopGauge ? 8 : 0));
+
+            GUILayout.Space(4);
+            GUILayout.Label($"Tempo de Máquina Parada Calculado: <b>{finalInternalSec} s</b>  (Antes: 150 s | Meta Crítica ENC 12: ≤ 55 s)", _headerStyle);
             GUILayout.Space(6);
 
-            if (GUILayout.Button("Validar Plano SMED na Linha B", GUILayout.Height(34)))
+            if (GUILayout.Button("Validar Plano SMED na Linha B (≤ 55 s)", GUILayout.Height(34)))
             {
                 bool validLogic = true;
                 for (int i = 0; i < SmedTasks.Length; i++)
                 {
-                    // Não pode marcar tarefas fisicamente internas (retirar/fixar molde) como externas!
+                    // Não pode marcar tarefas fisicamente internas (retirar/fixar molde) como externas (violação NR-12)!
                     if (!SmedTasks[i].IdealExternal && _smedExternal[i]) validLogic = false;
                 }
 
                 if (!validLogic)
                 {
                     IndustrialAudioEngine.PlayChime(false);
-                    _feedback = "Inviável mecanicamente! Soltar/fixar o molde na placa e testar a 1ª peça exigem máquina parada (atividades INTERNAS).";
+                    _feedback = "VIOLAÇÃO NR-12! Soltar/fixar o molde na placa e testar a 1ª peça exigem máquina parada e travada (atividades INTERNAS).";
                 }
-                else if (internalSec <= 70)
+                else if (finalInternalSec <= 55)
                 {
-                    _runner.MarkMissionCompleted("B4_SMED_DEPOIS_SEG", internalSec);
+                    _runner.MarkMissionCompleted("B4_SMED_DEPOIS_SEG", finalInternalSec);
                     _runner.MarkMissionCompleted("B4_MILKRUN_SMED", true);
                     _activeStation.MarkVisualFixed();
                     IndustrialAudioEngine.PlayChime(true);
-                    _feedback = $"SMED APROVADO! Setup reduzido de 150 s para {internalSec} s (-{Mathf.RoundToInt((150 - internalSec) * 100f / 150f)}%)! Disponibilidade e OEE elevados!";
-                    _player?.ShowToast($"Setup SMED reduzido para {internalSec}s na Linha B!");
+                    _feedback = $"SMED APROVADO! Setup reduzido de 150 s para {finalInternalSec} s (-{Mathf.RoundToInt((150 - finalInternalSec) * 100f / 150f)}%) com 100% de respeito à NR-12!";
+                    if (_player != null) _player.ShowToast($"Setup SMED reduzido para {finalInternalSec} s (≤ 55 s) na Linha B!");
                 }
                 else
                 {
                     IndustrialAudioEngine.PlayChime(false);
-                    _feedback = $"Setup ainda alto ({internalSec} s). Converta busca de ferramentas, pré-aquecimento e etiquetas para atividades EXTERNAS!";
+                    _feedback = $"Setup ainda acima da meta ({finalInternalSec} s > 55 s). Converta preparação/etiquetas para EXTERNA e ative engate rápido + batente fixo!";
                 }
             }
         }

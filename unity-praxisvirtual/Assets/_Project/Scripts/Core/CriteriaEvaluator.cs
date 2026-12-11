@@ -93,17 +93,42 @@ namespace PraxisVirtual.Core
             var mb = session.missoesBlocos ?? new Dictionary<string, object>();
 
             int inspCount = session.obstaculosInspecionados.Values.Count(v => v);
+            string cen = session.cenarioAtivo ?? "";
+            bool isAudit = cen == "B5_AUDIT";
 
-            // C1: SST / NR-06 / NR-12 / LOTO
+            // C1: SST / NR-06 / NR-12 / LOTO (rigoroso por cenário MSEP!)
             bool c1ObsOk = IsFixed(session, "Obs_Hidrante_01") &&
                            IsFixed(session, "Obs_OleoPiso_01") &&
                            IsFixed(session, "Obs_FioExposto_01");
+            bool b3Ergo = IsTrue(mb, "B3_ERGO");
+            bool b5Loto = IsTrue(mb, "B5_LOTO");
             if (session.violacoesEPI > 0)
+            {
                 session.criterios["C1_SST_NR12"] = $"ALERTA({session.violacoesEPI}_VIOL)";
-            else if (session.epiEquipado && (c1ObsOk || IsTrue(mb, "B3_ERGO") || IsTrue(mb, "B5_LOTO")))
+            }
+            else if (isAudit)
+            {
+                if (session.epiEquipado && c1ObsOk && b3Ergo && b5Loto)
+                    session.criterios["C1_SST_NR12"] = "OK";
+                else
+                    session.criterios["C1_SST_NR12"] = (session.epiEquipado || c1ObsOk || b3Ergo || b5Loto) ? "PARCIAL" : "PEND";
+            }
+            else if (cen == "S5A_LOTO")
+            {
+                session.criterios["C1_SST_NR12"] = (session.epiEquipado && b5Loto) ? "OK" : (session.epiEquipado ? "PARCIAL" : "PEND");
+            }
+            else if (cen == "B3_ERGO")
+            {
+                session.criterios["C1_SST_NR12"] = (session.epiEquipado && b3Ergo) ? "OK" : (session.epiEquipado ? "PARCIAL" : "PEND");
+            }
+            else if (session.epiEquipado && (c1ObsOk || b3Ergo || b5Loto))
+            {
                 session.criterios["C1_SST_NR12"] = "OK";
+            }
             else
+            {
                 session.criterios["C1_SST_NR12"] = session.epiEquipado ? "PARCIAL" : "PEND";
+            }
 
             // C2: Qualidade
             if (IsTrue(mb, "B2_CONF_OP") && IsTrue(mb, "B2_POKAYOKE"))
@@ -113,21 +138,56 @@ namespace PraxisVirtual.Core
             else
                 session.criterios["C2_Qualidade"] = "PEND";
 
-            // C3: Fluxo & SMED
+            // C3: Fluxo & SMED (meta crítica SMED <= 55 s no ENC 12 e prova integrada B5_AUDIT!)
             var resumo = ComputeDowntimeSummary(session);
-            if (resumo.ReducaoPct >= 30.0 || (IsTrue(mb, "B4_KANBAN") && IsTrue(mb, "B4_MILKRUN_SMED")))
+            bool b4Kanban = IsTrue(mb, "B4_KANBAN");
+            bool b4SmedOk = IsTrue(mb, "B4_MILKRUN_SMED") && resumo.DepoisSetupLento <= 55;
+            if (isAudit)
+            {
+                if (resumo.ReducaoPct >= 30.0 && b4Kanban && b4SmedOk)
+                    session.criterios["C3_Fluxo"] = "OK";
+                else if (b4Kanban || b4SmedOk || resumo.ReducaoPct > 0)
+                    session.criterios["C3_Fluxo"] = "PARCIAL";
+                else
+                    session.criterios["C3_Fluxo"] = "PEND";
+            }
+            else if (cen == "B4_SMED")
+            {
+                session.criterios["C3_Fluxo"] = b4SmedOk ? "OK" : (IsTrue(mb, "B4_MILKRUN_SMED") ? "PARCIAL" : "PEND");
+            }
+            else if (cen == "B4_KANBAN")
+            {
+                session.criterios["C3_Fluxo"] = b4Kanban ? "OK" : "PEND";
+            }
+            else if (resumo.ReducaoPct >= 30.0 || (b4Kanban && b4SmedOk))
                 session.criterios["C3_Fluxo"] = "OK";
-            else if (IsTrue(mb, "B4_KANBAN") || IsTrue(mb, "B4_MILKRUN_SMED") || resumo.ReducaoPct > 0)
+            else if (b4Kanban || IsTrue(mb, "B4_MILKRUN_SMED") || resumo.ReducaoPct > 0)
                 session.criterios["C3_Fluxo"] = "PARCIAL";
             else
                 session.criterios["C3_Fluxo"] = "PEND";
 
             // C4: CONAMA 275 / NR-25
-            session.criterios["C4_CONAMA"] = (IsFixed(session, "Obs_DescarteIrregular_01") || IsTrue(mb, "B4_RESIDUOS"))
-                ? "OK" : "PEND";
+            session.criterios["C4_CONAMA"] = isAudit
+                ? ((IsFixed(session, "Obs_DescarteIrregular_01") && IsTrue(mb, "B4_RESIDUOS")) ? "OK"
+                    : ((IsFixed(session, "Obs_DescarteIrregular_01") || IsTrue(mb, "B4_RESIDUOS")) ? "PARCIAL" : "PEND"))
+                : ((IsFixed(session, "Obs_DescarteIrregular_01") || IsTrue(mb, "B4_RESIDUOS")) ? "OK" : "PEND");
 
-            // C5: Causa Raiz & Smart 4.0
-            if (inspCount >= 8 || IsTrue(mb, "B5_SMART40"))
+            // C5: Causa Raiz & Smart 4.0 (na prova final B5_AUDIT exige 8/8 inspeções E Smart 4.0!)
+            bool b5Smart = IsTrue(mb, "B5_SMART40");
+            if (isAudit)
+            {
+                if (inspCount >= 8 && b5Smart)
+                    session.criterios["C5_CausaRaiz"] = "OK";
+                else if (inspCount > 0 || b5Smart)
+                    session.criterios["C5_CausaRaiz"] = "PARCIAL";
+                else
+                    session.criterios["C5_CausaRaiz"] = "PEND";
+            }
+            else if (cen == "B5_SMART40" || cen == "B5_CRISE")
+            {
+                session.criterios["C5_CausaRaiz"] = b5Smart ? "OK" : (inspCount > 0 ? "PARCIAL" : "PEND");
+            }
+            else if (inspCount >= 8 || b5Smart)
                 session.criterios["C5_CausaRaiz"] = "OK";
             else if (inspCount > 0)
                 session.criterios["C5_CausaRaiz"] = "PARCIAL";

@@ -73,6 +73,23 @@ namespace PraxisVirtual.Unity
                 : "Câmera: 3ª Pessoa Orbital.", 3.5f);
         }
 
+        public void ApplyAvatarTintPreset(Color bodyTint, Color helmetTint)
+        {
+            if (_playerRenderers == null) return;
+            foreach (var r in _playerRenderers)
+            {
+                if (r == null) continue;
+                var mats = r.materials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (mats[i] == null) continue;
+                    string mn = mats[i].name.ToLowerInvariant();
+                    if (mn.Contains("body")) mats[i].SetColor("_BaseColor", bodyTint);
+                    else if (mn.Contains("helmet") || mn.Contains("helnet")) mats[i].SetColor("_BaseColor", helmetTint);
+                }
+            }
+        }
+
         public void ApplyEpiVisual(bool equipped)
         {
             if (epiVisualGroup != null) epiVisualGroup.SetActive(equipped);
@@ -120,8 +137,8 @@ namespace PraxisVirtual.Unity
         {
             if (ToastTimer > 0f) ToastTimer -= Time.deltaTime;
 
-            // Pausa movimentação WASD quando um painel de missão (Blocos 2–5) está aberto ou dirigindo a empilhadeira!
-            if (MissionStationModal.IsAnyOpen || ForkliftDrivable.ActiveDriver != null)
+            // Pausa movimentação WASD quando um painel de missão, Login/Analytics/Docente está aberto ou dirigindo a empilhadeira!
+            if (MissionStationModal.IsAnyOpen || MvpIndustrialHud.IsUiBlockingMovement || ForkliftDrivable.ActiveDriver != null)
             {
                 if (mouseLookLocked)
                 {

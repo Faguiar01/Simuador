@@ -99,13 +99,23 @@ export function evaluateCriteria(session, cenario) {
   session.obstaculosCorrigidos = session.obstaculosCorrigidos || {};
   const mb = session.missoesBlocos || {};
   const inspecionadosCount = Object.values(session.obstaculosInspecionados).filter(Boolean).length;
+  const cen = session.cenarioAtivo || '';
+  const isAudit = cen === 'B5_AUDIT';
 
-  // C1: EPIs + desobstrução NR-23/SST (Obs_Hidrante_01, Obs_OleoPiso_01, Obs_FioExposto_01), Ergonomia B3 e LOTO NR-10/12
+  // C1: EPIs + desobstrução NR-23/SST, Ergonomia B3 e LOTO NR-10/12 (rigoroso por cenário MSEP!)
   const c1ObsOk = session.obstaculosCorrigidos['Obs_Hidrante_01'] &&
                   session.obstaculosCorrigidos['Obs_OleoPiso_01'] &&
                   session.obstaculosCorrigidos['Obs_FioExposto_01'];
   if (session.violacoesEPI > 0) {
     session.criterios.C1_SST_NR12 = `ALERTA(${session.violacoesEPI}_VIOL)`;
+  } else if (isAudit) {
+    session.criterios.C1_SST_NR12 = (session.epiEquipado && c1ObsOk && mb.B3_ERGO && mb.B5_LOTO)
+      ? 'OK'
+      : ((session.epiEquipado || c1ObsOk || mb.B3_ERGO || mb.B5_LOTO) ? 'PARCIAL' : 'PEND');
+  } else if (cen === 'S5A_LOTO') {
+    session.criterios.C1_SST_NR12 = (session.epiEquipado && mb.B5_LOTO) ? 'OK' : (session.epiEquipado ? 'PARCIAL' : 'PEND');
+  } else if (cen === 'B3_ERGO') {
+    session.criterios.C1_SST_NR12 = (session.epiEquipado && mb.B3_ERGO) ? 'OK' : (session.epiEquipado ? 'PARCIAL' : 'PEND');
   } else if (session.epiEquipado && (c1ObsOk || mb.B3_ERGO || mb.B5_LOTO)) {
     session.criterios.C1_SST_NR12 = 'OK';
   } else {
@@ -121,9 +131,22 @@ export function evaluateCriteria(session, cenario) {
     session.criterios.C2_Qualidade = 'PEND';
   }
 
-  // C3: Fluxo (Redução >= 30% no B1 e/ou Kanban + Milk Run/SMED no B4)
+  // C3: Fluxo (Redução >= 30% no B1 e/ou Kanban + SMED <= 55 s no B4)
   const resumo = computeDowntimeSummary(session, cenario);
-  if (resumo.reducaoPct >= 30 || (mb.B4_KANBAN && mb.B4_MILKRUN_SMED)) {
+  const b4SmedOk = Boolean(mb.B4_MILKRUN_SMED) && resumo.depois.Setup_Lento <= 55;
+  if (isAudit) {
+    if (resumo.reducaoPct >= 30 && mb.B4_KANBAN && b4SmedOk) {
+      session.criterios.C3_Fluxo = 'OK';
+    } else if (mb.B4_KANBAN || mb.B4_MILKRUN_SMED || resumo.reducaoPct > 0) {
+      session.criterios.C3_Fluxo = 'PARCIAL';
+    } else {
+      session.criterios.C3_Fluxo = 'PEND';
+    }
+  } else if (cen === 'B4_SMED') {
+    session.criterios.C3_Fluxo = b4SmedOk ? 'OK' : (mb.B4_MILKRUN_SMED ? 'PARCIAL' : 'PEND');
+  } else if (cen === 'B4_KANBAN') {
+    session.criterios.C3_Fluxo = mb.B4_KANBAN ? 'OK' : 'PEND';
+  } else if (resumo.reducaoPct >= 30 || (mb.B4_KANBAN && b4SmedOk)) {
     session.criterios.C3_Fluxo = 'OK';
   } else if (mb.B4_KANBAN || mb.B4_MILKRUN_SMED || resumo.reducaoPct > 0) {
     session.criterios.C3_Fluxo = 'PARCIAL';
@@ -131,13 +154,25 @@ export function evaluateCriteria(session, cenario) {
     session.criterios.C3_Fluxo = 'PEND';
   }
 
-  // C4: Resíduos / CONAMA 275 (Obs_DescarteIrregular_01 no B1 ou Ecoponto B4_RESIDUOS)
-  session.criterios.C4_CONAMA = (session.obstaculosCorrigidos['Obs_DescarteIrregular_01'] || mb.B4_RESIDUOS)
-    ? 'OK'
-    : 'PEND';
+  // C4: Resíduos / CONAMA 275
+  const c4Obs = Boolean(session.obstaculosCorrigidos['Obs_DescarteIrregular_01']);
+  const c4Eco = Boolean(mb.B4_RESIDUOS);
+  session.criterios.C4_CONAMA = isAudit
+    ? ((c4Obs && c4Eco) ? 'OK' : ((c4Obs || c4Eco) ? 'PARCIAL' : 'PEND'))
+    : ((c4Obs || c4Eco) ? 'OK' : 'PEND');
 
-  // C5: Causa Raiz (inspeção dos 8 pontos no B1 ou auditoria Smart 4.0 / B5)
-  if (inspecionadosCount >= 8 || mb.B5_SMART40) {
+  // C5: Causa Raiz (na prova final B5_AUDIT exige 8/8 inspeções E Smart 4.0!)
+  if (isAudit) {
+    if (inspecionadosCount >= 8 && mb.B5_SMART40) {
+      session.criterios.C5_CausaRaiz = 'OK';
+    } else if (inspecionadosCount > 0 || mb.B5_SMART40) {
+      session.criterios.C5_CausaRaiz = 'PARCIAL';
+    } else {
+      session.criterios.C5_CausaRaiz = 'PEND';
+    }
+  } else if (cen === 'B5_SMART40' || cen === 'B5_CRISE') {
+    session.criterios.C5_CausaRaiz = mb.B5_SMART40 ? 'OK' : (inspecionadosCount > 0 ? 'PARCIAL' : 'PEND');
+  } else if (inspecionadosCount >= 8 || mb.B5_SMART40) {
     session.criterios.C5_CausaRaiz = 'OK';
   } else if (inspecionadosCount > 0) {
     session.criterios.C5_CausaRaiz = 'PARCIAL';

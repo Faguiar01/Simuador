@@ -30,6 +30,7 @@ namespace PraxisVirtual.Unity
         public GameObject nokPartPrefab;
         public Transform spawnPoint;
         public GameObject[] inputBufferVisualSlots; // 6 caixas no rack de entrada
+        public GameObject[] outputPalletVisualSlots; // 6 caixas empilhando no palete de saída!
         public Light andonGreenLight;
         public Light andonAmberLight;
         public Light andonRedLight;
@@ -69,6 +70,7 @@ namespace PraxisVirtual.Unity
 
             UpdateAndonLights(lineSnap.VisualStatus);
             UpdateBufferSlots(lineSnap.InputBuffer);
+            UpdateOutputPalletSlots(lineSnap.GoodCount);
 
             _currentSpeed = lineSnap.VisualStatus switch
             {
@@ -126,6 +128,17 @@ namespace PraxisVirtual.Unity
             {
                 if (inputBufferVisualSlots[i] != null)
                     inputBufferVisualSlots[i].SetActive(i < level);
+            }
+        }
+
+        private void UpdateOutputPalletSlots(int goodCount)
+        {
+            if (outputPalletVisualSlots == null || outputPalletVisualSlots.Length == 0) return;
+            int visible = goodCount == 0 ? 0 : ((goodCount - 1) % outputPalletVisualSlots.Length) + 1;
+            for (int i = 0; i < outputPalletVisualSlots.Length; i++)
+            {
+                if (outputPalletVisualSlots[i] != null)
+                    outputPalletVisualSlots[i].SetActive(i < visible);
             }
         }
     }

@@ -95,6 +95,17 @@ function renderEncontroHTML(trilha, enc) {
           </li>`;
   }).join("");
 
+  const socioRegex = /(colaborativ|étic|etic|cnv|comunicaç|comunicac|autocontrole|escuta|postura|argumentativ|equipe|lideran|lgpd|sustentaç|apresenta|protagonis|criativ)/i;
+  const capTecnicas = [];
+  const capSocio = [];
+  for (const c of (enc.capacidades || [])) {
+    if (socioRegex.test(c)) capSocio.push(c);
+    else capTecnicas.push(c);
+  }
+  if (!capSocio.length) {
+    capSocio.push("Atuar de forma colaborativa, ética e organizada em Squad, praticando comunicação técnica clara, segurança coletiva e LGPD.");
+  }
+
   const jotaCfg = {
     encCode: `ENC ${encNum}`,
     storageId,
@@ -171,16 +182,23 @@ ${templatesHtml}
         <h3>Critérios de Avaliação MSEP (Conferência)</h3>
         <ul class="checklist" data-storage="${storageId}">${criticosHtml}${desejaveisHtml}
         </ul>
+        <div class="msep-recovery-note" style="margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(245,158,11,0.08);border-left:3px solid #f59e0b;font-size:0.84rem;color:var(--text-muted);">
+          <strong style="color:#fbbf24;">Recuperação Paralela (MSEP):</strong> caso algum <em>Critério Crítico</em> fique pendente nesta aula ou no diagnóstico <code>.simlab</code>, revise a evidência com o docente, refaça apenas a estação pendente no simulador e reenvie o entregável corrigido no AVA antes do fechamento do bloco.
+        </div>
       </article>
     </section>
 
     <details class="msep-details">
-      <summary>Capacidades Mobilizadas e Conhecimentos da Aula</summary>
+      <summary>Capacidades Técnicas, Socioemocionais e Conhecimentos (MSEP)</summary>
       <div class="details-body grid-2">
         <div class="card">
-          <h3>Capacidades</h3>
+          <h3>Capacidades Técnicas &amp; Integradoras</h3>
           <ul>
-            ${(enc.capacidades || []).map((c) => `<li>${escapeHtml(c)}</li>`).join("\n            ")}
+            ${capTecnicas.map((c) => `<li>${escapeHtml(c)}</li>`).join("\n            ")}
+          </ul>
+          <h3 style="margin-top:14px;">Capacidades Socioemocionais</h3>
+          <ul>
+            ${capSocio.map((c) => `<li>${escapeHtml(c)}</li>`).join("\n            ")}
           </ul>
         </div>
         <div class="card">
@@ -195,14 +213,16 @@ ${templatesHtml}
     <section class="jota-banner">
       <div>
         <div class="badges">
-          <span class="badge emerald">Chefia / Apoio Socrático • Mentor JOTA</span>
+          <span class="badge emerald">Chefias no Chão de Fábrica &amp; Terminal IA (PraxisOS)</span>
           <span class="badge cyan">${escapeHtml(jotaCfg.chefia)}</span>
         </div>
-        <h3>Portal do Mentor JOTA</h3>
-        <p>Converse com a chefia/especialista deste encontro para testar hipóteses, validar normas e revisar a entrega do Squad sem respostas prontas.</p>
+        <h3>Apoio Socrático Integrado à Planta</h3>
+        <p>${enc.simulador?.ativo
+          ? "Dentro do simulador 3D (Unity 6 ou Web), aproxime-se das Chefias (Fernanda, Carlos, Helena ou Roberto) e pressione [E], ou consulte o Terminal Corporativo PraxisOS no Escritório CCO/PCP (2º andar). Se estiver fora do simulador, use o acesso rápido ao lado."
+          : "Neste encontro presencial de sala/oficina, use o apoio socrático ao lado para testar hipóteses técnicas, revisar normas e validar a entrega do Squad sem respostas prontas."}</p>
       </div>
       <a class="btn-jota" id="btn-jota" href="#">
-        Falar com ${escapeHtml(jotaCfg.chefia.split("(")[0].trim())} (JOTA) &rarr;
+        ${enc.simulador?.ativo ? "Consulta Rápida (Web) — " : "Consultar "}${escapeHtml(jotaCfg.chefia.split("(")[0].trim())} &rarr;
       </a>
     </section>
 

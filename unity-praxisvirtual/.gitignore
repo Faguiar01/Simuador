@@ -18,6 +18,8 @@
 !/Assets/StreamingAssets.meta
 !/Assets/Resources/
 !/Assets/Resources.meta
+/Assets/Resources/PerformanceTestRun*.json
+/Assets/Resources/PerformanceTestRun*.json.meta
 !/Assets/DefaultVolumeProfile.asset
 !/Assets/DefaultVolumeProfile.asset.meta
 !/Assets/UniversalRenderPipelineGlobalSettings.asset
