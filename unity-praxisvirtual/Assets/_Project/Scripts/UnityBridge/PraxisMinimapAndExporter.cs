@@ -16,12 +16,12 @@ namespace PraxisVirtual.Unity
         public SimulationRunner runner;
         public MvpPlayerController player;
 
-        public const int TexW = 408;
-        public const int TexH = 264;
-        private const float WorldMinX = -34f;
-        private const float WorldMaxX = 34f;
-        private const float WorldMinZ = -21.5f;
-        private const float WorldMaxZ = 22.5f;
+        public const int TexW = 540;
+        public const int TexH = 196;
+        private const float WorldMinX = -39.0f;
+        private const float WorldMaxX = 108.0f;
+        private const float WorldMinZ = -21.7f;
+        private const float WorldMaxZ = 22.7f;
 
         public Texture2D LiveTexture { get; private set; }
 
@@ -96,33 +96,44 @@ namespace PraxisVirtual.Unity
             Color32 bg = new Color32(28, 36, 48, 255);
             for (int i = 0; i < _cleanFloorPixels.Length; i++) _cleanFloorPixels[i] = bg;
 
-            // Borda do galpão 68x44m
+            // Borda do Complexo Industrial (Galpão 1 Produção + Galpão 2 Logística = 146×44m)
             DrawRectOutline(_cleanFloorPixels, 2, 2, TexW - 4, TexH - 4, new Color32(100, 116, 139, 255), 2);
 
-            // Setores coloridos sutis (coordenadas reais do galpão)
-            FillWorldRect(_cleanFloorPixels, -20.0f, -15.5f, -8.0f, -5.5f, new Color32(20, 74, 88, 255));    // S1 Vestiário
-            FillWorldRect(_cleanFloorPixels, -16.8f, -20.5f, -7.6f, -13.5f, new Color32(25, 58, 108, 255));  // CCO 4.0
-            FillWorldRect(_cleanFloorPixels, -7.5f, -13.0f, 5.5f, -5.5f, new Color32(94, 62, 18, 255));      // S2 Qualidade
-            FillWorldRect(_cleanFloorPixels, 6.2f, -18.5f, 22.5f, -6.0f, new Color32(72, 46, 112, 255));     // S3 Almoxarifado
-            FillWorldRect(_cleanFloorPixels, -33.5f, -19.5f, -28.0f, -4.0f, new Color32(62, 42, 92, 255));   // Mezanino PCP 2º andar
-            FillWorldRect(_cleanFloorPixels, -33.5f, -3.0f, -24.5f, 13.0f, new Color32(105, 32, 36, 255));   // S5 Oficina LOTO
-            FillWorldRect(_cleanFloorPixels, 22.5f, -15.0f, 33.5f, 17.0f, new Color32(22, 86, 62, 255));     // S6 Docas/Expedição
+            // Parede divisória Galpão 1 | Galpão 2 em X = 39 com passagem central aberta Z ∈ [-4.8 .. +13.2]
+            Color32 wallCol = new Color32(148, 163, 184, 255);
+            DrawWorldLine(_cleanFloorPixels, new Vector2(39.0f, -21.5f), new Vector2(39.0f, -4.8f), wallCol, 1);
+            DrawWorldLine(_cleanFloorPixels, new Vector2(39.0f,  13.2f), new Vector2(39.0f, 22.5f), wallCol, 1);
 
-            // Linhas A, B e C (esteiras)
-            FillWorldRect(_cleanFloorPixels, -12.6f, -1.5f, -10.4f, 8.8f, new Color32(51, 65, 85, 255));     // Linha A
-            FillWorldRect(_cleanFloorPixels, -1.1f, -1.5f, 1.1f, 8.8f, new Color32(51, 65, 85, 255));        // Linha B
-            FillWorldRect(_cleanFloorPixels, 10.4f, -1.5f, 12.6f, 8.8f, new Color32(51, 65, 85, 255));       // Linha C
+            // --- GALPÃO 1: PRODUÇÃO, QUALIDADE, MANUTENÇÃO & PCP ---
+            FillWorldRect(_cleanFloorPixels, -38.2f, -19.4f, -30.6f, -4.2f, new Color32(82, 46, 108, 255));    // Mezanino PCP (2º) & Manutenção (térreo)
+            FillWorldRect(_cleanFloorPixels, -38.2f,   1.0f, -32.5f, 12.0f, new Color32(120, 34, 38, 255));    // Subestação LOTO 380V & NR-13
+            FillWorldRect(_cleanFloorPixels, -23.0f, -14.0f, -13.5f, -5.5f, new Color32(20, 74, 88, 255));     // S1 Vestiário Fechado & Dispenser EPI
+            FillWorldRect(_cleanFloorPixels, -12.4f, -20.5f,  -3.2f, -13.5f, new Color32(25, 58, 108, 255));   // CCO 4.0
+            FillWorldRect(_cleanFloorPixels,  -7.5f, -13.0f,   5.5f,  -5.5f, new Color32(94, 62, 18, 255));    // S2 Sala de Qualidade & Quarentena
 
-            // Porta-paletes Sul
-            FillWorldRect(_cleanFloorPixels, -17.0f, 17.5f, -2.0f, 20.5f, new Color32(68, 52, 34, 255));
-            FillWorldRect(_cleanFloorPixels, 3.0f, 17.5f, 18.0f, 20.5f, new Color32(68, 52, 34, 255));
+            // Linhas A, B e C (esteiras produtivas no Galpão 1)
+            FillWorldRect(_cleanFloorPixels, -12.6f, -1.5f, -10.4f, 8.8f, new Color32(51, 65, 85, 255));       // Linha A
+            FillWorldRect(_cleanFloorPixels,  -1.1f, -1.5f,   1.1f, 8.8f, new Color32(51, 65, 85, 255));       // Linha B
+            FillWorldRect(_cleanFloorPixels,  10.4f, -1.5f,  12.6f, 8.8f, new Color32(51, 65, 85, 255));       // Linha C
 
-            // Corredores amarelos principais (rota AGV / segurança NR-26)
+            // --- GALPÃO 2: CENTRO LOGÍSTICO INTEGRADO (X: +39 .. +107) ---
+            FillWorldRect(_cleanFloorPixels, 42.0f, -17.5f, 56.0f,  -6.5f, new Color32(22, 86, 62, 255));      // Picking & Supermercado Kanban
+            FillWorldRect(_cleanFloorPixels, 45.0f,  14.0f, 54.5f,  19.5f, new Color32(18, 102, 58, 255));     // Central Ambiental CONAMA 275
+            // 4 Ruas de Porta-Paletes 9-vãos (24,3 m) lotadas em 4 níveis (RUA A, B, C, D)
+            FillWorldRect(_cleanFloorPixels, 57.5f, -17.6f, 82.0f, -15.4f, new Color32(78, 56, 36, 255));      // RUA A
+            FillWorldRect(_cleanFloorPixels, 57.5f, -11.6f, 82.0f,  -9.4f, new Color32(78, 56, 36, 255));      // RUA B
+            FillWorldRect(_cleanFloorPixels, 57.5f,   1.6f, 82.0f,   3.8f, new Color32(78, 56, 36, 255));      // RUA C
+            FillWorldRect(_cleanFloorPixels, 57.5f,   6.8f, 82.0f,   9.0f, new Color32(78, 56, 36, 255));      // RUA D
+            // Docas de Recebimento (NE) & Expedição (SE)
+            FillWorldRect(_cleanFloorPixels, 90.0f, -16.5f, 106.5f, -3.0f, new Color32(24, 62, 114, 255));     // Docas 01-02 Recebimento
+            FillWorldRect(_cleanFloorPixels, 90.0f,   1.0f, 106.5f, 17.5f, new Color32(118, 62, 18, 255));     // Docas 03-05 Expedição & Empilhadeira
+
+            // Corredores amarelos contínuos ligando Galpão 1 <-> Passagem <-> Galpão 2!
             Color32 yellowAisle = new Color32(217, 175, 36, 255);
-            DrawWorldLine(_cleanFloorPixels, new Vector2(-19f, -4.2f), new Vector2(19f, -4.2f), yellowAisle, 1);
-            DrawWorldLine(_cleanFloorPixels, new Vector2(-19f, 12.8f), new Vector2(19f, 12.8f), yellowAisle, 1);
-            DrawWorldLine(_cleanFloorPixels, new Vector2(-17.5f, -4.2f), new Vector2(-17.5f, 12.8f), yellowAisle, 1);
-            DrawWorldLine(_cleanFloorPixels, new Vector2(17.5f, -4.2f), new Vector2(17.5f, 12.8f), yellowAisle, 1);
+            DrawWorldLine(_cleanFloorPixels, new Vector2(-24f, -3.25f), new Vector2(92f, -3.25f), yellowAisle, 1);
+            DrawWorldLine(_cleanFloorPixels, new Vector2(-24f, 11.75f), new Vector2(92f, 11.75f), yellowAisle, 1);
+            DrawWorldLine(_cleanFloorPixels, new Vector2(-17.5f, -3.25f), new Vector2(-17.5f, 11.75f), yellowAisle, 1);
+            DrawWorldLine(_cleanFloorPixels, new Vector2(51.0f,  -3.25f), new Vector2(51.0f,  11.75f), yellowAisle, 1);
         }
 
         private void RedrawLiveMap(bool includeLiveActors)

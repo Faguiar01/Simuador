@@ -132,6 +132,7 @@ namespace PraxisVirtual.Unity
         public static void ToggleMute()
         {
             IsMuted = !IsMuted;
+            if (IsMuted) NpcVoiceSynthesizer.StopSpeaking();
             if (Instance != null) Instance.ApplyMuteState();
         }
 

@@ -7,26 +7,32 @@ using UnityEngine.InputSystem;
 namespace PraxisVirtual.Unity
 {
     /// <summary>
-    /// Controlador dirigível da Empilhadeira (Forklift.prefab) seguindo normas NR-11:
-    /// - Exige EPI NR-06 equipado para operar (segurança SENAI/MSEP)
-    /// - W/S: Avançar / Ré (velocidade limitada NR-11), A/D: Direção, R/F: Elevar/Abaixar Garfos, B: Buzina, E/ESC: Sair
-    /// - Senta o avatar do aprendiz na empilhadeira e acopla a câmera orbital ao veículo!
+    /// Controlador dirigível NR-11 compatível com AMBAS as Empilhadeiras do Galpão 2:
+    /// - Empilhadeira Contrapeso (Forklift.prefab): postura sentada no assento sob a gaiola NR-11
+    /// - Empilhadeira Retrátil (Reachlift.prefab): postura em pé na cabine lateral + elevação alta do mastro!
+    /// Controles: W/S Avançar/Ré · A/D Direção · R/F Elevar/Abaixar Garfos · G Engatar/Soltar Palete · B Buzina · E/ESC Sair.
     /// </summary>
     public sealed class ForkliftDrivable : MonoBehaviour
     {
         public static ForkliftDrivable ActiveDriver { get; private set; }
         public static int LastToggleFrame { get; private set; }
 
-        [Header("Parâmetros NR-11")]
+        [Header("Tipo & Parâmetros NR-11")]
+        public bool isReachlift;
+        public string vehicleLabel = "Empilhadeira Contrapeso NR-11";
         public float maxSpeed = 5.2f;
         public float turnSpeedDeg = 68f;
-        public float forkLiftSpeed = 0.85f;
-        public float maxForkHeight = 1.6f;
+        public float forkLiftSpeed = 0.95f;
+        public float maxForkHeight = 1.85f;
+        public Vector3 driverSeatOffset = new Vector3(0f, 0.22f, -0.78f);
+        public Vector3 forkCarryOffset = new Vector3(0f, 0.08f, 1.95f);
 
         private MvpPlayerController _driver;
         private CharacterController _driverCc;
         private Transform _forkNode;
+        private Transform _secondaryMastNode;
         private Vector3 _forkBaseLocalPos;
+        private Vector3 _secondaryMastBaseLocalPos;
         private float _forkHeight;
         private ForkliftCarryablePallet _carriedPallet;
         private readonly List<MeshRenderer> _wheelRenderers = new List<MeshRenderer>();
@@ -39,23 +45,40 @@ namespace PraxisVirtual.Unity
 
         private void Awake()
         {
-            // Localiza EXATAMENTE o mastro interno dos garfos, rodas e giroflex sem pegar o chassi nem duplicar pai+filho!
+            if (isReachlift)
+            {
+                if (maxForkHeight < 2.2f) maxForkHeight = 2.65f;
+                if (string.IsNullOrEmpty(vehicleLabel) || vehicleLabel.Contains("Contrapeso"))
+                    vehicleLabel = "Empilhadeira Retrátil NR-11";
+            }
+
+            // Localiza mastro dos garfos, mastro telescópico, rodas e giroflex tanto no Forklift quanto no Reachlift!
             foreach (var t in GetComponentsInChildren<Transform>(true))
             {
                 string low = t.name.ToLowerInvariant();
-                if (low == "rig_mast_2") _forkNode = t;
-                else if (_forkNode == null && low == "lift_mast_2") _forkNode = t;
+                if (isReachlift)
+                {
+                    if (low == "rig4mast_4") _forkNode = t;
+                    else if (_forkNode == null && low == "rig_mast_3") _forkNode = t;
+                    if (low == "rig_mast_2") _secondaryMastNode = t;
+                }
+                else
+                {
+                    if (low == "rig_mast_2") _forkNode = t;
+                    else if (_forkNode == null && low == "lift_mast_2") _forkNode = t;
+                }
             }
             if (_forkNode != null) _forkBaseLocalPos = _forkNode.localPosition;
+            if (_secondaryMastNode != null) _secondaryMastBaseLocalPos = _secondaryMastNode.localPosition;
 
             foreach (var mr in GetComponentsInChildren<MeshRenderer>(true))
             {
                 string low = mr.name.ToLowerInvariant();
-                if (low == "lift_tire_f" || low == "lift_tire_rl" || low == "lift_tire_rr")
+                if (low == "lift_tire_f" || low == "lift_tire_rl" || low == "lift_tire_rr" || low.Contains("tire") || low.Contains("wheel"))
                 {
                     _wheelRenderers.Add(mr);
                 }
-                else if (_beaconRenderer == null && low == "lift_patolamp_light")
+                else if (_beaconRenderer == null && (low == "lift_patolamp_light" || low.Contains("patolamp")))
                 {
                     _beaconRenderer = mr;
                 }
@@ -68,7 +91,7 @@ namespace PraxisVirtual.Unity
             if (runner != null && runner.Session != null && !runner.Session.epiEquipado)
             {
                 IndustrialAudioEngine.PlayChime(false);
-                player.ShowToast("BLOQUEADO NR-06 / NR-11: Vá ao Setor 1 (Vestiário), aperte [E] na Bancada de EPIs e equipe os 3 EPIs antes de operar a empilhadeira!", 7.0f);
+                player.ShowToast("BLOQUEADO NR-06 / NR-11: Vá ao Setor 1 (Vestiário), aperte [E] no Dispenser Automático de EPIs e equipe os 3 EPIs antes de operar a empilhadeira!", 7.0f);
                 return;
             }
 
@@ -78,10 +101,9 @@ namespace PraxisVirtual.Unity
             _driverCc = player.GetComponent<CharacterController>();
             if (_driverCc != null) _driverCc.enabled = false;
 
-            // Posiciona avatar SENTADO exatamente sobre o assento do operador (atrás do volante, sob a gaiola NR-11!)
             _driver.transform.SetParent(transform, true);
-            _driver.transform.localPosition = new Vector3(0f, 0.22f, -0.78f);
-            _driver.transform.localRotation = Quaternion.identity;
+            _driver.transform.localPosition = driverSeatOffset;
+            _driver.transform.localRotation = isReachlift ? Quaternion.Euler(0f, -20f, 0f) : Quaternion.identity;
             if (_driver.characterAnimator != null)
             {
                 _driver.characterAnimator.SetFloat("Speed", 0f);
@@ -90,7 +112,10 @@ namespace PraxisVirtual.Unity
 
             _camYaw = transform.eulerAngles.y;
             IndustrialAudioEngine.PlayChime(true);
-            _driver.ShowToast("Empilhadeira NR-11 ligada! W/S: Andar | A/D: Virar | R/F: Garfos | G: Engatar Palete | B: Buzina | E: Descer", 7.5f);
+            string checklist = isReachlift
+                ? "[CHECKLIST NR-11 OK · RETRÁTIL · Bateria 88% · Buzina/Garfos OK]\nW/S: Andar | A/D: Virar | R/F: Elevar Mastro | G: Engatar Palete | B: Buzina | E: Descer"
+                : "[CHECKLIST NR-11 OK · EMPILHADEIRA CONTRAPESO]\nW/S: Andar | A/D: Virar | R/F: Garfos | G: Engatar Palete | B: Buzina | E: Descer";
+            _driver.ShowToast(checklist, 7.5f);
         }
 
         private void CacheDriverHumanoidBones(Animator anim)
@@ -111,19 +136,23 @@ namespace PraxisVirtual.Unity
 
         private void LateUpdate()
         {
-            // Aplica postura sentada realista sobre o rig Humanoid após o Animator (pernas nos pedais e mãos ao volante!)
             if (ActiveDriver != this || _driver == null) return;
-            Quaternion seatThigh = Quaternion.AngleAxis(-84f, transform.right);
-            Quaternion seatKnee  = Quaternion.AngleAxis( 84f, transform.right);
-            Quaternion leanFwd   = Quaternion.AngleAxis(  6f, transform.right);
             Quaternion reachArm  = Quaternion.AngleAxis(-46f, transform.right);
             Quaternion bendElbow = Quaternion.AngleAxis(-22f, transform.right);
 
-            if (_boneSpine != null) _boneSpine.rotation = leanFwd * _boneSpine.rotation;
-            if (_boneLUpLeg != null) _boneLUpLeg.rotation = seatThigh * _boneLUpLeg.rotation;
-            if (_boneRUpLeg != null) _boneRUpLeg.rotation = seatThigh * _boneRUpLeg.rotation;
-            if (_boneLLowLeg != null) _boneLLowLeg.rotation = seatKnee * _boneLLowLeg.rotation;
-            if (_boneRLowLeg != null) _boneRLowLeg.rotation = seatKnee * _boneRLowLeg.rotation;
+            if (!isReachlift)
+            {
+                // Postura sentada na Empilhadeira Contrapeso
+                Quaternion seatThigh = Quaternion.AngleAxis(-84f, transform.right);
+                Quaternion seatKnee  = Quaternion.AngleAxis( 84f, transform.right);
+                Quaternion leanFwd   = Quaternion.AngleAxis(  6f, transform.right);
+                if (_boneSpine != null) _boneSpine.rotation = leanFwd * _boneSpine.rotation;
+                if (_boneLUpLeg != null) _boneLUpLeg.rotation = seatThigh * _boneLUpLeg.rotation;
+                if (_boneRUpLeg != null) _boneRUpLeg.rotation = seatThigh * _boneRUpLeg.rotation;
+                if (_boneLLowLeg != null) _boneLLowLeg.rotation = seatKnee * _boneLLowLeg.rotation;
+                if (_boneRLowLeg != null) _boneRLowLeg.rotation = seatKnee * _boneRLowLeg.rotation;
+            }
+            // Braços estendidos aos comandos/volante em ambos os modelos
             if (_boneLUpArm != null) _boneLUpArm.rotation = reachArm * _boneLUpArm.rotation;
             if (_boneRUpArm != null) _boneRUpArm.rotation = reachArm * _boneRUpArm.rotation;
             if (_boneLLowArm != null) _boneLLowArm.rotation = bendElbow * _boneLLowArm.rotation;
@@ -138,14 +167,14 @@ namespace PraxisVirtual.Unity
             _driver.transform.SetParent(oldRoot, true);
             Vector3 exitPos = transform.position + transform.right * 1.85f;
             exitPos.y = Mathf.Max(0.08f, transform.position.y + 0.08f);
-            exitPos.x = Mathf.Clamp(exitPos.x, -32.0f, 32.0f);
+            exitPos.x = Mathf.Clamp(exitPos.x, -37.5f, 106.0f);
             exitPos.z = Mathf.Clamp(exitPos.z, -19.5f, 20.5f);
             _driver.transform.position = exitPos;
             _driver.transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
 
             if (_driverCc != null) _driverCc.enabled = true;
             IndustrialAudioEngine.PlayChime(true);
-            _driver.ShowToast("Empilhadeira estacionada com freio acionado (NR-11).", 4.0f);
+            _driver.ShowToast($"{vehicleLabel} estacionada com freio acionado (NR-11).", 4.0f);
 
             _driver = null;
             ActiveDriver = null;
@@ -181,7 +210,6 @@ namespace PraxisVirtual.Unity
                 ToggleCarryPallet();
             }
 
-            // Movimentação realista com checagem física anticolisão contra racks, pilares, paredes e AGV!
             float moveStep = throttle * maxSpeed * Time.deltaTime;
             if (Mathf.Abs(throttle) > 0.05f)
             {
@@ -190,7 +218,7 @@ namespace PraxisVirtual.Unity
             }
 
             Vector3 nextPos = transform.position + transform.forward * moveStep;
-            nextPos.x = Mathf.Clamp(nextPos.x, -31.8f, 31.8f);
+            nextPos.x = Mathf.Clamp(nextPos.x, -37.5f, 106.0f);
             nextPos.z = Mathf.Clamp(nextPos.z, -19.5f, 20.5f);
             nextPos.y = 0f;
 
@@ -199,7 +227,6 @@ namespace PraxisVirtual.Unity
             {
                 transform.position = nextPos;
 
-                // Gira cada roda ESTRITAMENTE em torno do próprio cubo/eixo (mr.bounds.center) — zero pneus voando!
                 if (Mathf.Abs(moveStep) > 0.0001f)
                 {
                     foreach (var mr in _wheelRenderers)
@@ -210,19 +237,20 @@ namespace PraxisVirtual.Unity
                 }
             }
 
-            // Elevação somente do carro porta-garfos (Rig_mast_2) com R / F (+ palete engatado acompanha a altura!)
             if (_forkNode != null && Mathf.Abs(forkDelta) > 0.01f)
             {
                 _forkHeight = Mathf.Clamp(_forkHeight + forkDelta * forkLiftSpeed * Time.deltaTime, 0f, maxForkHeight);
                 _forkNode.localPosition = _forkBaseLocalPos + Vector3.up * _forkHeight;
+                if (_secondaryMastNode != null)
+                    _secondaryMastNode.localPosition = _secondaryMastBaseLocalPos + Vector3.up * (_forkHeight * 0.45f);
             }
             if (_carriedPallet != null)
             {
-                _carriedPallet.transform.position = transform.TransformPoint(new Vector3(0f, 0.08f + _forkHeight, 1.95f));
+                Vector3 carryLocal = new Vector3(forkCarryOffset.x, forkCarryOffset.y + _forkHeight, forkCarryOffset.z);
+                _carriedPallet.transform.position = transform.TransformPoint(carryLocal);
                 _carriedPallet.transform.rotation = transform.rotation;
             }
 
-            // Câmera orbital seguindo a Empilhadeira com anti-clipping
             _camYaw += mdx * 0.25f;
             _camPitch = Mathf.Clamp(_camPitch - mdy * 0.2f, 12f, 62f);
             _camDist = Mathf.Clamp(_camDist - scroll * 0.5f, 4.2f, 12.0f);
@@ -240,9 +268,9 @@ namespace PraxisVirtual.Unity
                         safeDist = Mathf.Max(2.6f, hit.distance - 0.25f);
                 }
                 Vector3 camPos = pivot + backDir * safeDist;
-                camPos.x = Mathf.Clamp(camPos.x, -33.2f, 33.2f);
+                camPos.x = Mathf.Clamp(camPos.x, -40.0f, 108.5f);
                 camPos.y = Mathf.Clamp(camPos.y, 0.8f, 8.6f);
-                camPos.z = Mathf.Clamp(camPos.z, -20.8f, 21.8f);
+                camPos.z = Mathf.Clamp(camPos.z, -21.5f, 22.5f);
                 cam.transform.position = camPos;
                 cam.transform.LookAt(pivot);
             }
@@ -250,13 +278,15 @@ namespace PraxisVirtual.Unity
 
         private bool HasSolidObstacle(Vector3 testPos)
         {
-            Collider[] hits = Physics.OverlapBox(testPos + Vector3.up * 0.95f, new Vector3(0.56f, 0.72f, 1.05f), transform.rotation, ~0, QueryTriggerInteraction.Ignore);
+            Vector3 halfExt = isReachlift ? new Vector3(0.52f, 0.72f, 0.92f) : new Vector3(0.56f, 0.72f, 1.05f);
+            Collider[] hits = Physics.OverlapBox(testPos + Vector3.up * 0.95f, halfExt, transform.rotation, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < hits.Length; i++)
             {
                 var c = hits[i];
                 if (c == null) continue;
                 if (c.transform.IsChildOf(transform)) continue;
                 if (_driver != null && c.transform.IsChildOf(_driver.transform)) continue;
+                if (_carriedPallet != null && c.transform.IsChildOf(_carriedPallet.transform)) continue;
                 string cn = c.name.ToLowerInvariant();
                 if (cn.Contains("piso") || cn.Contains("floor") || cn.Contains("rampa")) continue;
                 return true;
@@ -268,7 +298,7 @@ namespace PraxisVirtual.Unity
         {
             if (_carriedPallet != null)
             {
-                Vector3 dropPos = transform.TransformPoint(new Vector3(0f, 0f, 2.05f));
+                Vector3 dropPos = transform.TransformPoint(new Vector3(0f, 0f, forkCarryOffset.z + 0.10f));
                 dropPos.y = 0f;
                 _carriedPallet.transform.position = dropPos;
                 _carriedPallet.transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
@@ -279,9 +309,9 @@ namespace PraxisVirtual.Unity
                 return;
             }
 
-            Vector3 forkTip = transform.TransformPoint(new Vector3(0f, 0.2f, 1.95f));
+            Vector3 forkTip = transform.TransformPoint(new Vector3(0f, 0.2f, forkCarryOffset.z));
             ForkliftCarryablePallet best = null;
-            float bestDist = 2.65f;
+            float bestDist = 2.75f;
             for (int i = 0; i < ForkliftCarryablePallet.All.Count; i++)
             {
                 var p = ForkliftCarryablePallet.All[i];

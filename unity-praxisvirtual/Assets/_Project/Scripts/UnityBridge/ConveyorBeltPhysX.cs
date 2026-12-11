@@ -5,10 +5,11 @@ using UnityEngine;
 namespace PraxisVirtual.Unity
 {
     /// <summary>
-    /// Esteira industrial com física PhysX real (Rigidbody.MovePosition) sincronizada com o FactorySimEngine:
-    /// - Move caixas fisicamente na velocidade da linha (para em DownFail/Setup/Starved)
-    /// - Rola textura UV da correia de borracha em sincronia exata com a velocidade física
-    /// - Mostra visualmente as caixas no rack de buffer de entrada (0..6) e desvia peças NOK na calha vermelha!
+    /// Esteira industrial em fluxo produtivo contínuo sincronizada em tempo real com o FactorySimEngine:
+    /// - Pré-popula 4 peças/produtos reais sobre a correia desde t = 0 (esteira NUNCA fica vazia!)
+    /// - Transporta peças da Estação Alimentadora (Entrada) até o Acúmulo/Paletizador (Saída) acompanhando a velocidade real da linha
+    /// - Para imediatamente quando a linha entra em Setup SMED / Falha / Falta de Peça e rola a textura UV em sincronia
+    /// - Mantém inscrição automática caso o SimulationRunner reinicie a sessão no Login e desvia peças NOK na calha Poka-Yoke!
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public sealed class ConveyorBeltPhysX : MonoBehaviour
@@ -18,8 +19,10 @@ namespace PraxisVirtual.Unity
         public SimulationRunner runner;
 
         [Header("Física & Visual da Correia")]
-        public float normalSpeedMetersPerSec = 0.85f;
-        public float alertSpeedMetersPerSec = 0.25f;
+        public float normalSpeedMetersPerSec = 0.90f;
+        public float alertSpeedMetersPerSec = 0.28f;
+        public float beltHalfLength = 4.05f;
+        public float beltSurfaceLocalY = 0.08f;
         public Vector3 localFlowDirection = Vector3.forward;
         public Renderer beltRenderer;
         public string textureProperty = "_BaseMap";
@@ -29,16 +32,23 @@ namespace PraxisVirtual.Unity
         public GameObject okPartPrefab;
         public GameObject nokPartPrefab;
         public Transform spawnPoint;
-        public GameObject[] inputBufferVisualSlots; // 6 caixas no rack de entrada
-        public GameObject[] outputPalletVisualSlots; // 6 caixas empilhando no palete de saída!
+        public GameObject[] inputBufferVisualSlots;
+        public GameObject[] outputPalletVisualSlots;
         public Light andonGreenLight;
         public Light andonAmberLight;
         public Light andonRedLight;
 
+        private sealed class BeltCarrierItem
+        {
+            public Transform Tf;
+            public float TravelZ; // -beltHalfLength .. +beltHalfLength
+        }
+
         private Rigidbody _beltRb;
+        private FactorySimEngine _subscribedEngine;
         private Vector2 _uvOffset;
         private float _currentSpeed;
-        private readonly HashSet<Rigidbody> _onBelt = new HashSet<Rigidbody>();
+        private readonly List<BeltCarrierItem> _beltItems = new List<BeltCarrierItem>(4);
 
         private void Awake()
         {
@@ -47,30 +57,73 @@ namespace PraxisVirtual.Unity
             _beltRb.useGravity = false;
         }
 
+        private void Start()
+        {
+            if (runner == null) runner = FindFirstObjectByType<SimulationRunner>();
+            EnsureEngineSubscription();
+            SeedInitialWorkpiecesOnBelt();
+        }
+
         private void OnEnable()
         {
-            if (runner != null && runner.Engine != null)
-            {
-                runner.Engine.OnPartCompleted += HandlePartCompleted;
-            }
+            EnsureEngineSubscription();
         }
 
         private void OnDisable()
         {
-            if (runner != null && runner.Engine != null)
+            if (_subscribedEngine != null)
             {
-                runner.Engine.OnPartCompleted -= HandlePartCompleted;
+                _subscribedEngine.OnPartCompleted -= HandlePartCompleted;
+                _subscribedEngine = null;
+            }
+        }
+
+        private void EnsureEngineSubscription()
+        {
+            if (runner == null || runner.Engine == null) return;
+            if (_subscribedEngine == runner.Engine) return;
+            if (_subscribedEngine != null) _subscribedEngine.OnPartCompleted -= HandlePartCompleted;
+            _subscribedEngine = runner.Engine;
+            _subscribedEngine.OnPartCompleted += HandlePartCompleted;
+        }
+
+        private void SeedInitialWorkpiecesOnBelt()
+        {
+            if (_beltItems.Count > 0 || okPartPrefab == null) return;
+            const int count = 4;
+            for (int i = 0; i < count; i++)
+            {
+                float frac = (i + 0.35f) / count;
+                float z = Mathf.Lerp(-beltHalfLength, beltHalfLength, frac);
+                var go = Instantiate(okPartPrefab, transform);
+                go.name = $"Peca_Esteira_{lineId}_{i + 1}";
+                // Desativa física livre para o fluxo contínuo da linha nunca cair nem travar em borda
+                var prb = go.GetComponent<Rigidbody>();
+                if (prb != null) Destroy(prb);
+                foreach (var c in go.GetComponentsInChildren<Collider>(true)) c.enabled = false;
+                go.transform.localScale = Vector3.one * 0.95f;
+                go.transform.localPosition = new Vector3(0f, beltSurfaceLocalY, z);
+                go.transform.localRotation = Quaternion.identity;
+                _beltItems.Add(new BeltCarrierItem { Tf = go.transform, TravelZ = z });
             }
         }
 
         private void FixedUpdate()
         {
+            EnsureEngineSubscription();
             if (runner == null || runner.LatestSnapshot == null) return;
             if (!runner.LatestSnapshot.Lines.TryGetValue(lineId, out var lineSnap)) return;
 
             UpdateAndonLights(lineSnap.VisualStatus);
             UpdateBufferSlots(lineSnap.InputBuffer);
             UpdateOutputPalletSlots(lineSnap.GoodCount);
+
+            bool paused = runner.Session != null && runner.Session.rodadaStatus == "pausada";
+            if (paused)
+            {
+                _currentSpeed = 0f;
+                return;
+            }
 
             _currentSpeed = lineSnap.VisualStatus switch
             {
@@ -81,16 +134,24 @@ namespace PraxisVirtual.Unity
 
             if (_currentSpeed <= 0.001f) return;
 
-            // Técnica oficial PhysX de esteira sem teleporte: recua e MovePosition de volta empurrando caixas!
-            Vector3 worldDir = transform.TransformDirection(localFlowDirection.normalized);
-            Vector3 delta = worldDir * (_currentSpeed * Time.fixedDeltaTime);
-            Vector3 origPos = _beltRb.position;
-            _beltRb.position = origPos - delta;
-            _beltRb.MovePosition(origPos);
+            float step = _currentSpeed * Time.fixedDeltaTime;
+
+            // Avança todas as peças continuamente da entrada (-Z) para a saída (+Z) sobre a correia!
+            for (int i = 0; i < _beltItems.Count; i++)
+            {
+                var item = _beltItems[i];
+                if (item == null || item.Tf == null) continue;
+                item.TravelZ += step;
+                if (item.TravelZ > beltHalfLength)
+                {
+                    item.TravelZ -= beltHalfLength * 2f;
+                }
+                item.Tf.localPosition = new Vector3(0f, beltSurfaceLocalY, item.TravelZ);
+            }
 
             if (beltRenderer != null && beltRenderer.material.HasProperty(textureProperty))
             {
-                _uvOffset.y = (_uvOffset.y + (_currentSpeed * Time.fixedDeltaTime) / Mathf.Max(0.1f, uvMetersPerTile)) % 1f;
+                _uvOffset.y = (_uvOffset.y + step / Mathf.Max(0.1f, uvMetersPerTile)) % 1f;
                 beltRenderer.material.SetTextureOffset(textureProperty, _uvOffset);
             }
         }
@@ -98,20 +159,25 @@ namespace PraxisVirtual.Unity
         private void HandlePartCompleted(string completedLineId, bool isGood)
         {
             if (completedLineId != lineId || spawnPoint == null) return;
-            GameObject prefab = isGood ? okPartPrefab : (nokPartPrefab != null ? nokPartPrefab : okPartPrefab);
-            if (prefab == null) return;
-            var obj = Instantiate(prefab, spawnPoint.position, spawnPoint.rotation);
+            // Peças boas já fluem continuamente na correia e acumulam no palete de saída;
+            // quando surge uma peça NOK com Poka-Yoke instalado, ejeta fisicamente uma caixa vermelha na calha lateral!
+            if (isGood) return;
 
-            // Se o Poka-Yoke (Bloco 2) estiver instalado, peças NOK são fisicamente desviadas para a lateral de quarentena!
-            if (!isGood && runner != null && runner.Engine != null && runner.Engine.Modifiers.B2PokaYokeOk)
+            GameObject prefab = nokPartPrefab != null ? nokPartPrefab : okPartPrefab;
+            if (prefab == null) return;
+
+            Vector3 ejectPos = transform.TransformPoint(new Vector3(0f, beltSurfaceLocalY + 0.14f, -1.6f));
+            var obj = Instantiate(prefab, ejectPos, transform.rotation);
+            var prb = obj.GetComponent<Rigidbody>();
+            if (prb != null)
             {
-                var prb = obj.GetComponent<Rigidbody>();
-                if (prb != null)
-                {
-                    prb.AddForce(transform.right * 2.8f + Vector3.up * 1.1f, ForceMode.VelocityChange);
-                }
+                bool pokaOk = runner != null && runner.Engine != null && runner.Engine.Modifiers.B2PokaYokeOk;
+                Vector3 impulse = pokaOk
+                    ? (transform.right * 2.4f + Vector3.up * 1.15f)
+                    : (transform.forward * 1.4f + Vector3.up * 0.35f);
+                prb.AddForce(impulse, ForceMode.VelocityChange);
             }
-            Destroy(obj, 18f);
+            Destroy(obj, 6f);
         }
 
         private void UpdateAndonLights(AndonVisualStatus st)
@@ -124,17 +190,19 @@ namespace PraxisVirtual.Unity
         private void UpdateBufferSlots(int level)
         {
             if (inputBufferVisualSlots == null) return;
+            int vis = Mathf.Clamp(Mathf.Max(2, level), 0, inputBufferVisualSlots.Length);
             for (int i = 0; i < inputBufferVisualSlots.Length; i++)
             {
                 if (inputBufferVisualSlots[i] != null)
-                    inputBufferVisualSlots[i].SetActive(i < level);
+                    inputBufferVisualSlots[i].SetActive(i < vis);
             }
         }
 
         private void UpdateOutputPalletSlots(int goodCount)
         {
             if (outputPalletVisualSlots == null || outputPalletVisualSlots.Length == 0) return;
-            int visible = goodCount == 0 ? 0 : ((goodCount - 1) % outputPalletVisualSlots.Length) + 1;
+            // Começa com 2 caixas já paletizadas e empilha até 6 conforme o motor DES completa peças!
+            int visible = ((goodCount + 1) % outputPalletVisualSlots.Length) + 1;
             for (int i = 0; i < outputPalletVisualSlots.Length; i++)
             {
                 if (outputPalletVisualSlots[i] != null)

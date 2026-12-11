@@ -110,6 +110,9 @@ namespace PraxisVirtual.Unity
         private GUIStyle _primaryBtnStyle;
         private GUIStyle _inputStyle;
         private Texture2D _texBg, _texCard, _texBtn, _texBtnHover, _texPrimary, _texPrimaryHover, _texFeedback, _texVeil;
+        private Texture2D _texVideoBg, _texWaveBar, _texWaveIdle, _texAvatarSkin, _texBadgeLive, _texBadgeIdle;
+        private GUIStyle _smallCenterStyle;
+        private GUIStyle _videoTitleStyle;
 
         private void Awake()
         {
@@ -118,6 +121,7 @@ namespace PraxisVirtual.Unity
 
         private void OnDestroy()
         {
+            NpcVoiceSynthesizer.StopSpeaking();
             if (Instance == this) Instance = null;
         }
 
@@ -154,13 +158,16 @@ namespace PraxisVirtual.Unity
             else if (station != null && station.kind == InteractableKind.ChefiaNpc)
             {
                 _npcLoading = false;
-                _npcQuestion = GetDefaultNpcQuestion(station.itemId);
+                _npcQuestion = "";
                 _npcReply = BuildInstantNpcBriefing(station.itemId, runner);
+                bool isFemaleNpc = station.itemId == "NPC_Fernanda" || station.itemId == "NPC_Helena" || station.itemId == "NPC_Logistica";
+                NpcVoiceSynthesizer.Speak(_npcReply, isFemaleNpc);
             }
         }
 
         public void Close()
         {
+            NpcVoiceSynthesizer.StopSpeaking();
             _activeStation = null;
             _feedback = "";
         }
@@ -184,27 +191,41 @@ namespace PraxisVirtual.Unity
             _texPrimary      = MakeFlatTex(new Color(0.06f, 0.56f, 0.40f, 1.00f));
             _texPrimaryHover = MakeFlatTex(new Color(0.08f, 0.68f, 0.48f, 1.00f));
             _texFeedback     = MakeFlatTex(new Color(0.12f, 0.17f, 0.26f, 1.00f));
+            _texVideoBg      = MakeFlatTex(new Color(0.04f, 0.07f, 0.13f, 1.00f));
+            _texWaveBar      = MakeFlatTex(new Color(0.14f, 0.86f, 0.72f, 1.00f));
+            _texWaveIdle     = MakeFlatTex(new Color(0.22f, 0.32f, 0.46f, 1.00f));
+            _texAvatarSkin   = MakeFlatTex(new Color(0.86f, 0.70f, 0.58f, 1.00f));
+            _texBadgeLive    = MakeFlatTex(new Color(0.08f, 0.66f, 0.40f, 1.00f));
+            _texBadgeIdle    = MakeFlatTex(new Color(0.20f, 0.28f, 0.40f, 1.00f));
 
             _winStyle = new GUIStyle(GUI.skin.box)
             {
-                fontSize = 16,
+                fontSize = 17,
                 fontStyle = FontStyle.Bold,
                 alignment = TextAnchor.UpperCenter,
-                padding = new RectOffset(18, 18, 36, 16)
+                padding = new RectOffset(22, 22, 16, 16)
             };
             _winStyle.normal.background = _texBg;
-            _winStyle.normal.textColor = new Color(0.13f, 0.83f, 0.93f);
+            _winStyle.normal.textColor = new Color(0.18f, 0.86f, 0.96f);
 
             _headerStyle = new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, wordWrap = true };
-            _headerStyle.normal.textColor = new Color(0.22f, 0.84f, 0.96f);
+            _headerStyle.normal.textColor = new Color(0.24f, 0.86f, 0.98f);
 
-            _bodyStyle = new GUIStyle(GUI.skin.label) { fontSize = 14, wordWrap = true };
-            _bodyStyle.normal.textColor = new Color(0.93f, 0.96f, 0.99f);
+            _bodyStyle = new GUIStyle(GUI.skin.label) { fontSize = 15, wordWrap = true };
+            _bodyStyle.normal.textColor = new Color(0.95f, 0.97f, 1.0f);
 
-            _cardStyle = new GUIStyle(GUI.skin.box) { padding = new RectOffset(12, 12, 10, 10), margin = new RectOffset(0, 0, 4, 4) };
+            _cardStyle = new GUIStyle(GUI.skin.box)
+            {
+                fontSize = 15,
+                wordWrap = true,
+                alignment = TextAnchor.UpperLeft,
+                padding = new RectOffset(14, 14, 12, 12),
+                margin = new RectOffset(0, 0, 6, 6)
+            };
             _cardStyle.normal.background = _texCard;
+            _cardStyle.normal.textColor = new Color(0.95f, 0.97f, 1.0f);
 
-            _btnStyle = new GUIStyle(GUI.skin.button) { fontSize = 14, fontStyle = FontStyle.Bold, padding = new RectOffset(12, 12, 6, 6) };
+            _btnStyle = new GUIStyle(GUI.skin.button) { fontSize = 14, fontStyle = FontStyle.Bold, padding = new RectOffset(12, 12, 8, 8) };
             _btnStyle.normal.background = _texBtn;
             _btnStyle.hover.background = _texBtnHover;
             _btnStyle.active.background = _texPrimary;
@@ -216,15 +237,40 @@ namespace PraxisVirtual.Unity
             _primaryBtnStyle.hover.background = _texPrimaryHover;
             _primaryBtnStyle.normal.textColor = new Color(0.96f, 1f, 0.98f);
 
-            _inputStyle = new GUIStyle(GUI.skin.textField) { fontSize = 14, padding = new RectOffset(10, 10, 6, 6) };
+            _inputStyle = new GUIStyle(GUI.skin.textField) { fontSize = 14, padding = new RectOffset(10, 10, 8, 8) };
             _inputStyle.normal.background = _texCard;
             _inputStyle.focused.background = _texBtnHover;
             _inputStyle.normal.textColor = Color.white;
             _inputStyle.focused.textColor = Color.white;
 
-            _feedbackStyle = new GUIStyle(GUI.skin.box) { fontSize = 14, fontStyle = FontStyle.Bold, wordWrap = true, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(12, 12, 8, 8) };
+            _feedbackStyle = new GUIStyle(GUI.skin.box)
+            {
+                fontSize = 14,
+                fontStyle = FontStyle.Bold,
+                wordWrap = true,
+                alignment = TextAnchor.UpperLeft,
+                padding = new RectOffset(14, 14, 10, 10)
+            };
             _feedbackStyle.normal.background = _texFeedback;
-            _feedbackStyle.normal.textColor = new Color(0.98f, 0.88f, 0.35f);
+            _feedbackStyle.normal.textColor = new Color(0.99f, 0.88f, 0.36f);
+
+            _smallCenterStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 12,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleCenter,
+                wordWrap = true
+            };
+            _smallCenterStyle.normal.textColor = new Color(0.76f, 0.86f, 0.96f);
+
+            _videoTitleStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 14,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleCenter,
+                wordWrap = true
+            };
+            _videoTitleStyle.normal.textColor = Color.white;
         }
 
         private void OnGUI()
@@ -232,23 +278,43 @@ namespace PraxisVirtual.Unity
             if (_activeStation == null || _runner == null) return;
             EnsureStyles();
 
-            // Véu escuro moderno sobre a fábrica 3D (elimina completamente aparência de caixa cinza IMGUI!)
+            // Véu escuro moderno sobre a fábrica 3D (elimina aparência cinza IMGUI e evita conflito visual!)
             GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), _texVeil);
 
-            float w = Mathf.Min(820f, Screen.width - 48f);
-            float h = Mathf.Min(580f, Screen.height - 64f);
+            float w = _activeStation.kind == InteractableKind.ChefiaNpc
+                ? Mathf.Min(920f, Screen.width - 40f)
+                : Mathf.Min(820f, Screen.width - 48f);
+            float h = _activeStation.kind == InteractableKind.ChefiaNpc
+                ? Mathf.Min(595f, Screen.height - 52f)
+                : Mathf.Min(560f, Screen.height - 64f);
             Rect rect = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
 
-            // Borda ciano fina ao redor do modal escuro
             GUI.DrawTexture(new Rect(rect.x - 2, rect.y - 2, rect.width + 4, rect.height + 4), _texPrimary);
             GUI.skin.button = _btnStyle;
             GUI.skin.box = _cardStyle;
             GUI.skin.textField = _inputStyle;
 
-            GUILayout.BeginArea(rect, _activeStation.displayLabel, _winStyle);
-            GUILayout.Space(6);
+            // Sem título embutido no _winStyle (desenhamos uma barra limpa própria — ZERO texto sobreposto!)
+            GUILayout.BeginArea(rect, "", _winStyle);
 
-            _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.Height(h - 134f));
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(_activeStation.displayLabel, _headerStyle, GUILayout.ExpandWidth(true));
+            if (_activeStation.kind == InteractableKind.ChefiaNpc)
+            {
+                if (GUILayout.Button(NpcVoiceSynthesizer.VoiceEnabled ? "Voz: ON" : "Voz: OFF", GUILayout.Width(96), GUILayout.Height(28)))
+                    NpcVoiceSynthesizer.ToggleVoice();
+                if (GUILayout.Button("Ouvir", GUILayout.Width(74), GUILayout.Height(28)))
+                {
+                    bool fem = _activeStation.itemId == "NPC_Fernanda" || _activeStation.itemId == "NPC_Helena" || _activeStation.itemId == "NPC_Logistica";
+                    NpcVoiceSynthesizer.Speak(_npcReply, fem);
+                }
+            }
+            if (GUILayout.Button("X", GUILayout.Width(34), GUILayout.Height(28))) Close();
+            GUILayout.EndHorizontal();
+
+            GUILayout.Space(8);
+
+            _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.Height(h - 146f));
             switch (_activeStation.kind)
             {
                 case InteractableKind.VestiarioNr06: DrawVestiarioNr06(); break;
@@ -353,92 +419,241 @@ namespace PraxisVirtual.Unity
         }
 
         // ---------------------------------------------------------------------
-        // DIÁLOGO INTERATIVO COM AS 4 CHEFIAS DA FÁBRICA (SEMPRE VISÍVEL!)
+        // DIÁLOGO INTERATIVO COM AS CHEFIAS DA FÁBRICA (VÍDEO + FREQUÊNCIA + 6 TEMAS!)
         // ---------------------------------------------------------------------
+
+        private static (string ShortName, string RoleTag, Color HelmetCol, Color UniformCol, bool IsFemale, (string Label, string Prompt)[] Topics) GetSupervisorProfile(string npcId)
+        {
+            if (npcId == "NPC_Fernanda")
+                return ("Eng. Fernanda", "SST & Meio Ambiente", new Color(0.18f, 0.78f, 0.36f), new Color(0.16f, 0.56f, 0.36f), true, new[]
+                {
+                    ("1. Prioridade de SST agora",   "Qual a prioridade técnica de segurança do nosso Squad neste momento?"),
+                    ("2. EPIs NR-06 & validade CA",  "Quais EPIs obrigatórios (NR-06) e CAs devemos conferir no Dispenser?"),
+                    ("3. EPC antes do EPI",          "Por que devemos priorizar barreiras coletivas (EPC) antes de indicar EPI?"),
+                    ("4. Regras NR-10 / LOTO 380V",  "Como funciona o bloqueio LOTO 380V em 4 passos na Subestação?"),
+                    ("5. Tráfego Empilhadeira NR-11","Quais regras de segurança NR-11 valem para operar empilhadeiras no Galpão 2?"),
+                    ("6. Mapa de Riscos & CONAMA",   "Como montar o Mapa de Riscos (T01) e segregar resíduos na Central CONAMA 275?")
+                });
+            if (npcId == "NPC_Carlos")
+                return ("Sup. Carlos", "Produção · Linhas A/B/C", new Color(0.16f, 0.44f, 0.88f), new Color(0.20f, 0.46f, 0.82f), false, new[]
+                {
+                    ("1. Gargalo e OEE do turno",    "Qual é o principal gargalo das Linhas A, B e C e por que o OEE caiu?"),
+                    ("2. Setup Rápido SMED ≤ 55 s",  "Como aplicar SMED na Linha B para derrubar o setup de 150 s para ≤ 55 s?"),
+                    ("3. 8 Desvios 5S na planta",    "Quais desvios 5S no chão de fábrica mais prejudicam segurança e fluxo?"),
+                    ("4. Poka-Yoke nas esteiras",    "Como o dispositivo Poka-Yoke evita que peças NOK cheguem ao cliente?"),
+                    ("5. Takt-Time 22 s & Yamazumi", "Como balancear o ciclo das 3 linhas contra o Takt-Time de 22 segundos?"),
+                    ("6. Célula Robótica NR-12",     "Como funciona a cortina de luz NR-12 na célula robotizada da Linha C?")
+                });
+            if (npcId == "NPC_Helena")
+                return ("Sup. Helena", "PCP & Qualidade · 2º Andar", new Color(0.92f, 0.94f, 0.98f), new Color(0.56f, 0.34f, 0.78f), true, new[]
+                {
+                    ("1. OPs 408, 409 e 410 hoje",   "Qual a situação das Ordens de Produção 408, 409 e 410 neste turno?"),
+                    ("2. Kanban puxado & FIFO",      "Como configurar corretamente o Kanban puxado e FIFO no Galpão 2?"),
+                    ("3. Lei de Little (WIP/Lead)",  "Como o excesso de WIP aumenta o Lead Time pela Lei de Little?"),
+                    ("4. Conferência 6 Lotes B2",    "Quais critérios definem aprovação ou Quarentena na conferência de lotes?"),
+                    ("5. Leitura do Painel SCADA",   "Quais KPIs do Painel SCADA 4K devo levar para o relatório do AVA?"),
+                    ("6. Auditoria MSEP & .simlab",  "O que falta completar para fechar a Auditoria MSEP e exportar o .simlab v3?")
+                });
+            if (npcId == "NPC_Manutencao")
+                return ("Líder Marcos", "Manutenção & LOTO 380V", new Color(0.88f, 0.18f, 0.16f), new Color(0.46f, 0.22f, 0.18f), false, new[]
+                {
+                    ("1. Bloqueio LOTO em 4 passos", "Qual é a sequência exata obrigatória do bloqueio LOTO 380V?"),
+                    ("2. Teste de Energia Zero",     "Por que o Passo 4 (teste de energia zero) é vital antes de abrir o painel?"),
+                    ("3. Confiabilidade MTBF/MTTR",  "Como a manutenção preventiva melhora MTBF, MTTR e Disponibilidade do OEE?"),
+                    ("4. Ar Comprimido NR-13",       "Quais faixas seguras de pressão e temperatura devo vigiar no Compressor NR-13?"),
+                    ("5. Falhas Smart 4.0 & Sensores","Como diagnosticar falhas de sensor e sobretemperatura na Crise do ENC 16?"),
+                    ("6. Apoio ao SMED mecânico",    "Como engates rápidos e batentes fixos agilizam a troca de molde sem violar NR-12?")
+                });
+            if (npcId == "NPC_Logistica")
+                return ("Sup. Juliana", "Logística · Galpão 2", new Color(0.95f, 0.96f, 0.98f), new Color(0.14f, 0.54f, 0.40f), true, new[]
+                {
+                    ("1. Fluxo do Galpão 2 inteiro", "Como funciona o fluxo integrado de Recebimento, Porta-Paletes, Picking e Expedição?"),
+                    ("2. Endereçamento RUAS A–D",    "Como localizar cargas nas Ruas A, B, C e D e controlar o estoque FIFO?"),
+                    ("3. Empilhadeiras NR-11 [G]",   "Como operar com segurança a Empilhadeira Contrapeso e a Retrátil no Galpão 2?"),
+                    ("4. Rota AGV Milk Run",         "Qual o papel do robô autônomo AGV Milk Run ligando o Galpão 2 às linhas?"),
+                    ("5. Supermercado Kanban",       "Qual é o ponto de pedido ideal no Supermercado Kanban para evitar falta de peças?"),
+                    ("6. Central CONAMA 275",        "Como fazer a triagem correta dos 5 tipos de resíduos na Central CONAMA 275?")
+                });
+            if (npcId == "NPC_Conferente")
+                return ("Conf. Paulo", "Recebimento · Docas 01–02", new Color(0.95f, 0.78f, 0.12f), new Color(0.24f, 0.44f, 0.64f), false, new[]
+                {
+                    ("1. Rotina nas Docas 01–02",    "Qual é o passo a passo da conferência de recebimento quando o caminhão encosta?"),
+                    ("2. Conferência NF × OP",       "Quais divergências entre Nota Fiscal e Ordem de Produção bloqueiam o lote?"),
+                    ("3. Quando mandar p/ Quarentena","Em quais casos devo segregar material na Baia de Quarentena com etiqueta vermelha?"),
+                    ("4. Endereçamento na RUA A",    "Para qual Rua do porta-paletes seguem os materiais recém-aprovados?"),
+                    ("5. Segurança na descarga",     "Quais cuidados de NR-11 e calçamento de rodas existem na descarga de caminhões?"),
+                    ("6. Prioridade de recebimento", "Qual lote é mais urgente agora para não deixar as Linhas A, B e C pararem?")
+                });
+            return ("Líder Roberto", "2º Turno · DDS & NR-17", new Color(0.95f, 0.46f, 0.08f), new Color(0.84f, 0.48f, 0.18f), false, new[]
+            {
+                ("1. Passagem de turno (CNV)",   "Como fazer uma passagem de turno objetiva usando Comunicação Não Violenta (CNV)?"),
+                ("2. Ergonomia NR-17 Linha B",   "Quais ajustes de bancada, paleteira e pausas eliminam fadiga na Linha B?"),
+                ("3. Pauta do DDS de hoje",      "Quais pontos de segurança e qualidade devo destacar no DDS do nosso Squad?"),
+                ("4. Kaizen & 5S sustentável",   "Como manter o 5S após a Rodada Depois sem voltar à desorganização?"),
+                ("5. Dinâmica Kit Massinha",     "Como relacionar os gargalos observados aqui com o experimento do Kit Massinha?"),
+                ("6. Fechamento da Auditoria",   "O que nossa equipe precisa revisar antes de entregar a Auditoria MSEP?")
+            });
+        }
 
         private void DrawChefiaNpc()
         {
             var s = _runner.Session;
             var snap = _runner.LatestSnapshot;
-            string persona = !string.IsNullOrEmpty(_activeStation.npcPersona) ? _activeStation.npcPersona : _activeStation.displayLabel;
+            var prof = GetSupervisorProfile(_activeStation.itemId);
+            bool speaking = NpcVoiceSynthesizer.IsSpeaking;
 
-            GUILayout.Label($"Atendimento no Chão de Fábrica · {persona}", _headerStyle);
             if (snap != null)
             {
-                GUILayout.Label($"Turno atual -> Rodada: {s.rodadaAtual} | EPIs: {(s.epiEquipado ? "EQUIPADOS (OK)" : "PENDENTES")} | OEE: {snap.Oee.GlobalPct:0.0}% | Gargalo: {snap.Gargalo}", _bodyStyle);
+                GUILayout.Label($"Turno: {s.rodadaAtual}  |  EPIs: {(s.epiEquipado ? "EQUIPADOS (OK)" : "PENDENTES")}  |  OEE: {snap.Oee.GlobalPct:0.0}%  |  Gargalo: {snap.Gargalo}", _bodyStyle);
             }
-            GUILayout.Space(8);
-
-            // Caixa principal de resposta da chefia (nunca fica vazia nem some no Modo Cinema!)
-            GUILayout.Box(_npcReply, _bodyStyle, GUILayout.MinHeight(110));
             GUILayout.Space(6);
 
-            if (_activeStation.itemId == "NPC_Fernanda" && !s.epiEquipado)
-            {
-                GUILayout.Box(
-                    "ATENÇÃO NR-06: Você ainda não pegou seus EPIs! A Bancada do Vestiário (mesa com caixa cinza e luz azul-ciano) fica a 5 metros à direita, ao lado dos armários. Aproxime-se dela e aperte [E] para equipar os 3 EPIs e liberar a Empilhadeira NR-11!",
-                    _feedbackStyle, GUILayout.MinHeight(48));
-                GUILayout.Space(6);
-            }
-
-            GUILayout.Label("Perguntas rápidas para esta chefia:", _headerStyle);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("1. Qual a prioridade do Squad agora?", GUILayout.Height(30)))
+
+            // --- COLUNA ESQUERDA: JANELA DE VÍDEO / RÁDIO DO SUPERVISOR + FREQUÊNCIA DE VOZ AO VIVO ---
+            GUILayout.BeginVertical(_cardStyle, GUILayout.Width(205), GUILayout.Height(365));
+
+            // Barra de status AO VIVO / EM ESCUTA
+            Rect badgeRect = GUILayoutUtility.GetRect(175, 22);
+            GUI.DrawTexture(badgeRect, speaking ? _texBadgeLive : _texBadgeIdle);
+            GUI.Label(badgeRect, speaking ? "● AO VIVO · FALANDO" : "● RÁDIO INTERNO · PRONTO", _smallCenterStyle);
+
+            GUILayout.Space(6);
+
+            // Quadro de Câmera / Retrato estilizado do Supervisor com borda luminosa pulsante quando fala!
+            Rect camRect = GUILayoutUtility.GetRect(175, 162);
+            Color prevCol = GUI.color;
+            if (speaking)
             {
-                AskActiveNpc("Qual a prioridade técnica do nosso Squad agora considerando o OEE e a segurança?");
+                float pulse = 0.65f + 0.35f * Mathf.Sin(Time.realtimeSinceStartup * 7.5f);
+                GUI.color = new Color(0.16f, 0.92f, 0.72f, pulse);
+                GUI.DrawTexture(new Rect(camRect.x - 2, camRect.y - 2, camRect.width + 4, camRect.height + 4), Texture2D.whiteTexture);
+                GUI.color = prevCol;
             }
-            if (GUILayout.Button(_activeStation.itemId == "NPC_Fernanda" ? "2. Regras de EPI, LOTO e Empilhadeira" : "2. Como resolver o gargalo / OEE?", GUILayout.Height(30)))
-            {
-                string q2 = _activeStation.itemId == "NPC_Fernanda"
-                    ? "Quais requisitos de NR-06, LOTO (NR-10/12) e NR-11 para empilhadeira devo cumprir?"
-                    : "Como eliminar paradas de SMED, 5S e gargalo nas Linhas A/B/C?";
-                AskActiveNpc(q2);
-            }
-            GUILayout.EndHorizontal();
+            GUI.DrawTexture(camRect, _texVideoBg);
+
+            // Fundo sutil de câmera industrial + Silhueta estilizada do Supervisor (Capacete + Rosto + Ombros/Uniforme)
+            float cx = camRect.x + camRect.width * 0.5f;
+            float cy = camRect.y + camRect.height * 0.5f;
+            float bobY = speaking ? Mathf.Sin(Time.realtimeSinceStartup * 8.0f) * 2.5f : 0f;
+
+            // Tronco / Uniforme colorido do setor
+            GUI.color = prof.UniformCol;
+            GUI.DrawTexture(new Rect(cx - 48f, cy + 20f + bobY * 0.5f, 96f, 60f), Texture2D.whiteTexture);
+            // Faixa refletiva sutil de segurança no uniforme
+            GUI.color = new Color(0.95f, 0.92f, 0.32f, 0.85f);
+            GUI.DrawTexture(new Rect(cx - 44f, cy + 46f + bobY * 0.5f, 88f, 6f), Texture2D.whiteTexture);
+            // Pescoço e cabeça
+            GUI.color = new Color(0.86f, 0.70f, 0.58f, 1f);
+            GUI.DrawTexture(new Rect(cx - 10f, cy + 8f + bobY, 20f, 16f), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(cx - 23f, cy - 30f + bobY, 46f, 44f), Texture2D.whiteTexture);
+            // Olhos e boca animada quando falando!
+            GUI.color = new Color(0.12f, 0.14f, 0.18f, 1f);
+            GUI.DrawTexture(new Rect(cx - 12f, cy - 13f + bobY, 6f, 5f), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(cx + 6f,  cy - 13f + bobY, 6f, 5f), Texture2D.whiteTexture);
+            float mouthH = speaking ? (4f + 7f * NpcVoiceSynthesizer.GetFrequencyBarLevel(7, 14, Time.realtimeSinceStartup)) : 3f;
+            GUI.DrawTexture(new Rect(cx - 8f, cy + 2f - mouthH * 0.3f + bobY, 16f, mouthH), Texture2D.whiteTexture);
+            // Capacete NR-06 na cor oficial da chefia
+            GUI.color = prof.HelmetCol;
+            GUI.DrawTexture(new Rect(cx - 27f, cy - 48f + bobY, 54f, 22f), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(cx - 33f, cy - 29f + bobY, 66f, 6f), Texture2D.whiteTexture);
+            GUI.color = prevCol;
+
+            GUILayout.Space(6);
+            GUILayout.Label(prof.ShortName, _videoTitleStyle);
+            GUILayout.Label(prof.RoleTag, _smallCenterStyle);
 
             GUILayout.Space(8);
-            GUILayout.Label("Ou digite sua própria pergunta técnica:", _bodyStyle);
-            _npcQuestion = GUILayout.TextField(_npcQuestion, GUILayout.Height(30));
-            GUILayout.Space(4);
+            GUILayout.Label(speaking ? "Frequência de Voz (Ativa)" : "Frequência de Voz (Standby)", _smallCenterStyle);
 
-            GUI.enabled = !_npcLoading;
-            if (GUILayout.Button(_npcLoading ? "Aguardando resposta da chefia..." : "Enviar Pergunta à Chefia", GUILayout.Height(32)))
+            // Medidor de Frequência Vocal Animado (14 barras em tempo real!)
+            Rect waveRect = GUILayoutUtility.GetRect(175, 58);
+            GUI.DrawTexture(waveRect, _texVideoBg);
+            const int barCount = 14;
+            float padX = 8f;
+            float gap = 3f;
+            float barW = (waveRect.width - padX * 2f - gap * (barCount - 1)) / barCount;
+            float maxBarH = waveRect.height - 12f;
+            float now = Time.realtimeSinceStartup;
+            for (int b = 0; b < barCount; b++)
+            {
+                float lvl = NpcVoiceSynthesizer.GetFrequencyBarLevel(b, barCount, now);
+                float bh = Mathf.Max(4f, maxBarH * lvl);
+                float bx = waveRect.x + padX + b * (barW + gap);
+                float by = waveRect.y + (waveRect.height - bh) * 0.5f;
+                GUI.DrawTexture(new Rect(bx, by, barW, bh), speaking ? _texWaveBar : _texWaveIdle);
+            }
+
+            GUILayout.EndVertical();
+
+            GUILayout.Space(10);
+
+            // --- COLUNA DIREITA: FALA + 6 TEMAS DIRECIONADOS + PERGUNTA LIVRE ---
+            GUILayout.BeginVertical(GUILayout.ExpandWidth(true));
+
+            // Fala única limpa e autoajustável (NUNCA corta texto!)
+            GUILayout.BeginVertical(_cardStyle, GUILayout.MinHeight(112));
+            GUILayout.Label(_npcReply, _bodyStyle);
+            GUILayout.EndVertical();
+
+            GUILayout.Space(8);
+            GUILayout.Label("Escolha um tema para conversar com a chefia:", _headerStyle);
+
+            var topics = prof.Topics;
+            for (int row = 0; row < topics.Length; row += 2)
+            {
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button(topics[row].Label, GUILayout.Height(34)))
+                    AskActiveNpc(topics[row].Prompt);
+                if (row + 1 < topics.Length)
+                {
+                    if (GUILayout.Button(topics[row + 1].Label, GUILayout.Height(34)))
+                        AskActiveNpc(topics[row + 1].Prompt);
+                }
+                GUILayout.EndHorizontal();
+            }
+
+            GUILayout.Space(8);
+            GUILayout.Label("Ou faça uma pergunta livre:", _bodyStyle);
+            GUILayout.BeginHorizontal();
+            _npcQuestion = GUILayout.TextField(_npcQuestion, GUILayout.Height(34), GUILayout.ExpandWidth(true));
+            GUI.enabled = !_npcLoading && !string.IsNullOrWhiteSpace(_npcQuestion);
+            if (GUILayout.Button(_npcLoading ? "..." : "Enviar", _primaryBtnStyle, GUILayout.Width(104), GUILayout.Height(34)))
             {
                 AskActiveNpc(_npcQuestion);
             }
             GUI.enabled = true;
+            GUILayout.EndHorizontal();
+
+            GUILayout.EndVertical();
+            GUILayout.EndHorizontal();
         }
 
         private void AskActiveNpc(string question)
         {
             if (string.IsNullOrWhiteSpace(question)) return;
-            _npcQuestion = question;
+            _npcQuestion = "";
+            bool isFemaleNpc = _activeStation.itemId == "NPC_Fernanda" || _activeStation.itemId == "NPC_Helena" || _activeStation.itemId == "NPC_Logistica";
             JotaRadioClient client = _activeStation.jotaClient != null ? _activeStation.jotaClient : jotaClient;
             if (client != null)
             {
                 _npcLoading = true;
-                _npcReply = $"Consultando {_activeStation.npcPersona} com os dados ao vivo do turno...";
+                _npcReply = "Analisando os indicadores do turno...";
                 string persona = !string.IsNullOrEmpty(_activeStation.npcPersona) ? _activeStation.npcPersona : _activeStation.displayLabel;
                 client.AskManager(_activeStation.itemId, persona, question, reply =>
                 {
                     _npcLoading = false;
                     _npcReply = reply;
                     IndustrialAudioEngine.PlayChime(true);
+                    NpcVoiceSynthesizer.Speak(reply, isFemaleNpc);
                 });
             }
             else
             {
                 _npcReply = BuildInstantNpcBriefing(_activeStation.itemId, _runner);
                 IndustrialAudioEngine.PlayChime(true);
+                NpcVoiceSynthesizer.Speak(_npcReply, isFemaleNpc);
             }
-        }
-
-        private static string GetDefaultNpcQuestion(string npcId)
-        {
-            if (npcId == "NPC_Fernanda") return "Quais EPIs (NR-06) e bloqueios LOTO (NR-10/12) são obrigatórios neste turno?";
-            if (npcId == "NPC_Carlos") return "Por que a Linha B está como gargalo e como reduzir o setup SMED?";
-            if (npcId == "NPC_Helena") return "Como validar os 6 lotes da OP, o Poka-Yoke e o Kanban sem gerar WIP excessivo?";
-            return "Como aplicar ergonomia NR-17 e registrar a passagem de turno para a próxima equipe?";
         }
 
         private static string BuildInstantNpcBriefing(string npcId, SimulationRunner runner)
@@ -451,18 +666,30 @@ namespace PraxisVirtual.Unity
             if (npcId == "NPC_Fernanda")
             {
                 return (s != null && !s.epiEquipado)
-                    ? "Fernanda (Eng. SST): Bem-vindo ao turno! Antes de cruzar o portão ou pilotar a Empilhadeira NR-11, retire seus 3 EPIs com CA válido na Bancada do Vestiário (mesa com luz azul-ciano aqui ao lado). Depois, lembre de validar o Bloqueio LOTO 380V (Oficina Oeste) e o Ecoponto CONAMA 275!"
-                    : $"Fernanda (Eng. SST): Ótimo, seus EPIs NR-06 estão ativos e a Empilhadeira NR-11 está liberada! No chão de fábrica (OEE {oee}), priorize o bloqueio LOTO de 4 passos no painel 380V, a cortina de luz NR-12 do robô na Linha C e a triagem CONAMA 275 nas Docas.";
+                    ? "Fernanda (Eng. SST): Bem-vindo ao turno! Antes de cruzar o portão ou ir ao Galpão 2 de Logística, retire seus 3 EPIs com CA válido direto na Máquina Dispenser NR-06 aqui no Vestiário [E]. Depois, confira o Departamento de Manutenção (LOTO 380V) sob o mezanino!"
+                    : $"Fernanda (Eng. SST): Ótimo, seus EPIs NR-06 estão ativos! Com OEE em {oee}, priorize o bloqueio LOTO 380V na Manutenção sob o mezanino, a cortina de luz NR-12 na Linha C e a Central CONAMA 275 no Galpão 2 (Logística).";
             }
             if (npcId == "NPC_Carlos")
             {
-                return $"Carlos (Supervisor de Produção): Olha o painel SCADA — estamos com OEE em {oee} e gargalo na {garg}! Faça o diagnóstico 5S na rodada 'Antes', depois mude para 'Depois' no HUD para corrigir os desvios e aplique SMED na Linha B para derrubar o setup de 150 s para menos de 70 s!";
+                return $"Carlos (Supervisor de Produção): Olha o painel SCADA — estamos com OEE em {oee} e gargalo na {garg}! Faça o diagnóstico 5S nas linhas, aplique SMED na Linha B para derrubar o setup de 150 s para ≤ 55 s e verifique o abastecimento vindo do Galpão 2!";
             }
             if (npcId == "NPC_Helena")
             {
-                return $"Helena (Analista PCP & Qualidade): Aqui na Qualidade (S2) precisamos segregar os lotes não conformes da OP-408/409/410 e ativar o Poka-Yoke nas esteiras. Subindo a escada metálica você também acessa o Escritório do PCP (2º andar) para acompanhar Kanban e indicadores! (OEE atual: {oee})";
+                return $"Helena (Supervisora PCP · 2º Andar): Bem-vindo ao Escritório do PCP! Aqui planejamos as Ordens de Produção (OP-408, 409 e 410), o Kanban puxado e a Lei de Little. Confira o Painel Kanban Digital 4K ao meu lado (OEE atual: {oee}), consulte nossos analistas e valide o estoque FIFO lá no Galpão 2 (Logística)!";
             }
-            return $"Roberto (Líder do 2º Turno): O pessoal do turno anterior reclamou de fadiga na Linha B. Ajuste a altura da bancada e auxílio mecânico na Estação NR-17 (Bloco 3), verifique o terminal CLP Smart 4.0 no CCO e feche a Auditoria MSEP com entrega do arquivo .simlab v3! (OEE atual: {oee})";
+            if (npcId == "NPC_Manutencao")
+            {
+                return $"Marcos (Líder de Manutenção · NR-10/12): Bem-vindo ao Departamento de Manutenção sob o mezanino! Aqui executamos o bloqueio LOTO 380V em 4 passos (Energia Zero) antes de qualquer intervenção elétrica ou mecânica, além de cuidar da confiabilidade (MTBF/MTTR) das Linhas A, B e C.";
+            }
+            if (npcId == "NPC_Logistica")
+            {
+                return $"Juliana (Supervisora de Logística · Galpão 2): Bem-vindo ao Centro Logístico! Aqui controlamos as Docas de Recebimento (Entrada), Conferência NF×OP, Porta-Paletes verticais, Picking Kanban/FIFO, Central CONAMA 275 e Docas de Expedição com caminhões e Empilhadeiras NR-11 (Contrapeso e Retrátil — tecla [G] engata paletes)!";
+            }
+            if (npcId == "NPC_Conferente")
+            {
+                return $"Paulo (Conferente de Recebimento · Docas 01–02): Olá! Aqui conferimos cada caminhão que chega contra a Nota Fiscal e a Ordem de Produção (OP). Se houver divergência de quantidade, validade ou código, segregamos o lote imediatamente para Quarentena antes de endereçar na RUA A!";
+            }
+            return $"Roberto (Líder do 2º Turno): O pessoal do turno anterior reclamou de fadiga na Linha B. Ajuste a bancada pantográfica NR-17, participe do DDS aqui no painel de Gestão à Vista, valide o terminal CLP Smart 4.0 no CCO e feche a Auditoria MSEP com entrega do .simlab v3! (OEE atual: {oee})";
         }
 
         // ---------------------------------------------------------------------

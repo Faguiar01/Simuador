@@ -41,6 +41,9 @@ namespace PraxisVirtual.Unity
         private Vector3 _lastSpaghettiPos;
         private int _spaghettiCount;
         private Renderer[] _playerRenderers;
+        private bool _hasCustomAvatarPreset;
+        private Color _presetBodyColor = new Color(0.18f, 0.44f, 0.86f);
+        private Color _presetHelmetColor = new Color(0.96f, 0.78f, 0.10f);
 
         private void Awake()
         {
@@ -75,7 +78,13 @@ namespace PraxisVirtual.Unity
 
         public void ApplyAvatarTintPreset(Color bodyTint, Color helmetTint)
         {
+            _hasCustomAvatarPreset = true;
+            _presetBodyColor = bodyTint;
+            _presetHelmetColor = helmetTint;
+            if (_playerRenderers == null || _playerRenderers.Length == 0)
+                _playerRenderers = GetComponentsInChildren<Renderer>(true);
             if (_playerRenderers == null) return;
+
             foreach (var r in _playerRenderers)
             {
                 if (r == null) continue;
@@ -84,8 +93,16 @@ namespace PraxisVirtual.Unity
                 {
                     if (mats[i] == null) continue;
                     string mn = mats[i].name.ToLowerInvariant();
-                    if (mn.Contains("body")) mats[i].SetColor("_BaseColor", bodyTint);
-                    else if (mn.Contains("helmet") || mn.Contains("helnet")) mats[i].SetColor("_BaseColor", helmetTint);
+                    if (mn.Contains("body"))
+                    {
+                        mats[i].SetColor("_BaseColor", bodyTint);
+                        if (mats[i].HasProperty("_Color")) mats[i].SetColor("_Color", bodyTint);
+                    }
+                    else if (mn.Contains("helmet") || mn.Contains("helnet"))
+                    {
+                        mats[i].SetColor("_BaseColor", helmetTint);
+                        if (mats[i].HasProperty("_Color")) mats[i].SetColor("_Color", helmetTint);
+                    }
                 }
             }
         }
@@ -93,7 +110,18 @@ namespace PraxisVirtual.Unity
         public void ApplyEpiVisual(bool equipped)
         {
             if (epiVisualGroup != null) epiVisualGroup.SetActive(equipped);
-            if (!equipped || _playerRenderers == null) return;
+            if (!equipped) return;
+            if (_playerRenderers == null || _playerRenderers.Length == 0)
+                _playerRenderers = GetComponentsInChildren<Renderer>(true);
+            if (_playerRenderers == null) return;
+
+            // Preserva o perfil escolhido pelo aprendiz no Login! Apenas realça nitidez/EPI sem sobrescrever para azul/amarelo padrão.
+            if (_hasCustomAvatarPreset)
+            {
+                ApplyAvatarTintPreset(_presetBodyColor, _presetHelmetColor);
+                return;
+            }
+
             foreach (var r in _playerRenderers)
             {
                 if (r == null) continue;
@@ -245,7 +273,7 @@ namespace PraxisVirtual.Unity
                             safeDist = Mathf.Max(0.85f, hit.distance - 0.18f);
                     }
                     Vector3 desiredPos = pivot + backDir * safeDist;
-                    desiredPos.x = Mathf.Clamp(desiredPos.x, -40.5f, 40.5f);
+                    desiredPos.x = Mathf.Clamp(desiredPos.x, -40.5f, 108.5f);
                     desiredPos.y = Mathf.Clamp(desiredPos.y, 0.5f, 8.8f);
                     desiredPos.z = Mathf.Clamp(desiredPos.z, -24.0f, 24.0f);
                     orbitalCamera.transform.position = desiredPos;

@@ -135,8 +135,14 @@ namespace PraxisVirtual.Unity
 
             if (kind == InteractableKind.ReachliftChecklist)
             {
+                var rl = forklift != null ? forklift : GetComponent<ForkliftDrivable>();
+                if (rl != null)
+                {
+                    rl.EnterForklift(player, runner);
+                    return;
+                }
                 IndustrialAudioEngine.PlayChime(true);
-                player.ShowToast("[CHECKLIST NR-11 · EMPILHADEIRA RETRÁTIL] Buzina: OK | Giroflex: OK | Freio: OK | Garfos sem trincas: OK | Bateria: 86%.", 7.5f);
+                player.ShowToast("[CHECKLIST NR-11 · EMPILHADEIRA RETRÁTIL] Buzina: OK | Giroflex: OK | Freio: OK | Garfos sem trincas: OK | Bateria: 88%.", 7.5f);
                 return;
             }
 

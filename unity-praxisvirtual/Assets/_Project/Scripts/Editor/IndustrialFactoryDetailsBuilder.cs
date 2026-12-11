@@ -50,8 +50,11 @@ namespace PraxisVirtual.Editor
         // 1. INTEGRAÇÃO DO BUILDING.PREFAB REAL (UNITY WAREHOUSE) ALINHADO 68x44m
         // =========================================================================
 
-        public static bool TryBuildRealWarehouseShell(Transform envParent, SimulationRunner runner, DetailPalette p)
+        public static bool TryBuildRealWarehouseShell(Transform envParent, SimulationRunner runner,
+            JotaRadioClient jota, RuntimeAnimatorController acIdle, RuntimeAnimatorController acTablet,
+            DetailPalette p, out Bounds outBuildingBounds)
         {
+            outBuildingBounds = new Bounds(new Vector3(0f, 4.5f, 0.5f), new Vector3(77.7f, 9f, 44f));
             var buildingPrefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{UwBgPref}/Building.prefab");
             if (buildingPrefab == null) return false;
 
@@ -60,8 +63,12 @@ namespace PraxisVirtual.Editor
 
             var inst = (GameObject)PrefabUtility.InstantiatePrefab(buildingPrefab);
             inst.name = "Building_Real_Mesh";
+            // Desempacota o prefab do galpão ANTES de rotacionar, alinhar e recortar vãos
+            // para que o Unity nunca reverta nem perca as submalhas recortadas!
+            if (PrefabUtility.IsPartOfPrefabInstance(inst))
+                PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             inst.transform.SetParent(shellRoot.transform, false);
-            // Rotaciona +90° para alinhar o eixo longo (~68m) em X e o eixo curto (~44m) em Z
+            // Rotaciona +90° para alinhar o eixo longo (~77m) em X e o eixo curto (~44m) em Z
             // e posicionar o escritório envidraçado nativo no canto Noroeste!
             inst.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
             inst.transform.localPosition = Vector3.zero;
@@ -79,6 +86,13 @@ namespace PraxisVirtual.Editor
                     continue;
                 }
                 if (low.Contains("outside"))
+                {
+                    t.gameObject.SetActive(false);
+                    continue;
+                }
+                // Item #12: Desativa fossos metálicos antigos de niveladora de doca (FloorSteel_*) no piso do Galpão 1
+                // (as docas agora ficam no Galpão 2 — Logística!)
+                if (low.Contains("floorsteel"))
                 {
                     t.gameObject.SetActive(false);
                     continue;
@@ -147,7 +161,49 @@ namespace PraxisVirtual.Editor
                 }
             }
 
-            // Adiciona MeshCollider sólido nos pilares amarelos/aço, paredes e portas de doca do Building.prefab
+            // Cap contínuo ultra-fino sobre eventuais recortes dos fossos FloorSteel desativados (garante piso 100% plano sem buracos!)
+            foreach (var t in inst.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name.ToLowerInvariant().Contains("floorsteel"))
+                {
+                    var r = t.GetComponent<Renderer>();
+                    if (r != null)
+                    {
+                        Bounds fb = r.bounds;
+                        if (fb.size.x > 0.3f && fb.size.z > 0.3f)
+                        {
+                            Box($"Cap_{t.name}", shellRoot.transform,
+                                new Vector3(fb.center.x, 0.004f, fb.center.z),
+                                new Vector3(fb.size.x + 0.16f, 0.012f, fb.size.z + 0.16f), p.OfficeFloor, false);
+                        }
+                    }
+                }
+            }
+
+            // Recorte arquitetônico real da PASSAGEM LARGA na parede Leste do Galpão 1 (Z: -4.8 .. +13.2, altura 5.2m)
+            // conectando Galpão 1 (Produção) diretamente ao Galpão 2 (Centro Logístico Integrado)!
+            // Exclui explicitamente "prefab_" para nunca tocar no Mezanino PCP do lado Oeste!
+            Bounds eastPassageCut = new Bounds(
+                new Vector3(finalBuildingBounds.max.x, 2.55f, 4.2f),
+                new Vector3(3.4f, 5.4f, 18.0f));
+            IndustrialComplexBuilder.CarveOpeningInMeshes(inst, eastPassageCut,
+                new[] { "wall", "shutter", "bollard", "steel", "brace" }, "Hall1_EastPassage",
+                new[] { "prefab_", "prefa_" });
+
+            // Desativa eventuais folhas de portão / postes que fiquem totalmente dentro do vão da passagem
+            foreach (var r in inst.GetComponentsInChildren<Renderer>(false))
+            {
+                string rn = r.name.ToLowerInvariant();
+                if ((rn.Contains("shutter") || rn.Contains("bollard")) && eastPassageCut.Intersects(r.bounds))
+                {
+                    r.gameObject.SetActive(false);
+                }
+            }
+
+            // Rampa suave exata na escada + corrimão sólido + porta única PCP + analistas sentados + Helena + Lounge!
+            BuildMezzanineStairAndPcpOffice(shellRoot.transform, inst, finalBuildingBounds, runner, jota, acIdle, acTablet, p);
+
+            // Adiciona MeshCollider sólido nos pilares amarelos/aço, paredes e portas já RECORTADAS do Building.prefab
             // (deixando livres escada, corrimãos, porta deslizante e paredes internas da cabine do 2º andar!)
             foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(false))
             {
@@ -165,10 +221,8 @@ namespace PraxisVirtual.Editor
                 }
             }
 
-            // Rampa suave exata na escada + patamar + porta deslizante [E] + Escritório PCP 2º andar!
-            BuildMezzanineStairAndPcpOffice(shellRoot.transform, inst, finalBuildingBounds, runner, p);
-
-            // Piso invisível de segurança em Y = 0 e perímetro nos LIMITES REAIS do Building.prefab (nunca corta a escada!)
+            // Piso invisível de segurança em Y = 0 e perímetro nos LIMITES REAIS do Building.prefab
+            // (Colisor Leste dividido em Norte + Sul deixando a passagem central de 18m 100% aberta para o Galpão 2!)
             float minX = Mathf.Min(-34.2f, finalBuildingBounds.min.x - 0.1f);
             float maxX = Mathf.Max( 34.2f, finalBuildingBounds.max.x + 0.1f);
             float minZ = Mathf.Min(-21.7f, finalBuildingBounds.min.z - 0.1f);
@@ -182,7 +236,15 @@ namespace PraxisVirtual.Editor
             CreateInvisibleCollider("Colisor_Norte", shellRoot.transform, new Vector3(midX, 4.5f, minZ), new Vector3(spanX + 2f, 9f, 0.5f));
             CreateInvisibleCollider("Colisor_Sul",   shellRoot.transform, new Vector3(midX, 4.5f, maxZ), new Vector3(spanX + 2f, 9f, 0.5f));
             CreateInvisibleCollider("Colisor_Oeste", shellRoot.transform, new Vector3(minX, 4.5f, midZ), new Vector3(0.5f, 9f, spanZ + 2f));
-            CreateInvisibleCollider("Colisor_Leste", shellRoot.transform, new Vector3(maxX, 4.5f, midZ), new Vector3(0.5f, 9f, spanZ + 2f));
+            // Colisor Leste fatiado em torno da passagem aberta Z ∈ [-4.8 .. +13.2]
+            float passMinZ = -4.8f;
+            float passMaxZ = 13.2f;
+            CreateInvisibleCollider("Colisor_Leste_Norte", shellRoot.transform,
+                new Vector3(maxX, 4.5f, (minZ + passMinZ) * 0.5f), new Vector3(0.5f, 9f, Mathf.Max(1f, passMinZ - minZ)));
+            CreateInvisibleCollider("Colisor_Leste_Sul",   shellRoot.transform,
+                new Vector3(maxX, 4.5f, (passMaxZ + maxZ) * 0.5f), new Vector3(0.5f, 9f, Mathf.Max(1f, maxZ - passMaxZ)));
+
+            outBuildingBounds = finalBuildingBounds;
 
             // Luzes internas de galpão bem distribuídas (iluminam piso, racks e máquinas sob o teto real do Building!)
             float[] lx = { -22f, -8f, 8f, 22f };
@@ -210,7 +272,8 @@ namespace PraxisVirtual.Editor
         // 1B. ESCADA CAMINHÁVEL + PORTA DESLIZANTE [E] + ESCRITÓRIO PCP NO 2º ANDAR!
         // =========================================================================
 
-        private static void BuildMezzanineStairAndPcpOffice(Transform shellRoot, GameObject buildingInst, Bounds buildingBounds, SimulationRunner runner, DetailPalette p)
+        private static void BuildMezzanineStairAndPcpOffice(Transform shellRoot, GameObject buildingInst, Bounds buildingBounds,
+            SimulationRunner runner, JotaRadioClient jota, RuntimeAnimatorController acIdle, RuntimeAnimatorController acTablet, DetailPalette p)
         {
             Renderer stairRend = null, wallRend = null;
             foreach (var r in buildingInst.GetComponentsInChildren<Renderer>(false))
@@ -278,7 +341,13 @@ namespace PraxisVirtual.Editor
             var rampCol = rampGo.AddComponent<BoxCollider>();
             rampCol.size = new Vector3(stairWidth + 0.25f, 0.16f, rampSlopeLen + 0.35f);
 
-            // 2. PATAMAR SUPERIOR SÓLIDO (diante da porta deslizante do 2º andar!)
+            // Guarda-corpos sólidos invisíveis nas duas laterais da escada (impossível cair ou atravessar o corrimão!)
+            CreateInvisibleCollider("GuardRail_Escada_Esq", rampGo.transform,
+                new Vector3(-stairWidth * 0.5f - 0.06f, 0.78f, 0f), new Vector3(0.14f, 1.50f, rampSlopeLen + 0.40f));
+            CreateInvisibleCollider("GuardRail_Escada_Dir", rampGo.transform,
+                new Vector3( stairWidth * 0.5f + 0.06f, 0.78f, 0f), new Vector3(0.14f, 1.50f, rampSlopeLen + 0.40f));
+
+            // 2. PATAMAR SUPERIOR SÓLIDO (diante da porta deslizante do 2º andar!) + Guarda-corpos periféricos
             Vector3 landingCenter = bottomFoot + runDir * (rampHorizLen + landingLen * 0.5f);
             var landGo = new GameObject("Colisor_Patamar_Superior");
             landGo.transform.SetParent(mezRoot.transform, false);
@@ -316,6 +385,22 @@ namespace PraxisVirtual.Editor
             float doorS = Mathf.Clamp(rawDoorS, -halfSpan + doorWidth * 0.5f + 0.12f, halfSpan - doorWidth * 0.5f - 0.12f);
             Vector3 frontWallMid = roomBase + outward * halfDepth;
             Vector3 doorCenter = frontWallMid + rightDir * doorS + Vector3.up * (doorHeight * 0.5f);
+
+            // Guarda-corpos sólidos no patamar superior (borda externa da fábrica e topo fundo — deixa só escada e porta abertas!)
+            float outSideSign = Vector3.Dot(landGo.transform.right, outward) >= 0f ? 1f : -1f;
+            CreateInvisibleCollider("GuardRail_Patamar_Externo", landGo.transform,
+                new Vector3(outSideSign * (stairWidth * 0.5f + 0.10f), 0.82f, 0f), new Vector3(0.14f, 1.56f, landingLen + 0.65f));
+            CreateInvisibleCollider("GuardRail_Patamar_Fundo", landGo.transform,
+                new Vector3(0f, 0.82f, landingLen * 0.5f + 0.22f), new Vector3(stairWidth + 0.85f, 1.56f, 0.14f));
+
+            // RECORTE EXATO NA MALHA NATIVA DA CABINE (remove porta dupla fixa externa + esquadria solta de alumínio,
+            // preservando 100% as 4 janelas laterais da cabine!)
+            Vector3 cutBoxSize = Mathf.Abs(outward.x) > 0.5f
+                ? new Vector3(1.55f, doorHeight + 0.36f, doorWidth + 0.65f)
+                : new Vector3(doorWidth + 0.65f, doorHeight + 0.36f, 1.55f);
+            Bounds pcpDoorCut = new Bounds(doorCenter + outward * 0.28f, cutBoxSize);
+            IndustrialComplexBuilder.CarveOpeningInMeshes(buildingInst, pcpDoorCut,
+                new[] { "prefab_wall", "prefab_almi", "prefab_glass" }, "Mez_PCP_Door");
 
             // 4. FACHADA PANORÂMICA DE VIDRO + FECHAMENTO TOTAL DO FUNDO DA SALA + PORTA DESLIZANTE DEDICADA [E]!
             // (Nunca move Prefab_Glass/Prefab_AlmiFrame do prédio — somente a folha de vidro da porta desliza!)
@@ -433,7 +518,7 @@ namespace PraxisVirtual.Editor
             float westFaceYaw = Quaternion.LookRotation(-rightDir, Vector3.up).eulerAngles.y;
             BuildCanvasIhmMonitor(mezRoot.transform, "Painel_Kanban_Digital_4K_PCP", kbMonitorPos, westFaceYaw, 2.85f, 1.25f, runner, "PCP_KANBAN", p);
 
-            // Estações de Trabalho Executivas do PCP (lado direito da sala, viradas para a entrada!)
+            // Estações de Trabalho Executivas do PCP (lado direito da sala, viradas para a entrada!) + 2 Analistas Sentados trabalhando!
             float deskYaw = Quaternion.LookRotation(outward, Vector3.up).eulerAngles.y;
             Vector3 pcpDeskPos = roomBase + Vector3.up * 0.04f + inwardDir * (halfDepth * 0.15f) + rightDir * (halfSpan * 0.38f);
             var pcpDesk = BuildExecutiveWorkstation(mezRoot.transform, "Mesa_PCP_Programacao_2Andar", pcpDeskPos, deskYaw, p);
@@ -442,6 +527,7 @@ namespace PraxisVirtual.Editor
             pcpInt.itemId = "Terminal_PCP_2Andar";
             pcpInt.displayLabel = "Escritório PCP (2º Andar) · Programação Kanban & Ordens de Produção";
             pcpInt.interactRadius = 3.0f;
+            SpawnSeatedAnalystAtDesk("Analista_PCP_Sentado_Bruno", pcpDesk.transform, new Color(0.24f, 0.34f, 0.48f), new Color(0.92f, 0.94f, 0.96f), acIdle, false);
 
             Vector3 aiDeskPos = roomBase + Vector3.up * 0.04f + inwardDir * (halfDepth * 0.56f) + rightDir * (halfSpan * 0.38f);
             var pcpAiDesk = BuildExecutiveWorkstation(mezRoot.transform, "Mesa_PCP_CopilotoIA_2Andar", aiDeskPos, deskYaw, p);
@@ -450,6 +536,27 @@ namespace PraxisVirtual.Editor
             aiInt.itemId = "Terminal_PCP_IA_2Andar";
             aiInt.displayLabel = "Escritório PCP (2º Andar) · Terminal Copiloto IA (PraxisOS)";
             aiInt.interactRadius = 3.0f;
+            SpawnSeatedAnalystAtDesk("Analista_PCP_Sentada_Camila", pcpAiDesk.transform, new Color(0.84f, 0.88f, 0.94f), new Color(0.92f, 0.94f, 0.96f), acIdle, true);
+
+            // Supervisora PCP HELENA no 2º Andar (ao lado do Painel Kanban 4K, dando instruções amarradas ao Plano de Ensino!)
+            Vector3 helenaPos = roomBase + Vector3.up * 0.04f - rightDir * (halfSpan * 0.34f) - inwardDir * (halfDepth * 0.36f);
+            var helena = MvpFactorySceneGenerator.SpawnStyledWorker("NPC_Helena", mezRoot.transform, helenaPos,
+                Quaternion.Euler(0f, backWallRotY, 0f), new Color(0.94f, 0.88f, 0.99f), new Color(0.95f, 0.96f, 0.98f),
+                acTablet != null ? acTablet : acIdle, true, true, true);
+            if (helena != null)
+            {
+                var hInt = helena.AddComponent<MvpInteractable>();
+                hInt.kind = InteractableKind.ChefiaNpc;
+                hInt.itemId = "NPC_Helena";
+                hInt.displayLabel = "Falar com Helena (Supervisora PCP & Qualidade · 2º Andar)";
+                hInt.interactRadius = 3.2f;
+                hInt.npcPersona = "Helena (Supervisora PCP & Qualidade)";
+                hInt.jotaClient = jota;
+            }
+
+            // Lounge Corporativo & Estação de Café encostados na parede Leste (canto Sudeste livre do Escritório PCP!)
+            Vector3 loungePos = roomBase + Vector3.up * 0.04f - inwardDir * (halfDepth * 0.46f) + rightDir * Mathf.Max(0.4f, halfSpan - 1.25f);
+            IndustrialComplexBuilder.BuildPcpLoungeAndCoffeeBar(mezRoot.transform, loungePos, backWallRotY, p);
 
             // Mesa Grande de Reunião / Daily Stand-Up (6 Cadeiras + Notebook + Plantas de Layout sobre a mesa!)
             Vector3 meetPos = roomBase + Vector3.up * 0.04f + inwardDir * (halfDepth * 0.25f) - rightDir * (halfSpan * 0.34f);
@@ -485,6 +592,29 @@ namespace PraxisVirtual.Editor
             BuildCanvasIhmMonitor(mezRoot.transform, "Painel_PCP_SCADA_2Andar", scadaWallPos, signYaw, Mathf.Min(3.8f, halfSpan * 1.45f), 1.38f, runner, "SCADA_GLOBAL", p);
 
             Debug.Log($"[PraxisVirtual] Escada (pé {bottomFoot} -> topo {topEnd}) e Escritório PCP 2º andar (Y={floorY:0.00}m) fechados com porta dedicada em {doorCenter}!");
+        }
+
+        private static void SpawnSeatedAnalystAtDesk(string name, Transform deskTransform, Color shirtTint, Color helmTint,
+            RuntimeAnimatorController acIdle, bool isFemale)
+        {
+            // Cadeira fica em local (-0.05, 0.46, 0.68) olhando para os monitores em -Z (rotY = 180°)
+            // Desloca raiz Y = -0.35m para que o quadril (~0.90m em pé) apoie exatamente sobre o assento (0.52m)!
+            var npc = MvpFactorySceneGenerator.SpawnStyledWorker(name, deskTransform,
+                new Vector3(-0.05f, -0.35f, 0.64f), Quaternion.Euler(0f, 180f, 0f),
+                shirtTint, helmTint, acIdle, false, true, isFemale);
+            if (npc == null) return;
+
+            var cap = npc.GetComponent<CapsuleCollider>();
+            if (cap != null) UObject.DestroyImmediate(cap);
+
+            // Esconde eventual sub-malha de capacete dentro do escritório administrativo (se for mesh separada)
+            foreach (var r in npc.GetComponentsInChildren<Renderer>(true))
+            {
+                string rn = r.name.ToLowerInvariant();
+                if (rn.Contains("helmet") || rn.Contains("helnet") || rn.Contains("hardhat"))
+                    r.enabled = false;
+            }
+            npc.AddComponent<SeatedNpcPose>();
         }
 
         private static void BuildMezzanineGlassPartition(Transform parent, string name, Vector3 baseCenter, float rotY, float width, float height, DetailPalette p)
@@ -537,23 +667,26 @@ namespace PraxisVirtual.Editor
         // 2. SALA FECHADA E ENVIDRAÇADA DO ESCRITÓRIO CCO 4.0 + SCADA 4K NÍTIDO
         // =========================================================================
 
-        public static void BuildEnclosedCcoOffice(Transform parent, SimulationRunner runner, DetailPalette p,
+        public static void BuildEnclosedCcoOffice(Transform parent, SimulationRunner runner,
+            RuntimeAnimatorController acIdle, RuntimeAnimatorController acWalk, DetailPalette p,
             out GameObject smart40DeskGo, out GameObject auditDeskGo)
         {
             var cco = new GameObject("Sala_Fechada_CCO_Engenharia");
             cco.transform.SetParent(parent, false);
 
-            // Área fechada X: [-16.8 .. -7.6], Z: [-20.5 .. -13.5], altura 3.2m (parede traseira limpa — ZERO pilares atravessando!)
-            float cx = -12.2f;
-            float cz = -17.0f;
-            float w = 9.2f;
-            float d = 7.0f;
+            // Área fechada X: [-12.6 .. -4.0], Z: [-19.2 .. -12.8], altura 3.2m (afastada 2,2 m da parede Norte/pilares e separada do Vestiário!)
+            float cx = -8.3f;
+            float cz = -16.0f;
+            float w = 8.6f;
+            float d = 6.4f;
+            float backZ = cz - d * 0.5f;   // -19.2
+            float frontZ = cz + d * 0.5f;  // -12.8
 
             // Piso corporativo elevado sutilmente + Forro acústico branco + 2 luminárias LED embutidas
             Box("Piso_Corporativo_CCO", cco.transform, new Vector3(cx, 0.015f, cz), new Vector3(w, 0.02f, d), p.OfficeFloor, false);
             Box("Forro_Acustico_CCO",   cco.transform, new Vector3(cx, 3.22f, cz),  new Vector3(w + 0.15f, 0.12f, d + 0.15f), p.CeilingWhite, true);
-            Box("Luminaria_LED_CCO_1",  cco.transform, new Vector3(cx - 2.2f, 3.15f, cz), new Vector3(1.6f, 0.03f, 0.55f), p.SkylightEmissive, false);
-            Box("Luminaria_LED_CCO_2",  cco.transform, new Vector3(cx + 2.2f, 3.15f, cz), new Vector3(1.6f, 0.03f, 0.55f), p.SkylightEmissive, false);
+            Box("Luminaria_LED_CCO_1",  cco.transform, new Vector3(cx - 2.1f, 3.15f, cz), new Vector3(1.6f, 0.03f, 0.55f), p.SkylightEmissive, false);
+            Box("Luminaria_LED_CCO_2",  cco.transform, new Vector3(cx + 2.1f, 3.15f, cz), new Vector3(1.6f, 0.03f, 0.55f), p.SkylightEmissive, false);
 
             var officeLightGo = new GameObject("Luz_Interna_CCO");
             officeLightGo.transform.SetParent(cco.transform);
@@ -561,35 +694,59 @@ namespace PraxisVirtual.Editor
             var ol = officeLightGo.AddComponent<Light>();
             ol.type = LightType.Point;
             ol.color = new Color(0.95f, 0.98f, 1.0f);
-            ol.intensity = 7.5f;
-            ol.range = 11f;
+            ol.intensity = 8.0f;
+            ol.range = 11.5f;
             ol.shadows = LightShadows.None;
 
-            // Parede traseira fechada limpa (Z = -20.5) onde fica o Painel SCADA 4K sem nenhum pilar!
-            Box("Parede_Traseira_CCO", cco.transform, new Vector3(cx, 1.6f, -20.45f), new Vector3(w, 3.2f, 0.16f), p.OfficeWall, true);
-            Box("Rodape_Traseiro_CCO", cco.transform, new Vector3(cx, 0.08f, -20.36f), new Vector3(w, 0.16f, 0.04f), p.DarkFrame, false);
+            // Parede traseira fechada limpa (Z = -19.2, zero coluna amarela ou portão aparecendo dentro da sala!)
+            Box("Parede_Traseira_CCO", cco.transform, new Vector3(cx, 1.6f, backZ + 0.05f), new Vector3(w, 3.2f, 0.16f), p.OfficeWall, true);
+            Box("Rodape_Traseiro_CCO", cco.transform, new Vector3(cx, 0.08f, backZ + 0.14f), new Vector3(w, 0.16f, 0.04f), p.DarkFrame, false);
 
             // Paredes laterais envidraçadas (Oeste e Leste) + Fachada Sul panorâmica com abertura de porta (2.4m)
             BuildGlassWallSegment(cco.transform, "Parede_Oeste_CCO", new Vector3(cx - w * 0.5f, 0f, cz), d, 90f, p);
             BuildGlassWallSegment(cco.transform, "Parede_Leste_CCO", new Vector3(cx + w * 0.5f, 0f, cz), d, 90f, p);
-            BuildGlassWallSegment(cco.transform, "Fachada_Sul_Esq",  new Vector3(cx - 2.9f, 0f, -13.5f), 3.4f, 0f, p);
-            BuildGlassWallSegment(cco.transform, "Fachada_Sul_Dir",  new Vector3(cx + 2.9f, 0f, -13.5f), 3.4f, 0f, p);
-            Box("Verga_Porta_CCO", cco.transform, new Vector3(cx, 2.75f, -13.5f), new Vector3(2.4f, 0.9f, 0.14f), p.DarkFrame, false);
+            BuildGlassWallSegment(cco.transform, "Fachada_Sul_Esq",  new Vector3(cx - 2.75f, 0f, frontZ), 3.1f, 0f, p);
+            BuildGlassWallSegment(cco.transform, "Fachada_Sul_Dir",  new Vector3(cx + 2.75f, 0f, frontZ), 3.1f, 0f, p);
+            Box("Verga_Porta_CCO", cco.transform, new Vector3(cx, 2.75f, frontZ), new Vector3(2.4f, 0.9f, 0.14f), p.DarkFrame, false);
 
             // Placa luminosa acima da porta do CCO
-            BuildOverheadSectorSign(cco.transform, "Placa_CCO_Entrada", new Vector3(cx, 2.82f, -13.38f), 180f,
+            BuildOverheadSectorSign(cco.transform, "Placa_CCO_Entrada", new Vector3(cx, 2.82f, frontZ + 0.12f), 180f,
                 "CCO · ENGENHARIA & INDÚSTRIA 4.0", new Color(0.08f, 0.36f, 0.72f), 2.5f, 0.44f, false, p);
 
             // Painel Master SCADA 4K em Canvas World-Space limpo na parede traseira!
-            BuildCanvasIhmMonitor(cco.transform, "Painel_SCADA_4K_CCO", new Vector3(cx, 2.02f, -20.30f), 180f, 3.8f, 1.55f, runner, "SCADA_GLOBAL", p);
+            BuildCanvasIhmMonitor(cco.transform, "Painel_SCADA_4K_CCO", new Vector3(cx, 2.02f, backZ + 0.22f), 180f, 3.8f, 1.50f, runner, "SCADA_GLOBAL", p);
 
-            // 2 Estações de Comando Corporativas em L detalhadas (Smart 4.0 + Auditoria Final)
-            smart40DeskGo = BuildExecutiveWorkstation(cco.transform, "Estacao_B5_Smart40_IA", new Vector3(cx - 2.35f, 0f, -17.8f), 0f, p);
-            auditDeskGo = BuildExecutiveWorkstation(cco.transform, "Estacao_B5_Auditoria", new Vector3(cx + 2.35f, 0f, -17.8f), 0f, p);
+            // 2 Estações de Comando Corporativas em L detalhadas (Smart 4.0 + Auditoria Final) + 2 Engenheiros SENTADOS trabalhando!
+            smart40DeskGo = BuildExecutiveWorkstation(cco.transform, "Estacao_B5_Smart40_IA", new Vector3(cx - 2.15f, 0f, cz - 0.65f), 0f, p);
+            auditDeskGo = BuildExecutiveWorkstation(cco.transform, "Estacao_B5_Auditoria", new Vector3(cx + 2.15f, 0f, cz - 0.65f), 0f, p);
+
+            SpawnSeatedAnalystAtDesk("Engenheiro_CCO_Henrique", smart40DeskGo.transform,
+                new Color(0.20f, 0.36f, 0.56f), new Color(0.95f, 0.96f, 0.98f), acIdle, false);
+            SpawnSeatedAnalystAtDesk("Engenheira_CCO_Marina", auditDeskGo.transform,
+                new Color(0.86f, 0.90f, 0.96f), new Color(0.95f, 0.96f, 0.98f), acIdle, true);
+
+            // Engenheiro de Processos caminhando ao vivo entre o CCO 4.0 e o Painel SCADA / Qualidade!
+            var walker = MvpFactorySceneGenerator.SpawnStyledWorker("Engenheiro_Patrulha_CCO", cco.transform,
+                new Vector3(cx, 0f, frontZ - 1.15f), Quaternion.identity,
+                new Color(0.26f, 0.46f, 0.68f), new Color(0.96f, 0.96f, 0.98f), acWalk != null ? acWalk : acIdle, true, true, false);
+            if (walker != null)
+            {
+                var patrol = walker.AddComponent<NpcPatrolWalker>();
+                patrol.walkSpeed = 1.25f;
+                patrol.pauseAtPointSec = 3.2f;
+                patrol.waypoints = new[]
+                {
+                    new Vector3(cx, 0f, frontZ - 1.15f),
+                    new Vector3(cx, 0f, frontZ + 1.85f),
+                    new Vector3(cx + 5.2f, 0f, frontZ + 1.85f),
+                    new Vector3(cx, 0f, frontZ + 1.85f),
+                    new Vector3(cx - 0.3f, 0f, cz - 2.0f)
+                };
+            }
 
             // Mobília de ambientação limpa do CCO: 2 arquivos altos de aço nas laterais traseiras
-            Box("Arquivo_Aco_1", cco.transform, new Vector3(cx - 4.15f, 0.95f, -19.6f), new Vector3(0.55f, 1.9f, 0.75f), p.LockerSteel, true);
-            Box("Arquivo_Aco_2", cco.transform, new Vector3(cx + 4.15f, 0.95f, -19.6f), new Vector3(0.55f, 1.9f, 0.75f), p.LockerSteel, true);
+            Box("Arquivo_Aco_1", cco.transform, new Vector3(cx - 3.85f, 0.95f, backZ + 0.72f), new Vector3(0.55f, 1.9f, 0.75f), p.LockerSteel, true);
+            Box("Arquivo_Aco_2", cco.transform, new Vector3(cx + 3.85f, 0.95f, backZ + 0.72f), new Vector3(0.55f, 1.9f, 0.75f), p.LockerSteel, true);
         }
 
         private static GameObject BuildExecutiveWorkstation(Transform parent, string name, Vector3 pos, float rotY, DetailPalette p)
@@ -725,19 +882,16 @@ namespace PraxisVirtual.Editor
             // --- B) LINHA B: MÁQUINA INJETORA / PRENSA SMED (X = -2.85, Z = 3.5) ---
             BuildInjectionMoldingMachine(ind.transform, new Vector3(-2.85f, 0f, 3.5f), p);
 
-            // --- C) LINHA C: CÉLULA ROBOTIZADA 6-EIXOS + GRADE NR-12 (X = 14.3, Z = 4.6) ---
-            BuildRoboticCellNr12(ind.transform, new Vector3(14.3f, 0f, 4.6f), runner, p);
+            // --- C) LINHA C: CÉLULA ROBOTIZADA 6-EIXOS ACOPLADA À SAÍDA DA ESTEIRA + GRADE NR-12 (X = 13.7, Z = 6.9) ---
+            BuildRoboticCellNr12(ind.transform, new Vector3(13.7f, 0f, 6.9f), runner, p);
 
-            // --- D) OFICINA OESTE S5: GRADE NR-10 LOTO + COMPRESSOR INDUSTRIAL + CILINDROS ---
-            BuildSubstationAndCompressor(ind.transform, p);
-
-            // --- E) TUBULAÇÕES AÉREAS NBR 6493 (Ar Comprimido Azul, Incêndio Vermelho, Eletrocalha) ---
+            // --- D) TUBULAÇÕES AÉREAS NBR 6493 (Ar Comprimido Azul, Incêndio Vermelho, Eletrocalha) ---
             BuildOverheadPipingNbr6493(ind.transform, p);
 
-            // --- F) DEFENSAS METÁLICAS AMARELAS (GUARD-RAILS NR-11), EXTINTORES & DENSIDADE DE ESTOQUE ---
+            // --- E) DEFENSAS METÁLICAS AMARELAS (GUARD-RAILS NR-11) & EXTINTORES LIVRES DE PASSAGEM ---
             BuildGuardRailsAndSafetyProps(ind.transform, p);
 
-            // --- G) 8 PLACAS AÉREAS DE SETOR EM ALTA DEFINIÇÃO (CANVAS WORLD-SPACE) ---
+            // --- F) PLACAS AÉREAS DE SETOR DO GALPÃO 1 (PRODUÇÃO, QUALIDADE, MANUTENÇÃO & PASSAGEM G2) ---
             BuildAllOverheadSectorSigns(ind.transform, p);
         }
 
@@ -862,10 +1016,14 @@ namespace PraxisVirtual.Editor
                 BuildSafetyFenceSegment(g.transform, "Grade_NR12_Norte", new Vector3( 0.0f,  0f, -1.65f), 3.3f, 0f,  p);
             }
 
-            // Vagões & carrinhos industriais reais (Wagon.prefab / Cart.prefab / Line_08.prefab) enriquecendo Qualidade, Almoxarifado e Oficina!
-            SpawnCenteredFactoryPrefab($"{UfBgPref}/Wagon.prefab", "Vagao_MilkRun_Almox_Real", parent, new Vector3(14.8f, 0f, -6.5f), 90f, 2.2f, true);
+            // Ponte de transferência de roletes acoplando a saída da Linha C (X=11.5) diretamente à garra do Robô 6-Eixos!
+            Box("Ponte_Roletes_Robo_Base", g.transform, new Vector3(-1.35f, 0.86f, 0.25f), new Vector3(1.55f, 0.14f, 1.10f), p.DarkFrame, true);
+            Box("Ponte_Roletes_Robo_Topo", g.transform, new Vector3(-1.35f, 0.94f, 0.25f), new Vector3(1.48f, 0.04f, 0.96f), p.Steel, false);
+            Box("Ponte_Pe_A", g.transform, new Vector3(-1.95f, 0.42f, -0.20f), new Vector3(0.08f, 0.84f, 0.08f), p.Steel, false);
+            Box("Ponte_Pe_B", g.transform, new Vector3(-1.95f, 0.42f,  0.70f), new Vector3(0.08f, 0.84f, 0.08f), p.Steel, false);
+
+            // Carrinho e bancada real de inspeção junto à Sala de Qualidade B2
             SpawnCenteredFactoryPrefab($"{UfBgPref}/Cart.prefab",  "Carrinho_Qualidade_B2_Real", parent, new Vector3(-0.8f, 0f, -8.8f), 0f, 1.6f, true);
-            SpawnCenteredFactoryPrefab($"{UfBgPref}/Wagon.prefab", "Vagao_Manutencao_S5_Real", parent, new Vector3(-28.5f, 0f, 9.5f), 0f, 2.2f, true);
             SpawnCenteredFactoryPrefab($"{UfBgPref}/Line_08.prefab", "Estacao_Inspecao_B2_Real", parent, new Vector3(-1.0f, 0f, -13.2f), 0f, 3.2f, true);
 
             // Interação direta [E] na Célula Robótica: testar Cortina de Luz / Parada NR-12!
@@ -938,37 +1096,6 @@ namespace PraxisVirtual.Editor
             Box("Tela_Acrilico", f.transform, new Vector3(0f, 1.06f, 0f), new Vector3(len - 0.12f, 1.68f, 0.02f), p.AcrylicClear, true);
         }
 
-        private static void BuildSubstationAndCompressor(Transform parent, DetailPalette p)
-        {
-            var s5 = new GameObject("Oficina_S5_Compressor_e_Subestacao");
-            s5.transform.SetParent(parent, false);
-
-            // Tapete isolante elétrico NR-10 diante do painel 380V + grade lateral
-            Box("Tapete_Isolante_NR10", s5.transform, new Vector3(-31.1f, 0.015f, 4.4f), new Vector3(1.5f, 0.02f, 5.8f), p.DarkFrame, false);
-            BuildSafetyFenceSegment(s5.transform, "Grade_Subestacao_Norte", new Vector3(-31.2f, 0f, 1.1f), 2.8f, 0f, p);
-            BuildSafetyFenceSegment(s5.transform, "Grade_Subestacao_Sul",   new Vector3(-31.2f, 0f, 7.6f), 2.8f, 0f, p);
-
-            // Compressor de Ar Industrial + Reservatório Vertical Azul (Pressão 6.2 bar!)
-            var compBox = Box("Compressor_Cabine", s5.transform, new Vector3(-31.6f, 0.78f, 10.2f), new Vector3(1.35f, 1.56f, 1.65f), p.MachineBlue, true);
-            var compInt = compBox.AddComponent<MvpInteractable>();
-            compInt.kind = InteractableKind.MachineInspectCompressor;
-            compInt.itemId = "Maquina_Compressor_NR13";
-            compInt.displayLabel = "Compressor & Vaso NR-13 · Inspecionar Pressão / Temp";
-            compInt.interactRadius = 3.2f;
-
-            Box("Compressor_Grade",  s5.transform, new Vector3(-30.9f, 0.92f, 10.2f), new Vector3(0.05f, 0.85f, 1.05f), p.DarkFrame, false);
-            Cyl("Reservatorio_Ar_Azul", s5.transform, new Vector3(-31.5f, 1.55f, 12.2f), new Vector3(0.95f, 1.45f, 0.95f), p.PipeBlue, true);
-            Cyl("Tubo_Subida_Ar",       s5.transform, new Vector3(-31.5f, 4.80f, 12.2f), new Vector3(0.14f, 1.95f, 0.14f), p.PipeBlue, false);
-
-            // Gaiola de Cilindros Industriais (NR-20) — deslocada para Z = 15.2 (100% livre da entrada da escada metálica!)
-            for (int i = 0; i < 3; i++)
-            {
-                Material cm = i == 0 ? p.Green : (i == 1 ? p.Red : p.Steel);
-                Cyl($"Cilindro_Gas_{i + 1}", s5.transform, new Vector3(-32.2f, 0.82f, 14.8f + i * 0.45f), new Vector3(0.28f, 0.82f, 0.28f), cm, true);
-            }
-            Box("Corrente_Cilindros", s5.transform, new Vector3(-32.02f, 1.05f, 15.25f), new Vector3(0.05f, 0.06f, 1.35f), p.Yellow, false);
-        }
-
         private static void BuildOverheadPipingNbr6493(Transform parent, DetailPalette p)
         {
             var util = new GameObject("Utilidades_Aereas_NBR6493");
@@ -1006,15 +1133,15 @@ namespace PraxisVirtual.Editor
                 BuildGuardRail(safe.transform, $"GuardRail_S_{rx}", new Vector3(rx + 2.6f, 0f, 10.2f), 2.4f, 0f, p);
             }
 
-            // Extintores de incêndio vermelhos (PQS/CO2) em pedestais ao longo dos corredores
+            // Extintores de incêndio vermelhos (PQS/CO2) encostados em colunas/divisórias (ZERO obstrução na saída do Vestiário!)
             Vector3[] extPos =
             {
-                new Vector3(-18.5f, 0f, -4.7f),
-                new Vector3( -5.5f, 0f, -4.7f),
-                new Vector3(  6.2f, 0f, -4.7f),
-                new Vector3( 19.5f, 0f, -4.7f),
-                new Vector3(-18.5f, 0f, 13.3f),
-                new Vector3( 19.5f, 0f, 13.3f)
+                new Vector3(-13.1f, 0f, -5.2f),
+                new Vector3( -5.5f, 0f, -5.2f),
+                new Vector3(  6.2f, 0f, -5.2f),
+                new Vector3( 19.5f, 0f, -5.2f),
+                new Vector3(-18.5f, 0f, 13.8f),
+                new Vector3( 19.5f, 0f, 13.8f)
             };
             for (int i = 0; i < extPos.Length; i++)
             {
@@ -1025,25 +1152,6 @@ namespace PraxisVirtual.Editor
                 Box("Suporte_Piso",      ex.transform, new Vector3(0f, 0.04f, 0f), new Vector3(0.30f, 0.08f, 0.30f), p.Yellow, false);
                 Box("Placa_Extintor",    ex.transform, new Vector3(0f, 1.35f, 0f), new Vector3(0.28f, 0.28f, 0.03f), p.Red, false);
                 Cyl("Haste_Placa",       ex.transform, new Vector3(0f, 0.72f, -0.10f), new Vector3(0.03f, 0.72f, 0.03f), p.DarkFrame, false);
-            }
-
-            // Estantes extras de alta densidade (Shelf.prefab do UnityWarehouse) para fechar áreas de estoque vazias!
-            var shelfPref = AssetDatabase.LoadAssetAtPath<GameObject>($"{UwBgPref}/Shelf.prefab");
-            if (shelfPref != null)
-            {
-                Vector3[] shelfPos =
-                {
-                    new Vector3(-24.0f, 0f, 17.5f),
-                    new Vector3( 21.5f, 0f, 17.5f)
-                };
-                for (int i = 0; i < shelfPos.Length; i++)
-                {
-                    var sh = (GameObject)PrefabUtility.InstantiatePrefab(shelfPref);
-                    sh.name = $"Estante_Industrial_Pesada_{i + 1}";
-                    sh.transform.SetParent(safe.transform, false);
-                    sh.transform.localPosition = shelfPos[i];
-                    AddBoundsBoxCollider(sh);
-                }
             }
         }
 
@@ -1171,14 +1279,13 @@ namespace PraxisVirtual.Editor
 
             (string id, Vector3 pos, float rotY, string title, Color col)[] signs =
             {
-                ("Placa_LinhaA", new Vector3(-11.5f, 5.1f, -1.2f), 0f,    "LINHA A · MONTAGEM & POKA-YOKE", new Color(0.10f, 0.36f, 0.72f)),
+                ("Placa_LinhaA", new Vector3(-11.5f, 5.1f, -1.2f), 0f,    "LINHA A · MONTAGEM & POKA-YOKE",  new Color(0.10f, 0.36f, 0.72f)),
                 ("Placa_LinhaB", new Vector3(  0.0f, 5.1f, -1.2f), 0f,    "LINHA B · INJETORA & SETUP SMED", new Color(0.84f, 0.42f, 0.06f)),
                 ("Placa_LinhaC", new Vector3( 11.5f, 5.1f, -1.2f), 0f,    "LINHA C · CÉLULA ROBÓTICA 4.0",   new Color(0.06f, 0.52f, 0.68f)),
-                ("Placa_S1",     new Vector3(-14.0f, 3.4f, -5.3f), 180f,  "S1 · VESTIÁRIO & EPI (NR-06)",    new Color(0.08f, 0.52f, 0.66f)),
+                ("Placa_S1",     new Vector3(-18.25f, 3.55f, -5.3f), 180f, "S1 · VESTIÁRIO & DISPENSER EPI",  new Color(0.08f, 0.52f, 0.66f)),
                 ("Placa_S2",     new Vector3( -1.0f, 4.8f, -6.5f), 180f,  "S2 · CONTROLE DE QUALIDADE",      new Color(0.42f, 0.22f, 0.68f)),
-                ("Placa_S3",     new Vector3( 13.5f, 5.1f, -6.5f), 180f,  "S3 · ALMOXARIFADO KANBAN",        new Color(0.08f, 0.54f, 0.30f)),
-                ("Placa_S5",     new Vector3(-26.5f, 5.1f,  3.5f), -90f,  "S5 · OFICINA & SUBESTAÇÃO LOTO",  new Color(0.76f, 0.14f, 0.14f)),
-                ("Placa_S6",     new Vector3( 26.5f, 5.1f,  3.5f),  90f,  "S6 · DOCAS & ECOPONTO CONAMA",    new Color(0.08f, 0.54f, 0.30f))
+                ("Placa_S5",     new Vector3(-28.0f, 5.1f,  3.5f), -90f,  "S5 · MANUTENÇÃO & SUBESTAÇÃO LOTO", new Color(0.76f, 0.14f, 0.14f)),
+                ("Placa_PassG2", new Vector3( 28.0f, 5.1f,  3.5f),  90f,  "PASSAGEM → GALPÃO 2 · LOGÍSTICA", new Color(0.08f, 0.54f, 0.30f))
             };
 
             foreach (var s in signs)
@@ -1195,56 +1302,37 @@ namespace PraxisVirtual.Editor
             var sig = new GameObject("Sinalizacao_NR26_Enderecamento_Quarentena");
             sig.transform.SetParent(parent, false);
 
-            // 1. Placas Normativas NR-26 / NBR 7195 montadas em pedestais/paredes nos pontos pedagógicos exatos!
+            // 1. Placas Normativas NR-26 / NBR 7195 do Galpão 1 (Produção, Qualidade e Segurança)
             (string id, Vector3 pos, float rotY, string txt, Color bg, float w, float h)[] nrSigns =
             {
-                ("NR06_EPI_Obrig",   new Vector3(-11.4f, 2.05f, -5.35f), 180f, "OBRIGATÓRIO USO DE EPI (NR-06)\nCALÇADO · ÓCULOS · PROTETOR AURICULAR", new Color(0.08f, 0.36f, 0.78f), 1.85f, 0.52f),
-                ("NR10_LOTO_380V",   new Vector3(-31.8f, 3.05f,  3.0f),  -90f, "PERIGO · ALTA TENSÃO 380V\nBLOQUEIO LOTO OBRIGATÓRIO (NR-10/12)",   new Color(0.86f, 0.56f, 0.04f), 2.10f, 0.56f),
-                ("NR11_Forklift",    new Vector3( 23.2f, 2.35f,  0.5f),   90f, "ATENÇÃO · TRÁFEGO DE EMPILHADEIRA\nVELOCIDADE MÁX. 5 KM/H · BUZINE (NR-11)", new Color(0.86f, 0.56f, 0.04f), 2.10f, 0.56f),
-                ("NR12_AGV_Aisle",   new Vector3(  5.5f, 2.25f, -5.35f), 180f, "ROTA AUTÔNOMA AGV MILK RUN\nMANTENHA A FAIXA AMARELA DESOBSTRUÍDA",    new Color(0.06f, 0.48f, 0.62f), 2.05f, 0.50f),
-                ("B2_Quarentena",    new Vector3(  4.2f, 2.15f, -12.2f), 180f, "ÁREA DE QUARENTENA · ETIQUETA VERMELHA\nLOTES NÃO CONFORMES (BLOCO 2)", new Color(0.76f, 0.14f, 0.16f), 2.05f, 0.52f),
-                ("CONAMA_275_Doca",  new Vector3( 23.5f, 2.25f, 11.4f),  180f, "CENTRAL AMBIENTAL CONAMA 275 / NR-25\nSEGREGAÇÃO OBRIGATÓRIA DE RESÍDUOS", new Color(0.08f, 0.54f, 0.30f), 2.10f, 0.52f)
+                ("NR06_EPI_Obrig",   new Vector3(-15.5f, 2.05f, -5.35f), 180f, "OBRIGATÓRIO USO DE EPI (NR-06)\nCALÇADO · ÓCULOS · PROTETOR AURICULAR", new Color(0.08f, 0.36f, 0.78f), 1.85f, 0.52f),
+                ("NR12_AGV_Aisle",   new Vector3(  5.5f, 2.25f, -5.35f), 180f, "ROTA AUTÔNOMA AGV MILK RUN\nGALPÃO 2 ↔ LINHAS A / B / C",              new Color(0.06f, 0.48f, 0.62f), 2.05f, 0.50f),
+                ("B2_Quarentena",    new Vector3(  4.2f, 2.15f, -12.2f), 180f, "ÁREA DE QUARENTENA · ETIQUETA VERMELHA\nLOTES NÃO CONFORMES (BLOCO 2)", new Color(0.76f, 0.14f, 0.16f), 2.05f, 0.52f)
             };
             foreach (var n in nrSigns)
             {
                 BuildOverheadSectorSign(sig.transform, n.id, n.pos, n.rotY, n.txt, n.bg, n.w, n.h, false, p);
-                // Poste metálico ancorado no piso para as placas que ficam em áreas abertas
-                if (n.id == "NR11_Forklift" || n.id == "B2_Quarentena" || n.id == "CONAMA_275_Doca")
+                if (n.id == "B2_Quarentena")
                 {
                     Cyl($"Poste_{n.id}", sig.transform, new Vector3(n.pos.x, n.pos.y * 0.5f, n.pos.z), new Vector3(0.07f, n.pos.y * 0.5f, 0.07f), p.Steel, false);
                 }
             }
 
-            // 2. Etiquetas de Endereçamento Logístico nos Porta-Paletes (RUA A / B / C / D) — realismo de armazém!
-            (string id, Vector3 pos, float rotY, string txt)[] rackTags =
-            {
-                ("End_RuaA", new Vector3( 7.6f, 2.85f, -15.5f), -90f, "RUA A · MÓD 01–05 · FIFO"),
-                ("End_RuaB", new Vector3( 7.6f, 2.85f,  -9.8f), -90f, "RUA B · MÓD 01–04 · KANBAN"),
-                ("End_RuaC", new Vector3(-16.4f, 2.85f, 18.8f), -90f, "RUA C · ESTOQUE SUL OESTE"),
-                ("End_RuaD", new Vector3(  3.6f, 2.85f, 18.8f), -90f, "RUA D · ESTOQUE SUL LESTE")
-            };
-            foreach (var rt in rackTags)
-            {
-                BuildOverheadSectorSign(sig.transform, rt.id, rt.pos, rt.rotY, rt.txt, new Color(0.12f, 0.24f, 0.44f), 1.45f, 0.34f, false, p);
-            }
-
-            // 3. Três Faixas de Pedestre Zebradas nos cruzamentos do corredor principal (NR-11 / NR-26)
+            // 2. Três Faixas de Pedestre Zebradas REAIS (listras paralelas às linhas amarelas, empilhadas transversalmente em Z!)
             Vector3[] crossPos =
             {
-                new Vector3(-14.0f, 0.012f, -4.2f),
-                new Vector3(  0.0f, 0.012f, -4.2f),
-                new Vector3( 17.5f, 0.012f,  3.5f)
+                new Vector3(-18.25f, 0.015f, -3.25f),
+                new Vector3( -1.00f, 0.015f, -3.25f),
+                new Vector3(  0.00f, 0.015f, 11.75f)
             };
-            float[] crossRot = { 0f, 0f, 90f };
             for (int c = 0; c < crossPos.Length; c++)
             {
                 var cw = new GameObject($"Faixa_Pedestre_{c + 1}");
                 cw.transform.SetParent(sig.transform, false);
                 cw.transform.position = crossPos[c];
-                cw.transform.rotation = Quaternion.Euler(0f, crossRot[c], 0f);
                 for (int s = -2; s <= 2; s++)
                 {
-                    Box($"Listra_{s + 3}", cw.transform, new Vector3(s * 0.42f, 0f, 0f), new Vector3(0.22f, 0.008f, 1.85f), p.CeilingWhite, false);
+                    Box($"Listra_{s + 3}", cw.transform, new Vector3(0f, 0f, s * 0.44f), new Vector3(1.95f, 0.008f, 0.24f), p.CeilingWhite, false);
                 }
             }
 
@@ -1321,6 +1409,9 @@ namespace PraxisVirtual.Editor
             txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             txt.fontStyle = FontStyle.Bold;
             txt.fontSize = 42;
+            txt.resizeTextForBestFit = true;
+            txt.resizeTextMinSize = 18;
+            txt.resizeTextMaxSize = 42;
             txt.alignment = TextAnchor.MiddleCenter;
             txt.color = Color.white;
             txt.text = title;
