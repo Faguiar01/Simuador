@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using PraxisVirtual.Core;
 using UnityEngine;
 
 namespace PraxisVirtual.Unity
@@ -58,6 +59,15 @@ namespace PraxisVirtual.Unity
             {
                 _lastRecordedPos = new Vector2(player.transform.position.x, player.transform.position.z);
                 _spaghettiWorldPts.Add(_lastRecordedPos);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (LiveTexture != null)
+            {
+                Destroy(LiveTexture);
+                LiveTexture = null;
             }
         }
 
@@ -183,7 +193,7 @@ namespace PraxisVirtual.Unity
         public string ExportCleanFloorPlanPng(string folderPath = null)
         {
             string dir = ResolveExportDir(folderPath);
-            string team = runner != null && runner.Session != null ? runner.Session.equipe.Replace(" ", "_") : "Squad_01";
+            string team = SimlabSerializer.SanitizeFilePart(runner != null && runner.Session != null ? runner.Session.equipe : "Squad_01");
             string file = Path.Combine(dir, $"Planta_2D_Limpa_{team}.png");
 
             var tex = new Texture2D(TexW, TexH, TextureFormat.RGBA32, false);
@@ -210,8 +220,8 @@ namespace PraxisVirtual.Unity
         {
             RedrawLiveMap(includeLiveActors: false);
             string dir = ResolveExportDir(folderPath);
-            string team = runner != null && runner.Session != null ? runner.Session.equipe.Replace(" ", "_") : "Squad_01";
-            string round = runner != null && runner.Session != null ? runner.Session.rodadaAtual : "Antes";
+            string team = SimlabSerializer.SanitizeFilePart(runner != null && runner.Session != null ? runner.Session.equipe : "Squad_01");
+            string round = SimlabSerializer.SanitizeFilePart(runner != null && runner.Session != null ? runner.Session.rodadaAtual : "Antes", "Antes");
             string file = Path.Combine(dir, $"Espaguete_{team}_{round}.png");
             File.WriteAllBytes(file, LiveTexture.EncodeToPNG());
             return file;

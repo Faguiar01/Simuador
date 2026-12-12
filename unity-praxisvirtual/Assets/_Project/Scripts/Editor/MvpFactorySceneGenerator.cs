@@ -841,14 +841,14 @@ namespace PraxisVirtual.Editor
                 }
                 conv.outputPalletVisualSlots = outSlots;
 
-                // Torre Andon Industrial de 3 cores com lentes reais
+                // Torre Andon Industrial de 3 cores com lentes HDR emissivas (zero Point Light extra -> respeita limite URP <= 8 luzes/objeto!)
                 CreateBox("Torre_Andon_Poste", lineGo.transform, new Vector3(1.55f, 2.35f, -3.2f), new Vector3(0.08f, 1.25f, 0.08f), m.SteelColumn, false);
-                CreateBox("Lente_Verde",   lineGo.transform, new Vector3(1.55f, 2.75f, -3.2f), new Vector3(0.18f, 0.16f, 0.18f), m.SafetyGreen, false);
-                CreateBox("Lente_Amarela", lineGo.transform, new Vector3(1.55f, 2.95f, -3.2f), new Vector3(0.18f, 0.16f, 0.18f), m.SafetyYellow, false);
-                CreateBox("Lente_Vermelha",lineGo.transform, new Vector3(1.55f, 3.15f, -3.2f), new Vector3(0.18f, 0.16f, 0.18f), m.SafetyRed, false);
-                conv.andonGreenLight = CreateAndonLight(lineGo.transform, new Vector3(1.55f, 2.75f, -3.2f), Color.green, true);
-                conv.andonAmberLight = CreateAndonLight(lineGo.transform, new Vector3(1.55f, 2.95f, -3.2f), new Color(1f, 0.65f, 0f), false);
-                conv.andonRedLight   = CreateAndonLight(lineGo.transform, new Vector3(1.55f, 3.15f, -3.2f), Color.red, false);
+                var lVerde    = CreateBox("Lente_Verde",    lineGo.transform, new Vector3(1.55f, 2.75f, -3.2f), new Vector3(0.18f, 0.16f, 0.18f), m.SafetyGreen, false);
+                var lAmarela  = CreateBox("Lente_Amarela",  lineGo.transform, new Vector3(1.55f, 2.95f, -3.2f), new Vector3(0.18f, 0.16f, 0.18f), m.SafetyYellow, false);
+                var lVermelha = CreateBox("Lente_Vermelha", lineGo.transform, new Vector3(1.55f, 3.15f, -3.2f), new Vector3(0.18f, 0.16f, 0.18f), m.SafetyRed, false);
+                conv.andonGreenLens = lVerde.GetComponent<Renderer>();
+                conv.andonAmberLens = lAmarela.GetComponent<Renderer>();
+                conv.andonRedLens   = lVermelha.GetComponent<Renderer>();
 
                 // Operador de Linha Real com Uniforme Branco de Fábrica (UnityFactory Worker.prefab!) trabalhando na estação
                 SpawnStyledWorker(opName, lineGo.transform, new Vector3(-1.45f, 0f, 0.8f), Quaternion.Euler(0f, 88f, 0f),
@@ -1209,10 +1209,7 @@ namespace PraxisVirtual.Editor
             inter.displayLabel = label;
             inter.interactRadius = 3.0f;
 
-            var l = CreateAndonLight(go.transform, beaconLocalPos, new Color(0.18f, 0.82f, 1.0f), true);
-            l.intensity = 2.0f;
-            l.range = 4.0f;
-
+            // Anel diegético luminoso no piso substitui Point Light extra (mantém orçamento URP <= 5 luzes/objeto!)
             var marker = go.AddComponent<DiegeticStationMarker>();
             marker.ringRadius = 1.15f;
             return inter;
@@ -1230,7 +1227,7 @@ namespace PraxisVirtual.Editor
                 ("Obs_OleoPiso_01",          "Mancha de Óleo sem Contenção (SST)",     0.0f,  9.3f),
                 ("Obs_DescarteIrregular_01", "Descarte Irregular Misturado (CONAMA)", 15.8f,  8.0f),
                 ("Obs_CarrinhoTravado_01",   "Paleteira Travada Corredor Sul (NR-11)",11.5f, 10.2f),
-                ("Obs_FerramentaSolta_01",   "Ferramentas Espalhadas Linha A (5S)",  -14.8f,  4.2f),
+                ("Obs_FerramentaSolta_01",   "Ferramentas Espalhadas Linha A (5S)",  -15.8f,  7.2f),
                 ("Obs_FioExposto_01",        "Cabo Solto no Corredor (NR-10)",         5.8f, -1.25f),
                 ("Obs_QuadroGestao_01",      "Quadro Gestão à Vista Desatualizado",   -9.5f, -5.2f)
             };
@@ -1283,8 +1280,9 @@ namespace PraxisVirtual.Editor
 
                     case "Obs_CarrinhoTravado_01":
                         SpawnPrefab($"{WpPref}/HandPalletJack.prefab", "Paleteira_Travada", prob.transform, Vector3.zero, Quaternion.Euler(0, 52, 0), Vector3.one);
-                        SpawnPrefab($"{WpPref}/HandPalletJack.prefab", "Paleteira_Baia", fix.transform, new Vector3(0f, 0f, 1.2f), Quaternion.identity, Vector3.one);
-                        BuildFloorFrame(fix.transform, "Baia_OK", new Vector3(0f, 0.015f, 1.2f), 1.0f, 1.8f, m.SafetyGreen);
+                        // Baia organizada posicionada em localZ = +3.3m (worldZ = 13.5m, fora da faixa do AGV Z = 11.75m!)
+                        SpawnPrefab($"{WpPref}/HandPalletJack.prefab", "Paleteira_Baia", fix.transform, new Vector3(0f, 0f, 3.3f), Quaternion.identity, Vector3.one);
+                        BuildFloorFrame(fix.transform, "Baia_OK", new Vector3(0f, 0.015f, 3.3f), 1.0f, 1.8f, m.SafetyGreen);
                         break;
 
                     case "Obs_FerramentaSolta_01":
@@ -1307,10 +1305,9 @@ namespace PraxisVirtual.Editor
                         break;
                 }
 
-                // Luz indicadora sutil no problema (apaga quando corrigido!)
-                var alertLight = CreateAndonLight(prob.transform, new Vector3(0f, 1.4f, 0f), new Color(1f, 0.45f, 0.05f), true);
-                alertLight.intensity = 1.8f;
-                alertLight.range = 3.2f;
+                // Cone/baliza visual emissiva de desvio 5S (substitui Point Light extra -> zero estouro do limite URP!)
+                var alertBeacon = CreateBox("Sinalizador_5S_Alerta", prob.transform, new Vector3(0f, 0.16f, 0f), new Vector3(0.24f, 0.32f, 0.24f), m.PartNokMat, false);
+                alertBeacon.transform.localRotation = Quaternion.Euler(0f, 45f, 0f);
 
                 fix.SetActive(false);
 
@@ -1407,6 +1404,8 @@ namespace PraxisVirtual.Editor
             mainCam.fieldOfView = 55f;
             mainCam.nearClipPlane = 0.15f;
             mainCam.farClipPlane = 240f;
+            mainCam.transform.position = new Vector3(-18.25f, 2.8f, -6.4f);
+            mainCam.transform.LookAt(new Vector3(-18.25f, 1.2f, -12.5f));
             var camData = mainCam.GetComponent<UniversalAdditionalCameraData>();
             if (camData == null) camData = mainCam.gameObject.AddComponent<UniversalAdditionalCameraData>();
             camData.renderPostProcessing = true;

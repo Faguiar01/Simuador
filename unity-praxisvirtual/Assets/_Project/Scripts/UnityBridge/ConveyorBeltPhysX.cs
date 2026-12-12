@@ -37,6 +37,9 @@ namespace PraxisVirtual.Unity
         public Light andonGreenLight;
         public Light andonAmberLight;
         public Light andonRedLight;
+        public Renderer andonGreenLens;
+        public Renderer andonAmberLens;
+        public Renderer andonRedLens;
 
         private sealed class BeltCarrierItem
         {
@@ -45,6 +48,10 @@ namespace PraxisVirtual.Unity
         }
 
         private Rigidbody _beltRb;
+        private Material _beltMat;
+        private Material _greenLensMat;
+        private Material _amberLensMat;
+        private Material _redLensMat;
         private FactorySimEngine _subscribedEngine;
         private Vector2 _uvOffset;
         private float _currentSpeed;
@@ -60,8 +67,20 @@ namespace PraxisVirtual.Unity
         private void Start()
         {
             if (runner == null) runner = FindFirstObjectByType<SimulationRunner>();
+            if (beltRenderer != null) _beltMat = beltRenderer.material;
+            if (andonGreenLens != null) _greenLensMat = andonGreenLens.material;
+            if (andonAmberLens != null) _amberLensMat = andonAmberLens.material;
+            if (andonRedLens != null) _redLensMat = andonRedLens.material;
             EnsureEngineSubscription();
             SeedInitialWorkpiecesOnBelt();
+        }
+
+        private void OnDestroy()
+        {
+            if (_beltMat != null) Destroy(_beltMat);
+            if (_greenLensMat != null) Destroy(_greenLensMat);
+            if (_amberLensMat != null) Destroy(_amberLensMat);
+            if (_redLensMat != null) Destroy(_redLensMat);
         }
 
         private void OnEnable()
@@ -149,10 +168,10 @@ namespace PraxisVirtual.Unity
                 item.Tf.localPosition = new Vector3(0f, beltSurfaceLocalY, item.TravelZ);
             }
 
-            if (beltRenderer != null && beltRenderer.material.HasProperty(textureProperty))
+            if (_beltMat != null && _beltMat.HasProperty(textureProperty))
             {
                 _uvOffset.y = (_uvOffset.y + step / Mathf.Max(0.1f, uvMetersPerTile)) % 1f;
-                beltRenderer.material.SetTextureOffset(textureProperty, _uvOffset);
+                _beltMat.SetTextureOffset(textureProperty, _uvOffset);
             }
         }
 
@@ -182,9 +201,28 @@ namespace PraxisVirtual.Unity
 
         private void UpdateAndonLights(AndonVisualStatus st)
         {
-            if (andonGreenLight != null) andonGreenLight.enabled = st == AndonVisualStatus.Normal;
-            if (andonAmberLight != null) andonAmberLight.enabled = st == AndonVisualStatus.Alerta;
-            if (andonRedLight != null) andonRedLight.enabled = st == AndonVisualStatus.Parada;
+            bool g = st == AndonVisualStatus.Normal;
+            bool a = st == AndonVisualStatus.Alerta;
+            bool r = st == AndonVisualStatus.Parada;
+            if (andonGreenLight != null) andonGreenLight.enabled = g;
+            if (andonAmberLight != null) andonAmberLight.enabled = a;
+            if (andonRedLight != null) andonRedLight.enabled = r;
+            SetLensEmission(_greenLensMat, new Color(0.08f, 0.92f, 0.36f), g);
+            SetLensEmission(_amberLensMat, new Color(0.98f, 0.72f, 0.08f), a);
+            SetLensEmission(_redLensMat,   new Color(0.96f, 0.16f, 0.16f), r);
+        }
+
+        private static void SetLensEmission(Material mat, Color col, bool lit)
+        {
+            if (mat == null) return;
+            Color baseC = lit ? col : col * 0.22f;
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", baseC);
+            if (mat.HasProperty("_EmissionColor"))
+            {
+                if (lit) mat.EnableKeyword("_EMISSION");
+                else mat.DisableKeyword("_EMISSION");
+                mat.SetColor("_EmissionColor", lit ? col * 3.4f : Color.black);
+            }
         }
 
         private void UpdateBufferSlots(int level)

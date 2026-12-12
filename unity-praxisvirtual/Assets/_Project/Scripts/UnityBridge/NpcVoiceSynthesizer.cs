@@ -79,9 +79,11 @@ namespace PraxisVirtual.Unity
                 string winName = preferFemale ? "Maria" : "Daniel";
                 string genderHint = preferFemale ? "Female" : "Male";
                 string tempDir = Path.GetTempPath();
-                string tempTxtPath = Path.Combine(tempDir, "praxis_npc_voice.txt");
-                string tempMp3Path = Path.Combine(tempDir, "praxis_npc_voice.mp3");
-                string tempWavPath = Path.Combine(tempDir, "praxis_npc_voice.wav");
+                CleanupOldVoiceTempFiles(tempDir);
+                string uid = Guid.NewGuid().ToString("N").Substring(0, 8);
+                string tempTxtPath = Path.Combine(tempDir, $"praxis_npc_voice_{uid}.txt");
+                string tempMp3Path = Path.Combine(tempDir, $"praxis_npc_voice_{uid}.mp3");
+                string tempWavPath = Path.Combine(tempDir, $"praxis_npc_voice_{uid}.wav");
                 File.WriteAllText(tempTxtPath, clean, new UTF8Encoding(false));
 
                 string safeTxt = tempTxtPath.Replace("'", "''");
@@ -140,7 +142,8 @@ namespace PraxisVirtual.Unity
                     "    if ($v) { $s.SelectVoice($v.VoiceInfo.Name) }; " +
                     "    $s.Speak($text); " +
                     "  } catch { } " +
-                    "}";
+                    "}; " +
+                    $"Remove-Item -LiteralPath '{safeTxt}','{safeMp3}','{safeWav}' -Force -ErrorAction SilentlyContinue";
 
                 string encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(psScript));
                 var psi = new ProcessStartInfo
@@ -176,6 +179,23 @@ namespace PraxisVirtual.Unity
                 try { _activeProcess.Dispose(); } catch { }
                 _activeProcess = null;
             }
+        }
+
+        private static void CleanupOldVoiceTempFiles(string tempDir)
+        {
+            try
+            {
+                DateTime cutoff = DateTime.UtcNow.AddMinutes(-2);
+                foreach (string f in Directory.GetFiles(tempDir, "praxis_npc_voice*"))
+                {
+                    try
+                    {
+                        if (File.GetLastWriteTimeUtc(f) < cutoff) File.Delete(f);
+                    }
+                    catch { /* arquivo ainda em uso por outra instância */ }
+                }
+            }
+            catch { /* ignora erro de listagem */ }
         }
 
         private static string CleanForSpeech(string raw)

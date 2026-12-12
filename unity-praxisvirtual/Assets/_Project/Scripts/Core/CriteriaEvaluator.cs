@@ -58,7 +58,7 @@ namespace PraxisVirtual.Core
 
             var mb = session?.missoesBlocos ?? new Dictionary<string, object>();
             int smedDepois = baseSetup;
-            if (mb.TryGetValue("B4_SMED_DEPOIS_SEG", out var smedVal) && int.TryParse(smedVal?.ToString(), out int parsed))
+            if (TryGetSmedSeconds(mb, out int parsed))
                 smedDepois = Math.Max(0, Math.Min(baseSetup, parsed));
             else if (IsTrue(mb, "B4_MILKRUN_SMED"))
                 smedDepois = 50;
@@ -210,5 +210,25 @@ namespace PraxisVirtual.Core
 
         private static bool IsTrue(Dictionary<string, object> mb, string key) =>
             mb.TryGetValue(key, out object v) && v is bool b && b;
+
+        public static bool TryGetSmedSeconds(Dictionary<string, object> mb, out int sec)
+        {
+            sec = 150;
+            if (mb == null) return false;
+            if (mb.TryGetValue("B4_SMED_DETALHE", out var detObj) && detObj is System.Collections.IDictionary det && det.Contains("depoisSeg"))
+            {
+                if (int.TryParse(det["depoisSeg"]?.ToString(), out int dSec))
+                {
+                    sec = dSec;
+                    return true;
+                }
+            }
+            if (mb.TryGetValue("B4_SMED_DEPOIS_SEG", out var smedVal) && int.TryParse(smedVal?.ToString(), out int pSec))
+            {
+                sec = pSec;
+                return true;
+            }
+            return false;
+        }
     }
 }

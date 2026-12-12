@@ -18,6 +18,34 @@ namespace PraxisVirtual.Core
         public const string ChecksumSalt = "NM_SIMLAB_40_V26_INTEGRITY_2027";
         public const int SchemaVersion = 3;
 
+        /// <summary>Remove caracteres inválidos para nome de arquivo Windows/Linux (previne path traversal).</summary>
+        public static string SanitizeFilePart(string raw, string fallback = "Squad_01")
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return fallback;
+            var sb = new StringBuilder(raw.Length);
+            foreach (char c in raw.Trim())
+            {
+                if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-')
+                    sb.Append(c);
+                else if (c == ' ')
+                    sb.Append('_');
+            }
+            string clean = sb.ToString().Trim('_');
+            if (clean.Length > 40) clean = clean.Substring(0, 40);
+            return string.IsNullOrEmpty(clean) ? fallback : clean;
+        }
+
+        private static string FmtBr(double value, int decimals = 1)
+        {
+            string fmt = decimals <= 0 ? "0" : "0." + new string('0', decimals);
+            return value.ToString(fmt, CultureInfo.InvariantCulture).Replace('.', ',');
+        }
+
+        private static string SanitizeCsvCell(string val)
+        {
+            return (val ?? string.Empty).Replace(";", ",").Replace("\r", " ").Replace("\n", " ").Trim();
+        }
+
         public static string Sha256Hex(string input)
         {
             using var sha = SHA256.Create();
@@ -83,6 +111,21 @@ namespace PraxisVirtual.Core
             string checksum = ComputeChecksumV3(session);
             string ts = (timestamp ?? DateTime.Now).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
 
+            var auditList = new List<object>();
+            if (session.historicoAuditoria != null)
+            {
+                foreach (var entry in session.historicoAuditoria)
+                {
+                    if (entry == null) continue;
+                    auditList.Add(new SortedDictionary<string, object>(StringComparer.Ordinal)
+                    {
+                        ["detalhe"] = entry.detalhe ?? "",
+                        ["evento"] = entry.evento ?? "",
+                        ["ts"] = entry.ts ?? ""
+                    });
+                }
+            }
+
             var dados = new SortedDictionary<string, object>(StringComparer.Ordinal)
             {
                 ["adulterado"] = session.adulterado,
@@ -96,6 +139,7 @@ namespace PraxisVirtual.Core
                 ["epiEquipado"] = session.epiEquipado,
                 ["epiJustificativa"] = session.epiJustificativa ?? "",
                 ["equipe"] = session.equipe ?? "Squad_01",
+                ["historicoAuditoria"] = auditList,
                 ["missoesBlocos"] = session.missoesBlocos,
                 ["modoReposicao"] = session.modoReposicao,
                 ["obstaculosCorrigidos"] = session.obstaculosCorrigidos,
@@ -142,16 +186,125 @@ namespace PraxisVirtual.Core
             {
                 sb.AppendLine(string.Join(";",
                     r.TSec,
-                    r.Oee.ToString("0.0", CultureInfo.InvariantCulture),
-                    r.Disp.ToString("0.0", CultureInfo.InvariantCulture),
-                    r.Perf.ToString("0.0", CultureInfo.InvariantCulture),
-                    r.Qual.ToString("0.0", CultureInfo.InvariantCulture),
+                    FmtBr(r.Oee, 1),
+                    FmtBr(r.Disp, 1),
+                    FmtBr(r.Perf, 1),
+                    FmtBr(r.Qual, 1),
                     r.Wip,
-                    r.LeadTimeMin.ToString("0.00", CultureInfo.InvariantCulture),
-                    r.Gargalo,
-                    r.TempC.ToString("0.0", CultureInfo.InvariantCulture),
-                    seed));
+                    FmtBr(r.LeadTimeMin, 2),
+                    SanitizeCsvCell(r.Gargalo),
+                    FmtBr(r.TempC, 1),
+                    SanitizeCsvCell(seed)));
             }
+            return sb.ToString();
+        }
+
+        /// <summary>Exporta Paradas_Antes/Depois.csv (T03/T04 — Pareto 80/20 + Eventos de Parada).</summary>
+        public static string BuildParadasCsv(SimSessionState session, FactorySimEngine engine, string rodada = null)
+        {
+            string rTag = string.IsNullOrEmpty(rodada) ? (session?.rodadaAtual ?? "Antes") : rodada;
+            var snap = engine != null ? engine.GetSnapshot() : null;
+            var events = engine != null ? engine.GetDowntimeEvents() : null;
+            var sb = new StringBuilder("\uFEFF");
+            sb.AppendLine("Equipe;Cenario;Rodada;TempoSim_s;Linha;Categoria_Pareto;TempoParada_s;OEE_Pct;Distancia_m;Descricao;Seed");
+            string team = SanitizeCsvCell(session?.equipe ?? "Squad_01");
+            string cen = SanitizeCsvCell(session?.cenarioAtivo ?? "B1_ANTES");
+            string seed = SanitizeCsvCell(session?.seed ?? "B1_SEED_2027");
+            double oee = snap != null ? snap.Oee.GlobalPct : (session?.oeeSnapshot?.oee ?? 0.0);
+            double dist = rTag == "Depois" ? (session?.distanciaDepoisM ?? 0.0) : (session?.distanciaAntesM ?? 0.0);
+
+            if (events != null && events.Count > 0)
+            {
+                foreach (var ev in events)
+                {
+                    sb.AppendLine(string.Join(";",
+                        team, cen, SanitizeCsvCell(rTag), ev.TsSimSeg,
+                        SanitizeCsvCell(ev.Linha), SanitizeCsvCell(ev.Categoria),
+                        ev.TempoParadaSeg, FmtBr(oee, 1), FmtBr(dist, 2),
+                        SanitizeCsvCell(ev.Descricao), seed));
+                }
+            }
+            else if (snap != null && snap.Pareto != null && snap.Pareto.Count > 0)
+            {
+                foreach (var p in snap.Pareto)
+                {
+                    sb.AppendLine(string.Join(";",
+                        team, cen, SanitizeCsvCell(rTag), snap.SimTimeSec,
+                        SanitizeCsvCell(snap.Gargalo), SanitizeCsvCell(p.Categoria),
+                        p.Segundos, FmtBr(oee, 1), FmtBr(dist, 2),
+                        $"Resumo Pareto ({FmtBr(p.Percentual, 1)}% | Acum {FmtBr(p.AcumuladoPct, 1)}%)", seed));
+                }
+            }
+            else
+            {
+                sb.AppendLine(string.Join(";",
+                    team, cen, SanitizeCsvCell(rTag), snap != null ? snap.SimTimeSec : 0,
+                    snap != null ? SanitizeCsvCell(snap.Gargalo) : "Linha_B", "Sem_Parada_Registrada",
+                    0, FmtBr(oee, 1), FmtBr(dist, 2),
+                    "Nenhuma parada acumulada ate o momento da exportacao.", seed));
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>Exporta Espelho_RNC_B2.csv (T06/T07 — Conferência Documental OP x Lote).</summary>
+        public static string BuildEspelhoRncCsv(SimSessionState session, IReadOnlyList<(string Code, string Spec, string Measured, bool ShouldApprove, bool UserApproved)> rows)
+        {
+            var sb = new StringBuilder("\uFEFF");
+            sb.AppendLine("Equipe;Seed;Lote_OP;Especificacao_Desenho;Medido_Inspecao;Decisao_Squad;Decisao_Esperada;Status_Auditoria");
+            string team = SanitizeCsvCell(session?.equipe ?? "Squad_01");
+            string seed = SanitizeCsvCell(session?.seed ?? "B2_SEED_2027");
+            if (rows != null)
+            {
+                foreach (var r in rows)
+                {
+                    string userDec = r.UserApproved ? "APROVAR_LINHA" : "QUARENTENA_RNC";
+                    string expDec = r.ShouldApprove ? "APROVAR_LINHA" : "QUARENTENA_RNC";
+                    string ok = r.UserApproved == r.ShouldApprove ? "CONFORME" : "DESVIO";
+                    sb.AppendLine(string.Join(";",
+                        team, seed, SanitizeCsvCell(r.Code), SanitizeCsvCell(r.Spec),
+                        SanitizeCsvCell(r.Measured), userDec, expDec, ok));
+                }
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>Exporta Kanban_FIFO_B4.csv (T12 — Fábrica Puxada, WIP e Lei de Little).</summary>
+        public static string BuildKanbanFifoCsv(SimSessionState session, SimSnapshot snap, int cartoes, int wipLimite, int cicloMilkRunMin, bool fifoAtivo)
+        {
+            var sb = new StringBuilder("\uFEFF");
+            sb.AppendLine("Equipe;Seed;Fluxo;FIFO_Ativo;Cartoes_Kanban;Limite_WIP_Pecas;Ciclo_MilkRun_Min;WIP_Real_Pecas;Vazao_Lambda_pc_min;LeadTime_Little_Min;OEE_Pct");
+            sb.AppendLine(string.Join(";",
+                SanitizeCsvCell(session?.equipe ?? "Squad_01"),
+                SanitizeCsvCell(session?.seed ?? "B4_SEED_2027"),
+                "PUXADO",
+                fifoAtivo ? "SIM" : "NAO",
+                cartoes,
+                wipLimite,
+                cicloMilkRunMin,
+                snap != null ? snap.Little.Wip : 0,
+                FmtBr(snap != null ? snap.Little.LambdaPerMin : 0.0, 2),
+                FmtBr(snap != null ? snap.Little.LeadTimeMin : 0.0, 2),
+                FmtBr(snap != null ? snap.Oee.GlobalPct : 0.0, 1)));
+            return sb.ToString();
+        }
+
+        /// <summary>Exporta SMED_Fluxo_B4.csv (T13 — Troca Rápida SMED Linha B).</summary>
+        public static string BuildSmedFluxoCsv(SimSessionState session, int antesSeg, int depoisSeg, double reducaoPct, bool ext1, bool ext2, bool engate, bool batente, bool nr12Respeitada)
+        {
+            var sb = new StringBuilder("\uFEFF");
+            sb.AppendLine("Equipe;Seed;Setup_Antes_s;Setup_Depois_s;Reducao_Pct;Externo_PreAquec_Molde;Externo_Kit_Ferramentas;Engate_Rapido_Hidraulico;Batentes_Padrao;NR12_Respeitada;Meta_55s_Atingida");
+            sb.AppendLine(string.Join(";",
+                SanitizeCsvCell(session?.equipe ?? "Squad_01"),
+                SanitizeCsvCell(session?.seed ?? "B4_SEED_2027"),
+                antesSeg,
+                depoisSeg,
+                FmtBr(reducaoPct, 1),
+                ext1 ? "EXTERNO" : "INTERNO",
+                ext2 ? "EXTERNO" : "INTERNO",
+                engate ? "ATIVO" : "NAO",
+                batente ? "ATIVO" : "NAO",
+                nr12Respeitada ? "CONFORME" : "VIOLACAO_NR12",
+                (depoisSeg <= 55 && nr12Respeitada) ? "APROVADO" : "PENDENTE"));
             return sb.ToString();
         }
 

@@ -86,6 +86,11 @@ namespace PraxisVirtual.Unity
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
+            if (_humClip != null) Destroy(_humClip);
+            if (_agvBeepClip != null) Destroy(_agvBeepClip);
+            if (_alarmClip != null) Destroy(_alarmClip);
+            if (_okChimeClip != null) Destroy(_okChimeClip);
+            if (_errChimeClip != null) Destroy(_errChimeClip);
         }
 
         private void Update()

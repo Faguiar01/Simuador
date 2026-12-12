@@ -259,8 +259,8 @@ namespace PraxisVirtual.Editor
                     var pl = plGo.AddComponent<Light>();
                     pl.type = LightType.Point;
                     pl.color = new Color(0.96f, 0.98f, 1.0f);
-                    pl.intensity = 18f;
-                    pl.range = 22f;
+                    pl.intensity = 20f;
+                    pl.range = 14.5f;
                     pl.shadows = LightShadows.None;
                 }
             }
@@ -598,9 +598,9 @@ namespace PraxisVirtual.Editor
             RuntimeAnimatorController acIdle, bool isFemale)
         {
             // Cadeira fica em local (-0.05, 0.46, 0.68) olhando para os monitores em -Z (rotY = 180°)
-            // Desloca raiz Y = -0.35m para que o quadril (~0.90m em pé) apoie exatamente sobre o assento (0.52m)!
+            // Desloca raiz Y = -0.20m alinhado com SeatedNpcPose (-80°/+80°) para que pés apoiem no piso sem afundar!
             var npc = MvpFactorySceneGenerator.SpawnStyledWorker(name, deskTransform,
-                new Vector3(-0.05f, -0.35f, 0.64f), Quaternion.Euler(0f, 180f, 0f),
+                new Vector3(-0.05f, -0.20f, 0.64f), Quaternion.Euler(0f, 180f, 0f),
                 shirtTint, helmTint, acIdle, false, true, isFemale);
             if (npc == null) return;
 
@@ -737,10 +737,10 @@ namespace PraxisVirtual.Editor
                 patrol.waypoints = new[]
                 {
                     new Vector3(cx, 0f, frontZ - 1.15f),
-                    new Vector3(cx, 0f, frontZ + 1.85f),
-                    new Vector3(cx + 5.2f, 0f, frontZ + 1.85f),
-                    new Vector3(cx, 0f, frontZ + 1.85f),
-                    new Vector3(cx - 0.3f, 0f, cz - 2.0f)
+                    new Vector3(cx, 0f, frontZ + 1.60f),
+                    new Vector3(cx - 2.8f, 0f, frontZ + 1.60f),
+                    new Vector3(cx, 0f, frontZ + 1.60f),
+                    new Vector3(cx - 0.3f, 0f, cz - 1.80f)
                 };
             }
 
@@ -809,6 +809,7 @@ namespace PraxisVirtual.Editor
 
             var bg = cGo.AddComponent<Image>();
             bg.color = new Color(0.05f, 0.09f, 0.15f, 1f);
+            bg.raycastTarget = false;
 
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
@@ -816,6 +817,7 @@ namespace PraxisVirtual.Editor
             hdr.transform.SetParent(cGo.transform, false);
             var hImg = hdr.AddComponent<Image>();
             hImg.color = new Color(0.09f, 0.38f, 0.66f, 1f);
+            hImg.raycastTarget = false;
             var hRt = hdr.GetComponent<RectTransform>();
             hRt.anchorMin = new Vector2(0f, 0.78f);
             hRt.anchorMax = new Vector2(1f, 1f);
@@ -830,6 +832,7 @@ namespace PraxisVirtual.Editor
             hTxt.fontSize = 20;
             hTxt.color = Color.white;
             hTxt.alignment = TextAnchor.MiddleLeft;
+            hTxt.raycastTarget = false;
             hTxt.text = title;
             var htRt = hTxtGo.GetComponent<RectTransform>();
             htRt.anchorMin = Vector2.zero; htRt.anchorMax = Vector2.one;
@@ -843,6 +846,7 @@ namespace PraxisVirtual.Editor
             bTxt.lineSpacing = 1.25f;
             bTxt.color = new Color(0.84f, 0.94f, 1f);
             bTxt.alignment = TextAnchor.UpperLeft;
+            bTxt.raycastTarget = false;
             bTxt.text = lines;
             var bRt = bGo.GetComponent<RectTransform>();
             bRt.anchorMin = new Vector2(0f, 0f); bRt.anchorMax = new Vector2(1f, 0.78f);
@@ -1223,6 +1227,7 @@ namespace PraxisVirtual.Editor
             // Fundo escuro SCADA
             var bgImg = canvasGo.AddComponent<Image>();
             bgImg.color = new Color(0.05f, 0.08f, 0.13f, 0.98f);
+            bgImg.raycastTarget = false;
 
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
@@ -1231,6 +1236,7 @@ namespace PraxisVirtual.Editor
             hdrGo.transform.SetParent(canvasGo.transform, false);
             var hdrImg = hdrGo.AddComponent<Image>();
             hdrImg.color = new Color(0.09f, 0.66f, 0.36f, 1f);
+            hdrImg.raycastTarget = false;
             var hdrRt = hdrGo.GetComponent<RectTransform>();
             hdrRt.anchorMin = new Vector2(0f, 0.78f);
             hdrRt.anchorMax = new Vector2(1f, 1f);
@@ -1245,6 +1251,7 @@ namespace PraxisVirtual.Editor
             hdrTxt.fontSize = width > 2.2f ? 32 : 28;
             hdrTxt.alignment = TextAnchor.MiddleLeft;
             hdrTxt.color = Color.white;
+            hdrTxt.raycastTarget = false;
             hdrTxt.text = $"{lineId} · INICIALIZANDO...";
             StretchRect(hdrTxtGo.GetComponent<RectTransform>(), 18f, 18f, 4f, 4f);
 
@@ -1257,6 +1264,7 @@ namespace PraxisVirtual.Editor
             bodyTxt.lineSpacing = 1.25f;
             bodyTxt.alignment = TextAnchor.UpperLeft;
             bodyTxt.color = new Color(0.92f, 0.97f, 1.0f);
+            bodyTxt.raycastTarget = false;
             bodyTxt.text = "Conectando telemetria DES...";
             var bodyRt = bodyGo.GetComponent<RectTransform>();
             bodyRt.anchorMin = new Vector2(0f, 0f);
@@ -1402,6 +1410,7 @@ namespace PraxisVirtual.Editor
 
             var img = cGo.AddComponent<Image>();
             img.color = bgCol;
+            img.raycastTarget = false;
 
             var txtGo = new GameObject("Label");
             txtGo.transform.SetParent(cGo.transform, false);
@@ -1414,6 +1423,7 @@ namespace PraxisVirtual.Editor
             txt.resizeTextMaxSize = 42;
             txt.alignment = TextAnchor.MiddleCenter;
             txt.color = Color.white;
+            txt.raycastTarget = false;
             txt.text = title;
             StretchRect(txtGo.GetComponent<RectTransform>(), 12f, 12f, 6f, 6f);
         }

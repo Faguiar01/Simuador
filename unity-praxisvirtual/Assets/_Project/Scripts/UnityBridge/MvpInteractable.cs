@@ -59,6 +59,16 @@ namespace PraxisVirtual.Unity
             if (marker != null) marker.SetCompleted(true);
         }
 
+        /// <summary>Restaura o estado visual inicial da estação/obstáculo ao trocar de Encontro ou iniciar nova sessão.</summary>
+        public void ResetVisualState()
+        {
+            if (gateToUnlock != null) gateToUnlock.SetActive(true);
+            if (problemVisual != null) problemVisual.SetActive(true);
+            if (fixedVisual != null) fixedVisual.SetActive(false);
+            var marker = GetComponent<DiegeticStationMarker>();
+            if (marker != null) marker.SetCompleted(false);
+        }
+
         public void TriggerInteract(MvpPlayerController player, SimulationRunner runner)
         {
             if (runner == null || runner.Session == null) return;
@@ -85,22 +95,26 @@ namespace PraxisVirtual.Unity
 
             if (kind == InteractableKind.Obstacle5S)
             {
+                bool firstInspect = !s.obstaculosInspecionados.TryGetValue(itemId, out bool prevI) || !prevI;
                 s.obstaculosInspecionados[itemId] = true;
                 if (s.rodadaAtual == "Depois")
                 {
+                    bool firstFix = !s.obstaculosCorrigidos.TryGetValue(itemId, out bool prevF) || !prevF;
                     s.obstaculosCorrigidos[itemId] = true;
                     MarkVisualFixed();
                     runner.Engine.SyncModifiers(s);
                     CriteriaEvaluator.Evaluate(s);
                     runner.SyncSessionOee();
+                    if (firstFix) runner.RecordAuditEvent("5S_CORRIGIDO", $"{itemId} ({displayLabel}) corrigido na Rodada Depois.");
                     IndustrialAudioEngine.PlayChime(true);
                     player.ShowToast($"[5S CORRIGIDO] {displayLabel} — OEE atualizado: {runner.LatestSnapshot.Oee.GlobalPct:0.0}%!");
                 }
                 else
                 {
                     CriteriaEvaluator.Evaluate(s);
+                    if (firstInspect) runner.RecordAuditEvent("5S_INSPECIONADO", $"{itemId} ({displayLabel}) registrado na Rodada Antes.");
                     IndustrialAudioEngine.PlayChime(false);
-                    player.ShowToast($"[DIAGNÓSTICO ANTES] {displayLabel} registrado! Alterne para Rodada 'Depois' no HUD para corrigir.");
+                    player.ShowToast($"[DIAGNÓSTICO ANTES] {displayLabel} registrado! Clique em 'Ir p/ Depois' na barra superior após concluir os 8 pontos.");
                 }
                 return;
             }
@@ -139,6 +153,13 @@ namespace PraxisVirtual.Unity
                 if (rl != null)
                 {
                     rl.EnterForklift(player, runner);
+                    return;
+                }
+                if (!s.epiEquipado)
+                {
+                    runner.RecordEpiViolation("Tentativa de acionar Empilhadeira Retrátil NR-11 sem EPI NR-06");
+                    IndustrialAudioEngine.PlayChime(false);
+                    player.ShowToast("BLOQUEADO NR-06 / NR-11: Equipe os 3 EPIs no Dispenser do Vestiário antes de operar a Retrátil!", 6.5f);
                     return;
                 }
                 IndustrialAudioEngine.PlayChime(true);

@@ -439,13 +439,16 @@ namespace PraxisVirtual.Editor
 
             var bg = cGo.AddComponent<Image>();
             bg.color = new Color(0.05f, 0.09f, 0.14f, 1f);
+            bg.raycastTarget = false;
 
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             // Header azul SENAI
             var hdr = new GameObject("Header");
             hdr.transform.SetParent(cGo.transform, false);
-            hdr.AddComponent<Image>().color = new Color(0.08f, 0.42f, 0.78f, 1f);
+            var hdrImg = hdr.AddComponent<Image>();
+            hdrImg.color = new Color(0.08f, 0.42f, 0.78f, 1f);
+            hdrImg.raycastTarget = false;
             var hRt = hdr.GetComponent<RectTransform>();
             hRt.anchorMin = new Vector2(0f, 0.82f); hRt.anchorMax = new Vector2(1f, 1f);
             hRt.offsetMin = Vector2.zero; hRt.offsetMax = Vector2.zero;
@@ -455,6 +458,7 @@ namespace PraxisVirtual.Editor
             var hTxt = hTxtGo.AddComponent<Text>();
             hTxt.font = font; hTxt.fontStyle = FontStyle.Bold; hTxt.fontSize = 24;
             hTxt.color = Color.white; hTxt.alignment = TextAnchor.MiddleCenter;
+            hTxt.raycastTarget = false;
             hTxt.text = "DISPENSER AUTOMÁTICO · NR-06\nCONTROLE BIOMÉTRICO DE EPIs";
             Stretch(hTxtGo.GetComponent<RectTransform>(), 8f, 8f, 4f, 4f);
 
@@ -464,6 +468,7 @@ namespace PraxisVirtual.Editor
             var bTxt = body.AddComponent<Text>();
             bTxt.font = font; bTxt.fontSize = 21; bTxt.lineSpacing = 1.45f;
             bTxt.color = new Color(0.88f, 0.96f, 1f); bTxt.alignment = TextAnchor.UpperLeft;
+            bTxt.raycastTarget = false;
             bTxt.text =
                 "• [01] CAPACETE CLASSE B\n     CA 31469  |  ESTOQUE: OK\n" +
                 "• [02] CALÇADO SEGURANÇA COMPOSITE\n     CA 42108  |  ESTOQUE: OK\n" +
@@ -476,7 +481,9 @@ namespace PraxisVirtual.Editor
             // Rodapé CTA verde
             var ftr = new GameObject("Footer");
             ftr.transform.SetParent(cGo.transform, false);
-            ftr.AddComponent<Image>().color = new Color(0.08f, 0.58f, 0.34f, 1f);
+            var ftrImg = ftr.AddComponent<Image>();
+            ftrImg.color = new Color(0.08f, 0.58f, 0.34f, 1f);
+            ftrImg.raycastTarget = false;
             var fRt = ftr.GetComponent<RectTransform>();
             fRt.anchorMin = new Vector2(0f, 0f); fRt.anchorMax = new Vector2(1f, 0.15f);
             fRt.offsetMin = Vector2.zero; fRt.offsetMax = Vector2.zero;
@@ -486,6 +493,7 @@ namespace PraxisVirtual.Editor
             var fTxt = fTxtGo.AddComponent<Text>();
             fTxt.font = font; fTxt.fontStyle = FontStyle.Bold; fTxt.fontSize = 22;
             fTxt.color = Color.white; fTxt.alignment = TextAnchor.MiddleCenter;
+            fTxt.raycastTarget = false;
             fTxt.text = "PRESSIONE [E] PARA RETIRAR KIT NR-06";
             Stretch(fTxtGo.GetComponent<RectTransform>(), 8f, 8f, 4f, 4f);
         }
@@ -743,8 +751,8 @@ namespace PraxisVirtual.Editor
                     var pl = plGo.AddComponent<Light>();
                     pl.type = LightType.Point;
                     pl.color = new Color(0.96f, 0.98f, 1.0f);
-                    pl.intensity = 18f;
-                    pl.range = 24f;
+                    pl.intensity = 20f;
+                    pl.range = 14.5f;
                     pl.shadows = LightShadows.None;
                 }
             }
@@ -852,7 +860,7 @@ namespace PraxisVirtual.Editor
             kbInt.kind = InteractableKind.B4Kanban;
             kbInt.itemId = "B4_KANBAN";
             kbInt.displayLabel = "Bloco 4 · Configurar Kanban / FIFO & Lei de Little (Galpão 2)";
-            kbInt.interactRadius = 3.4f;
+            kbInt.interactRadius = 2.6f;
             stB4Kanban.AddComponent<DiegeticStationMarker>().ringRadius = 1.20f;
 
             // --- D) Item #13: CENTRAL AMBIENTAL CONAMA 275 / NR-25 COM COLETORES INDUSTRIAIS REALISTAS + RÓTULOS! ---
@@ -1027,7 +1035,7 @@ namespace PraxisVirtual.Editor
                 new Color(0.45f, 0.62f, 0.52f), new Color(0.95f, 0.80f, 0.12f), acIdle, false, true, false);
 
             var juliana = MvpFactorySceneGenerator.SpawnStyledWorker("NPC_Logistica", g2.transform,
-                new Vector3(pickX + 3.0f, 0f, -8.2f), Quaternion.Euler(0f, -135f, 0f),
+                new Vector3(pickX + 1.0f, 0f, -9.0f), Quaternion.Euler(0f, -135f, 0f),
                 new Color(0.16f, 0.56f, 0.42f), new Color(0.95f, 0.96f, 0.98f), acTablet, true, true, true);
             if (juliana != null)
             {
@@ -1035,14 +1043,16 @@ namespace PraxisVirtual.Editor
                 jInt.kind = InteractableKind.ChefiaNpc;
                 jInt.itemId = "NPC_Logistica";
                 jInt.displayLabel = "Falar com Juliana (Supervisora de Logística & Almoxarifado)";
-                jInt.interactRadius = 3.4f;
+                jInt.interactRadius = 3.0f;
                 jInt.npcPersona = "Juliana (Supervisora de Logística & Almoxarifado)";
                 jInt.jotaClient = jota;
             }
 
-            // Operador de Logística caminhando ao vivo pelo corredor das Docas e Porta-Paletes!
+            // Operador de Logística caminhando exclusivamente nos corredores abertos do Galpão 2 (100% livre de racks e empilhadeiras!)
+            float g2EastLaneX = rackStartX + 31.7f; // ~89.1m: livre entre Retrátil (85.0) e Docas (94+)
+            float g2WestLaneX = rackStartX - 2.6f;  // ~54.8m: livre entre Picking/Kanban e protetores de Bay_1 (>=56.1)
             var g2Walker = MvpFactorySceneGenerator.SpawnStyledWorker("Operador_Logistica_Patrulha_G2", g2.transform,
-                new Vector3(dockFloorX - 2.6f, 0f, -2.5f), Quaternion.identity,
+                new Vector3(g2EastLaneX, 0f, -3.25f), Quaternion.identity,
                 new Color(0.22f, 0.48f, 0.72f), new Color(0.95f, 0.78f, 0.10f), acWalk != null ? acWalk : acIdle, true, true, false);
             if (g2Walker != null)
             {
@@ -1051,10 +1061,10 @@ namespace PraxisVirtual.Editor
                 wp.pauseAtPointSec = 2.5f;
                 wp.waypoints = new[]
                 {
-                    new Vector3(dockFloorX - 2.6f, 0f, -10.5f),
-                    new Vector3(dockFloorX - 2.6f, 0f,  11.0f),
-                    new Vector3(rackStartX + 2.0f, 0f,  11.0f),
-                    new Vector3(rackStartX + 2.0f, 0f,  -2.5f)
+                    new Vector3(g2EastLaneX, 0f, -3.25f),
+                    new Vector3(g2EastLaneX, 0f, 11.75f),
+                    new Vector3(g2WestLaneX, 0f, 11.75f),
+                    new Vector3(g2WestLaneX, 0f, -3.25f)
                 };
             }
 

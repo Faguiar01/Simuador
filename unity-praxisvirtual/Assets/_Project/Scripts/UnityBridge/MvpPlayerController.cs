@@ -38,9 +38,14 @@ namespace PraxisVirtual.Unity
 
         private CharacterController _cc;
         private float _velY;
+        private Vector3 _spawnPos;
+        private Quaternion _spawnRot;
         private Vector3 _lastSpaghettiPos;
         private int _spaghettiCount;
         private Renderer[] _playerRenderers;
+        private readonly System.Collections.Generic.List<Material> _clonedBodyMats = new System.Collections.Generic.List<Material>();
+        private readonly System.Collections.Generic.List<Material> _clonedHelmetMats = new System.Collections.Generic.List<Material>();
+        private bool _materialsCached;
         private bool _hasCustomAvatarPreset;
         private Color _presetBodyColor = new Color(0.18f, 0.44f, 0.86f);
         private Color _presetHelmetColor = new Color(0.96f, 0.78f, 0.10f);
@@ -49,7 +54,38 @@ namespace PraxisVirtual.Unity
         {
             _cc = GetComponent<CharacterController>();
             if (orbitalCamera == null) orbitalCamera = Camera.main;
+            _spawnPos = transform.position;
+            _spawnRot = transform.rotation;
             _lastSpaghettiPos = transform.position;
+        }
+
+        private void OnDestroy()
+        {
+            for (int i = 0; i < _clonedBodyMats.Count; i++)
+                if (_clonedBodyMats[i] != null) Destroy(_clonedBodyMats[i]);
+            for (int i = 0; i < _clonedHelmetMats.Count; i++)
+                if (_clonedHelmetMats[i] != null) Destroy(_clonedHelmetMats[i]);
+            _clonedBodyMats.Clear();
+            _clonedHelmetMats.Clear();
+        }
+
+        public void ResetToLockerRoomSpawn()
+        {
+            if (_cc != null) _cc.enabled = false;
+            transform.position = _spawnPos;
+            transform.rotation = _spawnRot;
+            if (_cc != null) _cc.enabled = true;
+            _velY = 0f;
+            camYaw = 180f;
+            camPitch = 18f;
+            _lastSpaghettiPos = _spawnPos;
+            if (spaghettiLine != null)
+            {
+                spaghettiLine.positionCount = 1;
+                spaghettiLine.SetPosition(0, new Vector3(_spawnPos.x, 0.08f, _spawnPos.z));
+                _spaghettiCount = 1;
+            }
+            ApplyEpiVisual(false);
         }
 
         private void Start()
@@ -76,11 +112,9 @@ namespace PraxisVirtual.Unity
                 : "Câmera: 3ª Pessoa Orbital.", 3.5f);
         }
 
-        public void ApplyAvatarTintPreset(Color bodyTint, Color helmetTint)
+        private void EnsureMaterialInstancesCached()
         {
-            _hasCustomAvatarPreset = true;
-            _presetBodyColor = bodyTint;
-            _presetHelmetColor = helmetTint;
+            if (_materialsCached) return;
             if (_playerRenderers == null || _playerRenderers.Length == 0)
                 _playerRenderers = GetComponentsInChildren<Renderer>(true);
             if (_playerRenderers == null) return;
@@ -88,22 +122,52 @@ namespace PraxisVirtual.Unity
             foreach (var r in _playerRenderers)
             {
                 if (r == null) continue;
-                var mats = r.materials;
-                for (int i = 0; i < mats.Length; i++)
+                var shared = r.sharedMaterials;
+                bool needsClone = false;
+                for (int i = 0; i < shared.Length; i++)
                 {
-                    if (mats[i] == null) continue;
-                    string mn = mats[i].name.ToLowerInvariant();
-                    if (mn.Contains("body"))
+                    if (shared[i] == null) continue;
+                    string mn = shared[i].name.ToLowerInvariant();
+                    if (mn.Contains("body") || mn.Contains("helmet") || mn.Contains("helnet"))
                     {
-                        mats[i].SetColor("_BaseColor", bodyTint);
-                        if (mats[i].HasProperty("_Color")) mats[i].SetColor("_Color", bodyTint);
-                    }
-                    else if (mn.Contains("helmet") || mn.Contains("helnet"))
-                    {
-                        mats[i].SetColor("_BaseColor", helmetTint);
-                        if (mats[i].HasProperty("_Color")) mats[i].SetColor("_Color", helmetTint);
+                        needsClone = true;
+                        break;
                     }
                 }
+                if (!needsClone) continue;
+
+                var inst = r.materials; // instancia UMA única vez!
+                for (int i = 0; i < inst.Length; i++)
+                {
+                    if (inst[i] == null) continue;
+                    string mn = inst[i].name.ToLowerInvariant();
+                    if (mn.Contains("body")) _clonedBodyMats.Add(inst[i]);
+                    else if (mn.Contains("helmet") || mn.Contains("helnet")) _clonedHelmetMats.Add(inst[i]);
+                }
+            }
+            _materialsCached = true;
+        }
+
+        public void ApplyAvatarTintPreset(Color bodyTint, Color helmetTint)
+        {
+            _hasCustomAvatarPreset = true;
+            _presetBodyColor = bodyTint;
+            _presetHelmetColor = helmetTint;
+            EnsureMaterialInstancesCached();
+
+            for (int i = 0; i < _clonedBodyMats.Count; i++)
+            {
+                var m = _clonedBodyMats[i];
+                if (m == null) continue;
+                m.SetColor("_BaseColor", bodyTint);
+                if (m.HasProperty("_Color")) m.SetColor("_Color", bodyTint);
+            }
+            for (int i = 0; i < _clonedHelmetMats.Count; i++)
+            {
+                var m = _clonedHelmetMats[i];
+                if (m == null) continue;
+                m.SetColor("_BaseColor", helmetTint);
+                if (m.HasProperty("_Color")) m.SetColor("_Color", helmetTint);
             }
         }
 

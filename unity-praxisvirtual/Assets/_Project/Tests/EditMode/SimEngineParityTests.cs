@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using PraxisVirtual.Core;
 
@@ -45,7 +46,7 @@ namespace PraxisVirtual.Tests
             sAfter.missoesBlocos["B3_ERGO"] = true;
             sAfter.missoesBlocos["B4_KANBAN"] = true;
             sAfter.missoesBlocos["B4_MILKRUN_SMED"] = true;
-            sAfter.missoesBlocos["B4_SMED_DEPOIS_SEG"] = 48;
+            sAfter.missoesBlocos["B4_SMED_DETALHE"] = new Dictionary<string, object> { ["depoisSeg"] = 47, ["reducaoPct"] = 68.7, ["milkRunModo"] = "Puxado" };
             sAfter.missoesBlocos["B5_SMART40"] = true;
 
             simAfter.SyncModifiers(sAfter);
@@ -53,7 +54,7 @@ namespace PraxisVirtual.Tests
             var snapAfter = simAfter.GetSnapshot();
 
             Assert.Greater(snapAfter.Oee.GlobalPct, snapBefore.Oee.GlobalPct + 8.0);
-            Assert.AreEqual(48, snapAfter.SmedLinhaBSeg);
+            Assert.AreEqual(47, snapAfter.SmedLinhaBSeg);
             Assert.GreaterOrEqual(simAfter.GetHistory().Count, 30);
         }
 
@@ -80,23 +81,117 @@ namespace PraxisVirtual.Tests
         }
 
         [Test]
-        public void SimlabSerializer_GeneratesValidV3Sha256File()
+        public void SimlabSerializer_GeneratesValidV3Sha256File_WithAuditLogNotAffectingCanonicalPayload()
         {
             var sess = new SimSessionState
             {
                 equipe = "Squad_Unity",
                 cenarioAtivo = "B4_SMED",
                 epiEquipado = true,
-                epiJustificativa = "Protecao pes olhos ouvidos NR-06",
+                epiJustificativa = "EPC na fonte e 3 EPIs com CA valido (NR-06)",
                 oeeSnapshot = new OeeSessionSnapshot
                 {
                     oee = 89.4, disponibilidade = 94.0, performance = 95.1, qualidade = 100.0,
-                    wipMedio = 14, leadTimeMin = 1.62, gargalo = "Linha_B", smedLinhaBSeg = 48
+                    wipMedio = 14, leadTimeMin = 1.62, gargalo = "Linha_B", smedLinhaBSeg = 47
                 }
             };
+            string hashBeforeLog = SimlabSerializer.ComputeChecksumV3(sess);
+            sess.historicoAuditoria.Add(new AuditLogEntry { ts = "10:00:00", evento = "EPI_NR06_VALIDADO", detalhe = "3 EPIs ok" });
+            string hashAfterLog = SimlabSerializer.ComputeChecksumV3(sess);
+
+            Assert.AreEqual(hashBeforeLog, hashAfterLog, "historicoAuditoria não deve alterar o payload canônico de 22 chaves do v3.");
             string json = SimlabSerializer.BuildSimlabFileJson(sess);
             StringAssert.Contains("\"schemaChecksum\":3", json);
-            StringAssert.Contains("\"checksumSHA256\":\"", json);
+            StringAssert.Contains("\"checksumSHA256\":\"" + hashBeforeLog + "\"", json);
+            StringAssert.Contains("\"historicoAuditoria\":[", json);
+            StringAssert.Contains("EPI_NR06_VALIDADO", json);
+        }
+
+        [Test]
+        public void CriteriaEvaluator_FlagsEpiViolationAndInvalidKeys_AndReadsSmedDetail()
+        {
+            var sess = new SimSessionState
+            {
+                epiEquipado = true,
+                violacoesEPI = 1,
+                tentativasChaveInvalidas = 3
+            };
+            sess.missoesBlocos["B4_KANBAN"] = true;
+            sess.missoesBlocos["B4_MILKRUN_SMED"] = true;
+            sess.missoesBlocos["B4_SMED_DETALHE"] = new Dictionary<string, object> { ["depoisSeg"] = 47, ["reducaoPct"] = 68.7, ["milkRunModo"] = "Puxado" };
+
+            CriteriaEvaluator.Evaluate(sess);
+            Assert.AreEqual("ALERTA_EPI", sess.criterios["C1_SST_NR12"]);
+            Assert.AreEqual("ALERTA_CHAVE", sess.criterios["C6_Etica"]);
+            Assert.IsTrue(CriteriaEvaluator.TryGetSmedSeconds(sess.missoesBlocos, out int smed));
+            Assert.AreEqual(47, smed);
+        }
+
+        [Test]
+        public void CriteriaEvaluator_RequiresAllB1ToB5MissionsForFullC1ToC6Ok()
+        {
+            var sess = new SimSessionState
+            {
+                epiEquipado = true,
+                epiJustificativa = "EPC coletivo + 3 EPIs validos NR-06"
+            };
+            string[] obs = {
+                "Obs_Hidrante_01", "Obs_CaixaCorredor_01", "Obs_OleoPiso_01", "Obs_DescarteIrregular_01",
+                "Obs_CarrinhoTravado_01", "Obs_FerramentaSolta_01", "Obs_FioExposto_01", "Obs_QuadroGestao_01"
+            };
+            foreach (var id in obs)
+            {
+                sess.obstaculosInspecionados[id] = true;
+                sess.obstaculosCorrigidos[id] = true;
+            }
+            sess.missoesBlocos["B2_CONF_OP"] = true;
+            sess.missoesBlocos["B2_POKAYOKE"] = true;
+            sess.missoesBlocos["B3_ERGO"] = true;
+            sess.missoesBlocos["B4_KANBAN"] = true;
+            sess.missoesBlocos["B4_MILKRUN_SMED"] = true;
+            sess.missoesBlocos["B4_SMED_DETALHE"] = new Dictionary<string, object> { ["depoisSeg"] = 47 };
+            sess.missoesBlocos["B4_RESIDUOS"] = true;
+            sess.missoesBlocos["B5_LOTO"] = true;
+            sess.missoesBlocos["B5_SMART40"] = true;
+
+            CriteriaEvaluator.Evaluate(sess);
+            Assert.AreEqual("OK", sess.criterios["C1_SST_NR12"]);
+            Assert.AreEqual("OK", sess.criterios["C2_Qualidade"]);
+            Assert.AreEqual("OK", sess.criterios["C3_Fluxo"]);
+            Assert.AreEqual("OK", sess.criterios["C4_CONAMA"]);
+            Assert.AreEqual("OK", sess.criterios["C5_CausaRaiz"]);
+            Assert.AreEqual("OK", sess.criterios["C6_Etica"]);
+        }
+
+        [Test]
+        public void SimlabSerializer_SanitizeFilePart_StripsPathTraversalCharacters()
+        {
+            Assert.AreEqual("Squad_01", SimlabSerializer.SanitizeFilePart("   "));
+            Assert.AreEqual("Squad_01A", SimlabSerializer.SanitizeFilePart("../Squad 01/A:*?"));
+            Assert.AreEqual("Ind-A07", SimlabSerializer.SanitizeFilePart("Ind-A07"));
+        }
+
+        [Test]
+        public void SimlabSerializer_ExcelBrCsvBuilders_IncludeUtf8BomAndSemicolonColumns()
+        {
+            var sim = new FactorySimEngine("CSV_TEST_2027");
+            sim.InjectFailure(CrisisFailureType.SensorLinhaB);
+            sim.Step(5.0);
+            var sess = new SimSessionState { equipe = "Squad_02", rodadaAtual = "Antes", seed = "CSV_TEST_2027" };
+
+            string paradas = SimlabSerializer.BuildParadasCsv(sess, sim, "Antes");
+            string kanban  = SimlabSerializer.BuildKanbanFifoCsv(sess, sim.GetSnapshot(), 3, 10, 18, true);
+            string smed    = SimlabSerializer.BuildSmedFluxoCsv(sess, 150, 47, 68.7, true, true, true, true, true);
+            string rnc     = SimlabSerializer.BuildEspelhoRncCsv(sess, new[] { ("LOTE-01", "M6x20", "OK", true, true) });
+
+            Assert.IsTrue(paradas.StartsWith("\uFEFF"));
+            StringAssert.Contains("Categoria_Pareto;TempoParada_s", paradas);
+            Assert.IsTrue(kanban.StartsWith("\uFEFF"));
+            StringAssert.Contains(";PUXADO;SIM;3;10;18;", kanban);
+            Assert.IsTrue(smed.StartsWith("\uFEFF"));
+            StringAssert.Contains(";150;47;68,7;", smed);
+            Assert.IsTrue(rnc.StartsWith("\uFEFF"));
+            StringAssert.Contains("LOTE-01;M6x20;OK;APROVAR_LINHA;APROVAR_LINHA;CONFORME", rnc);
         }
     }
 }

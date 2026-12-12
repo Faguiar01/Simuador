@@ -37,9 +37,12 @@ namespace PraxisVirtual.Unity
             IsOpen = !IsOpen;
             if (blockingCollider != null) blockingCollider.enabled = !IsOpen;
             IndustrialAudioEngine.PlayChime(true);
-            player?.ShowToast(IsOpen
-                ? "Porta do Escritório PCP (2º Andar) aberta! Entre para acessar a sala de Planejamento e Controle da Produção."
-                : "Porta do Escritório PCP (2º Andar) fechada.", 4.5f);
+            if (player != null)
+            {
+                player.ShowToast(IsOpen
+                    ? "Porta do Escritório PCP (2º Andar) aberta! Entre para acessar a sala de Planejamento e Controle da Produção."
+                    : "Porta do Escritório PCP (2º Andar) fechada.", 4.5f);
+            }
         }
 
         private void Update()

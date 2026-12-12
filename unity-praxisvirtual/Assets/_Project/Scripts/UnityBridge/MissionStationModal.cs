@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using PraxisVirtual.Core;
@@ -27,36 +28,45 @@ namespace PraxisVirtual.Unity
         private Vector2 _scroll;
         private string _feedback = "";
 
-        // Estado B1 Vestiário NR-06 (3 EPIs obrigatórios com CA válido)
+        // Estado B1 Vestiário NR-06 (3 EPIs obrigatórios com CA válido + 3 distratores proibidos + justificativa)
         private bool _epiBoot;
         private bool _epiGlasses;
         private bool _epiEarplug;
+        private bool _epiTrapCap;
+        private bool _epiTrapExpiredGlass;
+        private bool _epiTrapSneaker;
+        private string _epiJustificationText = "";
 
-        // Estado Diálogo com Chefias (Fernanda, Carlos, Helena, Roberto)
+        // Estado Diálogo com Chefias (Fernanda, Carlos, Helena, Roberto, Marcos, Juliana, Paulo)
         private string _npcQuestion = "";
         private string _npcReply = "";
         private bool _npcLoading;
         private int _openedFrame;
 
-        // Estado B2 Conferência de 6 Lotes (true = Quarentena, false = Aprovar)
+        // Estado B2 Conferência de 6 Lotes (true = Quarentena, false = Aprovar) — ordem embaralhada pela Seed!
         private readonly bool[] _b2QuarantineChoice = new bool[6];
-        private static readonly (string Lote, string Desc, bool ShouldQuarantine)[] B2Lotes =
+        private readonly int[] _b2DisplayOrder = { 0, 1, 2, 3, 4, 5 };
+        private string _b2OrderSeed = "";
+        private static readonly (string Lote, string Spec, string Measured, bool ShouldQuarantine)[] B2Lotes =
         {
-            ("LOTE-01", "OP-408 | Parafuso M6x20 | Qtd 500 | Lacre íntegro | Validade OK", false),
-            ("LOTE-02", "OP-408 | Bucha Nylon 12mm | Qtd 480 (NF: 500) | Etiqueta rasurada", true),
-            ("LOTE-03", "OP-409 | Suporte Aço SAE 1020 | Certificado lote OK | Dimensão OK", false),
-            ("LOTE-04", "OP-409 | Anel Vedação NBR | Validade vencida há 45 dias!", true),
-            ("LOTE-05", "OP-410 | Conector Elétrico 24V | Código diferente da OP (12V)", true),
-            ("LOTE-06", "OP-410 | Caixa KLT Azul | Lote conforme plano de inspeção", false)
+            ("LOTE-01", "OP-408 | Parafuso M6x20 (+-0,2mm) | Qtd 500", "Medido: 20,05mm | Qtd 500 | Lacre integro | Validade OK", false),
+            ("LOTE-02", "OP-408 | Bucha PA66 12mm | Qtd NF 500",       "Medido: 12,00mm | Qtd 480 (divergencia -20) | Etiqueta rasurada", true),
+            ("LOTE-03", "OP-409 | Suporte Aco SAE 1020 | Certif. OK",  "Medido: Cota OK | Certificado lote valido | Dimensao conforme", false),
+            ("LOTE-04", "OP-409 | Anel Vedacao NBR | Validade vig.",   "Medido: Cota OK | Validade VENCIDA ha 45 dias!", true),
+            ("LOTE-05", "OP-410 | Conector Eletrico 24V | Cod. 24V",   "Medido: Rotulo 12V (codigo divergente da OP 24V!)", true),
+            ("LOTE-06", "OP-410 | Caixa KLT Azul | Plano inspecao",    "Medido: Sem trincas | Lote 100% conforme plano", false)
         };
 
         // Estado B2 Poka-Yoke
         private int _b2PokaChoice = -1;
 
-        // Estado B3 Ergonomia NR-17
+        // Estado B3 Ergonomia NR-17 (teto orcamentario R$ 3.500 + limite de carga NR-11/17)
         private float _b3BenchHeightCm = 72f;
+        private int _b3MaxLoadKg = 30;
+        private bool _b3MesaPantografica;
         private bool _b3UsePalletJack;
         private bool _b3MicroPauses;
+        private bool _b3BracoRoboticoLuxo;
 
         // Estado B3/B5 LOTO 380V (4 passos em ordem obrigatória)
         private int _lotoStep;
@@ -80,23 +90,31 @@ namespace PraxisVirtual.Unity
             ("6. Limpar mesa e fazer teste da 1ª peça (ajuste fino)", 27, false)
         };
 
-        // Estado B4 CONAMA 275 (0=Azul, 1=Vermelho, 2=Amarelo, 3=Verde, 4=Laranja)
-        private readonly int[] _conamaChoice = { 0, 0, 0, 0, 0 };
+        // Estado B4 CONAMA 275 (0=Azul, 1=Vermelho, 2=Amarelo, 3=Verde, 4=Laranja Perigoso) + 6 itens + Dique + Reversa
+        private readonly int[] _conamaChoice = { 0, 0, 0, 0, 0, 1 };
+        private bool _conamaDiqueClasseI;
+        private bool _conamaLogisticaReversa;
         private static readonly string[] ConamaColors = { "AZUL (Papel)", "VERM (Plástico)", "AMAR (Metal)", "VERDE (Vidro)", "LARANJA (Perigoso)" };
         private static readonly (string Item, int CorrectColorIdx)[] ConamaItems =
         {
             ("Caixas de papelão ondulado limpas", 0),
-            ("Filme stretch e sacos de polietileno", 1),
-            ("Cavacos e sucatas de aço/alumínio", 2),
-            ("Frascos de vidro de laboratório", 3),
-            ("Estopas contaminadas com óleo lubrificante", 4)
+            ("Filme stretch e sacos de polietileno limpos", 1),
+            ("Cavacos e sucatas de aço/alumínio secos", 2),
+            ("Frascos de vidro limpos de laboratório", 3),
+            ("Estopas contaminadas com óleo lubrificante", 4),
+            ("Embalagem plástica SUJA com óleo/solvente (contaminada!)", 4)
         };
 
-        // Estado B5 Smart 4.0 + Terminal IA Corporativo
+        // Estado B5 Smart 4.0 + 3 Sensores CLP + 3 Ciclos PDCA + Terminal IA Corporativo
         private int _b5Tab; // 0 = CLP/SCADA, 1 = Terminal IA PraxisOS
         private float _b5TempLimit = 95f;
         private float _b5PressLimit = 9.0f;
-        private bool _b5SensorReconnect;
+        private bool _b5SensorIndutivo;
+        private bool _b5SensorOptico;
+        private bool _b5SensorCapacitivo;
+        private bool _b5PdcaPlan;
+        private bool _b5PdcaDoCheck;
+        private bool _b5PdcaAct;
         private string _aiQuestion = "Qual o principal gargalo e a causa raiz da queda de OEE neste turno?";
         private string _aiAnswer = "Terminal PraxisOS / J.O.T.A. pronto. Envie uma consulta técnica usando a telemetria real deste turno.";
         private bool _aiLoading;
@@ -122,7 +140,78 @@ namespace PraxisVirtual.Unity
         private void OnDestroy()
         {
             NpcVoiceSynthesizer.StopSpeaking();
+            DestroyTex(ref _texBg);
+            DestroyTex(ref _texCard);
+            DestroyTex(ref _texBtn);
+            DestroyTex(ref _texBtnHover);
+            DestroyTex(ref _texPrimary);
+            DestroyTex(ref _texPrimaryHover);
+            DestroyTex(ref _texFeedback);
+            DestroyTex(ref _texVeil);
+            DestroyTex(ref _texVideoBg);
+            DestroyTex(ref _texWaveBar);
+            DestroyTex(ref _texWaveIdle);
+            DestroyTex(ref _texAvatarSkin);
+            DestroyTex(ref _texBadgeLive);
+            DestroyTex(ref _texBadgeIdle);
             if (Instance == this) Instance = null;
+        }
+
+        private static void DestroyTex(ref Texture2D tex)
+        {
+            if (tex != null)
+            {
+                Destroy(tex);
+                tex = null;
+            }
+        }
+
+        /// <summary>Zera todos os formulários das estações B1–B5 ao iniciar nova sessão / trocar de Encontro.</summary>
+        public void ResetAllFormState()
+        {
+            Close();
+            _epiBoot = _epiGlasses = _epiEarplug = false;
+            _epiTrapCap = _epiTrapExpiredGlass = _epiTrapSneaker = false;
+            _epiJustificationText = "";
+            for (int i = 0; i < _b2QuarantineChoice.Length; i++) _b2QuarantineChoice[i] = false;
+            _b2OrderSeed = "";
+            _b2PokaChoice = -1;
+            _b3BenchHeightCm = 72f;
+            _b3MaxLoadKg = 30;
+            _b3MesaPantografica = _b3UsePalletJack = _b3MicroPauses = _b3BracoRoboticoLuxo = false;
+            _lotoStep = 0;
+            _b4FifoEnabled = false;
+            _b4ReorderPoint = 1;
+            _b4MaxWip = 18;
+            for (int i = 0; i < _smedExternal.Length; i++) _smedExternal[i] = false;
+            _smedQuickClamps = _smedStopGauge = false;
+            for (int i = 0; i < _conamaChoice.Length; i++) _conamaChoice[i] = (i == 5 ? 1 : 0);
+            _conamaDiqueClasseI = _conamaLogisticaReversa = false;
+            _b5Tab = 0;
+            _b5TempLimit = 95f;
+            _b5PressLimit = 9.0f;
+            _b5SensorIndutivo = _b5SensorOptico = _b5SensorCapacitivo = false;
+            _b5PdcaPlan = _b5PdcaDoCheck = _b5PdcaAct = false;
+            _npcQuestion = "";
+            _npcReply = "";
+            _npcLoading = false;
+            _aiLoading = false;
+        }
+
+        private void EnsureB2OrderForSeed(string seed)
+        {
+            string s = string.IsNullOrEmpty(seed) ? "B2_SEED_2027" : seed;
+            if (_b2OrderSeed == s) return;
+            _b2OrderSeed = s;
+            for (int i = 0; i < _b2DisplayOrder.Length; i++) _b2DisplayOrder[i] = i;
+            var rng = new DeterministicRng(s + "_B2_LOTES");
+            for (int i = _b2DisplayOrder.Length - 1; i > 0; i--)
+            {
+                int j = Mathf.Clamp((int)(rng.NextDouble() * (i + 1)), 0, i);
+                int tmp = _b2DisplayOrder[i];
+                _b2DisplayOrder[i] = _b2DisplayOrder[j];
+                _b2DisplayOrder[j] = tmp;
+            }
         }
 
         private void Update()
@@ -153,7 +242,14 @@ namespace PraxisVirtual.Unity
                     _epiBoot = true;
                     _epiGlasses = true;
                     _epiEarplug = true;
+                    _epiTrapCap = _epiTrapExpiredGlass = _epiTrapSneaker = false;
+                    if (string.IsNullOrWhiteSpace(_epiJustificationText))
+                        _epiJustificationText = runner.Session.epiJustificativa ?? "";
                 }
+            }
+            else if (station != null && station.kind == InteractableKind.B2Conferencia && runner != null && runner.Session != null)
+            {
+                EnsureB2OrderForSeed(runner.Session.seed);
             }
             else if (station != null && station.kind == InteractableKind.ChefiaNpc)
             {
@@ -295,6 +391,7 @@ namespace PraxisVirtual.Unity
             GUI.skin.textField = _inputStyle;
 
             // Sem título embutido no _winStyle (desenhamos uma barra limpa própria — ZERO texto sobreposto!)
+            bool closeRequested = false;
             GUILayout.BeginArea(rect, "", _winStyle);
 
             GUILayout.BeginHorizontal();
@@ -309,25 +406,28 @@ namespace PraxisVirtual.Unity
                     NpcVoiceSynthesizer.Speak(_npcReply, fem);
                 }
             }
-            if (GUILayout.Button("X", GUILayout.Width(34), GUILayout.Height(28))) Close();
+            if (GUILayout.Button("X", GUILayout.Width(34), GUILayout.Height(28))) closeRequested = true;
             GUILayout.EndHorizontal();
 
             GUILayout.Space(8);
 
             _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.Height(h - 146f));
-            switch (_activeStation.kind)
+            if (_activeStation != null)
             {
-                case InteractableKind.VestiarioNr06: DrawVestiarioNr06(); break;
-                case InteractableKind.ChefiaNpc: DrawChefiaNpc(); break;
-                case InteractableKind.B2Conferencia: DrawB2Conferencia(); break;
-                case InteractableKind.B2PokaYoke: DrawB2PokaYoke(); break;
-                case InteractableKind.B3Ergonomia: DrawB3Ergonomia(); break;
-                case InteractableKind.B5Loto: DrawB5Loto(); break;
-                case InteractableKind.B4Kanban: DrawB4Kanban(); break;
-                case InteractableKind.B4Smed: DrawB4Smed(); break;
-                case InteractableKind.B4Conama: DrawB4Conama(); break;
-                case InteractableKind.B5Smart40Terminal: DrawB5Smart40Terminal(); break;
-                case InteractableKind.B5Auditoria: DrawB5Auditoria(); break;
+                switch (_activeStation.kind)
+                {
+                    case InteractableKind.VestiarioNr06: DrawVestiarioNr06(); break;
+                    case InteractableKind.ChefiaNpc: DrawChefiaNpc(); break;
+                    case InteractableKind.B2Conferencia: DrawB2Conferencia(); break;
+                    case InteractableKind.B2PokaYoke: DrawB2PokaYoke(); break;
+                    case InteractableKind.B3Ergonomia: DrawB3Ergonomia(); break;
+                    case InteractableKind.B5Loto: DrawB5Loto(); break;
+                    case InteractableKind.B4Kanban: DrawB4Kanban(); break;
+                    case InteractableKind.B4Smed: DrawB4Smed(); break;
+                    case InteractableKind.B4Conama: DrawB4Conama(); break;
+                    case InteractableKind.B5Smart40Terminal: DrawB5Smart40Terminal(); break;
+                    case InteractableKind.B5Auditoria: DrawB5Auditoria(); break;
+                }
             }
             GUILayout.EndScrollView();
 
@@ -338,10 +438,12 @@ namespace PraxisVirtual.Unity
 
             GUILayout.BeginHorizontal();
             GUILayout.FlexibleSpace();
-            if (GUILayout.Button("Fechar [ESC]", GUILayout.Width(130), GUILayout.Height(30))) Close();
+            if (GUILayout.Button("Fechar [ESC]", GUILayout.Width(130), GUILayout.Height(30))) closeRequested = true;
             GUILayout.EndHorizontal();
 
             GUILayout.EndArea();
+
+            if (closeRequested) Close();
         }
 
         // ---------------------------------------------------------------------
@@ -351,50 +453,62 @@ namespace PraxisVirtual.Unity
         private void DrawVestiarioNr06()
         {
             var s = _runner.Session;
-            GUILayout.Label("Bloco 1 (ENC 01–04) · Vestiário Industrial & Retirada de EPIs (NR-06)", _headerStyle);
+            GUILayout.Label("Bloco 1 (ENC 01–04) · Dispenser Automático de EPIs (NR-06)", _headerStyle);
             GUILayout.Label(
                 s.epiEquipado
-                    ? "STATUS ATUAL: EPIs NR-06 EQUIPADOS! O Portão do Bloco 1 está aberto e a Empilhadeira das Docas (NR-11) já está liberada para operação."
-                    : "Antes de entrar no chão de fábrica ou operar a Empilhadeira NR-11, confira o CA (Certificado de Aprovação) e marque os 3 EPIs obrigatórios:",
+                    ? "STATUS ATUAL: EPIs NR-06 VALIDADOS E EQUIPADOS! Portão B1 aberto e Empilhadeiras NR-11 (Galpão 2) liberadas."
+                    : "Audite os CAs (Certificados de Aprovação) abaixo: selecione SOMENTE os 3 EPIs válidos e registre a justificativa técnica (EPC antes do EPI):",
                 _bodyStyle);
+            GUILayout.Space(8);
+
+            _epiBoot             = GUILayout.Toggle(_epiBoot,             "  Calçado de Segurança Biqueira Composite (CA 42108 · Válido 2028) — Impacto de cargas");
+            _epiTrapCap          = GUILayout.Toggle(_epiTrapCap,          "  Boné promocional de algodão (SEM CA) — Uso casual no galpão");
+            _epiGlasses          = GUILayout.Toggle(_epiGlasses,          "  Óculos de Proteção Policarbonato Antirrisco (CA 11268 · Válido 2028) — Projeção de partículas");
+            _epiTrapExpiredGlass = GUILayout.Toggle(_epiTrapExpiredGlass, "  Óculos de segurança riscado com CA 09102 VENCIDO (03/2023)");
+            _epiEarplug          = GUILayout.Toggle(_epiEarplug,          "  Protetor Auricular Plug/Concha 19 dB (CA 14235 · Válido 2029) — Ruído industrial (> 85 dB)");
+            _epiTrapSneaker      = GUILayout.Toggle(_epiTrapSneaker,      "  Tênis esportivo leve sem biqueira (NR-06 não homologado)");
+
+            GUILayout.Space(8);
+            GUILayout.Label("Justificativa Técnica NR-06 / Hierarquia EPC -> EPI (obrigatória, mín. 15 caracteres):", _headerStyle);
+            _epiJustificationText = GUILayout.TextField(_epiJustificationText ?? "", 180, GUILayout.Height(34));
             GUILayout.Space(10);
 
-            _epiBoot = GUILayout.Toggle(_epiBoot, "  Calçado de Segurança com Biqueira Composite (CA 42108) — Impacto de cargas e empilhadeiras");
-            GUILayout.Space(5);
-            _epiGlasses = GUILayout.Toggle(_epiGlasses, "  Óculos de Proteção Antirrisco / Antiembaçante (CA 11268) — Projeção de partículas na produção");
-            GUILayout.Space(5);
-            _epiEarplug = GUILayout.Toggle(_epiEarplug, "  Protetor Auricular Tipo Plug/Concha (CA 14235) — Ruído industrial contínuo (> 85 dB)");
-            GUILayout.Space(14);
-
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Validar & Equipar EPIs Selecionados", GUILayout.Height(38)))
+            if (GUILayout.Button("Validar CAs & Retirar EPIs no Dispenser NR-06", _primaryBtnStyle, GUILayout.Height(38)))
             {
-                if (_epiBoot && _epiGlasses && _epiEarplug)
+                bool hasTrap = _epiTrapCap || _epiTrapExpiredGlass || _epiTrapSneaker;
+                bool hasAll3 = _epiBoot && _epiGlasses && _epiEarplug;
+                bool justOk  = !string.IsNullOrWhiteSpace(_epiJustificationText) && _epiJustificationText.Trim().Length >= 15;
+
+                if (hasTrap)
                 {
-                    ApplyEpiEquipSuccess();
+                    _runner.RecordMissionError("Vestiario_NR06", "Item inválido ou CA vencido selecionado no Dispenser NR-06.");
+                    IndustrialAudioEngine.PlayChime(false);
+                    _feedback = "ITEM REPROVADO NR-06! Boné comum, óculos com CA vencido e tênis sem biqueira NÃO podem ser retirados para o chão de fábrica. Desmarque os distratores!";
+                }
+                else if (!hasAll3)
+                {
+                    _runner.RecordMissionError("Vestiario_NR06", "Seleção incompleta dos 3 EPIs obrigatórios com CA válido.");
+                    IndustrialAudioEngine.PlayChime(false);
+                    _feedback = "NR-06 incompleta! Marque os 3 EPIs obrigatórios com CA vigente (Calçado CA 42108, Óculos CA 11268 e Protetor Auricular CA 14235).";
+                }
+                else if (!justOk)
+                {
+                    _runner.RecordMissionError("Vestiario_NR06", "Justificativa técnica NR-06 ausente ou curta (< 15 caracteres).");
+                    IndustrialAudioEngine.PlayChime(false);
+                    _feedback = "Escreva uma justificativa técnica objetiva (mín. 15 caracteres) relacionando risco industrial, CA válido e prioridade de EPC antes do EPI.";
                 }
                 else
                 {
-                    IndustrialAudioEngine.PlayChime(false);
-                    _feedback = "NR-06 incompleta! Marque os 3 EPIs obrigatórios (Calçado, Óculos e Protetor Auricular) com CA válido para liberar o acesso.";
+                    ApplyEpiEquipSuccess();
                 }
             }
-
-            if (GUILayout.Button("Selecionar Todos & Equipar Agora (1 Clique)", GUILayout.Height(38)))
-            {
-                _epiBoot = true;
-                _epiGlasses = true;
-                _epiEarplug = true;
-                ApplyEpiEquipSuccess();
-            }
-            GUILayout.EndHorizontal();
 
             if (s.epiEquipado)
             {
                 GUILayout.Space(10);
                 GUILayout.Box(
-                    "Próximo passo sugerido: Passe pelo Portão B1 (já liberado!) para inspecionar os desvios 5S ou vá até as Docas (Setor 6 no menu 'Ir para Setor') e aperte [E] na Empilhadeira amarela para pilotar (W/S/A/D, R/F garfos, B buzina)!",
-                    _bodyStyle, GUILayout.MinHeight(48));
+                    "Próximo passo: Passe pelo Portão B1 (aberto!) para inspecionar os 8 pontos 5S (Rodada Antes), clique em 'Ir p/ Depois' na barra superior após o diagnóstico ou atravesse para o Galpão 2 (Logística)!",
+                    _bodyStyle, GUILayout.MinHeight(46));
             }
         }
 
@@ -402,8 +516,9 @@ namespace PraxisVirtual.Unity
         {
             var s = _runner.Session;
             s.epiEquipado = true;
-            s.epiJustificativa = "Calçado biqueira (CA 42108), óculos antirrisco (CA 11268) e protetor auricular (CA 14235) validados na bancada NR-06.";
+            s.epiJustificativa = _epiJustificationText.Trim();
             CriteriaEvaluator.Evaluate(s);
+            _runner.RecordAuditEvent("EPI_NR06_VALIDADO", $"3 EPIs CA válido retirados. Justificativa: {s.epiJustificativa}");
             if (_player != null) _player.ApplyEpiVisual(true);
             if (_activeStation != null)
             {
@@ -411,11 +526,9 @@ namespace PraxisVirtual.Unity
                 _activeStation.MarkVisualFixed();
             }
             IndustrialAudioEngine.PlayChime(true);
-            _feedback = "EPIs NR-06 EQUIPADOS! Uniforme de alta visibilidade e capacete NR-06 ativados, Portão B1 aberto e Empilhadeira NR-11 liberada nas Docas!";
+            _feedback = "EPIs NR-06 VALIDADOS E EQUIPADOS! Portão B1 aberto e Empilhadeiras NR-11 do Galpão 2 liberadas!";
             if (_player != null)
-            {
-                _player.ShowToast("EPIs NR-06 equipados! Portão B1 aberto e Empilhadeira NR-11 liberada!", 7.0f);
-            }
+                _player.ShowToast("EPIs NR-06 validados! Portão B1 aberto e Empilhadeiras NR-11 liberadas!", 7.0f);
         }
 
         // ---------------------------------------------------------------------
@@ -698,20 +811,26 @@ namespace PraxisVirtual.Unity
 
         private void DrawB2Conferencia()
         {
-            GUILayout.Label("Bloco 2 (ENC 05–06) · Inspeção de Recebimento contra OP & Nota Fiscal", _headerStyle);
-            GUILayout.Label("Marque quais lotes devem ir para QUARENTENA (não conformes) e valide a liberação:", _bodyStyle);
-            GUILayout.Space(6);
+            EnsureB2OrderForSeed(_runner.Session != null ? _runner.Session.seed : "B2_SEED_2027");
+            GUILayout.Label("Bloco 2 (ENC 05–06) · Inspeção Documental OP x Lote & Desenho Técnico", _headerStyle);
+            GUILayout.Box(
+                "DESENHO TÉC. REV. 03 (OP-408/409/410): Parafuso M6x20 (+-0,2 mm) · Bucha PA66 12 mm (Qtd exata NF) · Aço SAE 1020 · Anel NBR (validade vigente) · Conector 24V (não aceitar 12V!).",
+                _bodyStyle);
+            GUILayout.Label("Segregue para QUARENTENA os lotes não conformes (ordem embaralhada pela Seed do Squad):", _bodyStyle);
+            GUILayout.Space(4);
 
-            for (int i = 0; i < B2Lotes.Length; i++)
+            for (int pos = 0; pos < _b2DisplayOrder.Length; pos++)
             {
+                int i = _b2DisplayOrder[pos];
                 GUILayout.BeginHorizontal("box");
-                GUILayout.Label($"<b>{B2Lotes[i].Lote}</b> — {B2Lotes[i].Desc}", _bodyStyle, GUILayout.ExpandWidth(true));
-                _b2QuarantineChoice[i] = GUILayout.Toggle(_b2QuarantineChoice[i], _b2QuarantineChoice[i] ? "QUARENTENA" : "Aprovar", "Button", GUILayout.Width(115), GUILayout.Height(28));
+                GUILayout.Label($"<b>{B2Lotes[i].Lote}</b> — {B2Lotes[i].Spec}\n<i>{B2Lotes[i].Measured}</i>", _bodyStyle, GUILayout.ExpandWidth(true));
+                _b2QuarantineChoice[i] = GUILayout.Toggle(_b2QuarantineChoice[i], _b2QuarantineChoice[i] ? "QUARENTENA" : "Aprovar", "Button", GUILayout.Width(115), GUILayout.Height(34));
                 GUILayout.EndHorizontal();
             }
 
             GUILayout.Space(8);
-            if (GUILayout.Button("Validar Conferência dos 6 Lotes", GUILayout.Height(34)))
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Validar Conferência dos 6 Lotes", _primaryBtnStyle, GUILayout.Height(36)))
             {
                 int hits = 0;
                 for (int i = 0; i < B2Lotes.Length; i++)
@@ -719,19 +838,40 @@ namespace PraxisVirtual.Unity
 
                 if (hits == B2Lotes.Length)
                 {
+                    var detalhe = new Dictionary<string, object>
+                    {
+                        ["acertos"] = hits,
+                        ["total"] = B2Lotes.Length
+                    };
+                    _runner.MarkMissionCompleted("B2_CONF_DETALHE", detalhe);
                     _runner.MarkMissionCompleted("B2_CONF_OP", true);
                     _runner.MarkMissionCompleted("B2_CONF_QUAR", true);
                     _activeStation.MarkVisualFixed();
                     IndustrialAudioEngine.PlayChime(true);
-                    _feedback = "PERFEITO! 6/6 lotes classificados corretamente (Lotes 02, 04 e 05 segregados em Quarentena). Qualidade atualizada!";
-                    _player?.ShowToast("Bloco 2: Conferência de Lotes concluída (6/6)! Taxa de refugo reduzida.");
+                    _feedback = "PERFEITO! 6/6 lotes classificados corretamente contra o Desenho Téc. Rev. 03! Exporte o Espelho_RNC_B2.csv para entregar no T06/T07.";
+                    if (_player != null) _player.ShowToast("Bloco 2: Conferência de Lotes concluída (6/6)! Taxa de refugo reduzida.");
                 }
                 else
                 {
+                    _runner.RecordMissionError("B2_CONF_OP", $"{hits}/6 acertos na conferência OP x Lote.");
                     IndustrialAudioEngine.PlayChime(false);
-                    _feedback = $"Atenção: {hits}/6 acertos. Verifique quantidade da NF, validade vencida e divergência de código de tensão na OP.";
+                    _feedback = $"Atenção: {hits}/6 acertos. Conferir divergência de quantidade NF, validade vencida e tensão 12V vs 24V no Desenho Téc. Rev. 03.";
                 }
             }
+            if (GUILayout.Button("Exportar Espelho_RNC_B2.csv", GUILayout.Width(235), GUILayout.Height(36)))
+            {
+                var rows = new List<(string Code, string Spec, string Measured, bool ShouldApprove, bool UserApproved)>();
+                for (int pos = 0; pos < _b2DisplayOrder.Length; pos++)
+                {
+                    int i = _b2DisplayOrder[pos];
+                    rows.Add((B2Lotes[i].Lote, B2Lotes[i].Spec, B2Lotes[i].Measured, !B2Lotes[i].ShouldQuarantine, !_b2QuarantineChoice[i]));
+                }
+                string safeTeam = SimlabSerializer.SanitizeFilePart(_runner.Session.equipe);
+                string path = _runner.ExportCsvToFolder($"Espelho_RNC_B2_{safeTeam}", SimlabSerializer.BuildEspelhoRncCsv(_runner.Session, rows));
+                IndustrialAudioEngine.PlayChime(true);
+                _feedback = $"Planilha Espelho_RNC_B2.csv salva na Área de Trabalho:\n{Path.GetFileName(path)}";
+            }
+            GUILayout.EndHorizontal();
         }
 
         private void DrawB2PokaYoke()
@@ -753,7 +893,7 @@ namespace PraxisVirtual.Unity
             }
 
             GUILayout.Space(8);
-            if (GUILayout.Button("Instalar Solução nas Linhas", GUILayout.Height(34)))
+            if (GUILayout.Button("Instalar Solução nas Linhas", _primaryBtnStyle, GUILayout.Height(34)))
             {
                 if (_b2PokaChoice == 1)
                 {
@@ -761,10 +901,11 @@ namespace PraxisVirtual.Unity
                     _activeStation.MarkVisualFixed();
                     IndustrialAudioEngine.PlayChime(true);
                     _feedback = "POKA-YOKE ATIVO! Desviador físico instalado nas esteiras (peças NOK agora são segregadas automaticamente) e Qualidade próxima de 99%!";
-                    _player?.ShowToast("Poka-Yoke instalado! Observe as esteiras desviando peças NOK automaticamente.");
+                    if (_player != null) _player.ShowToast("Poka-Yoke instalado! Observe as esteiras desviando peças NOK automaticamente.");
                 }
                 else
                 {
+                    _runner.RecordMissionError("B2_POKAYOKE", $"Alternativa incorreta selecionada (índice {_b2PokaChoice}).");
                     IndustrialAudioEngine.PlayChime(false);
                     _feedback = "Essa ação não impede fisicamente o erro humano. Poka-Yoke verdadeiro torna a montagem incorreta impossível ou detectada na hora!";
                 }
@@ -772,38 +913,78 @@ namespace PraxisVirtual.Unity
         }
 
         // ---------------------------------------------------------------------
-        // BLOCO 3: ERGONOMIA NR-17 & PAINEL LOTO 380V (NR-10/NR-12)
+        // BLOCO 3: ERGONOMIA NR-17 (TETO R$ 3.500) & PAINEL LOTO 380V (NR-10/NR-12)
         // ---------------------------------------------------------------------
 
         private void DrawB3Ergonomia()
         {
-            GUILayout.Label("Bloco 3 (ENC 09–10) · Adequação Ergonômica NR-17 (Linha B)", _headerStyle);
-            GUILayout.Label("O operador Tiago apresenta sobrecarga lombar e queda de ritmo por fadiga. Ajuste o posto conforme NR-17:", _bodyStyle);
-            GUILayout.Space(8);
+            GUILayout.Label("Bloco 3 (ENC 09–10) · Adequação Ergonômica NR-17 (Linha B · Teto R$ 3.500)", _headerStyle);
+            GUILayout.Label("Elimine a sobrecarga lombar na Linha B respeitando NR-11/NR-17 e o orçamento máximo de R$ 3.500:", _bodyStyle);
+            GUILayout.Space(6);
 
-            GUILayout.Label($"Altura da bancada de trabalho: {_b3BenchHeightCm:0} cm  (faixa ergonômica recomendada: 90 a 102 cm)", _bodyStyle);
+            GUILayout.Label($"1. Altura da bancada de trabalho: {_b3BenchHeightCm:0} cm  (faixa NR-17 recomendada: 90 a 102 cm)", _bodyStyle);
             _b3BenchHeightCm = GUILayout.HorizontalSlider(_b3BenchHeightCm, 65f, 115f);
+            GUILayout.Space(6);
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("2. Limite de peso por levantamento manual (NR-11/17):", _bodyStyle, GUILayout.Width(355));
+            if (GUILayout.Toggle(_b3MaxLoadKg == 15, "15 kg", "Button", GUILayout.Width(80))) _b3MaxLoadKg = 15;
+            if (GUILayout.Toggle(_b3MaxLoadKg == 20, "20 kg", "Button", GUILayout.Width(80))) _b3MaxLoadKg = 20;
+            if (GUILayout.Toggle(_b3MaxLoadKg == 30, "30 kg", "Button", GUILayout.Width(80))) _b3MaxLoadKg = 30;
+            GUILayout.EndHorizontal();
+            GUILayout.Space(6);
+
+            GUILayout.Label("3. Recursos Ergonômicos (Teto Orçamentário do Setor: R$ 3.500):", _headerStyle);
+            _b3MesaPantografica  = GUILayout.Toggle(_b3MesaPantografica,  "  Mesa Pantográfica Regulável (R$ 1.800) — Eleva carga à altura da cintura");
+            _b3UsePalletJack     = GUILayout.Toggle(_b3UsePalletJack,     "  Paleteira Hidráulica NR-11 (R$ 1.100) — Elimina transporte manual de paletes");
+            _b3MicroPauses       = GUILayout.Toggle(_b3MicroPauses,       "  Rodízio de tarefas e micropausas (R$ 0) — Recuperação muscular NR-17");
+            _b3BracoRoboticoLuxo = GUILayout.Toggle(_b3BracoRoboticoLuxo, "  Braço Robótico Colaborativo Importado (R$ 4.800) — Excede o orçamento!");
+
+            int custoTotal = (_b3MesaPantografica ? 1800 : 0) + (_b3UsePalletJack ? 1100 : 0) + (_b3BracoRoboticoLuxo ? 4800 : 0);
+            int reducaoFadiga = (_b3BenchHeightCm >= 90f && _b3BenchHeightCm <= 102f ? 26 : 0)
+                              + (_b3MaxLoadKg <= 20 ? 12 : 0)
+                              + (_b3MesaPantografica ? 14 : 0)
+                              + (_b3UsePalletJack ? 10 : 0)
+                              + (_b3MicroPauses ? 8 : 0);
+            GUILayout.Space(6);
+            GUILayout.Label($"Orçamento utilizado: <b>R$ {custoTotal} / R$ 3.500</b>  |  Redução estimada de sobrecarga lombar: <b>-{reducaoFadiga}%</b>", _headerStyle);
             GUILayout.Space(8);
 
-            _b3UsePalletJack = GUILayout.Toggle(_b3UsePalletJack, " Disponibilizar paleteira hidráulica / mesa pantográfica (evita levantamento manual > 15 kg)");
-            _b3MicroPauses = GUILayout.Toggle(_b3MicroPauses, " Implantar rodízio de tarefas e micropausas de recuperação muscular (NR-17)");
-            GUILayout.Space(10);
-
-            if (GUILayout.Button("Aplicar Melhoria Ergonômica NR-17", GUILayout.Height(34)))
+            if (GUILayout.Button("Aplicar Melhoria Ergonômica NR-17", _primaryBtnStyle, GUILayout.Height(36)))
             {
                 bool heightOk = _b3BenchHeightCm >= 90f && _b3BenchHeightCm <= 102f;
-                if (heightOk && _b3UsePalletJack && _b3MicroPauses)
+                bool loadOk   = _b3MaxLoadKg <= 20;
+                bool budgetOk = custoTotal <= 3500;
+                bool kitOk    = _b3MesaPantografica && _b3UsePalletJack && _b3MicroPauses;
+
+                if (!budgetOk)
                 {
+                    _runner.RecordMissionError("B3_ERGO", $"Orçamento excedido (R$ {custoTotal} > R$ 3.500).");
+                    IndustrialAudioEngine.PlayChime(false);
+                    _feedback = $"ORÇAMENTO ESTOURADO (R$ {custoTotal} > R$ 3.500)! Remova o Braço Robótico de luxo e combine soluções de alto custo-benefício (Mesa + Paleteira + Micropausas = R$ 2.900).";
+                }
+                else if (heightOk && loadOk && kitOk)
+                {
+                    var cfg = new Dictionary<string, object>
+                    {
+                        ["alturaCm"] = Mathf.RoundToInt(_b3BenchHeightCm),
+                        ["pesoKg"] = _b3MaxLoadKg,
+                        ["transporte"] = "Mesa Pantografica + Paleteira NR-11",
+                        ["reducao"] = reducaoFadiga,
+                        ["custoTotal"] = custoTotal
+                    };
+                    _runner.MarkMissionCompleted("B3_ERGO_CONFIG", cfg);
                     _runner.MarkMissionCompleted("B3_ERGO", true);
                     _activeStation.MarkVisualFixed();
                     IndustrialAudioEngine.PlayChime(true);
-                    _feedback = "NR-17 APROVADA! Bancada nivelada na cintura, auxílio mecânico ativo e fadiga de turno eliminada no motor DES!";
-                    _player?.ShowToast("Ergonomia NR-17 aplicada na Linha B! Performance sustentada no turno.");
+                    _feedback = $"NR-17 APROVADA (R$ {custoTotal} <= R$ 3.500 | -{reducaoFadiga}% fadiga)! Mesa pantográfica, paleteira e micropausas ativos na Linha B!";
+                    if (_player != null) _player.ShowToast("Ergonomia NR-17 aplicada na Linha B dentro do orçamento! Performance sustentada.");
                 }
                 else
                 {
+                    _runner.RecordMissionError("B3_ERGO", $"Parâmetros fora da NR-17 (alt={_b3BenchHeightCm:0}cm, carga={_b3MaxLoadKg}kg).");
                     IndustrialAudioEngine.PlayChime(false);
-                    _feedback = "Ajuste incompleto: mantenha a bancada entre 90–102 cm e ative tanto o auxílio mecânico quanto o rodízio/micropausas.";
+                    _feedback = "Ajuste incompleto: deixe a bancada entre 90–102 cm, limite de carga <= 20 kg e ative Mesa Pantográfica + Paleteira + Micropausas.";
                 }
             }
         }
@@ -839,7 +1020,7 @@ namespace PraxisVirtual.Unity
                             _runner.MarkMissionCompleted("B5_LOTO", true);
                             _activeStation.MarkVisualFixed();
                             _feedback = "LOTO 100% VALIDADO! Painel 380V em Estado de Energia Zero — risco elétrico e sobretemperatura NR-12 controlados!";
-                            _player?.ShowToast("LOTO 4/4 concluído com segurança! Critério C1 SST atualizado.");
+                            if (_player != null) _player.ShowToast("LOTO 4/4 concluído com segurança! Critério C1 SST atualizado.");
                         }
                         else
                         {
@@ -848,6 +1029,7 @@ namespace PraxisVirtual.Unity
                     }
                     else
                     {
+                        _runner.RecordMissionError("B5_LOTO", $"Sequência LOTO fora de ordem (clicou passo {i + 1}, esperado {_lotoStep + 1}).");
                         IndustrialAudioEngine.PlayChime(false);
                         _lotoStep = 0;
                         _feedback = "ERRO DE SEGURANÇA NR-10/NR-12! Sequência fora de ordem — reinicie o procedimento LOTO desde o Passo 1!";
@@ -863,41 +1045,62 @@ namespace PraxisVirtual.Unity
 
         private void DrawB4Kanban()
         {
-            GUILayout.Label("Bloco 4 (ENC 11) · Sistema Puxado Kanban, FIFO e Lei de Little", _headerStyle);
-            GUILayout.Label("Configure o abastecimento puxado do Almoxarifado S3 para eliminar falta de peças e excesso de estoque (WIP):", _bodyStyle);
+            GUILayout.Label("Bloco 4 (ENC 11) · Sistema Puxado Kanban, FIFO e Lei de Little (Galpão 2)", _headerStyle);
+            GUILayout.Label("Configure o abastecimento puxado do Supermercado Kanban para eliminar rupturas e excesso de estoque (WIP):", _bodyStyle);
             GUILayout.Space(8);
 
             _b4FifoEnabled = GUILayout.Toggle(_b4FifoEnabled, " Ativar Flow-Rack FIFO (PEPS: Primeiro que Entra, Primeiro que Sai)");
             GUILayout.Space(6);
-            GUILayout.Label($"Ponto de Pedido Kanban (caixas no buffer): {_b4ReorderPoint} caixas  (ideal: 2 ou 3 caixas)", _bodyStyle);
+            GUILayout.Label($"Ponto de Pedido / Cartões Kanban (caixas no buffer): {_b4ReorderPoint} cartões  (ideal: 2 ou 3)", _bodyStyle);
             _b4ReorderPoint = Mathf.RoundToInt(GUILayout.HorizontalSlider(_b4ReorderPoint, 0, 6));
             GUILayout.Space(6);
             GUILayout.Label($"Limite Máximo de WIP na Planta: {_b4MaxWip} peças  (meta enxuta: 6 a 12 peças)", _bodyStyle);
             _b4MaxWip = Mathf.RoundToInt(GUILayout.HorizontalSlider(_b4MaxWip, 4, 24));
             GUILayout.Space(10);
 
-            if (GUILayout.Button("Implantar Kanban & Acionar Milk Run", GUILayout.Height(34)))
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Implantar Kanban & Acionar Milk Run", _primaryBtnStyle, GUILayout.Height(36)))
             {
                 if (_b4FifoEnabled && _b4ReorderPoint >= 2 && _b4ReorderPoint <= 3 && _b4MaxWip >= 6 && _b4MaxWip <= 12)
                 {
+                    var kbSim = new Dictionary<string, object>
+                    {
+                        ["fluxo"] = "puxado",
+                        ["cartoes"] = _b4ReorderPoint,
+                        ["cicloMilkRunMin"] = 18,
+                        ["rupturas"] = 0,
+                        ["wipTotal"] = _b4MaxWip
+                    };
+                    _runner.MarkMissionCompleted("B4_KANBAN_SIM", kbSim);
                     _runner.MarkMissionCompleted("B4_KANBAN", true);
                     _activeStation.MarkVisualFixed();
                     IndustrialAudioEngine.PlayChime(true);
-                    _feedback = "FLUXO PUXADO KANBAN ATIVO! Lead Time reduzido pela Lei de Little e crise de desabastecimento do Milk Run resolvida!";
-                    _player?.ShowToast("Kanban/FIFO implantado! AGV Milk Run abastecendo em cadência puxada.");
+                    _feedback = "FLUXO PUXADO KANBAN ATIVO! Lead Time reduzido pela Lei de Little e abastecimento Milk Run restabelecido! Exporte Kanban_FIFO_B4.csv (T12).";
+                    if (_player != null) _player.ShowToast("Kanban/FIFO implantado! AGV Milk Run abastecendo em cadência puxada.");
                 }
                 else
                 {
+                    _runner.RecordMissionError("B4_KANBAN", $"Parâmetros Kanban incorretos (FIFO={_b4FifoEnabled}, cartões={_b4ReorderPoint}, WIP={_b4MaxWip}).");
                     IndustrialAudioEngine.PlayChime(false);
-                    _feedback = "Revise os parâmetros: ative FIFO, defina Ponto de Pedido em 2–3 caixas e limite o WIP entre 6–12 peças.";
+                    _feedback = "Revise os parâmetros: ative FIFO, defina Cartões/Ponto de Pedido em 2–3 e limite o WIP entre 6–12 peças.";
                 }
             }
+            if (GUILayout.Button("Exportar Kanban_FIFO_B4.csv", GUILayout.Width(235), GUILayout.Height(36)))
+            {
+                string safeTeam = SimlabSerializer.SanitizeFilePart(_runner.Session.equipe);
+                string path = _runner.ExportCsvToFolder(
+                    $"Kanban_FIFO_B4_{safeTeam}",
+                    SimlabSerializer.BuildKanbanFifoCsv(_runner.Session, _runner.LatestSnapshot, _b4ReorderPoint, _b4MaxWip, 18, _b4FifoEnabled));
+                IndustrialAudioEngine.PlayChime(true);
+                _feedback = $"Planilha Kanban_FIFO_B4.csv salva na Área de Trabalho:\n{Path.GetFileName(path)}";
+            }
+            GUILayout.EndHorizontal();
         }
 
         private void DrawB4Smed()
         {
-            GUILayout.Label("Bloco 4 (ENC 12 · Lab. Plásticos) · Troca Rápida de Ferramenta (SMED · Meta ≤ 55 s)", _headerStyle);
-            GUILayout.Label("1) Classifique cada atividade em INTERNA (máquina parada NR-12) ou EXTERNA (preparada fora). 2) Aplique agilização mecânica (Estágio 4 SMED) para atingir ≤ 55 s:", _bodyStyle);
+            GUILayout.Label("Bloco 4 (ENC 12 · Lab. Plásticos) · Troca Rápida de Ferramenta (SMED · Meta <= 55 s)", _headerStyle);
+            GUILayout.Label("1) Classifique cada atividade em INTERNA (máquina parada NR-12) ou EXTERNA (preparada fora). 2) Aplique agilização mecânica (Estágio 4 SMED) para atingir <= 55 s:", _bodyStyle);
             GUILayout.Space(6);
 
             int internalSec = 0;
@@ -915,52 +1118,71 @@ namespace PraxisVirtual.Unity
             _smedQuickClamps = GUILayout.Toggle(_smedQuickClamps, " Instalar grampos de engate rápido 1/4 de volta no molde (-10 s no aperto interno)");
             _smedStopGauge   = GUILayout.Toggle(_smedStopGauge,   " Implantar batente mecânico de centragem fixa / preset (-8 s no ajuste fino da 1ª peça)");
             int finalInternalSec = Mathf.Max(20, internalSec - (_smedQuickClamps ? 10 : 0) - (_smedStopGauge ? 8 : 0));
+            double reducaoPct = Math.Round((150.0 - finalInternalSec) * 100.0 / 150.0, 1);
 
             GUILayout.Space(4);
-            GUILayout.Label($"Tempo de Máquina Parada Calculado: <b>{finalInternalSec} s</b>  (Antes: 150 s | Meta Crítica ENC 12: ≤ 55 s)", _headerStyle);
+            GUILayout.Label($"Tempo de Máquina Parada Calculado: <b>{finalInternalSec} s</b>  (Antes: 150 s | Redução: -{reducaoPct:0.0}% | Meta ENC 12: <= 55 s)", _headerStyle);
             GUILayout.Space(6);
 
-            if (GUILayout.Button("Validar Plano SMED na Linha B (≤ 55 s)", GUILayout.Height(34)))
-            {
-                bool validLogic = true;
-                for (int i = 0; i < SmedTasks.Length; i++)
-                {
-                    // Não pode marcar tarefas fisicamente internas (retirar/fixar molde) como externas (violação NR-12)!
-                    if (!SmedTasks[i].IdealExternal && _smedExternal[i]) validLogic = false;
-                }
+            bool validLogic = true;
+            for (int i = 0; i < SmedTasks.Length; i++)
+                if (!SmedTasks[i].IdealExternal && _smedExternal[i]) validLogic = false;
 
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Validar Plano SMED na Linha B (<= 55 s)", _primaryBtnStyle, GUILayout.Height(36)))
+            {
                 if (!validLogic)
                 {
+                    _runner.RecordMissionError("B4_MILKRUN_SMED", "Tentativa de executar tarefa interna de molde com máquina ligada (violação NR-12).");
                     IndustrialAudioEngine.PlayChime(false);
                     _feedback = "VIOLAÇÃO NR-12! Soltar/fixar o molde na placa e testar a 1ª peça exigem máquina parada e travada (atividades INTERNAS).";
                 }
                 else if (finalInternalSec <= 55)
                 {
+                    var smedDet = new Dictionary<string, object>
+                    {
+                        ["depoisSeg"] = finalInternalSec,
+                        ["reducaoPct"] = reducaoPct,
+                        ["milkRunModo"] = "Puxado"
+                    };
+                    _runner.MarkMissionCompleted("B4_SMED_DETALHE", smedDet);
                     _runner.MarkMissionCompleted("B4_SMED_DEPOIS_SEG", finalInternalSec);
                     _runner.MarkMissionCompleted("B4_MILKRUN_SMED", true);
                     _activeStation.MarkVisualFixed();
                     IndustrialAudioEngine.PlayChime(true);
-                    _feedback = $"SMED APROVADO! Setup reduzido de 150 s para {finalInternalSec} s (-{Mathf.RoundToInt((150 - finalInternalSec) * 100f / 150f)}%) com 100% de respeito à NR-12!";
-                    if (_player != null) _player.ShowToast($"Setup SMED reduzido para {finalInternalSec} s (≤ 55 s) na Linha B!");
+                    _feedback = $"SMED APROVADO! Setup reduzido de 150 s para {finalInternalSec} s (-{reducaoPct:0.0}%) com 100% de respeito à NR-12! Exporte SMED_Fluxo_B4.csv (T13).";
+                    if (_player != null) _player.ShowToast($"Setup SMED reduzido para {finalInternalSec} s (<= 55 s) na Linha B!");
                 }
                 else
                 {
+                    _runner.RecordMissionError("B4_MILKRUN_SMED", $"Tempo SMED acima da meta ({finalInternalSec} s > 55 s).");
                     IndustrialAudioEngine.PlayChime(false);
                     _feedback = $"Setup ainda acima da meta ({finalInternalSec} s > 55 s). Converta preparação/etiquetas para EXTERNA e ative engate rápido + batente fixo!";
                 }
             }
+            if (GUILayout.Button("Exportar SMED_Fluxo_B4.csv", GUILayout.Width(225), GUILayout.Height(36)))
+            {
+                string safeTeam = SimlabSerializer.SanitizeFilePart(_runner.Session.equipe);
+                string path = _runner.ExportCsvToFolder(
+                    $"SMED_Fluxo_B4_{safeTeam}",
+                    SimlabSerializer.BuildSmedFluxoCsv(_runner.Session, 150, finalInternalSec, reducaoPct,
+                        _smedExternal[1], _smedExternal[0], _smedQuickClamps, _smedStopGauge, validLogic));
+                IndustrialAudioEngine.PlayChime(true);
+                _feedback = $"Planilha SMED_Fluxo_B4.csv salva na Área de Trabalho:\n{Path.GetFileName(path)}";
+            }
+            GUILayout.EndHorizontal();
         }
 
         private void DrawB4Conama()
         {
-            GUILayout.Label("Bloco 4 (ENC 13–14) · Triagem de Resíduos CONAMA 275 / NR-25", _headerStyle);
-            GUILayout.Label("Selecione o coletor correto da Resolução CONAMA 275 para cada resíduo industrial:", _bodyStyle);
+            GUILayout.Label("Bloco 4 (ENC 13–14) · Triagem de Resíduos CONAMA 275 / NR-25 (Galpão 2)", _headerStyle);
+            GUILayout.Label("Classifique os 6 resíduos (atenção à contaminação cruzada!) e valide Dique de Contenção + Logística Reversa:", _bodyStyle);
             GUILayout.Space(6);
 
             for (int i = 0; i < ConamaItems.Length; i++)
             {
                 GUILayout.BeginHorizontal("box");
-                GUILayout.Label(ConamaItems[i].Item, _bodyStyle, GUILayout.Width(280));
+                GUILayout.Label(ConamaItems[i].Item, _bodyStyle, GUILayout.Width(350));
                 if (GUILayout.Button(ConamaColors[_conamaChoice[i]], GUILayout.Height(28)))
                 {
                     _conamaChoice[i] = (_conamaChoice[i] + 1) % ConamaColors.Length;
@@ -968,25 +1190,36 @@ namespace PraxisVirtual.Unity
                 GUILayout.EndHorizontal();
             }
 
+            GUILayout.Space(6);
+            _conamaDiqueClasseI    = GUILayout.Toggle(_conamaDiqueClasseI,    "  Garantir Dique de Contenção Classe I sob tambores/resíduos perigosos com óleo (NR-25)");
+            _conamaLogisticaReversa = GUILayout.Toggle(_conamaLogisticaReversa, "  Ativar Logística Reversa de Caixas KLT retornáveis com fornecedor (PNRS)");
             GUILayout.Space(8);
-            if (GUILayout.Button("Validar Segregação Ambiental CONAMA 275", GUILayout.Height(34)))
+
+            if (GUILayout.Button("Validar Segregação Ambiental CONAMA 275", _primaryBtnStyle, GUILayout.Height(36)))
             {
                 int hits = 0;
                 for (int i = 0; i < ConamaItems.Length; i++)
                     if (_conamaChoice[i] == ConamaItems[i].CorrectColorIdx) hits++;
 
-                if (hits == ConamaItems.Length)
+                if (hits == ConamaItems.Length && _conamaDiqueClasseI && _conamaLogisticaReversa)
                 {
                     _runner.MarkMissionCompleted("B4_RESIDUOS", true);
                     _activeStation.MarkVisualFixed();
                     IndustrialAudioEngine.PlayChime(true);
-                    _feedback = "ECOPONTO CONAMA 100% CONFORME (5/5)! Critério C4_CONAMA validado com sucesso!";
-                    _player?.ShowToast("Triagem CONAMA 275 validada (5/5)! Ecoponto regularizado.");
+                    _feedback = "ECOPONTO CONAMA 100% CONFORME (6/6 + Dique Classe I + Logística Reversa)! Critério C4_CONAMA validado!";
+                    if (_player != null) _player.ShowToast("Triagem CONAMA 275 validada (6/6)! Ecoponto regularizado.");
+                }
+                else if (hits < ConamaItems.Length)
+                {
+                    _runner.RecordMissionError("B4_RESIDUOS", $"Classificação CONAMA com {hits}/6 acertos.");
+                    IndustrialAudioEngine.PlayChime(false);
+                    _feedback = $"Atenção: {hits}/6 acertos. Embalagem plástica SUJA com óleo/solvente vai no LARANJA (Perigoso NR-25), nunca no reciclável limpo!";
                 }
                 else
                 {
+                    _runner.RecordMissionError("B4_RESIDUOS", "Faltou ativar Dique de Contenção Classe I e/ou Logística Reversa KLT.");
                     IndustrialAudioEngine.PlayChime(false);
-                    _feedback = $"Atenção: {hits}/5 acertos. Lembre: Papel=Azul, Plástico=Vermelho, Metal=Amarelo, Vidro=Verde, Perigoso/Óleo=Laranja.";
+                    _feedback = "Segregação 6/6 correta, mas marque também o Dique de Contenção Classe I (NR-25) e a Logística Reversa de Caixas KLT (PNRS)!";
                 }
             }
         }
@@ -998,40 +1231,61 @@ namespace PraxisVirtual.Unity
         private void DrawB5Smart40Terminal()
         {
             GUILayout.BeginHorizontal();
-            if (GUILayout.Toggle(_b5Tab == 0, "⚙ CLP & Sensores Smart 4.0 (ENC 15–16)", "Button", GUILayout.Height(30))) _b5Tab = 0;
-            if (GUILayout.Toggle(_b5Tab == 1, "💻 Terminal Corporativo IA (PraxisOS / J.O.T.A.)", "Button", GUILayout.Height(30))) _b5Tab = 1;
+            if (GUILayout.Toggle(_b5Tab == 0, "[CLP] Sensores & PDCA Smart 4.0 (ENC 15–16)", "Button", GUILayout.Height(32))) _b5Tab = 0;
+            if (GUILayout.Toggle(_b5Tab == 1, "[IA] Terminal Corporativo PraxisOS / J.O.T.A.", "Button", GUILayout.Height(32))) _b5Tab = 1;
             GUILayout.EndHorizontal();
             GUILayout.Space(8);
 
             var snap = _runner.LatestSnapshot;
             if (_b5Tab == 0)
             {
-                GUILayout.Label($"Leitura SCADA Atual -> Pressão: {snap.Instrumentacao.PressaoBar:0.0} bar | Temp: {snap.Instrumentacao.TemperaturaC:0.0} °C | Nível: {snap.Instrumentacao.NivelPct:0}%", _headerStyle);
-                GUILayout.Space(6);
+                GUILayout.Label($"Leitura SCADA -> Pressão: {snap.Instrumentacao.PressaoBar:0.0} bar | Temp: {snap.Instrumentacao.TemperaturaC:0.0} °C | Nível: {snap.Instrumentacao.NivelPct:0}%", _headerStyle);
+                GUILayout.Space(4);
                 GUILayout.Label($"Corte Automático de Temperatura (NR-12): {_b5TempLimit:0} °C  (seguro: 65 a 80 °C)", _bodyStyle);
                 _b5TempLimit = GUILayout.HorizontalSlider(_b5TempLimit, 50f, 105f);
-                GUILayout.Space(6);
+                GUILayout.Space(4);
                 GUILayout.Label($"Alarme de Sobrepressão Pneumática: {_b5PressLimit:0.0} bar  (seguro: 6.5 a 7.8 bar)", _bodyStyle);
                 _b5PressLimit = GUILayout.HorizontalSlider(_b5PressLimit, 5.0f, 10.0f);
-                GUILayout.Space(6);
-                _b5SensorReconnect = GUILayout.Toggle(_b5SensorReconnect, " Recalibrar Sensor Óptico da Linha B e integrar telemetria ao CLP");
-                GUILayout.Space(10);
 
-                if (GUILayout.Button("Gravar Parâmetros no CLP Smart 4.0", GUILayout.Height(34)))
+                GUILayout.Space(6);
+                GUILayout.Label("Regras dos 3 Sensores no CLP (Ativar Malha Completa):", _headerStyle);
+                _b5SensorIndutivo   = GUILayout.Toggle(_b5SensorIndutivo,   "  P1 · Sensor Indutivo — Detectar suporte metálico SAE 1020 na Linha A");
+                _b5SensorOptico     = GUILayout.Toggle(_b5SensorOptico,     "  P2 · Sensor Óptico — Recalibrar leitura Poka-Yoke / falha da Linha B");
+                _b5SensorCapacitivo = GUILayout.Toggle(_b5SensorCapacitivo, "  P3 · Sensor Capacitivo — Monitorar nível de polímero/reservatório");
+
+                GUILayout.Space(6);
+                GUILayout.Label("3 Ciclos PDCA da Melhoria 4.0:", _headerStyle);
+                _b5PdcaPlan    = GUILayout.Toggle(_b5PdcaPlan,    "  Ciclo 1 (PLAN) — Definir limites seguros de temperatura e pressão no CLP");
+                _b5PdcaDoCheck = GUILayout.Toggle(_b5PdcaDoCheck, "  Ciclo 2 (DO/CHECK) — Verificar restabelecimento do OEE e Andon no SCADA");
+                _b5PdcaAct     = GUILayout.Toggle(_b5PdcaAct,     "  Ciclo 3 (ACT) — Padronizar alerta preditivo e registro no POP da planta");
+                GUILayout.Space(8);
+
+                if (GUILayout.Button("Gravar Parâmetros & 3 Ciclos PDCA no CLP Smart 4.0", _primaryBtnStyle, GUILayout.Height(36)))
                 {
-                    bool ok = _b5TempLimit >= 65f && _b5TempLimit <= 80f && _b5PressLimit >= 6.5f && _b5PressLimit <= 7.8f && _b5SensorReconnect;
-                    if (ok)
+                    bool limitsOk  = _b5TempLimit >= 65f && _b5TempLimit <= 80f && _b5PressLimit >= 6.5f && _b5PressLimit <= 7.8f;
+                    bool sensorsOk = _b5SensorIndutivo && _b5SensorOptico && _b5SensorCapacitivo;
+                    bool pdcaOk    = _b5PdcaPlan && _b5PdcaDoCheck && _b5PdcaAct;
+                    if (limitsOk && sensorsOk && pdcaOk)
                     {
+                        var regras = new Dictionary<string, object>
+                        {
+                            ["p1"] = "Indutivo",
+                            ["p2"] = "Optico",
+                            ["p3"] = "Capacitivo",
+                            ["pdcaCiclos"] = 3
+                        };
+                        _runner.MarkMissionCompleted("B5_SMART40_REGRAS", regras);
                         _runner.MarkMissionCompleted("B5_SMART40", true);
                         _activeStation.MarkVisualFixed();
                         IndustrialAudioEngine.PlayChime(true);
-                        _feedback = "CLP SMART 4.0 CALIBRADO! Sensor óptico da Linha B restabelecido e proteção preditiva ativa (C5 Causa Raiz OK)!";
-                        _player?.ShowToast("Smart 4.0 & CLP configurados! Sensor da Linha B normalizado.");
+                        _feedback = "CLP SMART 4.0 CALIBRADO! Sensores Indutivo/Óptico/Capacitivo + 3 ciclos PDCA gravados e Sensor Óptico da Linha B restabelecido!";
+                        if (_player != null) _player.ShowToast("Smart 4.0 & CLP configurados! Sensor da Linha B normalizado.");
                     }
                     else
                     {
+                        _runner.RecordMissionError("B5_SMART40", $"Configuração CLP incompleta (limites={limitsOk}, sensores={sensorsOk}, pdca={pdcaOk}).");
                         IndustrialAudioEngine.PlayChime(false);
-                        _feedback = "Parâmetros fora de faixa segura: ajuste Temp em 65–80 °C, Pressão em 6.5–7.8 bar e recalibre o Sensor Óptico.";
+                        _feedback = "Ajuste incompleto: Temp 65–80 °C, Pressão 6.5–7.8 bar, ative os 3 sensores (Indutivo, Óptico e Capacitivo) e conclua os 3 ciclos PDCA!";
                     }
                 }
             }
@@ -1044,7 +1298,7 @@ namespace PraxisVirtual.Unity
                 GUILayout.Space(6);
 
                 GUI.enabled = !_aiLoading;
-                if (GUILayout.Button(_aiLoading ? "Consultando Copiloto Industrial..." : "Enviar Consulta ao Terminal IA", GUILayout.Height(32)))
+                if (GUILayout.Button(_aiLoading ? "Consultando Copiloto Industrial..." : "Enviar Consulta ao Terminal IA", _primaryBtnStyle, GUILayout.Height(32)))
                 {
                     if (jotaClient != null)
                     {
@@ -1069,7 +1323,7 @@ namespace PraxisVirtual.Unity
         }
 
         // ---------------------------------------------------------------------
-        // BLOCO 5: AUDITORIA FINAL 9/9 (ENC 17) & EXPORTAÇÃO AVA / DOCENTE
+        // BLOCO 5: AUDITORIA FINAL C1–C6 (ENC 17) & EXPORTAÇÃO AVA / DOCENTE
         // ---------------------------------------------------------------------
 
         private void DrawB5Auditoria()
@@ -1079,34 +1333,47 @@ namespace PraxisVirtual.Unity
             var resumo = CriteriaEvaluator.ComputeDowntimeSummary(s);
             var snap = _runner.LatestSnapshot;
 
-            GUILayout.Label("Bloco 5 (ENC 17–20) · Auditoria Integrada MSEP & Entrega Docente", _headerStyle);
-            GUILayout.Label($"OEE Global: {snap.Oee.GlobalPct:0.0}%  |  Redução de Paradas: {resumo.ReducaoPct:0.0}% ({resumo.TotalAntes}s -> {resumo.TotalDepois}s)  |  Meta ≥30%: {(resumo.MetaAtingida ? "ATINGIDA" : "PENDENTE")}", _bodyStyle);
+            GUILayout.Label("Bloco 5 (ENC 17–20) · Auditoria Integrada MSEP (C1–C6) & Entrega Docente", _headerStyle);
+            GUILayout.Label($"OEE Global: {snap.Oee.GlobalPct:0.0}%  |  Redução de Paradas: {resumo.ReducaoPct:0.0}% ({resumo.TotalAntes}s -> {resumo.TotalDepois}s)  |  Meta >=30%: {(resumo.MetaAtingida ? "ATINGIDA" : "PENDENTE")}", _bodyStyle);
             GUILayout.Space(6);
 
-            foreach (var kv in s.criterios)
+            string[] requiredCriteria = { "C1_SST_NR12", "C2_Qualidade", "C3_Fluxo", "C4_CONAMA", "C5_CausaRaiz", "C6_Etica" };
+            var pendingList = new List<string>();
+            foreach (var key in requiredCriteria)
             {
+                string val = s.criterios.TryGetValue(key, out string cv) ? cv : "PEND";
+                if (val != "OK") pendingList.Add($"{key}={val}");
                 GUILayout.BeginHorizontal("box");
-                GUILayout.Label(kv.Key, _bodyStyle, GUILayout.Width(200));
-                GUILayout.Label($"<b>{kv.Value}</b>", _headerStyle);
+                GUILayout.Label(key, _bodyStyle, GUILayout.Width(200));
+                GUILayout.Label($"<b>{val}</b>", _headerStyle);
                 GUILayout.EndHorizontal();
             }
 
             GUILayout.Space(8);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Concluir Auditoria (B5_AUDIT)", GUILayout.Height(36)))
+            if (GUILayout.Button("Concluir Auditoria (B5_AUDIT)", _primaryBtnStyle, GUILayout.Height(36)))
             {
-                _runner.MarkMissionCompleted("B5_AUDIT", true);
-                _activeStation.MarkVisualFixed();
-                IndustrialAudioEngine.PlayChime(true);
-                _feedback = "AUDITORIA REGISTRADA! Agora exporte o .simlab v3 (SHA-256) e o CSV de telemetria para entregar ao docente.";
+                if (pendingList.Count == 0)
+                {
+                    _runner.MarkMissionCompleted("B5_AUDIT", true);
+                    _activeStation.MarkVisualFixed();
+                    IndustrialAudioEngine.PlayChime(true);
+                    _feedback = "AUDITORIA MSEP 6/6 APROVADA! Todos os critérios C1–C6 estão OK. Agora exporte o .simlab v3 (SHA-256) e os CSVs para o docente!";
+                    if (_player != null) _player.ShowToast("Auditoria Final C1–C6 aprovada! Exporte seu .simlab v3.");
+                }
+                else
+                {
+                    _runner.RecordMissionError("B5_AUDIT", "Tentativa de concluir auditoria com critérios pendentes: " + string.Join(", ", pendingList));
+                    IndustrialAudioEngine.PlayChime(false);
+                    _feedback = "AUDITORIA BLOQUEADA! Regularize os critérios pendentes antes de fechar B5_AUDIT: " + string.Join(" | ", pendingList);
+                }
             }
             if (GUILayout.Button("Exportar .simlab v3 + CSV", GUILayout.Height(36)))
             {
-                string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-                string dir = Directory.Exists(desktop) ? desktop : Application.persistentDataPath;
+                string dir = SimulationRunner.ResolveExportFolder();
                 string simPath = _runner.ExportSimlabToFolder("FINAL", dir);
-                string csvPath = Path.Combine(dir, $"Telemetria_{s.equipe}_FINAL.csv");
-                File.WriteAllText(csvPath, SimlabSerializer.BuildTelemetryCsv(_runner.Engine.GetHistory(), s.seed));
+                string safeTeam = SimlabSerializer.SanitizeFilePart(s.equipe);
+                string csvPath = _runner.ExportCsvToFolder($"Telemetria_{safeTeam}_FINAL", SimlabSerializer.BuildTelemetryCsv(_runner.Engine.GetHistory(), s.seed), dir);
                 IndustrialAudioEngine.PlayChime(true);
                 _feedback = $"Arquivos salvos na Área de Trabalho!\n1) {Path.GetFileName(simPath)} (arraste no docente-auditoria.html)\n2) {Path.GetFileName(csvPath)}";
             }

@@ -90,6 +90,7 @@ namespace PraxisVirtual.Unity
             if (ActiveDriver != null || Time.frameCount <= LastToggleFrame) return;
             if (runner != null && runner.Session != null && !runner.Session.epiEquipado)
             {
+                runner.RecordEpiViolation($"Tentativa de operar {vehicleLabel} sem EPI NR-06");
                 IndustrialAudioEngine.PlayChime(false);
                 player.ShowToast("BLOQUEADO NR-06 / NR-11: Vá ao Setor 1 (Vestiário), aperte [E] no Dispenser Automático de EPIs e equipe os 3 EPIs antes de operar a empilhadeira!", 7.0f);
                 return;

@@ -122,7 +122,7 @@ namespace PraxisVirtual.Core
             Modifiers.B5LotoLocked = IsMissionTrue(mb, "B5_LOTO");
             Modifiers.B5Smart40Ok = IsMissionTrue(mb, "B5_SMART40");
 
-            if (mb.TryGetValue("B4_SMED_DEPOIS_SEG", out var smedVal) && double.TryParse(smedVal?.ToString(), out double parsedSmed))
+            if (CriteriaEvaluator.TryGetSmedSeconds(mb, out int parsedSmed))
                 Modifiers.B4SmedSeg = Math.Max(20.0, parsedSmed);
             else
                 Modifiers.B4SmedSeg = IsMissionTrue(mb, "B4_MILKRUN_SMED") ? 50.0 : 150.0;

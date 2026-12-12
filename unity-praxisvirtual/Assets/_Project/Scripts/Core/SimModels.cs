@@ -160,6 +160,14 @@ namespace PraxisVirtual.Core
     }
 
     [Serializable]
+    public sealed class AuditLogEntry
+    {
+        public string ts;
+        public string evento;
+        public string detalhe;
+    }
+
+    [Serializable]
     public sealed class SimSessionState
     {
         public string versao = "4.0 MSEP (PraxisVirtual Pro Unity)";
@@ -198,5 +206,6 @@ namespace PraxisVirtual.Core
             ["C5_CausaRaiz"] = "PEND",
             ["C6_Etica"] = "OK"
         };
+        public List<AuditLogEntry> historicoAuditoria = new List<AuditLogEntry>();
     }
 }

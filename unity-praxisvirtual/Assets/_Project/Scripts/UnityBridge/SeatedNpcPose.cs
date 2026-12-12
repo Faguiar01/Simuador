@@ -10,8 +10,8 @@ namespace PraxisVirtual.Unity
     public sealed class SeatedNpcPose : MonoBehaviour
     {
         [Header("Ângulos de postura sentada (graus)")]
-        public float thighPitchDeg = -84f;
-        public float shinPitchDeg = 86f;
+        public float thighPitchDeg = -80f;
+        public float shinPitchDeg = 80f;
         public float upperArmPitchDeg = -34f;
         public float lowerArmPitchDeg = -46f;
         public float headPitchDeg = 8f;
