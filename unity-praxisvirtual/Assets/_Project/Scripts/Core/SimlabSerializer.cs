@@ -19,7 +19,7 @@ namespace PraxisVirtual.Core
         public const int SchemaVersion = 3;
 
         /// <summary>Remove caracteres inválidos para nome de arquivo Windows/Linux (previne path traversal).</summary>
-        public static string SanitizeFilePart(string raw, string fallback = "Squad_01")
+        public static string SanitizeFilePart(string raw, string fallback = "Aprendiz_01")
         {
             if (string.IsNullOrWhiteSpace(raw)) return fallback;
             var sb = new StringBuilder(raw.Length);
@@ -67,7 +67,7 @@ namespace PraxisVirtual.Core
                 ["distanciaDepoisM"] = Math.Round(s.distanciaDepoisM, 2),
                 ["epiEquipado"] = s.epiEquipado,
                 ["epiJustificativa"] = s.epiJustificativa ?? "",
-                ["equipe"] = s.equipe ?? "Squad_01",
+                ["equipe"] = s.equipe ?? "Aprendiz_01",
                 ["missoesBlocos"] = s.missoesBlocos ?? new Dictionary<string, object>(),
                 ["modoReposicao"] = s.modoReposicao,
                 ["obstaculosCorrigidos"] = s.obstaculosCorrigidos ?? new Dictionary<string, bool>(),
@@ -138,7 +138,7 @@ namespace PraxisVirtual.Core
                 ["distanciaDepoisM"] = Math.Round(session.distanciaDepoisM, 2),
                 ["epiEquipado"] = session.epiEquipado,
                 ["epiJustificativa"] = session.epiJustificativa ?? "",
-                ["equipe"] = session.equipe ?? "Squad_01",
+                ["equipe"] = session.equipe ?? "Aprendiz_01",
                 ["historicoAuditoria"] = auditList,
                 ["missoesBlocos"] = session.missoesBlocos,
                 ["modoReposicao"] = session.modoReposicao,
@@ -207,7 +207,7 @@ namespace PraxisVirtual.Core
             var events = engine != null ? engine.GetDowntimeEvents() : null;
             var sb = new StringBuilder("\uFEFF");
             sb.AppendLine("Equipe;Cenario;Rodada;TempoSim_s;Linha;Categoria_Pareto;TempoParada_s;OEE_Pct;Distancia_m;Descricao;Seed");
-            string team = SanitizeCsvCell(session?.equipe ?? "Squad_01");
+            string team = SanitizeCsvCell(session?.equipe ?? "Aprendiz_01");
             string cen = SanitizeCsvCell(session?.cenarioAtivo ?? "B1_ANTES");
             string seed = SanitizeCsvCell(session?.seed ?? "B1_SEED_2027");
             double oee = snap != null ? snap.Oee.GlobalPct : (session?.oeeSnapshot?.oee ?? 0.0);
@@ -250,8 +250,8 @@ namespace PraxisVirtual.Core
         public static string BuildEspelhoRncCsv(SimSessionState session, IReadOnlyList<(string Code, string Spec, string Measured, bool ShouldApprove, bool UserApproved)> rows)
         {
             var sb = new StringBuilder("\uFEFF");
-            sb.AppendLine("Equipe;Seed;Lote_OP;Especificacao_Desenho;Medido_Inspecao;Decisao_Squad;Decisao_Esperada;Status_Auditoria");
-            string team = SanitizeCsvCell(session?.equipe ?? "Squad_01");
+            sb.AppendLine("Aprendiz;Seed;Lote_OP;Especificacao_Desenho;Medido_Inspecao;Decisao_Aprendiz;Decisao_Esperada;Status_Auditoria");
+            string team = SanitizeCsvCell(session?.equipe ?? "Aprendiz_01");
             string seed = SanitizeCsvCell(session?.seed ?? "B2_SEED_2027");
             if (rows != null)
             {
@@ -274,7 +274,7 @@ namespace PraxisVirtual.Core
             var sb = new StringBuilder("\uFEFF");
             sb.AppendLine("Equipe;Seed;Fluxo;FIFO_Ativo;Cartoes_Kanban;Limite_WIP_Pecas;Ciclo_MilkRun_Min;WIP_Real_Pecas;Vazao_Lambda_pc_min;LeadTime_Little_Min;OEE_Pct");
             sb.AppendLine(string.Join(";",
-                SanitizeCsvCell(session?.equipe ?? "Squad_01"),
+                SanitizeCsvCell(session?.equipe ?? "Aprendiz_01"),
                 SanitizeCsvCell(session?.seed ?? "B4_SEED_2027"),
                 "PUXADO",
                 fifoAtivo ? "SIM" : "NAO",
@@ -294,7 +294,7 @@ namespace PraxisVirtual.Core
             var sb = new StringBuilder("\uFEFF");
             sb.AppendLine("Equipe;Seed;Setup_Antes_s;Setup_Depois_s;Reducao_Pct;Externo_PreAquec_Molde;Externo_Kit_Ferramentas;Engate_Rapido_Hidraulico;Batentes_Padrao;NR12_Respeitada;Meta_55s_Atingida");
             sb.AppendLine(string.Join(";",
-                SanitizeCsvCell(session?.equipe ?? "Squad_01"),
+                SanitizeCsvCell(session?.equipe ?? "Aprendiz_01"),
                 SanitizeCsvCell(session?.seed ?? "B4_SEED_2027"),
                 antesSeg,
                 depoisSeg,

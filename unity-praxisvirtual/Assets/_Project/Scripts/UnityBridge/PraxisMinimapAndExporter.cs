@@ -117,7 +117,10 @@ namespace PraxisVirtual.Unity
             // --- GALPÃO 1: PRODUÇÃO, QUALIDADE, MANUTENÇÃO & PCP ---
             FillWorldRect(_cleanFloorPixels, -38.2f, -19.4f, -30.6f, -4.2f, new Color32(82, 46, 108, 255));    // Mezanino PCP (2º) & Manutenção (térreo)
             FillWorldRect(_cleanFloorPixels, -38.2f,   1.0f, -32.5f, 12.0f, new Color32(120, 34, 38, 255));    // Subestação LOTO 380V & NR-13
-            FillWorldRect(_cleanFloorPixels, -23.0f, -14.0f, -13.5f, -5.5f, new Color32(20, 74, 88, 255));     // S1 Vestiário Fechado & Dispenser EPI
+            FillWorldRect(_cleanFloorPixels, -27.2f, -19.4f, -13.5f, -14.2f, new Color32(28, 66, 86, 255));    // S1B Banheiros & Chuveiros Fechados
+            FillWorldRect(_cleanFloorPixels, -27.2f, -14.2f, -18.0f,  -9.4f, new Color32(20, 78, 96, 255));    // S1B Vestiário Fechado (Uniforme)
+            FillWorldRect(_cleanFloorPixels, -27.2f,  -9.4f, -18.0f,  -5.5f, new Color32(16, 98, 84, 255));    // S1C Estação Moderna EPI NR-06
+            FillWorldRect(_cleanFloorPixels, -18.0f, -14.2f, -13.5f,  -5.5f, new Color32(34, 62, 102, 255));   // S1A Recepção & Integração SST
             FillWorldRect(_cleanFloorPixels, -12.4f, -20.5f,  -3.2f, -13.5f, new Color32(25, 58, 108, 255));   // CCO 4.0
             FillWorldRect(_cleanFloorPixels,  -7.5f, -13.0f,   5.5f,  -5.5f, new Color32(94, 62, 18, 255));    // S2 Sala de Qualidade & Quarentena
 
@@ -193,7 +196,7 @@ namespace PraxisVirtual.Unity
         public string ExportCleanFloorPlanPng(string folderPath = null)
         {
             string dir = ResolveExportDir(folderPath);
-            string team = SimlabSerializer.SanitizeFilePart(runner != null && runner.Session != null ? runner.Session.equipe : "Squad_01");
+            string team = SimlabSerializer.SanitizeFilePart(runner != null && runner.Session != null ? runner.Session.equipe : "Aprendiz_01");
             string file = Path.Combine(dir, $"Planta_2D_Limpa_{team}.png");
 
             var tex = new Texture2D(TexW, TexH, TextureFormat.RGBA32, false);
@@ -220,7 +223,7 @@ namespace PraxisVirtual.Unity
         {
             RedrawLiveMap(includeLiveActors: false);
             string dir = ResolveExportDir(folderPath);
-            string team = SimlabSerializer.SanitizeFilePart(runner != null && runner.Session != null ? runner.Session.equipe : "Squad_01");
+            string team = SimlabSerializer.SanitizeFilePart(runner != null && runner.Session != null ? runner.Session.equipe : "Aprendiz_01");
             string round = SimlabSerializer.SanitizeFilePart(runner != null && runner.Session != null ? runner.Session.rodadaAtual : "Antes", "Antes");
             string file = Path.Combine(dir, $"Espaguete_{team}_{round}.png");
             File.WriteAllBytes(file, LiveTexture.EncodeToPNG());

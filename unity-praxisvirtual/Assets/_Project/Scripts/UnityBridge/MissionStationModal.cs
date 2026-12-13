@@ -228,6 +228,18 @@ namespace PraxisVirtual.Unity
 
         public void OpenStation(MvpInteractable station, MvpPlayerController player, SimulationRunner runner)
         {
+            // Redireciona Vestiário NR-06 e Diálogo com Chefias para os novos painéis modernos uGUI!
+            if (station != null && station.kind == InteractableKind.VestiarioNr06 && EpiDispenserModal.Instance != null)
+            {
+                EpiDispenserModal.Instance.Open(station, player, runner);
+                return;
+            }
+            if (station != null && station.kind == InteractableKind.ChefiaNpc && NpcDialogOverlay.Instance != null)
+            {
+                NpcDialogOverlay.Instance.OpenNpc(station, runner);
+                return;
+            }
+
             _activeStation = station;
             _player = player;
             _runner = runner;
@@ -540,7 +552,7 @@ namespace PraxisVirtual.Unity
             if (npcId == "NPC_Fernanda")
                 return ("Eng. Fernanda", "SST & Meio Ambiente", new Color(0.18f, 0.78f, 0.36f), new Color(0.16f, 0.56f, 0.36f), true, new[]
                 {
-                    ("1. Prioridade de SST agora",   "Qual a prioridade técnica de segurança do nosso Squad neste momento?"),
+                    ("1. Prioridade de SST agora",   "Qual a prioridade técnica de segurança da equipe neste momento?"),
                     ("2. EPIs NR-06 & validade CA",  "Quais EPIs obrigatórios (NR-06) e CAs devemos conferir no Dispenser?"),
                     ("3. EPC antes do EPI",          "Por que devemos priorizar barreiras coletivas (EPC) antes de indicar EPI?"),
                     ("4. Regras NR-10 / LOTO 380V",  "Como funciona o bloqueio LOTO 380V em 4 passos na Subestação?"),
@@ -601,7 +613,7 @@ namespace PraxisVirtual.Unity
             {
                 ("1. Passagem de turno (CNV)",   "Como fazer uma passagem de turno objetiva usando Comunicação Não Violenta (CNV)?"),
                 ("2. Ergonomia NR-17 Linha B",   "Quais ajustes de bancada, paleteira e pausas eliminam fadiga na Linha B?"),
-                ("3. Pauta do DDS de hoje",      "Quais pontos de segurança e qualidade devo destacar no DDS do nosso Squad?"),
+                ("3. Pauta do DDS de hoje",      "Quais pontos de segurança e qualidade devo destacar no DDS do turno?"),
                 ("4. Kaizen & 5S sustentável",   "Como manter o 5S após a Rodada Depois sem voltar à desorganização?"),
                 ("5. Dinâmica Kit Massinha",     "Como relacionar os gargalos observados aqui com o experimento do Kit Massinha?"),
                 ("6. Fechamento da Auditoria",   "O que nossa equipe precisa revisar antes de entregar a Auditoria MSEP?")
@@ -816,7 +828,7 @@ namespace PraxisVirtual.Unity
             GUILayout.Box(
                 "DESENHO TÉC. REV. 03 (OP-408/409/410): Parafuso M6x20 (+-0,2 mm) · Bucha PA66 12 mm (Qtd exata NF) · Aço SAE 1020 · Anel NBR (validade vigente) · Conector 24V (não aceitar 12V!).",
                 _bodyStyle);
-            GUILayout.Label("Segregue para QUARENTENA os lotes não conformes (ordem embaralhada pela Seed do Squad):", _bodyStyle);
+            GUILayout.Label("Segregue para QUARENTENA os lotes não conformes (ordem embaralhada pela sua Seed individual):", _bodyStyle);
             GUILayout.Space(4);
 
             for (int pos = 0; pos < _b2DisplayOrder.Length; pos++)

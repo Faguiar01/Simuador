@@ -88,12 +88,23 @@ namespace PraxisVirtual.Unity
         public void EnterForklift(MvpPlayerController player, SimulationRunner runner)
         {
             if (ActiveDriver != null || Time.frameCount <= LastToggleFrame) return;
-            if (runner != null && runner.Session != null && !runner.Session.epiEquipado)
+            if (runner != null && runner.Session != null)
             {
-                runner.RecordEpiViolation($"Tentativa de operar {vehicleLabel} sem EPI NR-06");
-                IndustrialAudioEngine.PlayChime(false);
-                player.ShowToast("BLOQUEADO NR-06 / NR-11: Vá ao Setor 1 (Vestiário), aperte [E] no Dispenser Automático de EPIs e equipe os 3 EPIs antes de operar a empilhadeira!", 7.0f);
-                return;
+                if (!runner.Session.epiEquipado)
+                {
+                    runner.RecordEpiViolation($"Tentativa de operar {vehicleLabel} sem Kit Básico NR-06");
+                    IndustrialAudioEngine.PlayDispenserVend(false);
+                    player.ShowToast("BLOQUEADO NR-06 / NR-11: Você ainda está sem EPI! Vá ao Vestiário (Sala 1B), troque-se e retire o Kit Básico NR-06 primeiro.", 7.5f);
+                    return;
+                }
+                if (!SectorEpiCatalog.HasSpecificEpi(runner.Session, SectorEpiCatalog.KeyNr11HelmetVest))
+                {
+                    EpiDispenserModal.LastRecommendedSpecificKey = SectorEpiCatalog.KeyNr11HelmetVest;
+                    runner.RecordAuditEvent("ORIENTACAO_EPI_SETOR", $"{vehicleLabel} exigiu Capacete Classe B + Colete Alta Visibilidade NR-11 (CA 31469).");
+                    IndustrialAudioEngine.PlayDispenserVend(false);
+                    player.ShowToast($"EPI ESPECÍFICO NR-11 OBRIGATÓRIO: Para operar a {vehicleLabel}, volte ao Dispenser NR-06 no Vestiário (Aba 2) e retire: Capacete Classe B + Colete Alta Visibilidade (CA 31469)!", 8.5f);
+                    return;
+                }
             }
 
             ActiveDriver = this;

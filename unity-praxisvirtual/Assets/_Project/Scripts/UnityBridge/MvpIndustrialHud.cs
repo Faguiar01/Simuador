@@ -40,12 +40,9 @@ namespace PraxisVirtual.Unity
             "B4_MILKRUN_SMED", "B4_RESIDUOS", "B5_LOTO", "B5_SMART40"
         };
 
-        private static readonly string[] SquadRoleKeys = { "LT", "RT", "SST", "F4", "PV" };
-        private static readonly string[] SquadRoleDefaults = { "A1", "A2", "A3", "A4", "A5" };
-
         private static readonly (string Label, Vector3 Pos)[] SectorTeleports =
         {
-            ("1. Vestiário · Dispenser EPI", new Vector3(-18.2f, 0.08f, -10.2f)),
+            ("1. Recepção SST & Vestiário",  new Vector3(-15.4f, 0.08f, -10.5f)),
             ("2. Manutenção & LOTO (G1)",    new Vector3(-31.5f, 0.08f,  -9.5f)),
             ("3. Sala Qualidade B2 (G1)",    new Vector3( -1.0f, 0.08f,  -8.0f)),
             ("4. Linhas · Ergo & SMED (G1)", new Vector3(  2.5f, 0.08f,   3.5f)),
@@ -114,7 +111,6 @@ namespace PraxisVirtual.Unity
 
         // Login widgets
         private InputField _inpSquad;
-        private readonly Dictionary<string, InputField> _roleInputs = new Dictionary<string, InputField>();
         private Text _txtLoginScenario;
         private Text _txtLoginHint;
         private Text _txtLoginAvatar;
@@ -123,6 +119,32 @@ namespace PraxisVirtual.Unity
         private Image _imgAvatarHelmetSwatch;
         private int _selectedScenarioIdx;
         private int _selectedAvatarIdx;
+
+        // Personalização do Avatar (Gênero + Tom de Pele + Cor do Cabelo)
+        private bool _selectedIsFemale;
+        private int _selectedSkinIdx;
+        private int _selectedHairIdx = 1;
+        private Image _btnGenderMaleBg;
+        private Image _btnGenderFemaleBg;
+        private readonly Image[] _skinBorders = new Image[4];
+        private readonly Image[] _hairBorders = new Image[5];
+
+        private static readonly (string Name, Color Tint, Color Swatch)[] SkinTones =
+        {
+            ("Claro",   new Color(1.00f, 0.98f, 0.96f), new Color(0.95f, 0.80f, 0.70f)),
+            ("Pardo",   new Color(0.86f, 0.74f, 0.64f), new Color(0.80f, 0.60f, 0.45f)),
+            ("Moreno",  new Color(0.68f, 0.54f, 0.44f), new Color(0.58f, 0.40f, 0.28f)),
+            ("Negro",   new Color(0.46f, 0.35f, 0.28f), new Color(0.35f, 0.23f, 0.16f))
+        };
+
+        private static readonly (string Name, Color Col)[] HairColors =
+        {
+            ("Preto",    new Color(0.08f, 0.08f, 0.09f)),
+            ("Castanho", new Color(0.24f, 0.14f, 0.08f)),
+            ("Loiro",    new Color(0.76f, 0.60f, 0.28f)),
+            ("Ruivo",    new Color(0.58f, 0.22f, 0.10f)),
+            ("Grisalho", new Color(0.64f, 0.66f, 0.70f))
+        };
 
         // Analytics widgets
         private Text _txtAnOee, _txtAnDisp, _txtAnPerf, _txtAnQual, _txtAnInstr;
@@ -146,7 +168,7 @@ namespace PraxisVirtual.Unity
 
         private void Awake()
         {
-            _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            _font = PraxisUiKit.FontRegular;
             EnsureEventSystem();
         }
 
@@ -154,6 +176,10 @@ namespace PraxisVirtual.Unity
         {
             if (runner == null) runner = FindFirstObjectByType<SimulationRunner>();
             if (player == null) player = FindFirstObjectByType<MvpPlayerController>();
+            if (NpcDialogOverlay.Instance == null && FindFirstObjectByType<NpcDialogOverlay>() == null)
+                gameObject.AddComponent<NpcDialogOverlay>();
+            if (EpiDispenserModal.Instance == null && FindFirstObjectByType<EpiDispenserModal>() == null)
+                gameObject.AddComponent<EpiDispenserModal>();
             if (minimapExporter == null)
             {
                 minimapExporter = FindFirstObjectByType<PraxisMinimapAndExporter>();
@@ -181,7 +207,9 @@ namespace PraxisVirtual.Unity
             bool anyOverlay = (_loginRoot != null && _loginRoot.activeSelf)
                            || (_analyticsRoot != null && _analyticsRoot.activeSelf)
                            || (_teacherRoot != null && _teacherRoot.activeSelf)
-                           || (_helpRoot != null && _helpRoot.activeSelf);
+                           || (_helpRoot != null && _helpRoot.activeSelf)
+                           || NpcDialogOverlay.IsOpen
+                           || EpiDispenserModal.IsOpen;
             IsUiBlockingMovement = anyOverlay;
 
             UpdateToastAndPrompt();
@@ -228,7 +256,7 @@ namespace PraxisVirtual.Unity
             }
 
             // Não dispara atalhos de letra enquanto digita em campos de texto ou modal aberto
-            if (MissionStationModal.IsAnyOpen || (_loginRoot != null && _loginRoot.activeSelf)) return;
+            if (MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || (_loginRoot != null && _loginRoot.activeSelf)) return;
             if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null
                 && EventSystem.current.currentSelectedGameObject.GetComponent<InputField>() != null)
                 return;
@@ -273,7 +301,7 @@ namespace PraxisVirtual.Unity
 
             var scaler = cGo.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1600f, 900f);
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
             cGo.AddComponent<GraphicRaycaster>();
 
@@ -295,7 +323,7 @@ namespace PraxisVirtual.Unity
             rt.anchorMin = new Vector2(0f, 1f);
             rt.anchorMax = new Vector2(1f, 1f);
             rt.pivot = new Vector2(0.5f, 1f);
-            rt.sizeDelta = new Vector2(0f, 64f);
+            rt.sizeDelta = new Vector2(0f, 68f);
             rt.anchoredPosition = Vector2.zero;
 
             // Linha ciano de destaque inferior
@@ -305,34 +333,34 @@ namespace PraxisVirtual.Unity
             art.pivot = new Vector2(0.5f, 0f); art.sizeDelta = new Vector2(0f, 2f);
 
             // Marca SENAI/MSEP à esquerda
-            var pill = MakePanel("Pill_SENAI", _topBarRoot.transform, new Color(0.06f, 0.52f, 0.36f, 1f));
-            SetRect(pill, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(12, 0), new Vector2(118, 36));
-            MakeText("Txt", pill.transform, "SENAI · MSEP", 14, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
+            var pill = PraxisUiKit.MakeRoundedPanel("Pill_SENAI", _topBarRoot.transform, new Color(0.06f, 0.52f, 0.36f, 1f), useSmallRadius: true, raycast: false);
+            SetRect(pill, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(16, 0), new Vector2(138, 38));
+            MakeText("Txt", pill.transform, "SENAI · MSEP", 15, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
 
-            var brandSub = MakeText("BrandSub", _topBarRoot.transform, "Squad_01 · ENC 01 · ANTES", 13, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft);
-            SetRect(brandSub.gameObject, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(136, 0), new Vector2(228, 44));
+            var brandSub = MakeText("BrandSub", _topBarRoot.transform, "Aprendiz_01 · ENC 01 · ANTES", 15, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft);
+            SetRect(brandSub.gameObject, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(164, 0), new Vector2(280, 44));
             _txtBrandSub = brandSub;
 
-            // 6 KPI Cards limpos no centro (espaçados com nitidez para 1600x900 sem encavalar!)
-            float kx = 370f;
-            _txtTurno    = BuildKpiChip(_topBarRoot.transform, "TURNO",      "00:00",      kx,  74f, Color.white); kx +=  79f;
-            _txtOee      = BuildKpiChip(_topBarRoot.transform, "OEE",        "74,6%",      kx,  84f, ColEmerald);  kx +=  89f;
-            _txtGargalo  = BuildKpiChip(_topBarRoot.transform, "GARGALO",    "Linha_B",    kx,  96f, ColAmber);    kx += 101f;
-            _txtWipLead  = BuildKpiChip(_topBarRoot.transform, "WIP · LEAD", "14 pç·2,0m", kx, 112f, ColCyan);     kx += 117f;
-            _txtEpi      = BuildKpiChip(_topBarRoot.transform, "EPI NR-06",  "PENDENTE",   kx,  94f, ColRose);     kx +=  99f;
-            _txtProgress = BuildKpiChip(_topBarRoot.transform, "5S · B1-B5", "0/8 · 0/9",  kx,  92f, Color.white);
+            // 6 KPI Cards limpos no centro (espaçados com nitidez para 1920x1080!)
+            float kx = 454f;
+            _txtTurno    = BuildKpiChip(_topBarRoot.transform, "TURNO",      "00:00",      kx,  86f, Color.white); kx +=  94f;
+            _txtOee      = BuildKpiChip(_topBarRoot.transform, "OEE",        "74,6%",      kx,  98f, ColEmerald);  kx += 106f;
+            _txtGargalo  = BuildKpiChip(_topBarRoot.transform, "GARGALO",    "Linha_B",    kx, 112f, ColAmber);    kx += 120f;
+            _txtWipLead  = BuildKpiChip(_topBarRoot.transform, "WIP · LEAD", "14 pç·2,0m", kx, 134f, ColCyan);     kx += 142f;
+            _txtEpi      = BuildKpiChip(_topBarRoot.transform, "EPI NR-06",  "SEM EPI",    kx, 126f, ColRose);     kx += 134f;
+            _txtProgress = BuildKpiChip(_topBarRoot.transform, "5S · B1-B5", "0/8 · 0/9",  kx, 108f, Color.white);
 
             // Botões de ação à direita (incluindo controle oficial do aprendiz 'Ir p/ Depois'!)
-            float rx = -10f;
-            MakeActionBtn(_topBarRoot.transform, "[H]",           new Color(0.18f, 0.25f, 0.36f, 1f), rx,  42f, ToggleHelp); rx -= 47f;
-            MakeActionBtn(_topBarRoot.transform, "Cinema",        new Color(0.18f, 0.25f, 0.36f, 1f), rx,  66f, () => SetCinemaMode(true)); rx -= 71f;
-            _txtCamBtn   = MakeActionBtn(_topBarRoot.transform, "1ª [V]",        new Color(0.18f, 0.25f, 0.36f, 1f), rx,  66f, () => { if (player != null) player.ToggleFirstPerson(); }); rx -= 71f;
-            _txtAudioBtn = MakeActionBtn(_topBarRoot.transform, "Som: ON",       new Color(0.18f, 0.25f, 0.36f, 1f), rx,  74f, () => IndustrialAudioEngine.ToggleMute()); rx -= 79f;
-            MakeActionBtn(_topBarRoot.transform, "Mapa [M]",      new Color(0.09f, 0.34f, 0.56f, 1f), rx,  78f, ToggleMinimap); rx -= 83f;
-            MakeActionBtn(_topBarRoot.transform, "OEE [O]",       new Color(0.08f, 0.44f, 0.62f, 1f), rx,  72f, ToggleAnalytics); rx -= 77f;
-            _txtShiftBtn = MakeActionBtn(_topBarRoot.transform, "Pausar",        new Color(0.07f, 0.54f, 0.38f, 1f), rx,  66f, ToggleShiftRun); rx -= 71f;
-            var roundBtnGo = MakeButton("Btn_SwitchRound", _topBarRoot.transform, "Ir p/ Depois", new Color(0.72f, 0.44f, 0.05f, 1f), Color.white, 13, ToggleRoundStudent);
-            SetRect(roundBtnGo, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(rx, 0), new Vector2(118f, 38f));
+            float rx = -14f;
+            MakeActionBtn(_topBarRoot.transform, "[H]",           new Color(0.18f, 0.25f, 0.36f, 1f), rx,  48f, ToggleHelp); rx -= 55f;
+            MakeActionBtn(_topBarRoot.transform, "Cinema",        new Color(0.18f, 0.25f, 0.36f, 1f), rx,  78f, () => SetCinemaMode(true)); rx -= 85f;
+            _txtCamBtn   = MakeActionBtn(_topBarRoot.transform, "1ª [V]",        new Color(0.18f, 0.25f, 0.36f, 1f), rx,  78f, () => { if (player != null) player.ToggleFirstPerson(); }); rx -= 85f;
+            _txtAudioBtn = MakeActionBtn(_topBarRoot.transform, "Som: ON",       new Color(0.18f, 0.25f, 0.36f, 1f), rx,  88f, () => IndustrialAudioEngine.ToggleMute()); rx -= 95f;
+            MakeActionBtn(_topBarRoot.transform, "Mapa [M]",      new Color(0.09f, 0.34f, 0.56f, 1f), rx,  96f, ToggleMinimap); rx -= 103f;
+            MakeActionBtn(_topBarRoot.transform, "OEE [O]",       new Color(0.08f, 0.44f, 0.62f, 1f), rx,  88f, ToggleAnalytics); rx -= 95f;
+            _txtShiftBtn = MakeActionBtn(_topBarRoot.transform, "Pausar",        new Color(0.07f, 0.54f, 0.38f, 1f), rx,  80f, ToggleShiftRun); rx -= 87f;
+            var roundBtnGo = MakeButton("Btn_SwitchRound", _topBarRoot.transform, "Ir p/ Depois", new Color(0.72f, 0.44f, 0.05f, 1f), Color.white, 14, ToggleRoundStudent);
+            SetRect(roundBtnGo, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(rx, 0), new Vector2(140f, 40f));
             _txtRoundBtn = roundBtnGo.GetComponentInChildren<Text>();
             _imgRoundBtn = roundBtnGo.GetComponent<Image>();
         }
@@ -467,90 +495,125 @@ namespace PraxisVirtual.Unity
 
         private void BuildLoginOverlay(Transform root)
         {
-            _loginRoot = MakePanel("Login_LGPD_Overlay", root, new Color(0.02f, 0.04f, 0.08f, 0.88f));
+            // Véu translúcido leve (0.58) deixando ver a Recepção SST 3D e o Avatar mudando ao vivo atrás do card!
+            _loginRoot = MakePanel("Login_LGPD_Overlay", root, new Color(0.02f, 0.04f, 0.08f, 0.58f));
             StretchFull(_loginRoot);
 
-            var card = MakePanel("Login_Card", _loginRoot.transform, ColBgDark);
-            SetRect(card, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(780, 640));
+            var card = PraxisUiKit.MakeRoundedPanel("Login_Card", _loginRoot.transform, PraxisUiKit.ColBgDark, useSmallRadius: false, raycast: true);
+            SetRect(card, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(780, 710));
+            PraxisUiKit.AddBorderOutline(card.transform, new Color(0.14f, 0.78f, 0.90f, 0.65f));
 
-            var bar = MakePanel("TopStripe", card.transform, ColEmerald);
-            SetRect(bar, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), Vector2.zero, new Vector2(0, 5));
+            var badgePill = PraxisUiKit.MakeRoundedPanel("BadgePill", card.transform, new Color(0.06f, 0.32f, 0.24f, 0.92f), useSmallRadius: true, raycast: false);
+            SetRect(badgePill, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -20), new Vector2(440, 28));
+            MakeText("Badge", badgePill.transform, "SENAI / SC JOINVILLE NORTE · AIAP 2027 · MSEP & LGPD", 13, FontStyle.Bold, PraxisUiKit.ColEmerald, TextAnchor.MiddleCenter);
 
-            var b1 = MakeText("Badge", card.transform, "SENAI / SC JOINVILLE NORTE  ·  AIAP 2027  ·  MSEP & LGPD", 13, FontStyle.Bold, ColEmerald, TextAnchor.MiddleCenter);
-            SetRect(b1.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -18), new Vector2(-40, 22));
+            var title = MakeText("Title", card.transform, "PraxisVirtual Pro — Complexo Industrial 3D", 26, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
+            SetRect(title.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -54), new Vector2(-48, 36));
 
-            var title = MakeText("Title", card.transform, "PraxisVirtual Pro — Complexo Industrial 3D (Unity 6)", 23, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
-            SetRect(title.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -44), new Vector2(-40, 34));
-
-            // 1. Código LGPD do Squad
-            var lSq = MakeText("LblSq", card.transform, "1. Código LGPD do Squad ou Aprendiz (nunca use nome completo/CPF):", 14, FontStyle.Bold, ColCyan, TextAnchor.MiddleLeft);
-            SetRect(lSq.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -90), new Vector2(-80, 22));
-            _inpSquad = MakeInputField("Inp_Squad", card.transform, "Squad_01", new Vector2(0, -116), new Vector2(700, 38));
+            // 1. Código LGPD do Aprendiz
+            var lSq = MakeText("LblSq", card.transform, "1. Código LGPD do Aprendiz (nunca informe nome completo ou CPF):", 15, FontStyle.Bold, ColCyan, TextAnchor.MiddleLeft);
+            SetRect(lSq.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -102), new Vector2(-80, 22));
+            _inpSquad = MakeInputField("Inp_Aprendiz", card.transform, "Aprendiz_01", new Vector2(0, -130), new Vector2(700, 42));
 
             // 2. Seletor de Encontro / Cenário (ENC 01..20)
-            var lSc = MakeText("LblSc", card.transform, "2. Selecione o Encontro / Cenário da Aula de Hoje (ENC 01 a ENC 20):", 14, FontStyle.Bold, ColCyan, TextAnchor.MiddleLeft);
-            SetRect(lSc.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -166), new Vector2(-80, 22));
+            var lSc = MakeText("LblSc", card.transform, "2. Encontro / Atividade da Aula (ENC 01 a ENC 20):", 15, FontStyle.Bold, ColCyan, TextAnchor.MiddleLeft);
+            SetRect(lSc.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -184), new Vector2(-80, 22));
 
-            var scBox = MakePanel("ScenarioBox", card.transform, ColCard);
-            SetRect(scBox, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -192), new Vector2(700, 98));
+            var scBox = PraxisUiKit.MakeRoundedPanel("ScenarioBox", card.transform, PraxisUiKit.ColCard, useSmallRadius: true, raycast: false);
+            SetRect(scBox, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -212), new Vector2(700, 96));
+            PraxisUiKit.AddBorderOutline(scBox.transform, PraxisUiKit.ColBorder);
 
             var btnPrev = MakeButton("PrevSc", scBox.transform, "◀", ColCardAlt, ColCyan, 20, () => CycleScenario(-1));
-            SetRect(btnPrev, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(46, 66));
+            SetRect(btnPrev, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(12, 0), new Vector2(44, 66));
             var btnNext = MakeButton("NextSc", scBox.transform, "▶", ColCardAlt, ColCyan, 20, () => CycleScenario(1));
-            SetRect(btnNext, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-10, 0), new Vector2(46, 66));
+            SetRect(btnNext, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-12, 0), new Vector2(44, 66));
 
             _txtLoginScenario = MakeText("ScTitle", scBox.transform, "", 16, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
-            SetRect(_txtLoginScenario.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -8), new Vector2(-130, 30));
-            _txtLoginHint = MakeText("ScHint", scBox.transform, "", 13, FontStyle.Normal, ColSlateText, TextAnchor.UpperCenter);
-            SetRect(_txtLoginHint.gameObject, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -16), new Vector2(-130, -42));
+            SetRect(_txtLoginScenario.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -8), new Vector2(-126, 28));
+            _txtLoginHint = MakeText("ScHint", scBox.transform, "", 14, FontStyle.Normal, ColSlateText, TextAnchor.UpperCenter);
+            SetRect(_txtLoginHint.gameObject, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -14), new Vector2(-126, -40));
 
-            // 3. Seletor de Perfil do Avatar com amostra visual ao vivo (Uniforme + Capacete)
-            var lAv = MakeText("LblAv", card.transform, "3. Perfil do Avatar na Planta (muda uniforme e capacete ao vivo):", 14, FontStyle.Bold, ColCyan, TextAnchor.MiddleLeft);
-            SetRect(lAv.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -304), new Vector2(-80, 22));
+            // 3. Personalização do Avatar (Gênero + Tom de Pele + Cor do Cabelo ao vivo!)
+            var lPers = MakeText("LblPers", card.transform, "3. Personalização do Avatar (Gênero, Tom de Pele e Cabelo):", 15, FontStyle.Bold, ColCyan, TextAnchor.MiddleLeft);
+            SetRect(lPers.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -322), new Vector2(-80, 22));
 
-            var avBox = MakePanel("AvatarBox", card.transform, ColCard);
-            SetRect(avBox, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -330), new Vector2(700, 64));
+            var persBox = PraxisUiKit.MakeRoundedPanel("PersonalizeBox", card.transform, PraxisUiKit.ColCard, useSmallRadius: true, raycast: false);
+            SetRect(persBox, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -350), new Vector2(700, 134));
+            PraxisUiKit.AddBorderOutline(persBox.transform, PraxisUiKit.ColBorder);
+
+            // Linha A: Gênero (Masculino | Feminino)
+            var lblGen = MakeText("LblGen", persBox.transform, "Gênero:", 14, FontStyle.Bold, ColSlateText, TextAnchor.MiddleLeft);
+            SetRect(lblGen.gameObject, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -12), new Vector2(88, 34));
+
+            var bMale = MakeButton("Btn_Male", persBox.transform, "Masculino", ColCyan, Color.white, 15, () => SelectGender(false));
+            SetRect(bMale, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(114, -12), new Vector2(150, 34));
+            _btnGenderMaleBg = bMale.GetComponent<Image>();
+
+            var bFem = MakeButton("Btn_Female", persBox.transform, "Feminino", ColCardAlt, Color.white, 15, () => SelectGender(true));
+            SetRect(bFem, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(276, -12), new Vector2(150, 34));
+            _btnGenderFemaleBg = bFem.GetComponent<Image>();
+
+            // Linha B: Tom de Pele (4 swatches clicáveis)
+            var lblSkin = MakeText("LblSkin", persBox.transform, "Pele:", 14, FontStyle.Bold, ColSlateText, TextAnchor.MiddleLeft);
+            SetRect(lblSkin.gameObject, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -54), new Vector2(88, 32));
+            for (int si = 0; si < SkinTones.Length; si++)
+            {
+                int idx = si;
+                var sw = PraxisUiKit.MakeRoundedPanel($"Skin_{si}", persBox.transform, SkinTones[si].Swatch, useSmallRadius: true, raycast: true);
+                SetRect(sw, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(114 + si * 116, -54), new Vector2(106, 30));
+                _skinBorders[si] = PraxisUiKit.AddBorderOutline(sw.transform, PraxisUiKit.ColBorder);
+                sw.AddComponent<Button>().onClick.AddListener(() => SelectSkinTone(idx));
+                var st = MakeText("Txt", sw.transform, SkinTones[si].Name, 13, FontStyle.Bold, si >= 2 ? Color.white : new Color(0.10f, 0.08f, 0.06f), TextAnchor.MiddleCenter);
+                StretchFull(st.gameObject);
+            }
+
+            // Linha C: Cor do Cabelo (5 swatches clicáveis)
+            var lblHair = MakeText("LblHair", persBox.transform, "Cabelo:", 14, FontStyle.Bold, ColSlateText, TextAnchor.MiddleLeft);
+            SetRect(lblHair.gameObject, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -94), new Vector2(88, 32));
+            for (int hi = 0; hi < HairColors.Length; hi++)
+            {
+                int idx = hi;
+                var sw = PraxisUiKit.MakeRoundedPanel($"Hair_{hi}", persBox.transform, HairColors[hi].Col, useSmallRadius: true, raycast: true);
+                SetRect(sw, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(114 + hi * 112, -94), new Vector2(102, 30));
+                _hairBorders[hi] = PraxisUiKit.AddBorderOutline(sw.transform, PraxisUiKit.ColBorder);
+                sw.AddComponent<Button>().onClick.AddListener(() => SelectHairColor(idx));
+                var ht = MakeText("Txt", sw.transform, HairColors[hi].Name, 13, FontStyle.Bold, (hi == 2 || hi == 4) ? new Color(0.08f, 0.08f, 0.10f) : Color.white, TextAnchor.MiddleCenter);
+                StretchFull(ht.gameObject);
+            }
+
+            // 4. Seletor de Uniforme da Empresa (vestido ao se trocar no Vestiário!)
+            var lAv = MakeText("LblAv", card.transform, "4. Uniforme da Empresa (vestido ao trocar de roupa no Vestiário):", 15, FontStyle.Bold, ColCyan, TextAnchor.MiddleLeft);
+            SetRect(lAv.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -498), new Vector2(-80, 22));
+
+            var avBox = PraxisUiKit.MakeRoundedPanel("AvatarBox", card.transform, PraxisUiKit.ColCard, useSmallRadius: true, raycast: false);
+            SetRect(avBox, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -526), new Vector2(700, 68));
+            PraxisUiKit.AddBorderOutline(avBox.transform, PraxisUiKit.ColBorder);
+
             var bAvP = MakeButton("PrevAv", avBox.transform, "◀", ColCardAlt, Color.white, 18, () => CycleAvatar(-1));
-            SetRect(bAvP, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(46, 46));
+            SetRect(bAvP, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(12, 0), new Vector2(44, 46));
             var bAvN = MakeButton("NextAv", avBox.transform, "▶", ColCardAlt, Color.white, 18, () => CycleAvatar(1));
-            SetRect(bAvN, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-10, 0), new Vector2(46, 46));
+            SetRect(bAvN, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-12, 0), new Vector2(44, 46));
 
-            // Mini-ícone visual de cor (Capacete + Uniforme) ao lado do nome
-            var helmSw = MakePanel("AvatarHelmSwatch", avBox.transform, AvatarPresets[0].Helmet);
-            SetRect(helmSw, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(74, 14), new Vector2(36, 15));
+            var helmSw = PraxisUiKit.MakeRoundedPanel("AvatarHelmSwatch", avBox.transform, AvatarPresets[0].Helmet, useSmallRadius: true, raycast: false);
+            SetRect(helmSw, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(74, 14), new Vector2(36, 14));
             _imgAvatarHelmetSwatch = helmSw.GetComponent<Image>();
 
-            var bodySw = MakePanel("AvatarBodySwatch", avBox.transform, AvatarPresets[0].Body);
+            var bodySw = PraxisUiKit.MakeRoundedPanel("AvatarBodySwatch", avBox.transform, AvatarPresets[0].Body, useSmallRadius: true, raycast: false);
             SetRect(bodySw, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(74, -10), new Vector2(36, 26));
             _imgAvatarBodySwatch = bodySw.GetComponent<Image>();
 
             _txtLoginAvatar = MakeText("AvName", avBox.transform, AvatarPresets[0].Name, 16, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft);
-            SetRect(_txtLoginAvatar.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(30, -8), new Vector2(-180, 24));
+            SetRect(_txtLoginAvatar.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(32, -8), new Vector2(-180, 24));
             _txtLoginAvatarNote = MakeText("AvNote", avBox.transform, AvatarPresets[0].RoleNote, 13, FontStyle.Normal, ColSlateText, TextAnchor.MiddleLeft);
-            SetRect(_txtLoginAvatarNote.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(30, 8), new Vector2(-180, 20));
-
-            // 4. Papéis LGPD do Squad (LT / RT / SST / F4 / PV) — gravados no .simlab v3!
-            var lRl = MakeText("LblRoles", card.transform, "4. Papéis do Squad (códigos LGPD — LT Líder · RT Técnico · SST · F4 Fluxo · PV Porta-Voz):", 13, FontStyle.Bold, ColCyan, TextAnchor.MiddleLeft);
-            SetRect(lRl.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -408), new Vector2(-80, 22));
-
-            _roleInputs.Clear();
-            float startRx = -280f;
-            for (int i = 0; i < SquadRoleKeys.Length; i++)
-            {
-                string rk = SquadRoleKeys[i];
-                float cx = startRx + i * 140f;
-                var rLbl = MakeText($"RL_{rk}", card.transform, rk, 12, FontStyle.Bold, ColSlateText, TextAnchor.MiddleCenter);
-                SetRect(rLbl.gameObject, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(cx, -434), new Vector2(128, 18));
-                var rInp = MakeInputField($"InpRole_{rk}", card.transform, SquadRoleDefaults[i], new Vector2(cx, -456), new Vector2(128, 34));
-                _roleInputs[rk] = rInp;
-            }
+            SetRect(_txtLoginAvatarNote.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(32, 8), new Vector2(-180, 22));
 
             // Botão Principal ENTRAR
-            var btnStart = MakeButton("Btn_EnterFactory", card.transform, "ENTRAR NO CHÃO DE FÁBRICA ▶", ColEmerald, new Color(0.02f, 0.14f, 0.08f), 19, ConfirmLoginAndEnter);
-            SetRect(btnStart, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 24), new Vector2(460, 54));
+            var btnStart = MakeButton("Btn_EnterFactory", card.transform, "ENTRAR NA RECEPÇÃO SST  ▶", ColEmerald, new Color(0.02f, 0.14f, 0.08f), 18, ConfirmLoginAndEnter);
+            SetRect(btnStart, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 24), new Vector2(460, 52));
 
             CycleScenario(0);
             CycleAvatar(0);
+            RefreshAppearanceButtons();
         }
 
         private void BuildAnalyticsDrawer(Transform root)
@@ -801,8 +864,9 @@ namespace PraxisVirtual.Unity
             if (_txtWipLead != null) _txtWipLead.text = $"{snap.Little.Wip} pç · {snap.Little.LeadTimeMin:0.0}m";
             if (_txtEpi != null)
             {
-                _txtEpi.text = s.epiEquipado ? "CONFORME" : "PENDENTE";
-                _txtEpi.color = s.epiEquipado ? ColEmerald : ColRose;
+                _txtEpi.text = SectorEpiCatalog.BuildEquippedSummary(s);
+                int specCount = SectorEpiCatalog.CountEquippedSpecific(s);
+                _txtEpi.color = !s.epiEquipado ? ColRose : (specCount > 0 ? ColCyan : ColEmerald);
             }
             if (_txtProgress != null) _txtProgress.text = $"{corr}/8 · {mDone}/9";
             if (_txtShiftBtn != null) _txtShiftBtn.text = s.rodadaStatus == "em_andamento" ? "Pausar" : "Iniciar";
@@ -834,7 +898,9 @@ namespace PraxisVirtual.Unity
             {
                 _txtFooter.text = ForkliftDrivable.ActiveDriver != null
                     ? "EMPILHADEIRA NR-11  ·  W/S: Andar/Ré  ·  A/D: Virar  ·  R/F: Garfos  ·  G: Engatar/Soltar Palete  ·  B: Buzina  ·  E / ESC: Descer"
-                    : "WASD: Mover  ·  Arrastar Mouse (Esq/Dir) ou Q/R: Câmera  ·  E: Interagir  ·  V: 1ª/3ª Pessoa  ·  C: Mouse Livre  ·  O: Analytics OEE  ·  M: Mapa 2D  ·  H: Ajuda  ·  Ctrl+Shift+P: Docente";
+                    : (SittableSeat.ActiveSeat != null
+                        ? "SENTADO  ·  Arraste o Mouse ou Q/R: Girar Câmera  ·  WASD / E / ESC: Levantar"
+                        : "WASD: Mover  ·  Arrastar Mouse (Esq/Dir) ou Q/R: Câmera  ·  E: Interagir / Sentar  ·  V: 1ª/3ª Pessoa  ·  C: Mouse Livre  ·  O: Analytics OEE  ·  M: Mapa 2D  ·  H: Ajuda");
             }
         }
 
@@ -906,7 +972,7 @@ namespace PraxisVirtual.Unity
 
         private void UpdateToastAndPrompt()
         {
-            bool modalOpen = MissionStationModal.IsAnyOpen || IsUiBlockingMovement;
+            bool modalOpen = MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || IsUiBlockingMovement;
 
             bool showToast = !modalOpen && player != null && player.ToastTimer > 0f && !string.IsNullOrEmpty(player.LastToastMessage);
             if (_toastRoot != null)
@@ -915,11 +981,22 @@ namespace PraxisVirtual.Unity
                 if (showToast && _txtToast != null) _txtToast.text = player.LastToastMessage;
             }
 
-            bool showPrompt = !modalOpen && ForkliftDrivable.ActiveDriver == null && player != null && player.NearestInteractable != null;
+            bool showPrompt = !modalOpen && ForkliftDrivable.ActiveDriver == null && SittableSeat.ActiveSeat == null && player != null && player.NearestInteractable != null;
             if (_promptRoot != null)
             {
                 _promptRoot.SetActive(showPrompt);
-                if (showPrompt && _txtPrompt != null) _txtPrompt.text = player.NearestInteractable.displayLabel;
+                if (showPrompt && _txtPrompt != null)
+                {
+                    var ni = player.NearestInteractable;
+                    string label = ni.displayLabel;
+                    if (runner != null && runner.Session != null)
+                    {
+                        var req = SectorEpiCatalog.GetRequiredSpecificEpi(ni.kind, ni.itemId, runner.Session.rodadaAtual);
+                        if (req != null && !SectorEpiCatalog.HasSpecificEpi(runner.Session, req.Key))
+                            label += $"   |   REQUER: {req.ShortName} ({req.CaLine})";
+                    }
+                    _txtPrompt.text = label;
+                }
             }
         }
 
@@ -956,41 +1033,68 @@ namespace PraxisVirtual.Unity
             if (player != null) player.ApplyAvatarTintPreset(preset.Body, preset.Helmet);
         }
 
+        private void SelectGender(bool isFemale)
+        {
+            _selectedIsFemale = isFemale;
+            IndustrialAudioEngine.PlayUiClick();
+            RefreshAppearanceButtons();
+        }
+
+        private void SelectSkinTone(int idx)
+        {
+            _selectedSkinIdx = Mathf.Clamp(idx, 0, SkinTones.Length - 1);
+            IndustrialAudioEngine.PlayUiClick();
+            RefreshAppearanceButtons();
+        }
+
+        private void SelectHairColor(int idx)
+        {
+            _selectedHairIdx = Mathf.Clamp(idx, 0, HairColors.Length - 1);
+            IndustrialAudioEngine.PlayUiClick();
+            RefreshAppearanceButtons();
+        }
+
+        private void RefreshAppearanceButtons()
+        {
+            if (_btnGenderMaleBg != null) _btnGenderMaleBg.color = !_selectedIsFemale ? new Color(0.08f, 0.44f, 0.64f, 1f) : ColCardAlt;
+            if (_btnGenderFemaleBg != null) _btnGenderFemaleBg.color = _selectedIsFemale ? new Color(0.08f, 0.44f, 0.64f, 1f) : ColCardAlt;
+            for (int i = 0; i < _skinBorders.Length; i++)
+                if (_skinBorders[i] != null) _skinBorders[i].color = i == _selectedSkinIdx ? ColEmerald : PraxisUiKit.ColBorder;
+            for (int i = 0; i < _hairBorders.Length; i++)
+                if (_hairBorders[i] != null) _hairBorders[i].color = i == _selectedHairIdx ? ColCyan : PraxisUiKit.ColBorder;
+            if (player != null)
+                player.ApplyAvatarAppearance(_selectedIsFemale, SkinTones[_selectedSkinIdx].Tint, HairColors[_selectedHairIdx].Name);
+        }
+
         private void ConfirmLoginAndEnter()
         {
             var meta = SimulationRunner.OfficialScenarios[_selectedScenarioIdx];
-            string squad = _inpSquad != null && !string.IsNullOrWhiteSpace(_inpSquad.text) ? _inpSquad.text : "Squad_01";
+            string learnerCode = _inpSquad != null && !string.IsNullOrWhiteSpace(_inpSquad.text) ? _inpSquad.text : "Aprendiz_01";
             var preset = AvatarPresets[_selectedAvatarIdx];
 
             // 1. Se estava dirigindo empilhadeira, desce antes de resetar sessão!
             if (ForkliftDrivable.ActiveDriver != null) ForkliftDrivable.ActiveDriver.ExitForklift();
 
-            // 2. Restaura estado visual 3D do mundo (portão B1, 8 pontos 5S, marcadores e formulários)
+            // 2. Restaura estado visual 3D do mundo (portão B1, Dispenser EPI, 8 pontos 5S, marcadores e formulários)
             for (int i = 0; i < MvpInteractable.All.Count; i++)
                 if (MvpInteractable.All[i] != null) MvpInteractable.All[i].ResetVisualState();
             if (MissionStationModal.Instance != null) MissionStationModal.Instance.ResetAllFormState();
+            if (NpcDialogOverlay.Instance != null) NpcDialogOverlay.Instance.Close();
+            if (EpiDispenserModal.Instance != null) EpiDispenserModal.Instance.ResetState();
 
-            // 3. Configura nova sessão + Avatar + Papéis LGPD do Squad
+            // 3. Configura nova sessão individual + Avatar (papeis internos padrão preservam compatibilidade .simlab v3!)
             if (runner != null)
             {
-                runner.ConfigureSessionFromLogin(squad, meta.Key, "");
-                var roles = new Dictionary<string, string>();
-                for (int i = 0; i < SquadRoleKeys.Length; i++)
-                {
-                    string rk = SquadRoleKeys[i];
-                    string val = _roleInputs.TryGetValue(rk, out var inp) && inp != null && !string.IsNullOrWhiteSpace(inp.text)
-                        ? SimlabSerializer.SanitizeFilePart(inp.text, SquadRoleDefaults[i])
-                        : SquadRoleDefaults[i];
-                    roles[rk] = val;
-                }
-                runner.SetAvatarAndRoles(preset.Slug, roles);
+                runner.ConfigureSessionFromLogin(learnerCode, meta.Key, "");
+                runner.SetAvatarAndRoles(preset.Slug, null);
             }
 
             if (player != null)
             {
                 player.ResetToLockerRoomSpawn();
+                player.ApplyAvatarAppearance(_selectedIsFemale, SkinTones[_selectedSkinIdx].Tint, HairColors[_selectedHairIdx].Name);
                 player.ApplyAvatarTintPreset(preset.Body, preset.Helmet);
-                player.ShowToast($"{meta.EncCode} ({meta.Key}) iniciado como {preset.Name}! Retire seus EPIs no Dispenser [E] e siga o Tracker à direita.", 7.0f);
+                player.ShowToast($"{meta.EncCode} iniciado! Fale com a Eng. Fernanda [E] na Recepção SST, entre no Vestiário fechado p/ vestir o uniforme nos armários [E] e retire seus EPIs na saída!", 8.5f);
             }
             if (minimapExporter != null) minimapExporter.ResetSpaghetti();
             IndustrialAudioEngine.PlayChime(true);
@@ -1147,48 +1251,18 @@ namespace PraxisVirtual.Unity
 
         private Text MakeText(string name, Transform parent, string text, int size, FontStyle style, Color col, TextAnchor align)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(parent, false);
-            var t = go.GetComponent<Text>();
-            t.font = _font;
-            t.text = text;
-            t.fontSize = size;
-            t.fontStyle = style;
-            t.color = col;
-            t.alignment = align;
-            t.horizontalOverflow = HorizontalWrapMode.Wrap;
-            t.verticalOverflow = VerticalWrapMode.Truncate;
-            StretchFull(go);
-            return t;
+            return PraxisUiKit.MakeText(name, parent, text, size, style, col, align);
         }
 
         private GameObject MakeButton(string name, Transform parent, string label, Color bg, Color txtCol, int fontSize, Action onClick)
         {
-            var go = MakePanel(name, parent, bg);
-            var btn = go.AddComponent<Button>();
-            var colors = btn.colors;
-            colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(1.15f, 1.15f, 1.15f, 1f);
-            colors.pressedColor = new Color(0.85f, 0.85f, 0.85f, 1f);
-            btn.colors = colors;
-            if (onClick != null) btn.onClick.AddListener(() => onClick());
-            MakeText("Label", go.transform, label, fontSize, FontStyle.Bold, txtCol, TextAnchor.MiddleCenter);
-            return go;
+            return PraxisUiKit.MakeButton(name, parent, label, bg, txtCol, fontSize, onClick);
         }
 
         private InputField MakeInputField(string name, Transform parent, string initialText, Vector2 anchoredPos, Vector2 size)
         {
-            var go = MakePanel(name, parent, ColCardAlt);
-            SetRect(go, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), anchoredPos, size);
-            var inp = go.AddComponent<InputField>();
-            var txt = MakeText("Text", go.transform, "", 16, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft);
-            SetRect(txt.gameObject, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-24, -8));
-            txt.supportRichText = false;
-            var ph = MakeText("Placeholder", go.transform, "Digite aqui...", 15, FontStyle.Italic, ColSlateText, TextAnchor.MiddleLeft);
-            SetRect(ph.gameObject, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-24, -8));
-            inp.textComponent = txt;
-            inp.placeholder = ph;
-            inp.text = initialText;
+            var inp = PraxisUiKit.MakeInputField(name, parent, initialText, "Digite aqui...", 16);
+            SetRect(inp.gameObject, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), anchoredPos, size);
             return inp;
         }
 

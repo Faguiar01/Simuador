@@ -43,6 +43,7 @@ namespace PraxisVirtual.Unity
         private Vector3 _lastSpaghettiPos;
         private int _spaghettiCount;
         private Renderer[] _playerRenderers;
+        private PlayerEpiVisualController _epiVisuals;
         private readonly System.Collections.Generic.List<Material> _clonedBodyMats = new System.Collections.Generic.List<Material>();
         private readonly System.Collections.Generic.List<Material> _clonedHelmetMats = new System.Collections.Generic.List<Material>();
         private bool _materialsCached;
@@ -54,6 +55,8 @@ namespace PraxisVirtual.Unity
         {
             _cc = GetComponent<CharacterController>();
             if (orbitalCamera == null) orbitalCamera = Camera.main;
+            _epiVisuals = GetComponent<PlayerEpiVisualController>();
+            if (_epiVisuals == null) _epiVisuals = gameObject.AddComponent<PlayerEpiVisualController>();
             _spawnPos = transform.position;
             _spawnRot = transform.rotation;
             _lastSpaghettiPos = transform.position;
@@ -71,6 +74,7 @@ namespace PraxisVirtual.Unity
 
         public void ResetToLockerRoomSpawn()
         {
+            if (SittableSeat.ActiveSeat != null) SittableSeat.ActiveSeat.StandUp();
             if (_cc != null) _cc.enabled = false;
             transform.position = _spawnPos;
             transform.rotation = _spawnRot;
@@ -81,8 +85,10 @@ namespace PraxisVirtual.Unity
             _lastSpaghettiPos = _spawnPos;
             if (spaghettiLine != null)
             {
+                spaghettiLine.alignment = LineAlignment.TransformZ;
+                spaghettiLine.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
                 spaghettiLine.positionCount = 1;
-                spaghettiLine.SetPosition(0, new Vector3(_spawnPos.x, 0.08f, _spawnPos.z));
+                spaghettiLine.SetPosition(0, new Vector3(_spawnPos.x, 0.04f, _spawnPos.z));
                 _spaghettiCount = 1;
             }
             ApplyEpiVisual(false);
@@ -92,10 +98,17 @@ namespace PraxisVirtual.Unity
         {
             _playerRenderers = GetComponentsInChildren<Renderer>(true);
             if (epiVisualGroup != null) epiVisualGroup.SetActive(false);
+            if (_epiVisuals != null)
+            {
+                _epiVisuals.InitializeIfNeeded();
+                _epiVisuals.SyncFromSession(runner != null ? runner.Session : null);
+            }
             if (spaghettiLine != null)
             {
+                spaghettiLine.alignment = LineAlignment.TransformZ;
+                spaghettiLine.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
                 spaghettiLine.positionCount = 1;
-                spaghettiLine.SetPosition(0, new Vector3(transform.position.x, 0.08f, transform.position.z));
+                spaghettiLine.SetPosition(0, new Vector3(transform.position.x, 0.04f, transform.position.z));
                 _spaghettiCount = 1;
             }
             ShowToast("PraxisVirtual Pro (Unity 6)! Arraste o mouse (esq/dir) ou use Q/R para girar a câmera · [V] 1ª/3ª Pessoa · [E] Interagir.");
@@ -153,6 +166,12 @@ namespace PraxisVirtual.Unity
             _hasCustomAvatarPreset = true;
             _presetBodyColor = bodyTint;
             _presetHelmetColor = helmetTint;
+            if (_epiVisuals != null)
+            {
+                _epiVisuals.SetUniformPreset(bodyTint, helmetTint);
+                _epiVisuals.SyncFromSession(runner != null ? runner.Session : null);
+                return;
+            }
             EnsureMaterialInstancesCached();
 
             for (int i = 0; i < _clonedBodyMats.Count; i++)
@@ -171,9 +190,27 @@ namespace PraxisVirtual.Unity
             }
         }
 
+        public void ApplyAvatarAppearance(bool isFemale, Color skinTint, string hairToneName)
+        {
+            if (_epiVisuals != null)
+                _epiVisuals.SetAppearance(isFemale, skinTint, hairToneName);
+        }
+
+        public void SyncEpiVisualsFromSession()
+        {
+            if (_epiVisuals != null)
+                _epiVisuals.SyncFromSession(runner != null ? runner.Session : null);
+        }
+
         public void ApplyEpiVisual(bool equipped)
         {
             if (epiVisualGroup != null) epiVisualGroup.SetActive(equipped);
+            if (_epiVisuals != null)
+            {
+                if (runner != null && runner.Session != null) _epiVisuals.SyncFromSession(runner.Session);
+                else _epiVisuals.SetBasicEquipped(equipped);
+                return;
+            }
             if (!equipped) return;
             if (_playerRenderers == null || _playerRenderers.Length == 0)
                 _playerRenderers = GetComponentsInChildren<Renderer>(true);
@@ -212,6 +249,11 @@ namespace PraxisVirtual.Unity
 
         private void SetSelfVisible(bool visible)
         {
+            if (_epiVisuals != null)
+            {
+                _epiVisuals.SetHiddenForFirstPerson(!visible);
+                return;
+            }
             if (_playerRenderers == null) return;
             foreach (var r in _playerRenderers)
             {
@@ -229,8 +271,8 @@ namespace PraxisVirtual.Unity
         {
             if (ToastTimer > 0f) ToastTimer -= Time.deltaTime;
 
-            // Pausa movimentação WASD quando um painel de missão, Login/Analytics/Docente está aberto ou dirigindo a empilhadeira!
-            if (MissionStationModal.IsAnyOpen || MvpIndustrialHud.IsUiBlockingMovement || ForkliftDrivable.ActiveDriver != null)
+            // Pausa movimentação WASD quando um painel de missão, Diálogo NPC, Dispenser EPI, Login/Analytics/Docente está aberto ou dirigindo a empilhadeira!
+            if (MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || MvpIndustrialHud.IsUiBlockingMovement || ForkliftDrivable.ActiveDriver != null)
             {
                 if (mouseLookLocked)
                 {
@@ -239,6 +281,19 @@ namespace PraxisVirtual.Unity
                     Cursor.visible = true;
                 }
                 if (characterAnimator != null) characterAnimator.SetFloat("Speed", 0f, 0.1f, Time.deltaTime);
+                return;
+            }
+
+            // Quando sentado em poltrona/banco, mantém câmera orbital livre mas pausa deslocamento WASD!
+            if (SittableSeat.ActiveSeat != null)
+            {
+                ReadInput(out _, out _, out _, out float sDx, out float sDy, out float sScroll, out float sYaw, out bool sToggleView, out _);
+                if (sToggleView) ToggleFirstPerson();
+                camYaw += sDx * 0.28f + sYaw * 95f * Time.deltaTime;
+                camPitch = Mathf.Clamp(camPitch - sDy * 0.22f, firstPersonMode ? -45f : -8f, 65f);
+                camDist = Mathf.Clamp(camDist - sScroll * 0.5f, 1.6f, 10.0f);
+                if (characterAnimator != null) characterAnimator.SetFloat("Speed", 0f, 0.1f, Time.deltaTime);
+                NearestInteractable = null;
                 return;
             }
 
@@ -304,7 +359,7 @@ namespace PraxisVirtual.Unity
                 {
                     _spaghettiCount++;
                     spaghettiLine.positionCount = _spaghettiCount;
-                    spaghettiLine.SetPosition(_spaghettiCount - 1, new Vector3(transform.position.x, 0.08f, transform.position.z));
+                    spaghettiLine.SetPosition(_spaghettiCount - 1, new Vector3(transform.position.x, 0.04f, transform.position.z));
                 }
             }
 
@@ -350,17 +405,40 @@ namespace PraxisVirtual.Unity
         {
             MvpInteractable best = null;
             float bestDist = float.MaxValue;
+            Vector3 fromEye = transform.position + Vector3.up * 1.48f;
             foreach (var item in MvpInteractable.All)
             {
                 if (item == null || !item.isActiveAndEnabled) continue;
                 float d = Vector3.Distance(transform.position, item.transform.position);
                 if (d <= item.interactRadius && d < bestDist)
                 {
+                    // Checa se existe parede sólida bloqueando a linha de visão (evita falar com Fernanda atrás da parede do banheiro!)
+                    if (IsBlockedByWall(fromEye, item)) continue;
                     bestDist = d;
                     best = item;
                 }
             }
             return best;
+        }
+
+        private bool IsBlockedByWall(Vector3 fromEye, MvpInteractable target)
+        {
+            Vector3 toEye = target.transform.position + Vector3.up * 1.48f;
+            Vector3 dir = toEye - fromEye;
+            float len = dir.magnitude;
+            if (len < 0.35f) return false;
+
+            var hits = Physics.RaycastAll(fromEye, dir / len, len - 0.15f);
+            for (int i = 0; i < hits.Length; i++)
+            {
+                var tr = hits[i].transform;
+                if (tr == null) continue;
+                if (tr.IsChildOf(transform) || tr.IsChildOf(target.transform)) continue;
+                string low = tr.name.ToLowerInvariant();
+                if (low.Contains("parede") || low.Contains("div_") || low.Contains("vidro") || low.Contains("mureta") || low.Contains("wall"))
+                    return true;
+            }
+            return false;
         }
 
         private void ReadInput(out float mx, out float mz, out bool interact, out float dx, out float dy, out float scroll,

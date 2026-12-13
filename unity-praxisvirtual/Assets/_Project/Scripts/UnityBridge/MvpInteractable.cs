@@ -22,7 +22,10 @@ namespace PraxisVirtual.Unity
         ReachliftChecklist,
         MachineInspectRobot,
         MachineInspectCompressor,
-        MezzanineDoor
+        MezzanineDoor,
+        SitSeat,
+        LockerUniformChange,
+        FactoryExitDoor
     }
 
     /// <summary>
@@ -47,6 +50,7 @@ namespace PraxisVirtual.Unity
         public ForkliftDrivable forklift;
         public RoboticArmMotion roboticArm;
         public MezzanineDoorOpener mezzanineDoor;
+        public SittableSeat sittableSeat;
 
         private void OnEnable() => All.Add(this);
         private void OnDisable() => All.Remove(this);
@@ -62,11 +66,18 @@ namespace PraxisVirtual.Unity
         /// <summary>Restaura o estado visual inicial da estação/obstáculo ao trocar de Encontro ou iniciar nova sessão.</summary>
         public void ResetVisualState()
         {
-            if (gateToUnlock != null) gateToUnlock.SetActive(true);
+            if (gateToUnlock != null)
+            {
+                var sensorDoor = gateToUnlock.GetComponent<SensorSlidingDoor>();
+                if (sensorDoor != null) sensorDoor.ForceCloseAndRefresh();
+                else gateToUnlock.SetActive(true);
+            }
             if (problemVisual != null) problemVisual.SetActive(true);
             if (fixedVisual != null) fixedVisual.SetActive(false);
             var marker = GetComponent<DiegeticStationMarker>();
             if (marker != null) marker.SetCompleted(false);
+            var disp = GetComponent<EpiDispenser3DController>();
+            if (disp != null) disp.ResetDispenser();
         }
 
         public void TriggerInteract(MvpPlayerController player, SimulationRunner runner)
@@ -76,10 +87,16 @@ namespace PraxisVirtual.Unity
 
             if (kind == InteractableKind.VestiarioNr06)
             {
+                var dispModal = EpiDispenserModal.Instance;
+                if (dispModal != null)
+                {
+                    dispModal.Open(this, player, runner);
+                    return;
+                }
                 var vestModal = MissionStationModal.Instance;
                 if (vestModal != null)
                 {
-                    IndustrialAudioEngine.PlayChime(true);
+                    IndustrialAudioEngine.PlayRfidBeep();
                     vestModal.OpenStation(this, player, runner);
                     return;
                 }
@@ -87,9 +104,26 @@ namespace PraxisVirtual.Unity
                 s.epiJustificativa = "Calçado biqueira, óculos antirrisco e protetor auricular com CA válido (NR-06).";
                 CriteriaEvaluator.Evaluate(s);
                 player.ApplyEpiVisual(true);
-                if (gateToUnlock != null) gateToUnlock.SetActive(false);
-                IndustrialAudioEngine.PlayChime(true);
+                if (gateToUnlock != null && gateToUnlock.GetComponent<SensorSlidingDoor>() == null) gateToUnlock.SetActive(false);
+                IndustrialAudioEngine.PlayDispenserVend(true);
                 player.ShowToast("EPIs NR-06 validados e equipados! Portão B1 e Empilhadeira NR-11 liberados!");
+                return;
+            }
+
+            // Verificação progressiva de EPIs NR-06 (Kit Básico + EPI Específico do setor/máquina!)
+            if (!SectorEpiCatalog.CheckAccess(s, kind, itemId, displayLabel, out string blockMsg, out var missingSpec))
+            {
+                if (missingSpec != null)
+                {
+                    EpiDispenserModal.LastRecommendedSpecificKey = missingSpec.Key;
+                    runner.RecordAuditEvent("ORIENTACAO_EPI_SETOR", $"Estação '{displayLabel}' orientou retirar {missingSpec.Title} ({missingSpec.CaLine}).");
+                }
+                else
+                {
+                    runner.RecordEpiViolation($"Tentativa de interagir com '{displayLabel}' sem Kit Básico NR-06");
+                }
+                IndustrialAudioEngine.PlayDispenserVend(false);
+                player.ShowToast(blockMsg, 8.5f);
                 return;
             }
 
@@ -114,13 +148,22 @@ namespace PraxisVirtual.Unity
                     CriteriaEvaluator.Evaluate(s);
                     if (firstInspect) runner.RecordAuditEvent("5S_INSPECIONADO", $"{itemId} ({displayLabel}) registrado na Rodada Antes.");
                     IndustrialAudioEngine.PlayChime(false);
-                    player.ShowToast($"[DIAGNÓSTICO ANTES] {displayLabel} registrado! Clique em 'Ir p/ Depois' na barra superior após concluir os 8 pontos.");
+                    var futureReq = SectorEpiCatalog.GetRequiredSpecificEpi(kind, itemId, "Depois");
+                    string epiHint = futureReq != null ? $" Dica: p/ corrigir na Rodada Depois você precisará de {futureReq.ShortName} ({futureReq.CaLine}) no Dispenser!" : "";
+                    player.ShowToast($"[DIAGNÓSTICO ANTES] {displayLabel} registrado!{epiHint}", 7.5f);
                 }
                 return;
             }
 
             if (kind == InteractableKind.ChefiaNpc)
             {
+                var dlg = NpcDialogOverlay.Instance;
+                if (dlg != null)
+                {
+                    IndustrialAudioEngine.PlayUiClick();
+                    dlg.OpenNpc(this, runner);
+                    return;
+                }
                 var npcModal = MissionStationModal.Instance;
                 if (npcModal != null)
                 {
@@ -131,7 +174,7 @@ namespace PraxisVirtual.Unity
                 player.ShowToast($"Conectando com {displayLabel}...");
                 if (jotaClient != null)
                 {
-                    jotaClient.AskManager(itemId, npcPersona, "Qual a prioridade técnica do nosso Squad agora?", reply =>
+                    jotaClient.AskManager(itemId, npcPersona, "Qual a minha prioridade técnica agora?", reply =>
                     {
                         IndustrialAudioEngine.PlayChime(true);
                         player.ShowToast($"{displayLabel}: {reply}", 9.0f);
@@ -194,6 +237,91 @@ namespace PraxisVirtual.Unity
             {
                 var door = mezzanineDoor != null ? mezzanineDoor : GetComponent<MezzanineDoorOpener>();
                 if (door != null) door.ToggleDoor(player);
+                return;
+            }
+
+            if (kind == InteractableKind.SitSeat)
+            {
+                var seat = sittableSeat != null ? sittableSeat : GetComponent<SittableSeat>();
+                if (seat != null) seat.SitDown(player);
+                return;
+            }
+
+            if (kind == InteractableKind.LockerUniformChange)
+            {
+                bool epiReturned = SectorEpiCatalog.HasSpecificEpi(s, SectorEpiCatalog.KeyEpiDevolvidoTurno);
+                bool epiActive   = s.epiEquipado && !epiReturned;
+                bool uniformOn   = SectorEpiCatalog.HasSpecificEpi(s, SectorEpiCatalog.KeyUniformeVestido) || epiActive;
+
+                if (epiActive)
+                {
+                    IndustrialAudioEngine.PlayUiClick();
+                    if (player != null)
+                        player.ShowToast("Você ainda está usando EPIs! Para encerrar o turno e vestir roupa civil, devolva primeiro seus EPIs na Máquina Dispenser NR-06 [E]!", 7.0f);
+                    return;
+                }
+
+                if (!uniformOn)
+                {
+                    // Início do turno: guarda roupa civil e veste o uniforme PRAXIS · SENAI!
+                    SectorEpiCatalog.SetSpecificEpi(s, SectorEpiCatalog.KeyUniformeVestido, true);
+                    runner.RecordAuditEvent("UNIFORME_VESTIDO", "Aprendiz guardou roupa civil no armário e vestiu o uniforme da empresa (PRAXIS · SENAI).");
+                    if (player != null) player.SyncEpiVisualsFromSession();
+                    IndustrialAudioEngine.PlayChime(true);
+                    if (player != null)
+                        player.ShowToast("Uniforme PRAXIS · SENAI vestido no Vestiário! Agora siga pela porta automática até a Estação de EPIs (1C) e retire seu Kit Básico [E]!", 8.0f);
+                }
+                else if (epiReturned)
+                {
+                    // Fim do turno (EPIs já devolvidos): guarda uniforme e volta à roupa civil para sair da fábrica!
+                    SectorEpiCatalog.SetSpecificEpi(s, SectorEpiCatalog.KeyUniformeVestido, false);
+                    runner.RecordAuditEvent("FIM_TURNO_ROUPA_CIVIL", "Aprendiz guardou o uniforme no armário e vestiu sua roupa civil para saída do turno.");
+                    if (player != null) player.SyncEpiVisualsFromSession();
+                    IndustrialAudioEngine.PlayChime(true);
+                    if (player != null)
+                        player.ShowToast("Uniforme guardado e roupa civil vestida! Volte à Recepção SST e registre sua saída na Porta de Saída da Fábrica [E]!", 8.5f);
+                }
+                else
+                {
+                    IndustrialAudioEngine.PlayUiClick();
+                    if (player != null)
+                        player.ShowToast("Uniforme já vestido! Siga até a Máquina Dispenser NR-06 [E] na saída para retirar seus EPIs (Botina, Óculos e Protetor Auricular).", 6.5f);
+                }
+                return;
+            }
+
+            if (kind == InteractableKind.FactoryExitDoor)
+            {
+                bool epiReturned = SectorEpiCatalog.HasSpecificEpi(s, SectorEpiCatalog.KeyEpiDevolvidoTurno);
+                bool epiActive   = s.epiEquipado && !epiReturned;
+                bool uniformOn   = SectorEpiCatalog.HasSpecificEpi(s, SectorEpiCatalog.KeyUniformeVestido) || epiActive;
+
+                if (epiActive)
+                {
+                    IndustrialAudioEngine.PlayDispenserVend(false);
+                    if (player != null)
+                        player.ShowToast("FIM DE TURNO (PASSO 1/2): Antes de sair da fábrica, passe na Máquina Dispenser NR-06 [E] e clique em 'DEVOLVER EPIs (FIM DE TURNO)'!", 8.0f);
+                    return;
+                }
+                if (uniformOn)
+                {
+                    IndustrialAudioEngine.PlayDispenserVend(false);
+                    if (player != null)
+                        player.ShowToast("FIM DE TURNO (PASSO 2/2): EPIs já devolvidos! Agora passe nos Armários do Vestiário [E] para guardar o uniforme e vestir sua roupa civil!", 8.0f);
+                    return;
+                }
+                if (!s.epiEquipado)
+                {
+                    IndustrialAudioEngine.PlayUiClick();
+                    if (player != null)
+                        player.ShowToast("Você acabou de chegar! Fale com a Eng. Fernanda [E], entre no Vestiário pela porta automática para vestir o uniforme e retire seus EPIs NR-06!", 7.5f);
+                    return;
+                }
+
+                runner.RecordAuditEvent("TURNO_ENCERRADO_SAIDA", "Aprendiz concluiu rotina completa de saída: EPIs devolvidos, uniforme guardado no armário e saída registrada.");
+                IndustrialAudioEngine.PlayChime(true);
+                if (player != null)
+                    player.ShowToast("SAÍDA DO TURNO REGISTRADA COM CONFORMIDADE NR-06! EPIs devolvidos e uniforme guardado. (A área externa será conectada na próxima etapa — exporte seu .simlab v3 no painel!)", 9.5f);
                 return;
             }
 

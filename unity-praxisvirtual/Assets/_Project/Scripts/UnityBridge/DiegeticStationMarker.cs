@@ -12,6 +12,7 @@ namespace PraxisVirtual.Unity
         public Color activeColor = new Color(0.13f, 0.83f, 0.93f, 0.85f);
         public Color doneColor = new Color(0.06f, 0.72f, 0.50f, 0.75f);
         public float ringRadius = 1.05f;
+        public Vector3 localOffset = Vector3.zero;
         public bool isCompleted;
 
         private LineRenderer _lr;
@@ -22,7 +23,7 @@ namespace PraxisVirtual.Unity
         {
             var ringGo = new GameObject("Anel_Diegetico_3D");
             ringGo.transform.SetParent(transform, false);
-            ringGo.transform.localPosition = new Vector3(0f, 0.03f, 0f);
+            ringGo.transform.localPosition = new Vector3(localOffset.x, Mathf.Max(0.025f, localOffset.y), localOffset.z);
 
             _lr = ringGo.AddComponent<LineRenderer>();
             _lr.useWorldSpace = false;

@@ -84,6 +84,9 @@ namespace PraxisVirtual.Editor
             jota.runner = runner;
             var modal = simMgrGo.AddComponent<MissionStationModal>();
             modal.jotaClient = jota;
+            var npcDlg = simMgrGo.AddComponent<NpcDialogOverlay>();
+            npcDlg.jotaClient = jota;
+            simMgrGo.AddComponent<EpiDispenserModal>();
             var hud = simMgrGo.AddComponent<MvpIndustrialHud>();
             hud.runner = runner;
             var audioEngine = simMgrGo.AddComponent<IndustrialAudioEngine>();
@@ -616,44 +619,66 @@ namespace PraxisVirtual.Editor
             // Faixas demarcatórias amarelas de segurança e áreas operacionais do Galpão 1 (contínuas até a passagem do Galpão 2!)
             BuildFloorMarkings(env.transform, m, hall1Bounds.max.x);
 
-            // Vestiário Industrial NR-06 100% FECHADO (4 paredes, teto e iluminação própria — totalmente separado do CCO!)
+            // Complexo Setor 1 EXPANDIDO (13,7m x 13,9m — aproveitando toda a faixa ociosa até a parede Norte Z = -19.4!):
+            // - Sala 1A (Leste: X -18.0..-13.5, Z -14.2..-5.5): Recepção & Integração SST (Eng. Fernanda + Bebedouro + Poltronas)
+            // - Sala 1B (Oeste/Norte: X -27.2..-18.0, Z -14.2..-9.4 + Banheiros/Chuveiros Z -19.4..-14.2): Vestiário Industrial 100% FECHADO!
+            // - Sala 1C (Saída: X -27.2..-18.0, Z -9.4..-5.5): Estação Moderna de EPIs NR-06 com Vitrine Iluminada -> Portão Bloco 1!
             var vestWalls = new GameObject("Divisorias_Vestiario_Qualidade");
             vestWalls.transform.SetParent(env.transform);
 
-            // Paredes fechadas Oeste (X=-23.0) e Norte (Z=-14.0) + Forro branco + Luz interna do Vestiário
-            CreateBox("Vest_Parede_Oeste", vestWalls.transform, new Vector3(-23.0f, 1.6f, -9.75f), new Vector3(0.18f, 3.2f, 8.6f), m.OfficeWall, true);
-            CreateBox("Vest_Parede_Norte", vestWalls.transform, new Vector3(-18.25f, 1.6f, -14.0f), new Vector3(9.6f, 3.2f, 0.18f), m.OfficeWall, true);
-            CreateBox("Vest_Forro_Teto",   vestWalls.transform, new Vector3(-18.25f, 3.22f, -9.75f), new Vector3(9.65f, 0.12f, 8.65f), m.OfficeWall, true);
-            CreateBox("Vest_Luminaria_1",  vestWalls.transform, new Vector3(-20.2f, 3.14f, -9.75f), new Vector3(1.5f, 0.04f, 0.55f), m.SkylightGlass, false);
-            CreateBox("Vest_Luminaria_2",  vestWalls.transform, new Vector3(-16.3f, 3.14f, -9.75f), new Vector3(1.5f, 0.04f, 0.55f), m.SkylightGlass, false);
-            var vestLightGo = new GameObject("Luz_Interna_Vestiario");
-            vestLightGo.transform.SetParent(vestWalls.transform);
-            vestLightGo.transform.position = new Vector3(-18.25f, 2.85f, -9.75f);
-            var vl = vestLightGo.AddComponent<Light>();
-            vl.type = LightType.Point;
-            vl.color = new Color(0.96f, 0.98f, 1.0f);
-            vl.intensity = 9.0f;
-            vl.range = 12f;
-            vl.shadows = LightShadows.None;
+            // Envelope externo fechado até a parede Norte (Z = -19.4) e Oeste (X = -27.2)
+            CreateBox("Vest_Parede_Oeste",  vestWalls.transform, new Vector3(-27.20f, 1.6f, -12.45f), new Vector3(0.18f, 3.2f, 14.0f), m.OfficeWall, true);
+            CreateBox("Vest_Parede_Norte",  vestWalls.transform, new Vector3(-20.35f, 1.6f, -19.40f), new Vector3(13.8f, 3.2f, 0.18f), m.OfficeWall, true);
+            CreateBox("Vest_Parede_LesteN", vestWalls.transform, new Vector3(-13.50f, 1.6f, -16.80f), new Vector3(0.18f, 3.2f,  5.3f), m.OfficeWall, true);
+            CreateBox("Vest_Forro_Teto",    vestWalls.transform, new Vector3(-20.35f, 3.22f, -12.45f), new Vector3(13.85f, 0.12f, 14.05f), m.OfficeWall, true);
 
-            // Divisórias de vidro Leste (X=-13.5) e Sul (Z=-5.5) com vão central do Portão B1 em X=-18.25!
-            BuildGlassPartition(vestWalls.transform, "Div_Vest_Leste",   new Vector3(-13.5f,  0f, -9.75f), 8.5f, 90f, m);
-            BuildGlassPartition(vestWalls.transform, "Div_Vest_Sul_Esq", new Vector3(-21.45f, 0f, -5.5f),  3.1f,  0f, m);
-            BuildGlassPartition(vestWalls.transform, "Div_Vest_Sul_Dir", new Vector3(-15.05f, 0f, -5.5f),  3.1f,  0f, m);
+            // 4 Luminárias LED no forro + 2 Pontos de Luz internos bem distribuídos (respeitando orçamento URP!)
+            CreateBox("Vest_Luminaria_1A",  vestWalls.transform, new Vector3(-15.75f, 3.14f, -9.85f),  new Vector3(1.6f, 0.04f, 0.55f), m.SkylightGlass, false);
+            CreateBox("Vest_Luminaria_1B",  vestWalls.transform, new Vector3(-22.60f, 3.14f, -11.80f), new Vector3(2.0f, 0.04f, 0.55f), m.SkylightGlass, false);
+            CreateBox("Vest_Luminaria_1C",  vestWalls.transform, new Vector3(-22.60f, 3.14f, -7.45f),  new Vector3(2.0f, 0.04f, 0.55f), m.SkylightGlass, false);
+            CreateBox("Vest_Luminaria_WC",  vestWalls.transform, new Vector3(-20.35f, 3.14f, -16.80f), new Vector3(3.2f, 0.04f, 0.55f), m.SkylightGlass, false);
+
+            var l1Go = new GameObject("Luz_Interna_Recepcao_1A");
+            l1Go.transform.SetParent(vestWalls.transform);
+            l1Go.transform.position = new Vector3(-15.75f, 2.85f, -9.85f);
+            var l1 = l1Go.AddComponent<Light>();
+            l1.type = LightType.Point; l1.color = new Color(0.97f, 0.98f, 1.0f); l1.intensity = 9.0f; l1.range = 12.0f; l1.shadows = LightShadows.None;
+
+            var l2Go = new GameObject("Luz_Interna_Vestiario_1B_1C");
+            l2Go.transform.SetParent(vestWalls.transform);
+            l2Go.transform.position = new Vector3(-22.40f, 2.85f, -12.60f);
+            var l2 = l2Go.AddComponent<Light>();
+            l2.type = LightType.Point; l2.color = new Color(0.96f, 0.98f, 1.0f); l2.intensity = 11.5f; l2.range = 15.5f; l2.shadows = LightShadows.None;
+
+            // Divisórias internas SÓLIDAS (Vestiário & Banheiros 100% privativos — ZERO vidro aberto para o vestiário!)
+            // 1) Parede Norte da Recepção (Z=-14.2, X: -18.0..-13.5) + parede separando Banheiros/Chuveiros (Z=-14.2, X: -27.2..-18.0 com portal em X -21.2..-18.8!)
+            CreateBox("Parede_Recepcao_Norte_1A", vestWalls.transform, new Vector3(-15.75f, 1.6f, -14.20f), new Vector3(4.55f, 3.2f, 0.16f), m.OfficeWall, true);
+            CreateBox("Parede_WC_Sul_Oeste",      vestWalls.transform, new Vector3(-24.20f, 1.6f, -14.20f), new Vector3(6.00f, 3.2f, 0.16f), m.OfficeWall, true);
+            CreateBox("Parede_WC_Sul_Leste",      vestWalls.transform, new Vector3(-18.40f, 1.6f, -14.20f), new Vector3(0.80f, 3.2f, 0.16f), m.OfficeWall, true);
+            CreateBox("Verga_Portal_WC",          vestWalls.transform, new Vector3(-20.00f, 2.95f, -14.20f), new Vector3(2.45f, 0.50f, 0.16f), m.OfficeWall, false);
+
+            // 2) Parede Leste-Oeste em Z=-9.4 separando Vestiário Fechado (1B) do Hall de Saída / Estação de EPIs (1C), com portal em X -23.8..-21.2!
+            CreateBox("Parede_Vest_1B_1C_Oeste", vestWalls.transform, new Vector3(-25.50f, 1.6f, -9.40f), new Vector3(3.40f, 3.2f, 0.16f), m.OfficeWall, true);
+            CreateBox("Parede_Vest_1B_1C_Leste", vestWalls.transform, new Vector3(-19.60f, 1.6f, -9.40f), new Vector3(3.20f, 3.2f, 0.16f), m.OfficeWall, true);
+            CreateBox("Verga_Portal_1B_1C",      vestWalls.transform, new Vector3(-22.50f, 2.95f, -9.40f), new Vector3(2.65f, 0.50f, 0.16f), m.OfficeWall, false);
+
+            // 3) Parede Norte-Sul em X=-18.0 separando Recepção 1A (Leste) do Vestiário 1B & Hall EPIs 1C (Oeste), com portal em Z -13.2..-10.6!
+            CreateBox("Parede_1A_1B_Norte", vestWalls.transform, new Vector3(-18.00f, 1.6f, -13.70f), new Vector3(0.16f, 3.2f, 1.05f), m.OfficeWall, true);
+            CreateBox("Parede_1A_1C_Sul",   vestWalls.transform, new Vector3(-18.00f, 1.6f,  -8.05f), new Vector3(0.16f, 3.2f, 5.15f), m.OfficeWall, true);
+            CreateBox("Verga_Portal_1A_1B", vestWalls.transform, new Vector3(-18.00f, 2.95f, -11.90f), new Vector3(0.16f, 0.50f, 2.65f), m.OfficeWall, false);
+
+            // Divisória Leste envidraçada apenas da Recepção SST (Z -14.2..-5.5) + Fachada Sul envidraçada (Z=-5.5) com Portão Bloco 1 em X=-20.2!
+            BuildGlassPartition(vestWalls.transform, "Div_Recepcao_Leste",    new Vector3(-13.50f, 0f, -9.85f), 8.7f, 90f, m);
+            BuildGlassPartition(vestWalls.transform, "Div_Recepcao_Sul",      new Vector3(-15.75f, 0f, -5.50f), 4.5f,  0f, m);
+            BuildGlassPartition(vestWalls.transform, "Div_EpiHall_Sul_Oeste", new Vector3(-24.45f, 0f, -5.50f), 5.5f,  0f, m);
+            CreateBox("Div_EpiHall_Sul_Leste", vestWalls.transform, new Vector3(-18.35f, 1.6f, -5.50f), new Vector3(0.72f, 3.2f, 0.16f), m.OfficeWall, true);
             // Divisória entre Sala Qualidade B2 e Almoxarifado S3
-            BuildGlassPartition(vestWalls.transform, "Div_Qual_Almox",   new Vector3(  5.8f,  0f, -9.0f),  7.0f, 90f, m);
+            BuildGlassPartition(vestWalls.transform, "Div_Qual_Almox",        new Vector3(  5.80f, 0f, -9.00f), 7.0f, 90f, m);
 
-            // Portão Bloco 1 (Barreira física vermelha/amarela que abre ao equipar EPIs no Vestiário!)
-            var gateB1 = new GameObject("Portao_Bloco1_EPI");
-            gateB1.transform.SetParent(vestWalls.transform);
-            gateB1.transform.position = new Vector3(-18.25f, 0f, -5.5f);
-            var gateCollider = gateB1.AddComponent<BoxCollider>();
-            gateCollider.center = new Vector3(0f, 1.4f, 0f);
-            gateCollider.size = new Vector3(3.4f, 2.8f, 0.35f);
-            CreateBox("Poste_Esq", gateB1.transform, new Vector3(-1.6f, 0.8f, 0f), new Vector3(0.14f, 1.6f, 0.14f), m.SafetyYellow, false);
-            CreateBox("Poste_Dir", gateB1.transform, new Vector3( 1.6f, 0.8f, 0f), new Vector3(0.14f, 1.6f, 0.14f), m.SafetyYellow, false);
-            CreateBox("Cancela_Sup", gateB1.transform, new Vector3(0f, 1.25f, 0f), new Vector3(3.2f, 0.16f, 0.08f), m.SafetyRed, false);
-            CreateBox("Cancela_Inf", gateB1.transform, new Vector3(0f, 0.72f, 0f), new Vector3(3.2f, 0.14f, 0.08f), m.SafetyYellow, false);
+            // Porta Automática Biométrica NR-06 na saída da Estação de EPIs (X = -20.2, Z = -5.5):
+            // Trava em VERMELHO sem EPI NR-06; após retirar EPIs no Dispenser, abre e FECHA automaticamente por sensor de presença!
+            GameObject gateB1 = IndustrialComplexBuilder.BuildAutomaticSensorDoor(
+                vestWalls.transform, "Portao_Bloco1_EPI", new Vector3(-20.2f, 0f, -5.5f), 0f, 2.95f, pal, requireBasicEpi: true, runner: runner);
 
             return gateB1;
         }
@@ -708,7 +733,7 @@ namespace PraxisVirtual.Editor
             CreateBox("Faixa_Sul_B",   grp.transform, new Vector3(laneMid, 0.015f, 13.0f), new Vector3(laneLen, 0.01f, 0.14f), m.SafetyYellow, false);
 
             // Perímetro discreto dos setores do Galpão 1 (Produção, Vestiário e Qualidade — Logística agora no Galpão 2!)
-            BuildFloorFrame(grp.transform, "Borda_S1_Vestiario",    new Vector3(-18.25f, 0.015f, -9.75f), 9.1f, 8.1f, m.SafetyCyan);
+            BuildFloorFrame(grp.transform, "Borda_S1_Vestiario",    new Vector3(-20.35f, 0.015f, -12.45f), 13.4f, 13.5f, m.SafetyCyan);
             BuildFloorFrame(grp.transform, "Borda_S2_Qualidade",    new Vector3(-1.0f,   0.015f, -9.5f), 12.6f, 7.2f, m.SafetyViolet);
         }
 
@@ -1120,8 +1145,10 @@ namespace PraxisVirtual.Editor
 
         private static void BuildVestiarioStation(Transform root, GameObject gateB1, IndustrialFactoryDetailsBuilder.DetailPalette pal)
         {
-            // Dispenser Automático Realista de EPIs NR-06 encostado na parede Norte do Vestiário fechado (ZERO mesa, ZERO cubos!)
-            IndustrialComplexBuilder.BuildRealisticEpiDispenser(root, new Vector3(-18.25f, 0f, -13.35f), 0f, gateB1, pal);
+            // Máquina Dispenser Moderna de EPIs + Vitrine Iluminada posicionada NA SAÍDA (Hall 1C, X=-18.45, Z=-7.85, rotY=-90° olhando p/ Oeste -X)!
+            IndustrialComplexBuilder.BuildRealisticEpiDispenser(root, new Vector3(-18.45f, 0f, -7.85f), -90f, gateB1, pal);
+            // Mobília completa das 3 Zonas do Setor 1: 1A Recepção SST + 1B Vestiário/Banheiros/Chuveiros Fechados + 1C Hall EPIs!
+            IndustrialComplexBuilder.BuildSector1ReceptionAndLockerDetails(root, pal);
         }
 
         private static void BuildOfficeAndBlock2To5Stations(Transform root, SimulationRunner runner,
@@ -1130,16 +1157,7 @@ namespace PraxisVirtual.Editor
             var grp = new GameObject("Escritorio_CCO_e_Estacoes_B2_B5");
             grp.transform.SetParent(root);
 
-            // --- A) ARMÁRIOS DE AÇO ENCOSTADOS NA PAREDE OESTE DO VESTIÁRIO FECHADO + BANCO COM PÉS ---
-            for (int i = 0; i < 4; i++)
-            {
-                Vector3 lp = new Vector3(-22.55f, 0f, -12.0f + i * 1.15f);
-                CreateBox($"Armario_Vestiario_{i + 1}", grp.transform, lp + Vector3.up * 1.0f, new Vector3(0.55f, 2.0f, 0.98f), m.LockerSteel, true);
-                CreateBox($"Porta_Armario_{i + 1}", grp.transform, lp + new Vector3(0.28f, 1.0f, 0f), new Vector3(0.03f, 1.88f, 0.88f), m.SteelColumn, false);
-            }
-            CreateBox("Banco_Vestiario_Assento", grp.transform, new Vector3(-16.2f, 0.44f, -12.6f), new Vector3(2.4f, 0.08f, 0.44f), m.DeskWood, true);
-            CreateBox("Banco_Vestiario_PeEsq",   grp.transform, new Vector3(-17.15f, 0.20f, -12.6f), new Vector3(0.10f, 0.40f, 0.38f), m.SteelColumn, false);
-            CreateBox("Banco_Vestiario_PeDir",   grp.transform, new Vector3(-15.25f, 0.20f, -12.6f), new Vector3(0.10f, 0.40f, 0.38f), m.SteelColumn, false);
+            // (Armários numerados 01–06, bancos de troca, Espelho NR-06 e Recepção SST agora são montados por BuildSector1ReceptionAndLockerDetails!)
 
             // --- B) SALA FECHADA E ENVIDRAÇADA DO ESCRITÓRIO CCO 4.0 COM ENGENHEIROS TRABALHANDO + PATRULHA! ---
             IndustrialFactoryDetailsBuilder.BuildEnclosedCcoOffice(grp.transform, runner, acIdle, acWalk, pal, out GameObject stSmart40, out GameObject stAudit);
@@ -1190,6 +1208,12 @@ namespace PraxisVirtual.Editor
             var intSmed = AttachMission(stB4Smed, InteractableKind.B4Smed, "B4_MILKRUN_SMED", "Bloco 4 · Setup Rápido SMED (Lab. Plásticos · Linha B)", m, new Vector3(0f, 1.4f, 0f));
             intSmed.problemVisual = smedAntes;
             intSmed.fixedVisual = smedDepois;
+
+            // Placa de orientação NR-12 de EPI Obrigatório na Área de Produção / Setup SMED & Robô!
+            IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(grp.transform, "Placa_NR12_EPI_Producao_SMED",
+                new Vector3(2.3f, 3.45f, 1.4f), 0f,
+                "SETUP SMED · POKA-YOKE · ROBÔ (NR-12)\nEPI OBRIGATÓRIO: LUVAS ANTICORTE NÍVEL 5 (CA 35412)",
+                new Color(0.10f, 0.36f, 0.64f), 3.40f, 0.66f, true, pal);
             // (Kanban/FIFO e Ecoponto CONAMA 275 agora moram no Galpão 2 Logística; Painel 380V LOTO agora mora na Subestação Real sob o Mezanino!)
         }
 
@@ -1329,10 +1353,43 @@ namespace PraxisVirtual.Editor
 
             RuntimeAnimatorController acListen = BuildSingleClipController("AC_WorkerListen", $"{UwAnimDir}/Listening.fbx");
 
-            // (Helena está no Escritório PCP 2º Andar, Marcos no Depto. de Manutenção sob o Mezanino e Juliana no Galpão 2 Logística!)
+            // 1) Eng. Fernanda SENTADA na cadeira atrás da mesa da Recepção SST (Sala 1A), de frente para o aprendiz (+Z, rotY=0°), com cabelo castanho em coque!
+            var fernandaGo = SpawnStyledWorker("NPC_Fernanda", npcParent.transform,
+                new Vector3(-15.75f, -0.20f, -13.21f), Quaternion.Euler(0f, 0f, 0f),
+                new Color(0.76f, 0.96f, 0.86f), new Color(0.16f, 0.76f, 0.34f), acIdle, false, true, true);
+            if (fernandaGo != null)
+            {
+                var fCap = fernandaGo.GetComponent<CapsuleCollider>();
+                if (fCap != null) UObject.DestroyImmediate(fCap);
+                // Sem capacete dentro do escritório da Recepção (capacete verde real repousa sobre a mesa!)
+                foreach (var r in fernandaGo.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (r == null) continue;
+                    var matsR = r.sharedMaterials;
+                    for (int mi = 0; mi < matsR.Length; mi++)
+                    {
+                        if (matsR[mi] != null && (matsR[mi].name.ToLowerInvariant().Contains("helnet") || matsR[mi].name.ToLowerInvariant().Contains("helmet")))
+                            r.enabled = false;
+                    }
+                }
+                var fStyle = fernandaGo.GetComponent<NpcAppearanceStyler>();
+                if (fStyle != null) fStyle.wearingHelmet = false;
+                var seatPose = fernandaGo.AddComponent<SeatedNpcPose>();
+                seatPose.headPitchDeg = 3f;
+                seatPose.typingAmplitudeDeg = 1.6f;
+
+                var fInter = fernandaGo.AddComponent<MvpInteractable>();
+                fInter.kind = InteractableKind.ChefiaNpc;
+                fInter.itemId = "NPC_Fernanda";
+                fInter.displayLabel = "Falar com Fernanda (Eng. SST & Meio Ambiente)";
+                fInter.interactRadius = 4.4f;
+                fInter.npcPersona = "Fernanda (Eng. SST & Meio Ambiente)";
+                fInter.jotaClient = jota;
+            }
+
+            // 2) Demais chefias no chão de fábrica (Helena PCP 2º andar, Marcos Manutenção e Juliana Logística já acoplados!)
             (string id, string nome, float x, float z, float rotY, Color uniform, Color helmet, RuntimeAnimatorController ac, bool tablet, bool useWhiteFactoryCoat, bool isFemale)[] npcs =
             {
-                ("NPC_Fernanda", "Fernanda (Eng. SST & Meio Ambiente)", -15.6f, -10.4f, 240f, new Color(0.76f, 0.96f, 0.86f), new Color(0.16f, 0.76f, 0.34f), acTablet1, true,  true,  true),
                 ("NPC_Carlos",   "Carlos (Supervisor de Produção)",      -5.0f,   0.4f, 175f, new Color(0.24f, 0.50f, 0.88f), new Color(0.14f, 0.38f, 0.86f), acStand1,  false, false, false),
                 ("NPC_Roberto",  "Roberto (Líder do 2º Turno · DDS)",    -9.5f,  17.4f, 180f, new Color(0.92f, 0.54f, 0.22f), new Color(0.95f, 0.46f, 0.08f), acListen,  false, true,  false)
             };
@@ -1361,8 +1418,9 @@ namespace PraxisVirtual.Editor
         {
             var playerGo = new GameObject("Player_Avatar");
             playerGo.transform.SetParent(root);
-            // Nasce DENTRO do Vestiário NR-06 fechado olhando diretamente para o Dispenser Automático de EPIs e para a Fernanda!
-            playerGo.transform.position = new Vector3(-18.25f, 0.05f, -10.2f);
+            // Nasce na Sala 1A (Recepção & Integração SST) voltado para o Norte (-Z), de frente para a Eng. Fernanda!
+            playerGo.transform.position = new Vector3(-15.75f, 0.05f, -9.2f);
+            playerGo.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
 
             var cc = playerGo.AddComponent<CharacterController>();
             cc.height = 1.78f;
@@ -1370,12 +1428,24 @@ namespace PraxisVirtual.Editor
             cc.center = new Vector3(0f, 0.90f, 0f);
             cc.skinWidth = 0.01f;
             cc.slopeLimit = 65f;
-            cc.stepOffset = 0.50f;
+            cc.stepOffset = 0.28f;
 
-            // Item #1: Usa base clara do UnityFactory (useFactoryWhiteWorker: true) para que TODOS os 5 perfis de Avatar
-            // do Login (Azul SENAI, Verde SST, Qualidade Branco, Laranja Produção, Grafite Manutenção) mudem de cor com nitidez!
+            // Avatar começa na Recepção SST em ROUPA CIVIL (SEM capacete e SEM EPIs!) até se trocar no Vestiário NR-06!
             var workerVisual = SpawnStyledWorker("Worker_Player_Model", playerGo.transform, Vector3.zero, Quaternion.identity,
-                new Color(0.18f, 0.44f, 0.86f), new Color(0.96f, 0.78f, 0.10f), acPlayer, false, true, false);
+                new Color(0.74f, 0.78f, 0.83f), new Color(0.96f, 0.78f, 0.10f), acPlayer, false, true, false);
+            if (workerVisual != null)
+            {
+                foreach (var r in workerVisual.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (r == null) continue;
+                    var matsR = r.sharedMaterials;
+                    for (int mi = 0; mi < matsR.Length; mi++)
+                    {
+                        if (matsR[mi] != null && (matsR[mi].name.ToLowerInvariant().Contains("helnet") || matsR[mi].name.ToLowerInvariant().Contains("helmet")))
+                            r.enabled = false;
+                    }
+                }
+            }
             var animator = workerVisual != null ? workerVisual.GetComponentInChildren<Animator>() : null;
 
             // Materiais PBR claros aplicados caso equipe EPI sem customização prévia
@@ -1387,9 +1457,12 @@ namespace PraxisVirtual.Editor
 
             var lineGoSp = new GameObject("Spaghetti_LineRenderer");
             lineGoSp.transform.SetParent(root);
+            lineGoSp.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
             var lr = lineGoSp.AddComponent<LineRenderer>();
-            lr.startWidth = 0.12f;
-            lr.endWidth = 0.12f;
+            lr.useWorldSpace = true;
+            lr.alignment = LineAlignment.TransformZ;
+            lr.startWidth = 0.06f;
+            lr.endWidth = 0.06f;
             lr.sharedMaterial = m.SafetyCyan;
 
             Camera mainCam = Camera.main;
@@ -1404,14 +1477,15 @@ namespace PraxisVirtual.Editor
             mainCam.fieldOfView = 55f;
             mainCam.nearClipPlane = 0.15f;
             mainCam.farClipPlane = 240f;
-            mainCam.transform.position = new Vector3(-18.25f, 2.8f, -6.4f);
-            mainCam.transform.LookAt(new Vector3(-18.25f, 1.2f, -12.5f));
+            mainCam.transform.position = new Vector3(-14.2f, 2.25f, -6.7f);
+            mainCam.transform.LookAt(new Vector3(-15.6f, 1.20f, -11.4f));
             var camData = mainCam.GetComponent<UniversalAdditionalCameraData>();
             if (camData == null) camData = mainCam.gameObject.AddComponent<UniversalAdditionalCameraData>();
             camData.renderPostProcessing = true;
             camData.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
             camData.antialiasingQuality = AntialiasingQuality.High;
 
+            playerGo.AddComponent<PlayerEpiVisualController>();
             var ctrl = playerGo.AddComponent<MvpPlayerController>();
             ctrl.runner = runner;
             ctrl.orbitalCamera = mainCam;
@@ -1479,6 +1553,15 @@ namespace PraxisVirtual.Editor
                     else if ((mn.Contains("helnet") || mn.Contains("helmet")) && helmMat != null) { shared[i] = helmMat; changed = true; }
                 }
                 if (changed) r.sharedMaterials = shared;
+            }
+
+            if (isFemale && !hasCustomFemale && name != "Worker_Player_Model")
+            {
+                var st = inst.AddComponent<NpcAppearanceStyler>();
+                st.isFemale = true;
+                st.wearingHelmet = true; // Fernanda/analistas sem capacete ajustam para false!
+                st.hairToneName = name.Contains("Helena") ? "Preto" : "Castanho";
+                st.hairColor = name.Contains("Helena") ? new Color(0.12f, 0.10f, 0.09f) : new Color(0.24f, 0.14f, 0.08f);
             }
 
             if (withTablet)

@@ -14,7 +14,7 @@ namespace PraxisVirtual.Unity
     public sealed class SimulationRunner : MonoBehaviour
     {
         [Header("Configuração da Sessão (LGPD)")]
-        public string squadCode = "Squad_01";
+        public string squadCode = "Aprendiz_01";
         public string scenarioKey = "B1_DIAG";
         public string baseSeed = "B1_SEED_2027";
         [Range(1f, 15f)] public float timeScale = 1f;
@@ -79,7 +79,7 @@ namespace PraxisVirtual.Unity
 
         public void ConfigureSessionFromLogin(string newSquad, string newScenarioKey, string customSeed = null)
         {
-            squadCode = SimlabSerializer.SanitizeFilePart(newSquad, "Squad_01");
+            squadCode = SimlabSerializer.SanitizeFilePart(newSquad, "Aprendiz_01");
             scenarioKey = string.IsNullOrWhiteSpace(newScenarioKey) ? "B1_DIAG" : newScenarioKey.Trim();
             ScenarioMeta meta = GetScenarioMeta(scenarioKey);
             string round = meta != null ? meta.DefaultRound : "Antes";
@@ -89,11 +89,11 @@ namespace PraxisVirtual.Unity
             BuildNewSession(squadCode, scenarioKey, finalSeed, round);
             SessionConfiguredByUser = true;
             Session.rodadaStatus = "em_andamento";
-            RecordAuditEvent("SESSAO_INICIADA", $"Equipe {squadCode} iniciou {scenarioKey} (Rodada {round} · Seed {finalSeed}).");
+            RecordAuditEvent("SESSAO_INICIADA", $"Aprendiz {squadCode} iniciou {scenarioKey} (Rodada {round} · Seed {finalSeed}).");
             OnTelemetryTick?.Invoke(LatestSnapshot);
         }
 
-        public void SetAvatarAndRoles(string presetKey, Dictionary<string, string> papeis)
+        public void SetAvatarAndRoles(string presetKey, Dictionary<string, string> papeis = null)
         {
             if (Session == null) return;
             if (!string.IsNullOrWhiteSpace(presetKey))
@@ -104,7 +104,7 @@ namespace PraxisVirtual.Unity
                 foreach (var kv in papeis)
                     Session.papeis[kv.Key] = string.IsNullOrWhiteSpace(kv.Value) ? "A1" : kv.Value.Trim();
             }
-            RecordAuditEvent("PERFIL_SQUAD", $"Avatar={Session.avatarPreset} | Papéis={Session.papeis.Count}.");
+            RecordAuditEvent("PERFIL_APRENDIZ", $"Avatar={Session.avatarPreset}.");
         }
 
         public void SwitchRound(string newRound)

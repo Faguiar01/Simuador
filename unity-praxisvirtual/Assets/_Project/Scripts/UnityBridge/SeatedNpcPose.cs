@@ -62,11 +62,14 @@ namespace PraxisVirtual.Unity
             RotateWorldDelta(_lLowerLeg, rightAxis, shinPitchDeg);
             RotateWorldDelta(_rLowerLeg, rightAxis, shinPitchDeg);
 
-            // 2. Braços estendidos em direção ao teclado com leve movimento rítmico de digitação
+            // 2. Braços fechados naturalmente em direção ao teclado/mesa (corrige cotovelos abertos da animação Idle!)
+            Vector3 fwdAxis = transform.forward;
             float typeL = Mathf.Sin(t * 5.8f) * typingAmplitudeDeg;
             float typeR = Mathf.Sin(t * 6.3f + 1.4f) * typingAmplitudeDeg;
             RotateWorldDelta(_lUpperArm, rightAxis, upperArmPitchDeg);
             RotateWorldDelta(_rUpperArm, rightAxis, upperArmPitchDeg);
+            RotateWorldDelta(_lUpperArm, fwdAxis, -14f);
+            RotateWorldDelta(_rUpperArm, fwdAxis,  14f);
             RotateWorldDelta(_lLowerArm, rightAxis, lowerArmPitchDeg + typeL);
             RotateWorldDelta(_rLowerArm, rightAxis, lowerArmPitchDeg + typeR);
 

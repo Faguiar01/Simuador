@@ -28,6 +28,10 @@ namespace PraxisVirtual.Unity
         private AudioClip _alarmClip;
         private AudioClip _okChimeClip;
         private AudioClip _errChimeClip;
+        private AudioClip _rfidBeepClip;
+        private AudioClip _uiClickClip;
+        private AudioClip _vendApproveClip;
+        private AudioClip _vendDenyClip;
 
         private void Awake()
         {
@@ -37,6 +41,10 @@ namespace PraxisVirtual.Unity
             _alarmClip = CreateBeepLoopClip(520f, 0.25f, 1.1f);
             _okChimeClip = CreateTwoToneChime(660f, 990f, 0.22f);
             _errChimeClip = CreateTwoToneChime(320f, 220f, 0.28f);
+            _rfidBeepClip = CreateTwoToneChime(1320f, 1760f, 0.14f);
+            _uiClickClip = CreateUiClickClip();
+            _vendApproveClip = CreateDispenserVendClip();
+            _vendDenyClip = CreateTwoToneChime(240f, 180f, 0.34f);
 
             _uiSource = gameObject.AddComponent<AudioSource>();
             _uiSource.spatialBlend = 0f;
@@ -91,6 +99,10 @@ namespace PraxisVirtual.Unity
             if (_alarmClip != null) Destroy(_alarmClip);
             if (_okChimeClip != null) Destroy(_okChimeClip);
             if (_errChimeClip != null) Destroy(_errChimeClip);
+            if (_rfidBeepClip != null) Destroy(_rfidBeepClip);
+            if (_uiClickClip != null) Destroy(_uiClickClip);
+            if (_vendApproveClip != null) Destroy(_vendApproveClip);
+            if (_vendDenyClip != null) Destroy(_vendDenyClip);
         }
 
         private void Update()
@@ -145,6 +157,25 @@ namespace PraxisVirtual.Unity
         {
             if (IsMuted || Instance == null || Instance._uiSource == null) return;
             Instance._uiSource.PlayOneShot(positive ? Instance._okChimeClip : Instance._errChimeClip, 0.35f);
+        }
+
+        public static void PlayRfidBeep()
+        {
+            if (IsMuted || Instance == null || Instance._uiSource == null || Instance._rfidBeepClip == null) return;
+            Instance._uiSource.PlayOneShot(Instance._rfidBeepClip, 0.32f);
+        }
+
+        public static void PlayUiClick()
+        {
+            if (IsMuted || Instance == null || Instance._uiSource == null || Instance._uiClickClip == null) return;
+            Instance._uiSource.PlayOneShot(Instance._uiClickClip, 0.22f);
+        }
+
+        public static void PlayDispenserVend(bool approved)
+        {
+            if (IsMuted || Instance == null || Instance._uiSource == null) return;
+            AudioClip clip = approved ? Instance._vendApproveClip : Instance._vendDenyClip;
+            if (clip != null) Instance._uiSource.PlayOneShot(clip, approved ? 0.48f : 0.40f);
         }
 
         private void ApplyMuteState()
@@ -203,6 +234,58 @@ namespace PraxisVirtual.Unity
                 data[i] = Mathf.Sin(2f * Mathf.PI * f * t) * env * 0.55f;
             }
             var clip = AudioClip.Create($"Procedural_Chime_{f1}", len, 1, sr, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        private static AudioClip CreateUiClickClip()
+        {
+            const int sr = 22050;
+            int len = Mathf.RoundToInt(sr * 0.032f);
+            var data = new float[len];
+            for (int i = 0; i < len; i++)
+            {
+                float t = i / (float)sr;
+                float env = Mathf.Pow(1f - (i / (float)len), 2f);
+                data[i] = Mathf.Sin(2f * Mathf.PI * 580f * t) * env * 0.45f;
+            }
+            var clip = AudioClip.Create("Procedural_UiClick", len, 1, sr, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        private static AudioClip CreateDispenserVendClip()
+        {
+            // Som realista: trava solenoide (0..0.09s) + gaveta deslizando (0.09..0.34s) + confirmação harmônica (0.34..0.68s)
+            const int sr = 22050;
+            int len = Mathf.RoundToInt(sr * 0.68f);
+            var data = new float[len];
+            for (int i = 0; i < len; i++)
+            {
+                float t = i / (float)sr;
+                float sample = 0f;
+                if (t < 0.09f)
+                {
+                    float e = Mathf.Exp(-t * 42f);
+                    sample = (Mathf.Sin(2f * Mathf.PI * 190f * t) + 0.5f * Mathf.Sin(2f * Mathf.PI * 480f * t)) * e * 0.65f;
+                }
+                else if (t < 0.34f)
+                {
+                    float u = (t - 0.09f) / 0.25f;
+                    float e = Mathf.Sin(Mathf.PI * u);
+                    float slide = (Mathf.PerlinNoise(t * 420f, 1.7f) - 0.5f) * 0.42f + Mathf.Sin(2f * Mathf.PI * (140f + u * 80f) * t) * 0.14f;
+                    sample = slide * e;
+                }
+                else
+                {
+                    float u = (t - 0.34f) / 0.34f;
+                    float e = (1f - u) * Mathf.Clamp01(u * 12f);
+                    float f = u < 0.45f ? 784f : 1046.5f;
+                    sample = (Mathf.Sin(2f * Mathf.PI * f * t) * 0.55f + Mathf.Sin(2f * Mathf.PI * f * 1.5f * t) * 0.22f) * e;
+                }
+                data[i] = Mathf.Clamp(sample, -1f, 1f);
+            }
+            var clip = AudioClip.Create("Procedural_DispenserVend", len, 1, sr, false);
             clip.SetData(data, 0);
             return clip;
         }

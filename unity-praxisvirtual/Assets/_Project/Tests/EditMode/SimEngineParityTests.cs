@@ -166,8 +166,8 @@ namespace PraxisVirtual.Tests
         [Test]
         public void SimlabSerializer_SanitizeFilePart_StripsPathTraversalCharacters()
         {
-            Assert.AreEqual("Squad_01", SimlabSerializer.SanitizeFilePart("   "));
-            Assert.AreEqual("Squad_01A", SimlabSerializer.SanitizeFilePart("../Squad 01/A:*?"));
+            Assert.AreEqual("Aprendiz_01", SimlabSerializer.SanitizeFilePart("   "));
+            Assert.AreEqual("Aprendiz_01A", SimlabSerializer.SanitizeFilePart("../Aprendiz 01/A:*?"));
             Assert.AreEqual("Ind-A07", SimlabSerializer.SanitizeFilePart("Ind-A07"));
         }
 

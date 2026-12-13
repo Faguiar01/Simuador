@@ -177,7 +177,7 @@ namespace PraxisVirtual.Core
         public OeeSessionSnapshot oeeSnapshot;
         public bool autenticado;
         public bool modoReposicao;
-        public string equipe = "Squad_01";
+        public string equipe = "Aprendiz_01";
         public Dictionary<string, string> papeis = new Dictionary<string, string>
         {
             ["LT"] = "A1", ["RT"] = "A2", ["SST"] = "A3", ["F4"] = "A4", ["PV"] = "A5"

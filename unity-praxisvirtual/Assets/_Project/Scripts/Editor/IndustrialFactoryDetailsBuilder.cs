@@ -614,6 +614,8 @@ namespace PraxisVirtual.Editor
                 if (rn.Contains("helmet") || rn.Contains("helnet") || rn.Contains("hardhat"))
                     r.enabled = false;
             }
+            var st = npc.GetComponent<NpcAppearanceStyler>();
+            if (st != null) st.wearingHelmet = false;
             npc.AddComponent<SeatedNpcPose>();
         }
 
@@ -1290,7 +1292,7 @@ namespace PraxisVirtual.Editor
                 ("Placa_LinhaA", new Vector3(-11.5f, 5.1f, -1.2f), 0f,    "LINHA A · MONTAGEM & POKA-YOKE",  new Color(0.10f, 0.36f, 0.72f)),
                 ("Placa_LinhaB", new Vector3(  0.0f, 5.1f, -1.2f), 0f,    "LINHA B · INJETORA & SETUP SMED", new Color(0.84f, 0.42f, 0.06f)),
                 ("Placa_LinhaC", new Vector3( 11.5f, 5.1f, -1.2f), 0f,    "LINHA C · CÉLULA ROBÓTICA 4.0",   new Color(0.06f, 0.52f, 0.68f)),
-                ("Placa_S1",     new Vector3(-18.25f, 3.55f, -5.3f), 180f, "S1 · VESTIÁRIO & DISPENSER EPI",  new Color(0.08f, 0.52f, 0.66f)),
+                ("Placa_S1",     new Vector3(-18.25f, 3.55f, -5.3f), 180f, "S1 · RECEPÇÃO SST & VESTIÁRIO NR-06", new Color(0.08f, 0.52f, 0.66f)),
                 ("Placa_S2",     new Vector3( -1.0f, 4.8f, -6.5f), 180f,  "S2 · CONTROLE DE QUALIDADE",      new Color(0.42f, 0.22f, 0.68f)),
                 ("Placa_S5",     new Vector3(-28.0f, 5.1f,  3.5f), -90f,  "S5 · MANUTENÇÃO & SUBESTAÇÃO LOTO", new Color(0.76f, 0.14f, 0.14f)),
                 ("Placa_PassG2", new Vector3( 28.0f, 5.1f,  3.5f),  90f,  "PASSAGEM → GALPÃO 2 · LOGÍSTICA", new Color(0.08f, 0.54f, 0.30f))
@@ -1326,10 +1328,10 @@ namespace PraxisVirtual.Editor
                 }
             }
 
-            // 2. Três Faixas de Pedestre Zebradas REAIS (listras paralelas às linhas amarelas, empilhadas transversalmente em Z!)
+            // 2. Três Faixas de Pedestre Zebradas REAIS (alinhadas ao Portão B1 em X = -20.2 e linhas!)
             Vector3[] crossPos =
             {
-                new Vector3(-18.25f, 0.015f, -3.25f),
+                new Vector3(-20.20f, 0.015f, -3.25f),
                 new Vector3( -1.00f, 0.015f, -3.25f),
                 new Vector3(  0.00f, 0.015f, 11.75f)
             };
@@ -1372,6 +1374,61 @@ namespace PraxisVirtual.Editor
             }
         }
 
+        private static Font _cachedSignFont;
+        private static bool _cachedSignFontIsBold;
+
+        private static Font GetSignFont()
+        {
+            if (_cachedSignFont != null) return _cachedSignFont;
+            try
+            {
+                string[] osFonts = Font.GetOSInstalledFontNames();
+                if (osFonts != null)
+                {
+                    string[] prefs = { "Segoe UI Bold", "Segoe UI Semibold", "Arial Bold", "Segoe UI", "Arial" };
+                    for (int p = 0; p < prefs.Length; p++)
+                    {
+                        for (int i = 0; i < osFonts.Length; i++)
+                        {
+                            if (string.Equals(osFonts[i], prefs[p], System.StringComparison.OrdinalIgnoreCase))
+                            {
+                                _cachedSignFont = Font.CreateDynamicFontFromOSFont(osFonts[i], 72);
+                                if (_cachedSignFont != null)
+                                {
+                                    string low = osFonts[i].ToLowerInvariant();
+                                    _cachedSignFontIsBold = low.Contains("bold") || low.Contains("semibold");
+                                    return _cachedSignFont;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch { /* fallback */ }
+            _cachedSignFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            _cachedSignFontIsBold = false;
+            return _cachedSignFont;
+        }
+
+        /// <summary>
+        /// Placa de parede SINGLE-SIDED de alta legibilidade (ZERO duplicação/fantasma de texto no verso!).
+        /// Face legível aponta para -Z local (rotY=180° olha p/ Sul +Z; rotY=0° olha p/ Norte -Z; rotY=90° olha p/ Oeste -X; rotY=-90° olha p/ Leste +X).
+        /// </summary>
+        public static void BuildWallSign(Transform parent, string name, Vector3 pos, float rotY,
+            string title, Color bgCol, float width, float height, DetailPalette p, int maxFontSize = 104)
+        {
+            var g = new GameObject(name);
+            g.transform.SetParent(parent, false);
+            g.transform.localPosition = pos;
+            g.transform.localRotation = Quaternion.Euler(0f, rotY, 0f);
+
+            // Moldura metálica escura sólida atrás da placa (impede qualquer transparência por trás!)
+            Box("Placa_Moldura", g.transform, new Vector3(0f, 0f, 0.020f), new Vector3(width + 0.04f, height + 0.04f, 0.04f), p.DarkFrame, false);
+
+            // Face única nítida voltada para -Z local
+            CreateSignFace(g.transform, "Face_Frente", new Vector3(0f, 0f, -0.006f), Quaternion.identity, width, height, title, bgCol, maxFontSize, withWhiteFrame: true);
+        }
+
         public static void BuildOverheadSectorSign(Transform parent, string name, Vector3 pos, float rotY,
             string title, Color bgCol, float width, float height, bool withCables, DetailPalette p)
         {
@@ -1380,7 +1437,7 @@ namespace PraxisVirtual.Editor
             g.transform.localPosition = pos;
             g.transform.localRotation = Quaternion.Euler(0f, rotY, 0f);
 
-            Box("Placa_Corpo", g.transform, Vector3.zero, new Vector3(width, height, 0.06f), p.DarkFrame, false);
+            Box("Placa_Corpo", g.transform, Vector3.zero, new Vector3(width, height, 0.07f), p.DarkFrame, false);
             if (withCables)
             {
                 Cyl("Cabo_Esq", g.transform, new Vector3(-width * 0.42f, 1.8f, 0f), new Vector3(0.025f, 1.8f, 0.025f), p.Steel, false);
@@ -1388,12 +1445,12 @@ namespace PraxisVirtual.Editor
             }
 
             // Frente e verso legíveis de ambos os lados do corredor!
-            CreateSignFace(g.transform, "Face_Frente", new Vector3(0f, 0f, -0.036f), Quaternion.identity, width, height, title, bgCol);
-            CreateSignFace(g.transform, "Face_Verso",  new Vector3(0f, 0f,  0.036f), Quaternion.Euler(0f, 180f, 0f), width, height, title, bgCol);
+            CreateSignFace(g.transform, "Face_Frente", new Vector3(0f, 0f, -0.042f), Quaternion.identity, width, height, title, bgCol, 72, withWhiteFrame: false);
+            CreateSignFace(g.transform, "Face_Verso",  new Vector3(0f, 0f,  0.042f), Quaternion.Euler(0f, 180f, 0f), width, height, title, bgCol, 72, withWhiteFrame: false);
         }
 
         private static void CreateSignFace(Transform parent, string name, Vector3 localPos, Quaternion rot,
-            float width, float height, string title, Color bgCol)
+            float width, float height, string title, Color bgCol, int maxFontSize = 68, bool withWhiteFrame = false)
         {
             var cGo = new GameObject(name);
             cGo.transform.SetParent(parent, false);
@@ -1402,30 +1459,43 @@ namespace PraxisVirtual.Editor
             var canvas = cGo.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
 
-            float pxW = 800f;
-            float pxH = pxW * (height / width);
+            float pxW = 1280f;
+            float pxH = Mathf.Max(200f, pxW * (height / Mathf.Max(0.1f, width)));
             var rt = cGo.GetComponent<RectTransform>();
             rt.sizeDelta = new Vector2(pxW, pxH);
             rt.localScale = new Vector3(width / pxW, height / pxH, 1f);
 
             var img = cGo.AddComponent<Image>();
-            img.color = bgCol;
+            img.color = withWhiteFrame ? new Color(0.94f, 0.96f, 0.99f, 1f) : bgCol;
             img.raycastTarget = false;
 
+            Transform txtParent = cGo.transform;
+            if (withWhiteFrame)
+            {
+                var innerGo = new GameObject("InnerBg");
+                innerGo.transform.SetParent(cGo.transform, false);
+                var innerImg = innerGo.AddComponent<Image>();
+                innerImg.color = bgCol;
+                innerImg.raycastTarget = false;
+                StretchRect(innerGo.GetComponent<RectTransform>(), 14f, 14f, 14f, 14f);
+                txtParent = innerGo.transform;
+            }
+
             var txtGo = new GameObject("Label");
-            txtGo.transform.SetParent(cGo.transform, false);
+            txtGo.transform.SetParent(txtParent, false);
             var txt = txtGo.AddComponent<Text>();
-            txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            txt.fontStyle = FontStyle.Bold;
-            txt.fontSize = 42;
+            txt.font = GetSignFont();
+            txt.fontStyle = _cachedSignFontIsBold ? FontStyle.Normal : FontStyle.Bold;
+            txt.fontSize = Mathf.RoundToInt(maxFontSize * 1.25f);
             txt.resizeTextForBestFit = true;
-            txt.resizeTextMinSize = 18;
-            txt.resizeTextMaxSize = 42;
+            txt.resizeTextMinSize = 28;
+            txt.resizeTextMaxSize = Mathf.RoundToInt(maxFontSize * 1.25f);
+            txt.lineSpacing = 1.08f;
             txt.alignment = TextAnchor.MiddleCenter;
             txt.color = Color.white;
             txt.raycastTarget = false;
             txt.text = title;
-            StretchRect(txtGo.GetComponent<RectTransform>(), 12f, 12f, 6f, 6f);
+            StretchRect(txtGo.GetComponent<RectTransform>(), 18f, 18f, 12f, 12f);
         }
 
         private static void StretchRect(RectTransform rt, float left, float right, float top, float bottom)

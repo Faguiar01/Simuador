@@ -302,10 +302,24 @@ namespace PraxisVirtual.Editor
             // Tapete corporativo escuro delimitando o lounge
             Box("Tapete_Lounge", lounge.transform, new Vector3(0f, 0.012f, 0f), new Vector3(2.85f, 0.015f, 3.10f), p.OfficeFloor, false);
 
-            // Sofá Corporativo em L (slate escuro + almofadas + pés metálicos finos)
+            // Sofá Corporativo em L (slate escuro + almofadas + pés metálicos finos + collider sólido + sentável [E]!)
             var sofa = new GameObject("Sofa_Corporativo_L");
             sofa.transform.SetParent(lounge.transform, false);
             sofa.transform.localPosition = new Vector3(0.75f, 0f, -0.35f);
+            var sofaSolidCol = sofa.AddComponent<BoxCollider>();
+            sofaSolidCol.center = new Vector3(-0.08f, 0.55f, 0.05f);
+            sofaSolidCol.size = new Vector3(0.95f, 1.10f, 2.25f);
+            var sofaSeat = sofa.AddComponent<SittableSeat>();
+            sofaSeat.seatLabel = "Sofá do Lounge PCP";
+            sofaSeat.seatLocalOffset = new Vector3(-0.06f, -0.22f, -0.10f);
+            sofaSeat.standLocalOffset = new Vector3(-0.88f, 0.06f, -0.10f);
+            sofaSeat.seatFacingLocalYaw = -90f;
+            var sofaInter = sofa.AddComponent<MvpInteractable>();
+            sofaInter.kind = InteractableKind.SitSeat;
+            sofaInter.itemId = "Assento_Sofa_PCP";
+            sofaInter.displayLabel = "Sentar no Sofá do Lounge PCP";
+            sofaInter.interactRadius = 2.2f;
+            sofaInter.sittableSeat = sofaSeat;
             // Trecho principal encostado na parede Leste (+X) olhando para o interior (-X)
             Box("Base_Sofa_A",   sofa.transform, new Vector3(0f, 0.24f, 0f), new Vector3(0.78f, 0.20f, 2.10f), p.DarkFrame, true);
             Box("Assento_A1",    sofa.transform, new Vector3(-0.04f, 0.39f, -0.66f), new Vector3(0.70f, 0.13f, 0.64f), p.LockerSteel, false);
@@ -359,7 +373,7 @@ namespace PraxisVirtual.Editor
         }
 
         // =========================================================================
-        // 3. DISPENSER AUTOMÁTICO REALISTA DE EPIs NR-06 (ZERO MESA / ZERO CUBOS!)
+        // 3. SETOR 1 COMPLETO: RECEPÇÃO & INTEGRAÇÃO SST (1A) + VESTIÁRIO & DISPENSER NR-06 (1B)
         // =========================================================================
 
         public static GameObject BuildRealisticEpiDispenser(Transform parent, Vector3 worldPos, float rotY,
@@ -370,61 +384,788 @@ namespace PraxisVirtual.Editor
             dispRoot.transform.position = worldPos;
             dispRoot.transform.rotation = Quaternion.Euler(0f, rotY, 0f);
 
-            // Usa o gabinete industrial PBR real Controller_1.prefab (Unity Factory) como corpo principal do Dispenser Automático!
+            // Usa o gabinete industrial PBR real Controller_1.prefab + Vitrine Moderna Iluminada exibindo EPIs evidentes!
             var realCabinet = IndustrialFactoryDetailsBuilder.SpawnCenteredFactoryPrefab(
                 $"{UfBgPref}/Controller_1.prefab", "Gabinete_Industrial_Dispenser_Real",
-                dispRoot.transform, new Vector3(-0.62f, 0f, 0f), 0f, 1.15f, true);
-
-            // Módulo Vending Automático de EPIs ao lado com leitor de crachá, gaveta de retirada e tela touchscreen 4K!
-            var vending = new GameObject("Maquina_Dispenser_EPI_NR06");
-            vending.transform.SetParent(dispRoot.transform, false);
-            vending.transform.localPosition = new Vector3(0.52f, 0f, 0f);
-
-            Box("Corpo_Aco_Escuro",   vending.transform, new Vector3(0f, 1.05f, 0f),      new Vector3(1.18f, 2.10f, 0.72f), p.DarkFrame, true);
-            Box("Lateral_Inox_Esq",   vending.transform, new Vector3(-0.58f, 1.05f, 0.02f), new Vector3(0.05f, 2.08f, 0.74f), p.Steel, false);
-            Box("Lateral_Inox_Dir",   vending.transform, new Vector3( 0.58f, 1.05f, 0.02f), new Vector3(0.05f, 2.08f, 0.74f), p.Steel, false);
-            Box("Topo_Faixa_Azul",    vending.transform, new Vector3(0f, 2.02f, 0.365f),  new Vector3(1.12f, 0.16f, 0.03f), p.Blue, false);
-            Box("Painel_Touch_Mold",  vending.transform, new Vector3(0f, 1.38f, 0.365f),  new Vector3(0.96f, 0.94f, 0.04f), p.MonitorDark, false);
-            Box("Leitor_Cracha_RFID", vending.transform, new Vector3(0.40f, 0.80f, 0.38f), new Vector3(0.16f, 0.22f, 0.04f), p.Cyan, false);
-            Box("Bandeja_Retirada",   vending.transform, new Vector3(-0.08f, 0.44f, 0.35f), new Vector3(0.76f, 0.36f, 0.12f), p.MonitorDark, false);
-            Box("Tampa_Retirada_Acr", vending.transform, new Vector3(-0.08f, 0.48f, 0.41f), new Vector3(0.72f, 0.28f, 0.02f), p.AcrylicClear, false);
-            Box("LED_Status_Verde",   vending.transform, new Vector3(-0.08f, 0.64f, 0.38f), new Vector3(0.74f, 0.025f, 0.02f), p.Green, false);
-            Box("Rodape_Base_Aco",    vending.transform, new Vector3(0f, 0.07f, 0.02f),   new Vector3(1.22f, 0.14f, 0.76f), p.Steel, false);
-
-            // Tela Touchscreen HD 4K World-Space mostrando catálogo NR-06 com CAs e instrução [E]!
-            BuildEpiDispenserTouchscreen(vending.transform, new Vector3(0f, 1.38f, 0.392f), 0.90f, 0.88f);
-
-            // Se Controller_1 não existir no projeto, espelha um segundo módulo de armário dispenser acoplado
+                dispRoot.transform, new Vector3(-0.78f, 0f, 0f), 0f, 1.08f, true);
             if (realCabinet == null)
             {
-                Box("Modulo_Estoque_EPI_Aux", dispRoot.transform, new Vector3(-0.62f, 1.05f, 0f), new Vector3(0.98f, 2.10f, 0.72f), p.LockerSteel, true);
+                Box("Modulo_Estoque_EPI_Aux", dispRoot.transform, new Vector3(-0.78f, 1.05f, 0f), new Vector3(0.92f, 2.10f, 0.72f), p.LockerSteel, true);
             }
 
-            // Iluminação focal convidativa no Dispenser
+            // Vitrine Moderna Iluminada de Vidro acoplada exibindo EPIs evidentes em prateleiras (Capacete real, Óculos, Abafador, Luvas!)
+            BuildModernEpiShowcaseCabinet(dispRoot.transform, new Vector3(1.66f, 0f, 0f), p);
+
+            // Módulo Vending Automático de EPIs com leitor RFID, bandeja articulada, LED de status animado e tela HD!
+            var vending = new GameObject("Maquina_Dispenser_EPI_NR06");
+            vending.transform.SetParent(dispRoot.transform, false);
+            vending.transform.localPosition = new Vector3(0.42f, 0f, 0f);
+
+            Box("Corpo_Aco_Escuro",   vending.transform, new Vector3(0f, 1.05f, 0f),       new Vector3(1.22f, 2.10f, 0.72f), p.DarkFrame, true);
+            Box("Lateral_Inox_Esq",   vending.transform, new Vector3(-0.60f, 1.05f, 0.02f),new Vector3(0.05f, 2.08f, 0.74f), p.Steel, false);
+            Box("Lateral_Inox_Dir",   vending.transform, new Vector3( 0.60f, 1.05f, 0.02f),new Vector3(0.05f, 2.08f, 0.74f), p.Steel, false);
+            Box("Topo_Faixa_Azul",    vending.transform, new Vector3(0f, 2.02f, 0.365f),   new Vector3(1.16f, 0.16f, 0.03f), p.Blue, false);
+            Box("Painel_Touch_Mold",  vending.transform, new Vector3(0f, 1.40f, 0.365f),   new Vector3(1.00f, 0.96f, 0.04f), p.MonitorDark, false);
+            var rfidPad = Box("Leitor_Cracha_RFID", vending.transform, new Vector3(0.42f, 0.76f, 0.38f), new Vector3(0.18f, 0.24f, 0.04f), p.Cyan, false);
+            Box("Bandeja_Retirada",   vending.transform, new Vector3(-0.10f, 0.42f, 0.34f),new Vector3(0.76f, 0.36f, 0.14f), p.MonitorDark, false);
+
+            // Pivô superior da tampa acrílica da bandeja (abre suavemente ao liberar EPIs!)
+            var trayPivot = new GameObject("Pivot_Tampa_Bandeja");
+            trayPivot.transform.SetParent(vending.transform, false);
+            trayPivot.transform.localPosition = new Vector3(-0.10f, 0.59f, 0.41f);
+            Box("Tampa_Retirada_Acr", trayPivot.transform, new Vector3(0f, -0.15f, 0f), new Vector3(0.72f, 0.28f, 0.02f), p.AcrylicClear, false);
+
+            var statusLed = Box("LED_Status_Dispenser", vending.transform, new Vector3(-0.10f, 0.65f, 0.385f), new Vector3(0.76f, 0.04f, 0.025f), p.Cyan, false);
+            Box("Rodape_Base_Aco", vending.transform, new Vector3(0f, 0.07f, 0.02f), new Vector3(1.26f, 0.14f, 0.76f), p.Steel, false);
+
+            // Tela Touchscreen HD 4K World-Space com referências para atualização em tempo real!
+            BuildEpiDispenserTouchscreen(vending.transform, new Vector3(0f, 1.40f, 0.392f), 0.94f, 0.90f, out Text footerTxt, out Image footerBg);
+
+            // Iluminação focal discreta na vitrine do Dispenser
             var lightGo = new GameObject("Luz_Dispenser_EPI");
             lightGo.transform.SetParent(dispRoot.transform, false);
-            lightGo.transform.localPosition = new Vector3(0.3f, 2.35f, 0.95f);
+            lightGo.transform.localPosition = new Vector3(0.35f, 2.35f, 1.15f);
             var pl = lightGo.AddComponent<Light>();
             pl.type = LightType.Point;
-            pl.color = new Color(0.22f, 0.84f, 1.0f);
-            pl.intensity = 2.8f;
-            pl.range = 5.5f;
+            pl.color = new Color(0.26f, 0.86f, 1.0f);
+            pl.intensity = 2.6f;
+            pl.range = 4.6f;
             pl.shadows = LightShadows.None;
 
-            // Interação [E] DIRETAMENTE na máquina (ponto de interação na frente do leitor!)
+            // Controlador 3D de feedback (LED + Tampa + Tela 3D + Semáforo do Portão B1)
+            var ctrl3D = dispRoot.AddComponent<EpiDispenser3DController>();
+            ctrl3D.trayDoorTransform = trayPivot.transform;
+            ctrl3D.statusLedRenderer = statusLed.GetComponent<Renderer>();
+            ctrl3D.rfidLedRenderer = rfidPad.GetComponent<Renderer>();
+            ctrl3D.screenFooterText = footerTxt;
+            ctrl3D.screenFooterBg = footerBg;
+            if (gateB1 != null)
+            {
+                var gateInd = gateB1.transform.Find("Semaforo_Portao_B1");
+                if (gateInd != null) ctrl3D.gateIndicatorRenderer = gateInd.GetComponent<Renderer>();
+            }
+
+            // Interação [E] DIRETAMENTE na máquina
             var inter = dispRoot.AddComponent<MvpInteractable>();
             inter.kind = InteractableKind.VestiarioNr06;
             inter.itemId = "Trigger_Vestiario";
             inter.displayLabel = "Dispenser Automático de EPIs (NR-06) · Retirar Kit Completo";
-            inter.interactRadius = 3.8f;
+            inter.interactRadius = 3.6f;
             inter.gateToUnlock = gateB1;
 
+            // Anel azul no piso deslocado exatamente EM FRENTE à tela touchscreen (+1.55m em Z local — nunca embaixo da máquina!)
             var marker = dispRoot.AddComponent<DiegeticStationMarker>();
-            marker.ringRadius = 1.15f;
+            marker.ringRadius = 0.85f;
+            marker.localOffset = new Vector3(0.32f, 0.03f, 1.55f);
             return dispRoot;
         }
 
-        private static void BuildEpiDispenserTouchscreen(Transform parent, Vector3 localPos, float width, float height)
+        /// <summary>
+        /// Mobília completa e funcional do Setor 1 dividido em:
+        /// - Sala 1A (Leste: X -17.4..-13.5): Recepção & Integração SST (onde o Aprendiz nasce junto à Eng. Fernanda!)
+        /// - Sala 1B (Oeste: X -23.0..-17.4): Vestiário Industrial completo (6 armários numerados, 2 bancos + tapete, Espelho NR-06, Lava-Olhos e Totem Álcool Gel!)
+        /// </summary>
+        public static void BuildSector1ReceptionAndLockerDetails(Transform parent, IndustrialFactoryDetailsBuilder.DetailPalette p)
+        {
+            var s1 = new GameObject("Setor1_Recepcao_SST_e_Vestiario_Detalhes");
+            s1.transform.SetParent(parent, false);
+
+            // =========================================================
+            // SALA 1A: RECEPÇÃO & INTEGRAÇÃO SST (X: -18.0 .. -13.5, Z: -14.2 .. -5.5)
+            // =========================================================
+            Box("Piso_Corporativo_Recepcao_1A", s1.transform, new Vector3(-15.75f, 0.014f, -9.85f), new Vector3(4.45f, 0.015f, 8.60f), p.OfficeFloor, false);
+
+            // Estação / Mesa de Integração SST (com Eng. Fernanda sentada de frente p/ o aluno!)
+            var desk = new GameObject("Mesa_Integracao_SST_1A");
+            desk.transform.SetParent(s1.transform, false);
+            desk.transform.position = new Vector3(-15.75f, 0f, -12.55f);
+            Box("Tampo_Recepcao", desk.transform, new Vector3(0f, 0.76f, 0f), new Vector3(1.92f, 0.055f, 0.82f), p.DeskWood, true);
+            var deskSolid = desk.AddComponent<BoxCollider>();
+            deskSolid.center = new Vector3(0f, 0.50f, 0f);
+            deskSolid.size = new Vector3(1.94f, 1.00f, 0.86f);
+            Box("Frente_Balcao",  desk.transform, new Vector3(0f, 0.39f, 0.38f), new Vector3(1.88f, 0.72f, 0.05f), p.DarkFrame, false);
+            Box("Faixa_Ciano_Bal",desk.transform, new Vector3(0f, 0.58f, 0.415f), new Vector3(1.82f, 0.06f, 0.02f), p.Cyan, false);
+            Box("Pe_Esq",         desk.transform, new Vector3(-0.90f, 0.38f, 0f), new Vector3(0.06f, 0.76f, 0.76f), p.Steel, false);
+            Box("Pe_Dir",         desk.transform, new Vector3( 0.90f, 0.38f, 0f), new Vector3(0.06f, 0.76f, 0.76f), p.Steel, false);
+
+            Box("Mon_Base",  desk.transform, new Vector3(-0.58f, 0.80f,  0.10f), new Vector3(0.22f, 0.03f, 0.16f), p.DarkFrame, false);
+            Box("Mon_Haste", desk.transform, new Vector3(-0.58f, 0.95f,  0.14f), new Vector3(0.05f, 0.26f, 0.05f), p.DarkFrame, false);
+            Box("Mon_Tela",  desk.transform, new Vector3(-0.58f, 1.10f,  0.10f), new Vector3(0.58f, 0.34f, 0.035f), p.MonitorDark, false);
+            Box("Mon_Glow",  desk.transform, new Vector3(-0.58f, 1.10f,  0.078f), new Vector3(0.52f, 0.28f, 0.01f), p.ScreenGlow, false);
+            Box("Teclado",   desk.transform, new Vector3( 0.00f, 0.80f, -0.14f), new Vector3(0.42f, 0.02f, 0.14f), p.MonitorDark, false);
+            Box("Mouse_SST", desk.transform, new Vector3( 0.30f, 0.80f, -0.14f), new Vector3(0.07f, 0.025f, 0.11f), p.MonitorDark, false);
+            Box("Prancheta", desk.transform, new Vector3( 0.36f, 0.80f,  0.16f), new Vector3(0.26f, 0.02f, 0.34f), p.CeilingWhite, false);
+            // Capacete REAL 3D (malha Worker_Helnet extraída do Worker.fbx) da Eng. Fernanda pousado sobre a mesa!
+            SpawnRealHardHatProp("Capacete_SST_Mesa_Real", desk.transform, new Vector3(0.68f, 0.788f, 0.14f), 145f, new Color(0.16f, 0.76f, 0.34f), p.Green);
+
+            // Cadeira giratória centralizada atrás da mesa
+            Box("Cad_Assento", desk.transform, new Vector3(0f, 0.46f, -0.66f), new Vector3(0.50f, 0.075f, 0.48f), p.MonitorDark, false);
+            Box("Cad_Encosto", desk.transform, new Vector3(0f, 0.82f, -0.88f), new Vector3(0.48f, 0.64f, 0.065f), p.Green, false);
+            Box("Cad_Braco_E", desk.transform, new Vector3(-0.26f, 0.64f, -0.66f), new Vector3(0.05f, 0.05f, 0.34f), p.DarkFrame, false);
+            Box("Cad_Braco_D", desk.transform, new Vector3( 0.26f, 0.64f, -0.66f), new Vector3(0.05f, 0.05f, 0.34f), p.DarkFrame, false);
+            Cyl("Cad_Pistao",  desk.transform, new Vector3(0f, 0.23f, -0.66f), new Vector3(0.065f, 0.23f, 0.065f), p.Steel, false);
+            Cyl("Cad_Base",    desk.transform, new Vector3(0f, 0.04f, -0.66f), new Vector3(0.56f, 0.03f, 0.56f), p.DarkFrame, false);
+
+            // Quadro Mural HD SINGLE-SIDED na parede Norte da Recepção (Z = -14.08)
+            IndustrialFactoryDetailsBuilder.BuildWallSign(s1.transform, "Quadro_Seguranca_Recepcao_1A",
+                new Vector3(-15.75f, 2.05f, -14.06f), 180f,
+                "RECEPÇÃO & INTEGRAÇÃO SST · SENAI AIAP\nMETA: ZERO ACIDENTES · 1º EPC → 2º EPI NR-06",
+                new Color(0.06f, 0.42f, 0.30f), 3.45f, 0.84f, p, 92);
+
+            // Área de Espera Corporativa (lado Sul da Sala 1A: 2 poltronas sentáveis [E] + mesinha + planta + BEBEDOURO REALISTA 20L!)
+            BuildReceptionArmchair(s1.transform, "Poltrona_Recepcao_1", new Vector3(-16.65f, 0f, -6.35f), 180f, p);
+            BuildReceptionArmchair(s1.transform, "Poltrona_Recepcao_2", new Vector3(-14.75f, 0f, -6.35f), 180f, p);
+            var coffeeRec = new GameObject("Mesa_Centro_Recepcao_1A");
+            coffeeRec.transform.SetParent(s1.transform, false);
+            coffeeRec.transform.position = new Vector3(-15.70f, 0f, -7.45f);
+            var cRecCol = coffeeRec.AddComponent<BoxCollider>();
+            cRecCol.center = new Vector3(0f, 0.48f, 0f);
+            cRecCol.size = new Vector3(1.14f, 0.96f, 0.60f);
+            Box("Mesa_Centro_Rec_Tampo", coffeeRec.transform, new Vector3(0f, 0.42f, 0f), new Vector3(1.10f, 0.045f, 0.56f), p.DeskWood, false);
+            Box("Mesa_Centro_Rec_PeA",   coffeeRec.transform, new Vector3(-0.47f, 0.21f, 0f), new Vector3(0.05f, 0.40f, 0.48f), p.DarkFrame, false);
+            Box("Mesa_Centro_Rec_PeB",   coffeeRec.transform, new Vector3( 0.47f, 0.21f, 0f), new Vector3(0.05f, 0.40f, 0.48f), p.DarkFrame, false);
+            Box("Manual_NR06_Mesa",      coffeeRec.transform, new Vector3(-0.10f, 0.455f, 0f), new Vector3(0.28f, 0.018f, 0.36f), p.Blue, false);
+
+            // Bebedouro Industrial 20L REALISTA (garrafão curvo, nicho rebaixado real, torneiras azul/vermelha e porta-copos transparente!)
+            BuildRealisticWaterCooler(s1.transform, "Bebedouro_Recepcao_1A", new Vector3(-13.95f, 0f, -9.6f), -90f, p);
+
+            // Vaso de Planta Botânico no canto Nordeste da Recepção
+            BuildOfficePlant(s1.transform, "Vaso_Planta_Recepcao_NE", new Vector3(-14.12f, 0f, -13.45f), p);
+
+            // Placa sobre o portal interno Recepção SST (1A) <-> Vestiário Fechado (1B)
+            IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(s1.transform, "Placa_Portal_1A_1B",
+                new Vector3(-18.00f, 2.54f, -11.90f), 90f,
+                "VESTIÁRIO (TROCA DE UNIFORME)  ·  RECEPÇÃO SST",
+                new Color(0.08f, 0.44f, 0.72f), 2.55f, 0.42f, false, p);
+
+            // =========================================================
+            // SALA 1B-SUL: VESTIÁRIO INDUSTRIAL FECHADO (X: -27.2 .. -18.0, Z: -14.2 .. -9.4)
+            // =========================================================
+            Box("Tapete_Vestiario_1B", s1.transform, new Vector3(-23.2f, 0.012f, -11.8f), new Vector3(6.4f, 0.014f, 3.8f), p.OfficeFloor, false);
+
+            // 8 Armários Individuais de Aço numerados (4 na parede Oeste X=-26.72 virados p/ +X + 4 na divisória Norte Z=-13.78 virados p/ +Z Sul!)
+            for (int i = 0; i < 4; i++)
+            {
+                float lz = -13.55f + i * 1.12f;
+                BuildSteelLockerUnit(s1.transform, $"Armario_Vestiario_0{i + 1}", new Vector3(-26.72f, 0f, lz), 0f, p);
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                float lx = -25.85f + i * 1.12f;
+                BuildSteelLockerUnit(s1.transform, $"Armario_Vestiario_0{i + 5}", new Vector3(lx, 0f, -13.78f), -90f, p);
+            }
+
+            // PORTAS AUTOMÁTICAS COM SENSOR DE PRESENÇA (abrem e fecham suavemente mantendo o Vestiário 100% privativo!)
+            BuildAutomaticSensorDoor(s1.transform, "Porta_Sensor_Recepcao_Vestiario", new Vector3(-18.00f, 0f, -11.90f), 90f, 2.55f, p);
+            BuildAutomaticSensorDoor(s1.transform, "Porta_Sensor_Vestiario_EPI",      new Vector3(-22.50f, 0f,  -9.40f),  0f, 2.55f, p);
+
+            // PORTA CORPORATIVA DE ENTRADA / SAÍDA DA FÁBRICA (Fim de Turno — na Recepção SST, pronta p/ conectar área externa!)
+            var exitDoor = new GameObject("Porta_Saida_Externa_Turno");
+            exitDoor.transform.SetParent(s1.transform, false);
+            exitDoor.transform.position = new Vector3(-13.62f, 0f, -7.65f);
+            Box("Batente_Top",  exitDoor.transform, new Vector3(0f, 2.38f, 0f),     new Vector3(0.14f, 0.12f, 1.56f), p.DarkFrame, false);
+            Box("Batente_N",    exitDoor.transform, new Vector3(0f, 1.18f, -0.74f), new Vector3(0.14f, 2.36f, 0.10f), p.DarkFrame, false);
+            Box("Batente_S",    exitDoor.transform, new Vector3(0f, 1.18f,  0.74f), new Vector3(0.14f, 2.36f, 0.10f), p.DarkFrame, false);
+            Box("Folha_Vidro",  exitDoor.transform, new Vector3(0f, 1.16f,  0f),    new Vector3(0.05f, 2.26f, 1.36f), p.AcrylicClear, false);
+            Box("Puxador_Inox", exitDoor.transform, new Vector3(-0.07f, 1.10f, 0.45f), new Vector3(0.04f, 0.52f, 0.04f), p.Steel, false);
+            IndustrialFactoryDetailsBuilder.BuildWallSign(exitDoor.transform, "Placa_Saida_Externa",
+                new Vector3(-0.08f, 2.66f, 0f), 90f, "SAÍDA DA FÁBRICA\nFIM DE TURNO [E]",
+                new Color(0.10f, 0.44f, 0.34f), 1.48f, 0.44f, p, 84);
+            var exitInt = exitDoor.AddComponent<MvpInteractable>();
+            exitInt.kind = InteractableKind.FactoryExitDoor;
+            exitInt.itemId = "Porta_Saida_Fabrica";
+            exitInt.displayLabel = "Porta de Saída da Fábrica · Encerrar Turno (Após devolver EPI e uniforme)";
+            exitInt.interactRadius = 2.6f;
+
+            // Estação Interativa [E] nos Armários p/ Trocar Roupa Civil pelo Uniforme da Empresa!
+            var lockerStation = new GameObject("Estacao_Troca_Uniforme_Vestiario");
+            lockerStation.transform.SetParent(s1.transform, false);
+            lockerStation.transform.position = new Vector3(-24.20f, 0f, -12.60f);
+            var lInt = lockerStation.AddComponent<MvpInteractable>();
+            lInt.kind = InteractableKind.LockerUniformChange;
+            lInt.itemId = "Armarios_Troca_Uniforme";
+            lInt.displayLabel = "Armários do Vestiário · Trocar Roupa Civil pelo Uniforme da Empresa";
+            lInt.interactRadius = 3.2f;
+            var lMarker = lockerStation.AddComponent<DiegeticStationMarker>();
+            lMarker.ringRadius = 0.80f;
+            lMarker.localOffset = new Vector3(0f, 0.03f, 0.25f);
+
+            IndustrialFactoryDetailsBuilder.BuildWallSign(s1.transform, "Placa_Armarios_Uniforme",
+                new Vector3(-24.20f, 2.48f, -14.08f), 180f,
+                "VESTIÁRIO INDUSTRIAL · TROCA DE UNIFORME [E]",
+                new Color(0.10f, 0.38f, 0.68f), 3.30f, 0.44f, p, 88);
+
+            // 2 Bancos de Troca Industriais sólidos e sentáveis [E] no centro do Vestiário
+            float[] benchXs = { -24.8f, -20.0f };
+            for (int b = 0; b < benchXs.Length; b++)
+            {
+                var bn = new GameObject($"Banco_Vestiario_0{b + 1}");
+                bn.transform.SetParent(s1.transform, false);
+                bn.transform.position = new Vector3(benchXs[b], 0f, -11.45f);
+                var bnCol = bn.AddComponent<BoxCollider>();
+                bnCol.center = new Vector3(0f, 0.45f, 0f);
+                bnCol.size = new Vector3(0.52f, 0.90f, 2.08f);
+                Box("Assento", bn.transform, new Vector3(0f, 0.44f, 0f),     new Vector3(0.46f, 0.07f, 2.05f), p.DeskWood, false);
+                Box("Pe_N",    bn.transform, new Vector3(0f, 0.21f, -0.82f), new Vector3(0.40f, 0.40f, 0.09f), p.DarkFrame, false);
+                Box("Pe_S",    bn.transform, new Vector3(0f, 0.21f,  0.82f), new Vector3(0.40f, 0.40f, 0.09f), p.DarkFrame, false);
+                Box("Long",    bn.transform, new Vector3(0f, 0.14f,  0f),    new Vector3(0.07f, 0.06f, 1.64f), p.Steel, false);
+
+                var seat = bn.AddComponent<SittableSeat>();
+                seat.seatLabel = $"Banco do Vestiário 0{b + 1}";
+                seat.seatLocalOffset = new Vector3(b == 0 ? 0.05f : -0.05f, -0.22f, 0f);
+                seat.standLocalOffset = new Vector3(b == 0 ? 0.78f : -0.78f, 0.06f, 0f);
+                seat.seatFacingLocalYaw = b == 0 ? 90f : -90f;
+                var sInt = bn.AddComponent<MvpInteractable>();
+                sInt.kind = InteractableKind.SitSeat;
+                sInt.itemId = $"Assento_Banco_Vestiario_0{b + 1}";
+                sInt.displayLabel = $"Sentar no Banco do Vestiário 0{b + 1}";
+                sInt.interactRadius = 2.0f;
+                sInt.sittableSeat = seat;
+            }
+
+            // =========================================================
+            // SALA 1B-NORTE: SANITÁRIOS EM BOXES FECHADOS, CHUVEIROS & LAVATÓRIOS (X: -27.2 .. -13.5, Z: -19.4 .. -14.2)
+            // =========================================================
+            BuildRestroomAndShowersArea(s1.transform, p);
+
+            // Placa sobre o portal ligando Vestiário Fechado (1B) -> Hall de Saída & Estação de EPIs (1C)
+            IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(s1.transform, "Placa_Portal_1B_1C",
+                new Vector3(-22.50f, 2.54f, -9.40f), 0f,
+                "ESTAÇÃO DE EPIs NR-06  ·  SAÍDA P/ FÁBRICA",
+                new Color(0.06f, 0.50f, 0.36f), 2.55f, 0.42f, false, p);
+
+            // =========================================================
+            // SALA 1C: HALL DE SAÍDA & ESTAÇÃO MODERNA DE EPIs (X: -27.2 .. -18.0, Z: -9.4 .. -5.5)
+            // =========================================================
+            // Espelho REAL em tempo real de Conferência NR-06 na parede Oeste (X = -27.04, voltado p/ Leste +X!)
+            var mir = new GameObject("Espelho_Conferencia_NR06");
+            mir.transform.SetParent(s1.transform, false);
+            mir.transform.position = new Vector3(-27.04f, 0f, -7.45f);
+            Box("Moldura_Espelho", mir.transform, new Vector3(0f, 1.38f, 0f), new Vector3(0.055f, 1.76f, 1.16f), p.DarkFrame, false);
+            Box("Aro_Inox_Esp",    mir.transform, new Vector3(0.024f, 1.38f, 0f), new Vector3(0.02f, 1.68f, 1.08f), p.Steel, false);
+            BuildRealtimeMirrorQuad("Espelho_Real_NR06", mir.transform, new Vector3(0.042f, 1.38f, 0f), Quaternion.Euler(0f, -90f, 0f), 1.02f, 1.62f);
+            IndustrialFactoryDetailsBuilder.BuildWallSign(mir.transform, "Placa_Espelho_NR06",
+                new Vector3(0.05f, 2.54f, 0f), -90f, "CONFERÊNCIA NR-06\nBOTINA · ÓCULOS · AURICULAR",
+                new Color(0.07f, 0.48f, 0.32f), 1.46f, 0.50f, p, 96);
+
+            // Totem Cilíndrico Inox de Álcool Gel 70% + Lixeira Seletiva Cônica com Pedal (virados p/ SUL +Z = rotY +90°, ZERO cubos!)
+            BuildRealisticHygieneTotemAndBin(s1.transform, new Vector3(-25.35f, 0f, -8.92f), 90f, p);
+
+            // Placa de Saída acima do Portão Bloco 1
+            IndustrialFactoryDetailsBuilder.BuildWallSign(s1.transform, "Placa_Saida_Fabrica_PortaoB1",
+                new Vector3(-20.20f, 2.70f, -5.68f), 0f,
+                "ACESSO AO CHÃO DE FÁBRICA · KIT BÁSICO NR-06 OBRIGATÓRIO",
+                new Color(0.08f, 0.38f, 0.72f), 3.10f, 0.48f, p, 92);
+        }
+
+        private static void BuildSteelLockerUnit(Transform parent, string name, Vector3 pos, float rotY, IndustrialFactoryDetailsBuilder.DetailPalette p)
+        {
+            var lockGo = new GameObject(name);
+            lockGo.transform.SetParent(parent, false);
+            lockGo.transform.position = pos;
+            lockGo.transform.rotation = Quaternion.Euler(0f, rotY, 0f);
+            Box("Corpo",     lockGo.transform, new Vector3(0f, 1.02f, 0f),      new Vector3(0.54f, 2.04f, 1.06f), p.LockerSteel, true);
+            Box("Porta_A",   lockGo.transform, new Vector3(0.275f, 1.02f, -0.25f), new Vector3(0.03f, 1.92f, 0.46f), p.Steel, false);
+            Box("Porta_B",   lockGo.transform, new Vector3(0.275f, 1.02f,  0.25f), new Vector3(0.03f, 1.92f, 0.46f), p.Steel, false);
+            Box("Pux_A",     lockGo.transform, new Vector3(0.30f, 1.15f, -0.08f), new Vector3(0.025f, 0.14f, 0.03f), p.DarkFrame, false);
+            Box("Pux_B",     lockGo.transform, new Vector3(0.30f, 1.15f,  0.08f), new Vector3(0.025f, 0.14f, 0.03f), p.DarkFrame, false);
+            Box("Faixa_Top", lockGo.transform, new Vector3(0.28f, 1.98f, 0f),   new Vector3(0.04f, 0.08f, 1.02f), p.Blue, false);
+        }
+
+        /// <summary>
+        /// Vitrine Moderna Iluminada de Vidro acoplada à Máquina de EPIs exibindo EPIs evidentes em prateleiras!
+        /// </summary>
+        private static void BuildModernEpiShowcaseCabinet(Transform parent, Vector3 localPos, IndustrialFactoryDetailsBuilder.DetailPalette p)
+        {
+            var cab = new GameObject("Vitrine_EPIs_Evidentes_Moderna");
+            cab.transform.SetParent(parent, false);
+            cab.transform.localPosition = localPos;
+
+            Box("Fundo_Vitrine",   cab.transform, new Vector3(0f, 1.05f, -0.34f), new Vector3(1.16f, 2.10f, 0.05f), p.DarkFrame, true);
+            Box("Lat_Esq_Vit",     cab.transform, new Vector3(-0.56f, 1.05f, 0f), new Vector3(0.05f, 2.10f, 0.72f), p.DarkFrame, true);
+            Box("Lat_Dir_Vit",     cab.transform, new Vector3( 0.56f, 1.05f, 0f), new Vector3(0.05f, 2.10f, 0.72f), p.DarkFrame, true);
+            Box("Topo_Vit",        cab.transform, new Vector3(0f, 2.06f, 0f),     new Vector3(1.18f, 0.10f, 0.74f), p.DarkFrame, false);
+            Box("Faixa_LED_Topo",  cab.transform, new Vector3(0f, 1.99f, 0.05f),  new Vector3(1.04f, 0.03f, 0.52f), p.SkylightEmissive, false);
+            Box("Base_Vit",        cab.transform, new Vector3(0f, 0.14f, 0f),     new Vector3(1.18f, 0.28f, 0.74f), p.DarkFrame, true);
+            Box("Vidro_Frontal",   cab.transform, new Vector3(0f, 1.16f, 0.35f),  new Vector3(1.08f, 1.72f, 0.02f), p.AcrylicClear, false);
+
+            // 3 Prateleiras de aço inox iluminadas exibindo EPIs evidentes
+            float[] shelfYs = { 0.55f, 1.08f, 1.56f };
+            for (int s = 0; s < shelfYs.Length; s++)
+                Box($"Prateleira_{s}", cab.transform, new Vector3(0f, shelfYs[s], -0.02f), new Vector3(1.06f, 0.035f, 0.56f), p.Steel, false);
+
+            // Prateleira Superior (Y=1.58): 2 Capacetes REAIS 3D (amarelo + verde SST)!
+            SpawnRealHardHatProp("Vitrine_Capacete_Amarelo", cab.transform, new Vector3(-0.26f, 1.58f, 0.02f), 180f, new Color(0.96f, 0.78f, 0.10f), p.Yellow);
+            SpawnRealHardHatProp("Vitrine_Capacete_Verde",   cab.transform, new Vector3( 0.26f, 1.58f, 0.02f), 165f, new Color(0.16f, 0.76f, 0.34f), p.Green);
+
+            // Prateleira Média (Y=1.10): Óculos Policarbonato curvo + Abafador Concha laranja + Respirador PFF2 (malhas suaves!)
+            AttachSmoothMeshProp("Vitrine_Oculos_Smooth", cab.transform, SmoothEpiMeshBuilder.BuildWrapGlassesLensMesh(0.11f, 54f, 0.055f, 0.005f, 22),
+                new Vector3(-0.32f, 1.17f, 0.08f), Quaternion.Euler(0f, 180f, 0f), p.Cyan);
+            AttachSmoothMeshProp("Vitrine_Abafador_E", cab.transform, SmoothEpiMeshBuilder.BuildEllipsoidShellMesh("VitCupE", 0.045f, 0.065f, 0.055f, 18, 12),
+                new Vector3(-0.04f, 1.18f, 0.04f), Quaternion.identity, p.Yellow);
+            AttachSmoothMeshProp("Vitrine_Abafador_D", cab.transform, SmoothEpiMeshBuilder.BuildEllipsoidShellMesh("VitCupD", 0.045f, 0.065f, 0.055f, 18, 12),
+                new Vector3( 0.08f, 1.18f, 0.04f), Quaternion.identity, p.Yellow);
+            AttachSmoothMeshProp("Vitrine_Respirador_PFF2", cab.transform, SmoothEpiMeshBuilder.BuildRespiratorCupMesh(0.075f, 0.068f, 0.060f, 18, 12),
+                new Vector3( 0.34f, 1.18f, 0.05f), Quaternion.Euler(-15f, 0f, 0f), p.CeilingWhite);
+
+            // Prateleira Inferior (Y=0.57): Kits embalados (Botinas NR-06 + Luvas Isolantes NR-10 + Colete NR-11 dobrado!)
+            Box("Kit_Botina_Caixa",  cab.transform, new Vector3(-0.30f, 0.67f, 0.02f), new Vector3(0.32f, 0.18f, 0.24f), p.MonitorDark, false);
+            Box("Kit_Botina_Selo",   cab.transform, new Vector3(-0.30f, 0.67f, 0.145f), new Vector3(0.22f, 0.07f, 0.01f), p.Yellow, false);
+            Box("Kit_Colete_Dob",    cab.transform, new Vector3( 0.04f, 0.64f, 0.02f), new Vector3(0.28f, 0.11f, 0.24f), p.Yellow, false);
+            Box("Kit_Colete_Faixa",  cab.transform, new Vector3( 0.04f, 0.64f, 0.145f), new Vector3(0.28f, 0.035f, 0.01f), p.CeilingWhite, false);
+            Box("Kit_Luvas_NR10",    cab.transform, new Vector3( 0.36f, 0.64f, 0.02f), new Vector3(0.24f, 0.10f, 0.24f), p.Red, false);
+        }
+
+        /// <summary>
+        /// Bebedouro Industrial 20L REALISTA: corpo inox/grafite, nicho rebaixado de verdade com grade escorredora,
+        /// torneiras azul/vermelha, garrafão 20L curvo (Lathe suave) com água cristalina e suporte transparente de copos!
+        /// </summary>
+        private static void BuildRealisticWaterCooler(Transform parent, string name, Vector3 worldPos, float rotY, IndustrialFactoryDetailsBuilder.DetailPalette p)
+        {
+            var cooler = new GameObject(name);
+            cooler.transform.SetParent(parent, false);
+            cooler.transform.position = worldPos;
+            cooler.transform.rotation = Quaternion.Euler(0f, rotY, 0f);
+            var col = cooler.AddComponent<BoxCollider>();
+            col.center = new Vector3(0f, 0.75f, 0f);
+            col.size = new Vector3(0.56f, 1.50f, 0.46f);
+
+            // Base escura com pés niveladores + Gabinete inox escovado com nicho REBAIXADO real (não placa colada!)
+            Box("Base_Preta",        cooler.transform, new Vector3(0f, 0.03f, 0f),     new Vector3(0.40f, 0.06f, 0.38f), p.DarkFrame, false);
+            Box("Corpo_Inferior",    cooler.transform, new Vector3(0f, 0.34f, 0f),     new Vector3(0.38f, 0.56f, 0.36f), p.Steel, false);
+            Box("Corpo_Traseiro",    cooler.transform, new Vector3(0f, 0.78f, -0.07f), new Vector3(0.38f, 0.34f, 0.22f), p.Steel, false);
+            Box("Nicho_Lat_Esq",     cooler.transform, new Vector3(-0.165f, 0.78f, 0.09f), new Vector3(0.05f, 0.34f, 0.18f), p.Steel, false);
+            Box("Nicho_Lat_Dir",     cooler.transform, new Vector3( 0.165f, 0.78f, 0.09f), new Vector3(0.05f, 0.34f, 0.18f), p.Steel, false);
+            Box("Nicho_Fundo_Esc",   cooler.transform, new Vector3(0f, 0.78f, 0.042f), new Vector3(0.28f, 0.32f, 0.02f), p.MonitorDark, false);
+            Box("Topo_Gabinete",     cooler.transform, new Vector3(0f, 0.99f, 0f),     new Vector3(0.39f, 0.09f, 0.37f), p.CeilingWhite, false);
+            // Grade escorredora inox + bandeja coletora no fundo do nicho
+            Box("Bandeja_Pingos",    cooler.transform, new Vector3(0f, 0.625f, 0.11f), new Vector3(0.29f, 0.022f, 0.16f), p.DarkFrame, false);
+            for (int g = -3; g <= 3; g++)
+                Box($"Grade_{g}", cooler.transform, new Vector3(g * 0.036f, 0.640f, 0.11f), new Vector3(0.012f, 0.008f, 0.14f), p.Steel, false);
+            // 2 Torneiras ergonômicas (Azul = Gelada, Vermelha = Natural) + bicos cromados
+            Box("Torneira_Gelada",   cooler.transform, new Vector3(-0.07f, 0.89f, 0.10f), new Vector3(0.045f, 0.055f, 0.075f), p.Blue, false);
+            Cyl("Bico_Gelada",       cooler.transform, new Vector3(-0.07f, 0.855f, 0.12f), new Vector3(0.018f, 0.025f, 0.018f), p.Steel, false);
+            Box("Torneira_Natural",  cooler.transform, new Vector3( 0.07f, 0.89f, 0.10f), new Vector3(0.045f, 0.055f, 0.075f), p.Red, false);
+            Cyl("Bico_Natural",      cooler.transform, new Vector3( 0.07f, 0.855f, 0.12f), new Vector3(0.018f, 0.025f, 0.018f), p.Steel, false);
+            // Colarinho branco superior + Garrafão 20L REALISTA modelado por revolução suave (ombro curvo, anéis, água interna!)
+            Cyl("Colarinho_Apoio",   cooler.transform, new Vector3(0f, 1.045f, 0f), new Vector3(0.26f, 0.035f, 0.26f), p.CeilingWhite, false);
+            Vector2[] jugProfile =
+            {
+                new Vector2(0.042f, 0.00f), new Vector2(0.042f, 0.05f), new Vector2(0.115f, 0.12f),
+                new Vector2(0.142f, 0.18f), new Vector2(0.142f, 0.26f), new Vector2(0.132f, 0.28f),
+                new Vector2(0.142f, 0.30f), new Vector2(0.142f, 0.39f), new Vector2(0.132f, 0.41f),
+                new Vector2(0.142f, 0.43f), new Vector2(0.135f, 0.49f), new Vector2(0.095f, 0.51f),
+                new Vector2(0.001f, 0.51f)
+            };
+            AttachSmoothMeshProp("Garrafao_20L_Real", cooler.transform,
+                SmoothEpiMeshBuilder.BuildLatheMesh("WaterJug20L", jugProfile, 28),
+                new Vector3(0f, 1.03f, 0f), Quaternion.identity, p.AcrylicClear);
+            // Volume interno de água cristalina azul-claro (75% cheio!)
+            Cyl("Agua_Interna_20L",  cooler.transform, new Vector3(0f, 1.24f, 0f), new Vector3(0.24f, 0.14f, 0.24f), p.Cyan, false);
+            // Suporte lateral de copos descartáveis (tubo transparente + pilha branca de copos por dentro!) + mini lixeira de copos
+            Cyl("Tubo_Copos_Ext",    cooler.transform, new Vector3(0.245f, 0.84f, 0.02f), new Vector3(0.088f, 0.22f, 0.088f), p.AcrylicClear, false);
+            Cyl("Pilha_Copos_Int",   cooler.transform, new Vector3(0.245f, 0.80f, 0.02f), new Vector3(0.068f, 0.16f, 0.068f), p.CeilingWhite, false);
+            Cyl("Tampa_Copos_Top",   cooler.transform, new Vector3(0.245f, 1.06f, 0.02f), new Vector3(0.092f, 0.018f, 0.092f), p.DarkFrame, false);
+            Cyl("Bico_Copos_Inf",    cooler.transform, new Vector3(0.245f, 0.62f, 0.02f), new Vector3(0.082f, 0.025f, 0.082f), p.DarkFrame, false);
+            Cyl("Lixeira_Copos",     cooler.transform, new Vector3(0.28f, 0.24f, 0.06f),  new Vector3(0.14f, 0.24f, 0.14f), p.DarkFrame, false);
+        }
+
+        /// <summary>
+        /// Área Privativa de Banheiros em Boxes Fechados, Chuveiros de Banho e Bancada de Lavatórios (Z: -19.4 .. -14.2)!
+        /// </summary>
+        private static void BuildRestroomAndShowersArea(Transform parent, IndustrialFactoryDetailsBuilder.DetailPalette p)
+        {
+            var wc = new GameObject("Vestiario_Banheiros_e_Chuveiros_Fechados");
+            wc.transform.SetParent(parent, false);
+
+            // Piso cerâmico claro impermeável da área molhada (X: -27.1..-13.6, Z: -19.3..-14.3)
+            Box("Piso_Ceramico_Area_Molhada", wc.transform, new Vector3(-20.35f, 0.013f, -16.80f), new Vector3(13.4f, 0.014f, 4.95f), p.OfficeFloor, false);
+
+            // 1. 3 BOXES SANITÁRIOS FECHADOS (lado Oeste: X = -26.4, -24.8, -23.2; encostados na parede Norte Z = -19.3)
+            float[] wcXs = { -26.35f, -24.75f, -23.15f };
+            Vector2[] toiletBowlProf =
+            {
+                new Vector2(0.11f, 0.00f), new Vector2(0.12f, 0.18f), new Vector2(0.19f, 0.34f),
+                new Vector2(0.21f, 0.41f), new Vector2(0.17f, 0.42f), new Vector2(0.08f, 0.28f)
+            };
+            for (int i = 0; i < wcXs.Length; i++)
+            {
+                var stall = new GameObject($"Box_Sanitario_0{i + 1}");
+                stall.transform.SetParent(wc.transform, false);
+                stall.transform.position = new Vector3(wcXs[i], 0f, -18.25f);
+                // Divisórias sólidas de box (altura 2.15m) + porta fechada/entreaberta com trinco inox!
+                Box("Div_Box_Dir", stall.transform, new Vector3(0.78f, 1.12f, 0f), new Vector3(0.06f, 2.08f, 1.95f), p.LockerSteel, true);
+                Box("Front_Esq",   stall.transform, new Vector3(-0.56f, 1.12f, 0.96f), new Vector3(0.42f, 2.08f, 0.06f), p.LockerSteel, true);
+                Box("Front_Dir",   stall.transform, new Vector3( 0.56f, 1.12f, 0.96f), new Vector3(0.42f, 2.08f, 0.06f), p.LockerSteel, true);
+                // Porta do box (box 1 levemente entreaberta p/ dar vida e mostrar o vaso real!)
+                var doorPivot = new GameObject("Porta_Box");
+                doorPivot.transform.SetParent(stall.transform, false);
+                doorPivot.transform.localPosition = new Vector3(-0.35f, 0f, 0.96f);
+                doorPivot.transform.localRotation = Quaternion.Euler(0f, i == 0 ? 28f : 0f, 0f);
+                Box("Folha_Porta", doorPivot.transform, new Vector3(0.35f, 1.08f, 0f), new Vector3(0.68f, 1.92f, 0.045f), p.CeilingWhite, true);
+                Box("Trinco_Inox", doorPivot.transform, new Vector3(0.62f, 1.02f, 0.03f), new Vector3(0.08f, 0.04f, 0.03f), p.Steel, false);
+                // Vaso Sanitário realista (bacia Lathe curva + caixa acoplada + assento + papeleira!)
+                AttachSmoothMeshProp("Vaso_Bacia_Porcelana", stall.transform,
+                    SmoothEpiMeshBuilder.BuildLatheMesh($"Toilet_{i}", toiletBowlProf, 20),
+                    new Vector3(0f, 0f, -0.45f), Quaternion.identity, p.CeilingWhite);
+                Box("Caixa_Acoplada", stall.transform, new Vector3(0f, 0.64f, -0.78f), new Vector3(0.38f, 0.42f, 0.18f), p.CeilingWhite, true);
+                Box("Botao_Descarga", stall.transform, new Vector3(0f, 0.86f, -0.78f), new Vector3(0.07f, 0.02f, 0.04f), p.Steel, false);
+                Cyl("Papeleira_WC",   stall.transform, new Vector3(0.68f, 0.72f, -0.25f), new Vector3(0.11f, 0.06f, 0.11f), p.CeilingWhite, false, Quaternion.Euler(0f, 0f, 90f));
+            }
+            IndustrialFactoryDetailsBuilder.BuildWallSign(wc.transform, "Placa_Sanitarios_Box",
+                new Vector3(-24.75f, 2.52f, -19.26f), 180f, "SANITÁRIOS · BOXES INDIVIDUAIS",
+                new Color(0.14f, 0.34f, 0.56f), 2.80f, 0.40f, p, 84);
+
+            // 2. 3 BOXES DE CHUVEIRO DE BANHO INDUSTRIAL (centro: X = -20.8, -19.2, -17.6; Z = -18.25)
+            float[] shXs = { -20.85f, -19.25f, -17.65f };
+            for (int i = 0; i < shXs.Length; i++)
+            {
+                var sh = new GameObject($"Box_Chuveiro_Banho_0{i + 1}");
+                sh.transform.SetParent(wc.transform, false);
+                sh.transform.position = new Vector3(shXs[i], 0f, -18.25f);
+                Box("Div_Chuv_Esq", sh.transform, new Vector3(-0.78f, 1.12f, 0f), new Vector3(0.06f, 2.15f, 1.95f), p.CeilingWhite, true);
+                if (i == shXs.Length - 1)
+                    Box("Div_Chuv_Dir", sh.transform, new Vector3(0.78f, 1.12f, 0f), new Vector3(0.06f, 2.15f, 1.95f), p.CeilingWhite, true);
+                // Box frontal com vidro temperado fosco + trilho inox + ralo + registro + ducha inox superior!
+                Box("Trilho_Box_Top", sh.transform, new Vector3(0f, 2.08f, 0.96f), new Vector3(1.52f, 0.06f, 0.06f), p.Steel, false);
+                Box("Vidro_Fixo_Box", sh.transform, new Vector3(-0.36f, 1.06f, 0.96f), new Vector3(0.76f, 1.98f, 0.03f), p.AcrylicClear, true);
+                Box("Vidro_Porta_Box",sh.transform, new Vector3( 0.36f, 1.06f, 0.92f), new Vector3(0.76f, 1.98f, 0.03f), p.AcrylicClear, true);
+                Cyl("Ralo_Inox",      sh.transform, new Vector3(0f, 0.022f, -0.20f), new Vector3(0.14f, 0.01f, 0.14f), p.Steel, false);
+                Cyl("Cano_Ducha",     sh.transform, new Vector3(0f, 2.08f, -0.80f), new Vector3(0.028f, 0.22f, 0.028f), p.Steel, false, Quaternion.Euler(90f, 0f, 0f));
+                Cyl("Ducha_Cabeca",   sh.transform, new Vector3(0f, 2.03f, -0.58f), new Vector3(0.16f, 0.025f, 0.16f), p.Steel, false, Quaternion.Euler(22f, 0f, 0f));
+                Cyl("Registro_Agua",  sh.transform, new Vector3(0f, 1.18f, -0.94f), new Vector3(0.075f, 0.04f, 0.075f), p.Steel, false, Quaternion.Euler(90f, 0f, 0f));
+                Box("Saboneteira",    sh.transform, new Vector3(0.32f, 1.14f, -0.92f), new Vector3(0.18f, 0.04f, 0.12f), p.Steel, false);
+            }
+            IndustrialFactoryDetailsBuilder.BuildWallSign(wc.transform, "Placa_Chuveiros_Banho",
+                new Vector3(-19.25f, 2.52f, -19.26f), 180f, "CHUVEIROS · VESTIÁRIO",
+                new Color(0.08f, 0.44f, 0.62f), 2.50f, 0.40f, p, 84);
+
+            // 3. BANCADA DE LAVATÓRIOS (3 pias inox + torneiras + saboneteiras + espelho panorâmico no lado Leste X = -14.15!)
+            var sink = new GameObject("Bancada_Lavatorios_Vestiario");
+            sink.transform.SetParent(wc.transform, false);
+            sink.transform.position = new Vector3(-14.15f, 0f, -16.85f);
+            Box("Bancada_Granito", sink.transform, new Vector3(0f, 0.84f, 0f), new Vector3(0.64f, 0.08f, 3.60f), p.DarkFrame, true);
+            Box("Saia_Bancada",    sink.transform, new Vector3(-0.30f, 0.72f, 0f), new Vector3(0.05f, 0.24f, 3.58f), p.DarkFrame, false);
+            Box("Espelho_Pias_Mold", sink.transform, new Vector3(0.46f, 1.56f, 0f), new Vector3(0.04f, 1.05f, 3.45f), p.DarkFrame, false);
+            BuildRealtimeMirrorQuad("Espelho_Real_Pias_WC", sink.transform, new Vector3(0.425f, 1.56f, 0f), Quaternion.Euler(0f, 90f, 0f), 3.36f, 0.96f);
+            for (int k = -1; k <= 1; k++)
+            {
+                float pz = k * 1.12f;
+                Cyl($"Cuba_Pia_{k}",    sink.transform, new Vector3(-0.02f, 0.875f, pz), new Vector3(0.38f, 0.025f, 0.44f), p.CeilingWhite, false);
+                Cyl($"Torneira_P_{k}",  sink.transform, new Vector3( 0.16f, 0.97f,  pz), new Vector3(0.025f, 0.10f, 0.025f), p.Steel, false);
+                Box($"Bica_Pia_{k}",    sink.transform, new Vector3( 0.09f, 1.04f,  pz), new Vector3(0.14f, 0.022f, 0.022f), p.Steel, false);
+                Box($"Sabonete_P_{k}",  sink.transform, new Vector3( 0.26f, 1.18f,  pz + 0.28f), new Vector3(0.09f, 0.16f, 0.09f), p.CeilingWhite, false);
+            }
+        }
+
+        /// <summary>
+        /// Estação Combinada Chuveiro & Lava-Olhos de Emergência (ANSI Z358.1 / NR-26) reutilizável
+        /// para instalação em áreas de risco químico/industrial (Manutenção/Óleo no Galpão 1 e Ecoponto CONAMA no Galpão 2!).
+        /// </summary>
+        public static void BuildEmergencyShowerAndEyewash(Transform parent, string name, Vector3 worldPos, float rotY, IndustrialFactoryDetailsBuilder.DetailPalette p)
+        {
+            var eyeWash = new GameObject(name);
+            eyeWash.transform.SetParent(parent, false);
+            eyeWash.transform.position = worldPos;
+            eyeWash.transform.rotation = Quaternion.Euler(0f, rotY, 0f);
+
+            Box("Piso_Emerg_Verde", eyeWash.transform, new Vector3(-0.18f, 0.013f, 0f), new Vector3(0.95f, 0.010f, 0.95f), p.Green, false);
+            Box("Piso_Emerg_Borda", eyeWash.transform, new Vector3(-0.18f, 0.015f, 0f), new Vector3(0.78f, 0.010f, 0.78f), p.DarkFrame, false);
+            Cyl("Flange_Base",      eyeWash.transform, new Vector3(0.06f, 0.028f, 0f), new Vector3(0.32f, 0.025f, 0.32f), p.Green, true);
+            for (int b = 0; b < 4; b++)
+            {
+                float ang = b * 90f * Mathf.Deg2Rad + 45f * Mathf.Deg2Rad;
+                Cyl($"Parafuso_{b}", eyeWash.transform, new Vector3(0.06f + Mathf.Cos(ang) * 0.11f, 0.056f, Mathf.Sin(ang) * 0.11f), new Vector3(0.025f, 0.014f, 0.025f), p.Steel, false);
+            }
+            Cyl("Coluna_Principal", eyeWash.transform, new Vector3(0.06f, 1.16f, 0f), new Vector3(0.058f, 1.14f, 0.058f), p.Green, true);
+            for (int r = 0; r < 5; r++)
+                Cyl($"Faixa_Branca_{r}", eyeWash.transform, new Vector3(0.06f, 0.36f + r * 0.38f, 0f), new Vector3(0.062f, 0.045f, 0.062f), p.CeilingWhite, false);
+            Cyl("Conexao_Tee_LO",   eyeWash.transform, new Vector3(0.06f, 0.92f, 0f), new Vector3(0.082f, 0.055f, 0.082f), p.Steel, false);
+            Cyl("Braco_Tubo_LO",    eyeWash.transform, new Vector3(-0.10f, 0.92f, 0f), new Vector3(0.036f, 0.16f, 0.036f), p.Steel, false, Quaternion.Euler(0f, 0f, 90f));
+            Cyl("Bacia_Inox_Base",  eyeWash.transform, new Vector3(-0.24f, 0.96f, 0f), new Vector3(0.36f, 0.032f, 0.36f), p.Steel, false);
+            Cyl("Bacia_Inox_Aro",   eyeWash.transform, new Vector3(-0.24f, 1.00f, 0f), new Vector3(0.40f, 0.024f, 0.40f), p.Steel, false);
+            Cyl("Bacia_Interior",   eyeWash.transform, new Vector3(-0.24f, 1.016f, 0f), new Vector3(0.33f, 0.010f, 0.33f), p.DarkFrame, false);
+            Cyl("Bacia_Ralo",       eyeWash.transform, new Vector3(-0.24f, 1.022f, 0f), new Vector3(0.07f, 0.008f, 0.07f), p.MonitorDark, false);
+            Cyl("Sifao_Dreno",      eyeWash.transform, new Vector3(-0.24f, 0.87f, 0f), new Vector3(0.042f, 0.075f, 0.042f), p.Steel, false);
+            Cyl("Tubo_Esguichos",   eyeWash.transform, new Vector3(-0.20f, 1.035f, 0f), new Vector3(0.020f, 0.11f, 0.020f), p.Steel, false, Quaternion.Euler(90f, 0f, 0f));
+            Cyl("Bico_Esq",         eyeWash.transform, new Vector3(-0.20f, 1.075f, -0.085f), new Vector3(0.028f, 0.038f, 0.028f), p.Steel, false, Quaternion.Euler(14f, 0f, 0f));
+            Cyl("Tampa_Amarela_E",  eyeWash.transform, new Vector3(-0.20f, 1.105f, -0.092f), new Vector3(0.034f, 0.012f, 0.034f), p.Yellow, false);
+            Cyl("Bico_Dir",         eyeWash.transform, new Vector3(-0.20f, 1.075f,  0.085f), new Vector3(0.028f, 0.038f, 0.028f), p.Steel, false, Quaternion.Euler(-14f, 0f, 0f));
+            Cyl("Tampa_Amarela_D",  eyeWash.transform, new Vector3(-0.20f, 1.105f,  0.092f), new Vector3(0.034f, 0.012f, 0.034f), p.Yellow, false);
+            Box("Placa_Empurre_LO", eyeWash.transform, new Vector3(-0.18f, 1.09f, 0.24f), new Vector3(0.11f, 0.14f, 0.018f), p.Yellow, false);
+            Box("Haste_Valvula_LO", eyeWash.transform, new Vector3(-0.08f, 1.00f, 0.14f), new Vector3(0.022f, 0.022f, 0.20f), p.Steel, false);
+            Box("Pedal_Base_LO",    eyeWash.transform, new Vector3(-0.22f, 0.075f, 0.06f), new Vector3(0.28f, 0.032f, 0.13f), p.Yellow, false);
+            Cyl("Vareta_Pedal_LO",  eyeWash.transform, new Vector3(-0.06f, 0.50f, 0.08f), new Vector3(0.014f, 0.43f, 0.014f), p.Steel, false);
+            Cyl("Cotovelo_Sup",     eyeWash.transform, new Vector3(0.06f, 2.28f, 0f), new Vector3(0.080f, 0.050f, 0.080f), p.Steel, false);
+            Cyl("Braco_Chuveiro",   eyeWash.transform, new Vector3(-0.18f, 2.28f, 0f), new Vector3(0.044f, 0.26f, 0.044f), p.Green, false, Quaternion.Euler(0f, 0f, 90f));
+            Cyl("Campanula_Chuv_1", eyeWash.transform, new Vector3(-0.38f, 2.18f, 0f), new Vector3(0.14f, 0.045f, 0.14f), p.Green, false);
+            Cyl("Campanula_Chuv_2", eyeWash.transform, new Vector3(-0.38f, 2.11f, 0f), new Vector3(0.28f, 0.048f, 0.28f), p.Green, false);
+            Cyl("Crivo_Inox_Chuv",  eyeWash.transform, new Vector3(-0.38f, 2.06f, 0f), new Vector3(0.24f, 0.012f, 0.24f), p.Steel, false);
+            Cyl("Haste_Puxar_Chuv", eyeWash.transform, new Vector3(-0.14f, 1.92f, -0.14f), new Vector3(0.015f, 0.34f, 0.015f), p.Steel, false);
+            Box("Alca_Triang_Base", eyeWash.transform, new Vector3(-0.14f, 1.56f, -0.14f), new Vector3(0.022f, 0.024f, 0.18f), p.Yellow, false);
+            Box("Alca_Triang_E",    eyeWash.transform, new Vector3(-0.14f, 1.62f, -0.20f), new Vector3(0.020f, 0.12f, 0.020f), p.Yellow, false);
+            Box("Alca_Triang_D",    eyeWash.transform, new Vector3(-0.14f, 1.62f, -0.08f), new Vector3(0.020f, 0.12f, 0.020f), p.Yellow, false);
+            IndustrialFactoryDetailsBuilder.BuildWallSign(eyeWash.transform, "Placa_LavaOlhos",
+                new Vector3(0.32f, 1.72f, 0.05f), 90f, "CHUVEIRO E LAVA-OLHOS\nDE EMERGÊNCIA · NR-26",
+                new Color(0.05f, 0.56f, 0.26f), 1.12f, 0.56f, p, 110);
+        }
+
+        private static void BuildRealtimeMirrorQuad(string name, Transform parent, Vector3 localPos, Quaternion localRot, float width, float height)
+        {
+            var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            q.name = name;
+            q.transform.SetParent(parent, false);
+            q.transform.localPosition = localPos;
+            q.transform.localRotation = localRot;
+            q.transform.localScale = new Vector3(width, height, 1f);
+            UObject.DestroyImmediate(q.GetComponent<Collider>());
+            var mir = q.AddComponent<RealtimeMirror>();
+            mir.localOutwardNormal = Vector3.back; // Frente do Quad Unity aponta para -Z local!
+            mir.mirrorWidth = width;
+            mir.mirrorHeight = height;
+            mir.activationDistance = 7.5f;
+        }
+
+        /// <summary>
+        /// Porta Automática Dupla de Correr acionada por Sensor Infravermelho de Presença (trilho superior + LED + 2 folhas jateadas!).
+        /// Se requireBasicEpi == true, atua como Porta Biométrica NR-06 (trava em vermelho sem EPI e abre/fecha por sensor após liberar!).
+        /// </summary>
+        public static GameObject BuildAutomaticSensorDoor(Transform parent, string name, Vector3 worldPos, float rotY, float openingWidth,
+            IndustrialFactoryDetailsBuilder.DetailPalette p, bool requireBasicEpi = false, SimulationRunner runner = null)
+        {
+            var root = new GameObject(name);
+            root.transform.SetParent(parent, false);
+            root.transform.position = worldPos;
+            root.transform.rotation = Quaternion.Euler(0f, rotY, 0f);
+
+            float leafW = openingWidth * 0.5f;
+            // Trilho superior de alumínio + sensor infravermelho preto central + LED indicador (Vermelho travada / Âmbar pronta / Verde aberta!)
+            Box("Trilho_Sensor_Sup", root.transform, new Vector3(0f, 2.38f, 0f), new Vector3(openingWidth + 0.40f, 0.14f, 0.22f), p.DarkFrame, false);
+            Box("Sensor_IR_Corpo",   root.transform, new Vector3(0f, 2.38f, 0.12f), new Vector3(0.32f, 0.08f, 0.06f), p.MonitorDark, false);
+            Box("Sensor_IR_Verso",   root.transform, new Vector3(0f, 2.38f, -0.12f), new Vector3(0.32f, 0.08f, 0.06f), p.MonitorDark, false);
+            var led = Box("Semaforo_Portao_B1", root.transform, new Vector3(0f, 2.32f, 0f), new Vector3(0.22f, 0.04f, 0.26f), requireBasicEpi ? p.Red : p.Yellow, false);
+
+            // Folha Esquerda (desliza para -X local) + Folha Direita (desliza para +X local)
+            var left = new GameObject("Folha_Esq");
+            left.transform.SetParent(root.transform, false);
+            left.transform.localPosition = new Vector3(-leafW * 0.5f, 0f, 0f);
+            Box("Moldura_E_Base", left.transform, new Vector3(0f, 0.46f, 0f), new Vector3(leafW - 0.02f, 0.92f, 0.055f), p.LockerSteel, true);
+            Box("Moldura_E_Vid",  left.transform, new Vector3(0f, 1.62f, 0f), new Vector3(leafW - 0.08f, 1.38f, 0.03f), p.AcrylicClear, true);
+            Box("Moldura_E_Aro",  left.transform, new Vector3(leafW * 0.48f, 1.16f, 0f), new Vector3(0.05f, 2.32f, 0.065f), p.DarkFrame, false);
+            Box("Faixa_Sinal_E",  left.transform, new Vector3(0f, 1.28f, 0f), new Vector3(leafW - 0.08f, 0.12f, 0.038f), requireBasicEpi ? p.Yellow : p.Cyan, false);
+
+            var right = new GameObject("Folha_Dir");
+            right.transform.SetParent(root.transform, false);
+            right.transform.localPosition = new Vector3(leafW * 0.5f, 0f, 0f);
+            Box("Moldura_D_Base", right.transform, new Vector3(0f, 0.46f, 0f), new Vector3(leafW - 0.02f, 0.92f, 0.055f), p.LockerSteel, true);
+            Box("Moldura_D_Vid",  right.transform, new Vector3(0f, 1.62f, 0f), new Vector3(leafW - 0.08f, 1.38f, 0.03f), p.AcrylicClear, true);
+            Box("Moldura_D_Aro",  right.transform, new Vector3(-leafW * 0.48f, 1.16f, 0f), new Vector3(0.05f, 2.32f, 0.065f), p.DarkFrame, false);
+            Box("Faixa_Sinal_D",  right.transform, new Vector3(0f, 1.28f, 0f), new Vector3(leafW - 0.08f, 0.12f, 0.038f), requireBasicEpi ? p.Yellow : p.Cyan, false);
+
+            var ctrl = root.AddComponent<SensorSlidingDoor>();
+            ctrl.leftLeaf = left.transform;
+            ctrl.rightLeaf = right.transform;
+            ctrl.sensorLedRenderer = led.GetComponent<Renderer>();
+            ctrl.runner = runner;
+            ctrl.requireBasicEpi = requireBasicEpi;
+            ctrl.slideDistance = leafW - 0.06f;
+            ctrl.openRadius = 1.85f;
+            ctrl.closeRadius = 2.35f;
+            return root;
+        }
+
+        /// <summary>
+        /// Totem Cilíndrico Inox de Álcool Gel 70% + Lixeira Cônica Seletiva de EPIs com Pedal (ZERO blocos quadrados!).
+        /// Frente voltada para -X local (rotY = +90° aponta para o Sul +Z!).
+        /// </summary>
+        private static void BuildRealisticHygieneTotemAndBin(Transform parent, Vector3 worldPos, float rotY, IndustrialFactoryDetailsBuilder.DetailPalette p)
+        {
+            var totem = new GameObject("Totem_Higiene_e_Descarte_EPI");
+            totem.transform.SetParent(parent, false);
+            totem.transform.position = worldPos;
+            totem.transform.rotation = Quaternion.Euler(0f, rotY, 0f);
+
+            // Totem Cilíndrico em Aço Inox Escovado com base circular pesada, frasco translúcido de gel, bico cromado, aparador curvo e pedal!
+            Cyl("Totem_Base_Circ",   totem.transform, new Vector3(0f, 0.022f, 0f), new Vector3(0.42f, 0.022f, 0.42f), p.DarkFrame, true);
+            Cyl("Totem_Coluna_Inox", totem.transform, new Vector3(0f, 0.68f, 0f),  new Vector3(0.16f, 0.65f, 0.16f), p.Steel, true);
+            Cyl("Totem_Anel_Azul",   totem.transform, new Vector3(0f, 1.32f, 0f),  new Vector3(0.175f, 0.04f, 0.175f), p.Blue, false);
+            // Cabeçote frontal com dispensador real + reservatório transparente azul-gel + bico cromado + pingadeira + pedal
+            Box("Totem_Suporte_Gel", totem.transform, new Vector3(-0.10f, 1.12f, 0f), new Vector3(0.08f, 0.34f, 0.16f), p.DarkFrame, false);
+            Cyl("Totem_Frasco_Gel",  totem.transform, new Vector3(-0.13f, 1.16f, 0f), new Vector3(0.11f, 0.11f, 0.11f), p.AcrylicClear, false);
+            Cyl("Totem_Liquido_Gel", totem.transform, new Vector3(-0.13f, 1.13f, 0f), new Vector3(0.088f, 0.075f, 0.088f), p.Cyan, false);
+            Cyl("Totem_Bico_Inox",   totem.transform, new Vector3(-0.19f, 1.03f, 0f), new Vector3(0.022f, 0.045f, 0.022f), p.Steel, false, Quaternion.Euler(0f, 0f, 70f));
+            Cyl("Totem_Aparador",    totem.transform, new Vector3(-0.17f, 0.89f, 0f), new Vector3(0.15f, 0.015f, 0.15f), p.DarkFrame, false);
+            Box("Totem_Pedal_Pe",    totem.transform, new Vector3(-0.17f, 0.07f, 0f), new Vector3(0.18f, 0.024f, 0.09f), p.Yellow, false);
+            IndustrialFactoryDetailsBuilder.BuildWallSign(totem.transform, "Placa_Totem_Higiene",
+                new Vector3(0.04f, 1.66f, 0f), 90f, "HIGIENIZE AS MÃOS\nÁLCOOL EM GEL 70%",
+                new Color(0.06f, 0.44f, 0.72f), 0.92f, 0.44f, p, 94);
+
+            // Lixeira Industrial Cilíndrica Cônica Seletiva de EPIs (Lathe suave + tampa domo inox + abertura basculante + pedal!)
+            var bin = new GameObject("Lixeira_Seletiva_EPI");
+            bin.transform.SetParent(totem.transform, false);
+            bin.transform.localPosition = new Vector3(0f, 0f, -0.78f);
+            var binCol = bin.AddComponent<BoxCollider>();
+            binCol.center = new Vector3(0f, 0.46f, 0f);
+            binCol.size = new Vector3(0.46f, 0.92f, 0.46f);
+
+            Vector2[] binBodyProf =
+            {
+                new Vector2(0.18f, 0.00f), new Vector2(0.19f, 0.05f), new Vector2(0.21f, 0.68f),
+                new Vector2(0.225f, 0.71f), new Vector2(0.205f, 0.72f)
+            };
+            AttachSmoothMeshProp("Lix_Corpo_Conico", bin.transform,
+                SmoothEpiMeshBuilder.BuildLatheMesh("EpiBinBody", binBodyProf, 26),
+                Vector3.zero, Quaternion.identity, p.Blue);
+            Vector2[] binDomeProf =
+            {
+                new Vector2(0.225f, 0.00f), new Vector2(0.222f, 0.08f), new Vector2(0.195f, 0.16f),
+                new Vector2(0.135f, 0.22f), new Vector2(0.001f, 0.24f)
+            };
+            AttachSmoothMeshProp("Lix_Tampa_Domo_Inox", bin.transform,
+                SmoothEpiMeshBuilder.BuildLatheMesh("EpiBinDome", binDomeProf, 26),
+                new Vector3(0f, 0.71f, 0f), Quaternion.identity, p.Steel);
+            Box("Lix_Boca_Basc",  bin.transform, new Vector3(-0.20f, 0.80f, 0f), new Vector3(0.04f, 0.12f, 0.22f), p.MonitorDark, false);
+            Box("Lix_Pedal_Pe",   bin.transform, new Vector3(-0.24f, 0.05f, 0f), new Vector3(0.12f, 0.024f, 0.14f), p.Yellow, false);
+            IndustrialFactoryDetailsBuilder.BuildWallSign(bin.transform, "Placa_Lixeira_EPI",
+                new Vector3(-0.225f, 0.42f, 0f), 90f, "DESCARTE\nDE EPIs",
+                new Color(0.06f, 0.30f, 0.62f), 0.30f, 0.22f, p, 80);
+        }
+
+        private static GameObject AttachSmoothMeshProp(string name, Transform parent, Mesh mesh, Vector3 localPos, Quaternion localRot, Material mat)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = localRot;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = mat;
+            return go;
+        }
+
+        private static void BuildReceptionArmchair(Transform parent, string name, Vector3 pos, float rotY, IndustrialFactoryDetailsBuilder.DetailPalette p)
+        {
+            var c = new GameObject(name);
+            c.transform.SetParent(parent, false);
+            c.transform.position = pos;
+            c.transform.rotation = Quaternion.Euler(0f, rotY, 0f);
+            // Collider sólido de altura completa (1.05m) impedindo totalmente o avatar de subir ou atravessar o encosto!
+            var solid = c.AddComponent<BoxCollider>();
+            solid.center = new Vector3(0f, 0.52f, 0f);
+            solid.size = new Vector3(0.84f, 1.04f, 0.80f);
+
+            Box("Base",    c.transform, new Vector3(0f, 0.22f, 0f),    new Vector3(0.76f, 0.22f, 0.72f), p.DarkFrame, false);
+            Box("Assento", c.transform, new Vector3(0f, 0.38f, 0.04f), new Vector3(0.68f, 0.12f, 0.64f), p.LockerSteel, false);
+            Box("Encosto", c.transform, new Vector3(0f, 0.64f, -0.28f),new Vector3(0.76f, 0.56f, 0.16f), p.Blue, false);
+            Box("Braco_E", c.transform, new Vector3(-0.35f, 0.44f, 0f),new Vector3(0.10f, 0.42f, 0.70f), p.DarkFrame, false);
+            Box("Braco_D", c.transform, new Vector3( 0.35f, 0.44f, 0f),new Vector3(0.10f, 0.42f, 0.70f), p.DarkFrame, false);
+
+            var seat = c.AddComponent<SittableSeat>();
+            seat.seatLabel = "Poltrona da Recepção SST";
+            seat.seatLocalOffset = new Vector3(0f, -0.22f, 0.08f);
+            seat.standLocalOffset = new Vector3(0f, 0.06f, 0.82f);
+            seat.seatFacingLocalYaw = 0f;
+            var sInt = c.AddComponent<MvpInteractable>();
+            sInt.kind = InteractableKind.SitSeat;
+            sInt.itemId = $"Assento_{name}";
+            sInt.displayLabel = "Sentar na Poltrona da Recepção SST";
+            sInt.interactRadius = 2.0f;
+            sInt.sittableSeat = seat;
+        }
+
+        /// <summary>
+        /// Extrai a malha 3D REAL do capacete industrial (Worker_Helnet) direto do Worker.fbx (ZERO cilindro primitivo!)
+        /// e a pousa perfeitamente apoiada sobre a superfície alvo.
+        /// </summary>
+        private static void SpawnRealHardHatProp(string name, Transform parent, Vector3 tableSurfacePos, float rotY, Color tint, Material fallbackMat)
+        {
+            const string fbxPath = "Assets/UnityFactorySceneHDRP/Scene_Factory/Movable/Models/Worker.fbx";
+            Mesh helmetMesh = null;
+            var subAssets = AssetDatabase.LoadAllAssetsAtPath(fbxPath);
+            if (subAssets != null)
+            {
+                for (int i = 0; i < subAssets.Length; i++)
+                {
+                    if (subAssets[i] is Mesh m)
+                    {
+                        string low = m.name.ToLowerInvariant();
+                        if (low.Contains("helm") || low.Contains("heln") || low.Contains("hat"))
+                        {
+                            helmetMesh = m;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (helmetMesh == null) return;
+
+            var holder = new GameObject(name);
+            holder.transform.SetParent(parent, false);
+            holder.transform.localPosition = tableSurfacePos;
+            holder.transform.localRotation = Quaternion.Euler(0f, rotY, 0f);
+
+            var meshGo = new GameObject("Helmet_Mesh");
+            meshGo.transform.SetParent(holder.transform, false);
+            var mf = meshGo.AddComponent<MeshFilter>();
+            mf.sharedMesh = helmetMesh;
+            var mr = meshGo.AddComponent<MeshRenderer>();
+
+            // Clona material PBR real Worker_Helnet.mat com a cor solicitada!
+            string safeMat = name.Replace(" ", "_");
+            string matPath = $"Assets/_Project/Materials/Mat_Prop_{safeMat}.mat";
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (mat == null)
+            {
+                Material src = AssetDatabase.LoadAssetAtPath<Material>("Assets/UnityFactorySceneHDRP/Scene_Factory/Movable/Materials/Worker_Helnet.mat");
+                mat = src != null ? new Material(src) : new Material(fallbackMat);
+                Directory.CreateDirectory("Assets/_Project/Materials");
+                AssetDatabase.CreateAsset(mat, matPath);
+            }
+            mat.SetColor("_BaseColor", tint);
+            if (mat.HasProperty("_Color")) mat.SetColor("_Color", tint);
+            mr.sharedMaterial = mat;
+
+            // Alinha a base exata da malha do capacete (que no Worker.fbx está na altura da cabeça ~1.7m) sobre a superfície da mesa!
+            Bounds b = helmetMesh.bounds;
+            meshGo.transform.localPosition = new Vector3(-b.center.x, -b.min.y, -b.center.z);
+        }
+
+        private static void BuildOfficePlant(Transform parent, string name, Vector3 pos, IndustrialFactoryDetailsBuilder.DetailPalette p)
+        {
+            var pl = new GameObject(name);
+            pl.transform.SetParent(parent, false);
+            pl.transform.position = pos;
+            // Cachepot corporativo escalonado com borda metálica e substrato escuro
+            Cyl("Vaso_Base",   pl.transform, new Vector3(0f, 0.12f, 0f), new Vector3(0.30f, 0.12f, 0.30f), p.DarkFrame, true);
+            Cyl("Vaso_Corpo",  pl.transform, new Vector3(0f, 0.32f, 0f), new Vector3(0.36f, 0.14f, 0.36f), p.DarkFrame, true);
+            Cyl("Vaso_Borda",  pl.transform, new Vector3(0f, 0.47f, 0f), new Vector3(0.39f, 0.025f, 0.39f), p.Steel, false);
+            Cyl("Substrato",   pl.transform, new Vector3(0f, 0.46f, 0f), new Vector3(0.33f, 0.015f, 0.33f), p.MonitorDark, false);
+            // 3 caules lenhosos + 14 folhas botânicas inclinadas em leque (visual natural, zero cilindros empilhados!)
+            Cyl("Caule_Central", pl.transform, new Vector3(0f, 0.74f, 0f), new Vector3(0.038f, 0.28f, 0.038f), p.DeskWood, false);
+            Cyl("Caule_Lat_A",   pl.transform, new Vector3(0.04f, 0.70f, 0.03f), new Vector3(0.028f, 0.24f, 0.028f), p.DeskWood, false, Quaternion.Euler(14f, 0f, -12f));
+            Cyl("Caule_Lat_B",   pl.transform, new Vector3(-0.04f, 0.68f, -0.02f), new Vector3(0.028f, 0.22f, 0.028f), p.DeskWood, false, Quaternion.Euler(-12f, 0f, 14f));
+            for (int i = 0; i < 14; i++)
+            {
+                float yaw = i * 52f;
+                float layer = i < 6 ? 0f : (i < 11 ? 1f : 2f);
+                float h = 0.80f + layer * 0.22f + (i % 2) * 0.04f;
+                float rad = 0.17f - layer * 0.038f;
+                float tilt = 42f - layer * 12f;
+                float len = 0.30f - layer * 0.04f;
+                float wid = 0.095f - layer * 0.012f;
+                float radYaw = yaw * Mathf.Deg2Rad;
+                var leaf = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                leaf.name = $"Folha_{i}";
+                leaf.transform.SetParent(pl.transform, false);
+                leaf.transform.localPosition = new Vector3(Mathf.Sin(radYaw) * rad, h, Mathf.Cos(radYaw) * rad);
+                leaf.transform.localRotation = Quaternion.Euler(tilt, yaw, (i % 2 == 0 ? 8f : -8f));
+                leaf.transform.localScale = new Vector3(wid, 0.012f, len);
+                leaf.GetComponent<Renderer>().sharedMaterial = p.Green;
+                UObject.DestroyImmediate(leaf.GetComponent<Collider>());
+            }
+        }
+
+        private static void BuildEpiDispenserTouchscreen(Transform parent, Vector3 localPos, float width, float height, out Text footerTxt, out Image footerBg)
         {
             var cGo = new GameObject("Tela_Touchscreen_EPI_NR06");
             cGo.transform.SetParent(parent, false);
@@ -434,11 +1175,11 @@ namespace PraxisVirtual.Editor
             canvas.renderMode = RenderMode.WorldSpace;
 
             var rt = cGo.GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(560f, 540f);
-            rt.localScale = new Vector3(width / 560f, height / 540f, 1f);
+            rt.sizeDelta = new Vector2(620f, 590f);
+            rt.localScale = new Vector3(width / 620f, height / 590f, 1f);
 
             var bg = cGo.AddComponent<Image>();
-            bg.color = new Color(0.05f, 0.09f, 0.14f, 1f);
+            bg.color = new Color(0.04f, 0.08f, 0.13f, 1f);
             bg.raycastTarget = false;
 
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -447,54 +1188,55 @@ namespace PraxisVirtual.Editor
             var hdr = new GameObject("Header");
             hdr.transform.SetParent(cGo.transform, false);
             var hdrImg = hdr.AddComponent<Image>();
-            hdrImg.color = new Color(0.08f, 0.42f, 0.78f, 1f);
+            hdrImg.color = new Color(0.08f, 0.44f, 0.80f, 1f);
             hdrImg.raycastTarget = false;
             var hRt = hdr.GetComponent<RectTransform>();
-            hRt.anchorMin = new Vector2(0f, 0.82f); hRt.anchorMax = new Vector2(1f, 1f);
+            hRt.anchorMin = new Vector2(0f, 0.80f); hRt.anchorMax = new Vector2(1f, 1f);
             hRt.offsetMin = Vector2.zero; hRt.offsetMax = Vector2.zero;
 
             var hTxtGo = new GameObject("Title");
             hTxtGo.transform.SetParent(hdr.transform, false);
             var hTxt = hTxtGo.AddComponent<Text>();
-            hTxt.font = font; hTxt.fontStyle = FontStyle.Bold; hTxt.fontSize = 24;
+            hTxt.font = font; hTxt.fontStyle = FontStyle.Bold; hTxt.fontSize = 30;
             hTxt.color = Color.white; hTxt.alignment = TextAnchor.MiddleCenter;
             hTxt.raycastTarget = false;
-            hTxt.text = "DISPENSER AUTOMÁTICO · NR-06\nCONTROLE BIOMÉTRICO DE EPIs";
-            Stretch(hTxtGo.GetComponent<RectTransform>(), 8f, 8f, 4f, 4f);
+            hTxt.text = "DISPENSER AUTOMÁTICO\nCONTROLE DE EPIs · NR-06";
+            Stretch(hTxtGo.GetComponent<RectTransform>(), 10f, 10f, 4f, 4f);
 
-            // Inventário limpo com CA real
+            // Inventário limpo e legível à distância
             var body = new GameObject("Body");
             body.transform.SetParent(cGo.transform, false);
             var bTxt = body.AddComponent<Text>();
-            bTxt.font = font; bTxt.fontSize = 21; bTxt.lineSpacing = 1.45f;
-            bTxt.color = new Color(0.88f, 0.96f, 1f); bTxt.alignment = TextAnchor.UpperLeft;
+            bTxt.font = font; bTxt.fontStyle = FontStyle.Bold; bTxt.fontSize = 26; bTxt.lineSpacing = 1.48f;
+            bTxt.color = new Color(0.92f, 0.97f, 1f); bTxt.alignment = TextAnchor.UpperLeft;
             bTxt.raycastTarget = false;
             bTxt.text =
-                "• [01] CAPACETE CLASSE B\n     CA 31469  |  ESTOQUE: OK\n" +
-                "• [02] CALÇADO SEGURANÇA COMPOSITE\n     CA 42108  |  ESTOQUE: OK\n" +
-                "• [03] ÓCULOS POLICARBONATO INCOLOR\n     CA 11268  |  ESTOQUE: OK\n" +
-                "• [04] PROTETOR AURICULAR 19 dB\n     CA 14235  |  ESTOQUE: OK";
+                "[01] BOTINA COMPOSITE · CA 42108\n" +
+                "[02] ÓCULOS ANTIRRISCO · CA 11268\n" +
+                "[03] PROTETOR AURICULAR · CA 14235\n" +
+                "---------------------------------\n" +
+                "AUDITORIA DE CA & CHECKLIST ATIVO";
             var bRt = body.GetComponent<RectTransform>();
-            bRt.anchorMin = new Vector2(0f, 0.16f); bRt.anchorMax = new Vector2(1f, 0.80f);
-            bRt.offsetMin = new Vector2(22f, 8f); bRt.offsetMax = new Vector2(-18f, -10f);
+            bRt.anchorMin = new Vector2(0f, 0.18f); bRt.anchorMax = new Vector2(1f, 0.78f);
+            bRt.offsetMin = new Vector2(24f, 10f); bRt.offsetMax = new Vector2(-20f, -12f);
 
-            // Rodapé CTA verde
+            // Rodapé CTA verde (atualizado ao vivo pelo EpiDispenser3DController!)
             var ftr = new GameObject("Footer");
             ftr.transform.SetParent(cGo.transform, false);
-            var ftrImg = ftr.AddComponent<Image>();
-            ftrImg.color = new Color(0.08f, 0.58f, 0.34f, 1f);
-            ftrImg.raycastTarget = false;
+            footerBg = ftr.AddComponent<Image>();
+            footerBg.color = new Color(0.08f, 0.56f, 0.36f, 1f);
+            footerBg.raycastTarget = false;
             var fRt = ftr.GetComponent<RectTransform>();
-            fRt.anchorMin = new Vector2(0f, 0f); fRt.anchorMax = new Vector2(1f, 0.15f);
+            fRt.anchorMin = new Vector2(0f, 0f); fRt.anchorMax = new Vector2(1f, 0.17f);
             fRt.offsetMin = Vector2.zero; fRt.offsetMax = Vector2.zero;
 
             var fTxtGo = new GameObject("CTA");
             fTxtGo.transform.SetParent(ftr.transform, false);
-            var fTxt = fTxtGo.AddComponent<Text>();
-            fTxt.font = font; fTxt.fontStyle = FontStyle.Bold; fTxt.fontSize = 22;
-            fTxt.color = Color.white; fTxt.alignment = TextAnchor.MiddleCenter;
-            fTxt.raycastTarget = false;
-            fTxt.text = "PRESSIONE [E] PARA RETIRAR KIT NR-06";
+            footerTxt = fTxtGo.AddComponent<Text>();
+            footerTxt.font = font; footerTxt.fontStyle = FontStyle.Bold; footerTxt.fontSize = 24;
+            footerTxt.color = Color.white; footerTxt.alignment = TextAnchor.MiddleCenter;
+            footerTxt.raycastTarget = false;
+            footerTxt.text = "PRESSIONE [E] PARA RETIRAR KIT NR-06";
             Stretch(fTxtGo.GetComponent<RectTransform>(), 8f, 8f, 4f, 4f);
         }
 
@@ -602,10 +1344,10 @@ namespace PraxisVirtual.Editor
                 compInt.displayLabel = "Unidade de Ar Comprimido (NR-13) · Inspecionar Pressão / Temp";
                 compInt.interactRadius = 3.4f;
             }
-            IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(sub.transform, "Placa_NR10_Subestacao_Oeste",
+            IndustrialFactoryDetailsBuilder.BuildWallSign(sub.transform, "Placa_NR10_Subestacao_Oeste",
                 new Vector3(-37.4f, 3.05f, 4.2f), -90f,
-                "PERIGO · ALTA TENSÃO 380V\nBLOQUEIO LOTO OBRIGATÓRIO (NR-10 / NR-12)",
-                new Color(0.86f, 0.56f, 0.04f), 2.35f, 0.58f, false, p);
+                "PERIGO · ALTA TENSÃO 380V · LOTO (NR-10)\nEPI OBRIGATÓRIO: LUVAS ISOLANTES CLASSE 0 (CA 28910)",
+                new Color(0.86f, 0.50f, 0.04f), 2.85f, 0.68f, p, 90);
 
             // Estação interativa LOTO posicionada exatamente em frente ao Quadro 380V real!
             var stB5Loto = new GameObject("Estacao_B5_LOTO_380V");
@@ -624,6 +1366,9 @@ namespace PraxisVirtual.Editor
             intLoto.fixedVisual = lotoSafe;
             var lotoMarker = stB5Loto.AddComponent<DiegeticStationMarker>();
             lotoMarker.ringRadius = 1.15f;
+
+            // Estação de Chuveiro & Lava-Olhos de Emergência NR-26 no local técnico correto (Manutenção / Área de Óleo & Químicos!)
+            BuildEmergencyShowerAndEyewash(maint.transform, "LavaOlhos_Chuveiro_Manutencao_G1", new Vector3(-30.15f, 0f, -13.6f), 180f, p);
 
             // 7. Técnico de Manutenção trabalhando na bancada + Líder de Manutenção MARCOS (NPC conversável!)
             MvpFactorySceneGenerator.SpawnStyledWorker("Tecnico_Manutencao_Andre", maint.transform,
@@ -882,15 +1627,18 @@ namespace PraxisVirtual.Editor
                 BuildRealisticConamaBin(stB4Conama.transform, $"Coletor_CONAMA_{conamaBins[i].code}",
                     new Vector3((i - 2) * 1.12f, 0f, 0.4f), conamaBins[i].label, conamaBins[i].uiCol, conamaBins[i].mat, p);
             }
-            IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(stB4Conama.transform, "Placa_G2_CONAMA_275",
-                new Vector3(0f, 2.45f, 0.85f), 0f, "CENTRAL AMBIENTAL CONAMA 275 / NR-25\nSEGREGAÇÃO OBRIGATÓRIA DE RESÍDUOS",
-                new Color(0.08f, 0.54f, 0.30f), 3.6f, 0.60f, false, p);
+            IndustrialFactoryDetailsBuilder.BuildWallSign(stB4Conama.transform, "Placa_G2_CONAMA_275",
+                new Vector3(0f, 2.50f, 0.85f), 0f, "CENTRAL AMBIENTAL CONAMA 275 / NR-25\nEPI OBRIGATÓRIO: RESPIRADOR PFF2 + LUVA QUÍMICA (CA 38944)",
+                new Color(0.08f, 0.52f, 0.28f), 4.10f, 0.72f, p, 88);
             var conInt = stB4Conama.AddComponent<MvpInteractable>();
             conInt.kind = InteractableKind.B4Conama;
             conInt.itemId = "B4_RESIDUOS";
             conInt.displayLabel = "Bloco 4 · Ecoponto — Triagem CONAMA 275 / NR-25 (Galpão 2)";
             conInt.interactRadius = 3.6f;
             stB4Conama.AddComponent<DiegeticStationMarker>().ringRadius = 1.35f;
+
+            // Estação Combinada Chuveiro & Lava-Olhos de Emergência NR-26 ao lado do Ecoponto de Resíduos Perigosos CONAMA 275!
+            BuildEmergencyShowerAndEyewash(g2.transform, "LavaOlhos_Chuveiro_CONAMA_G2", new Vector3(conamaX + 4.25f, 0f, 16.8f), 90f, p);
 
             // --- E) ÁREA DE RECEBIMENTO (Docas 01–02) & EXPEDIÇÃO / 2 EMPILHADEIRAS DIRIGÍVEIS NR-11 (Docas 03–05) ---
             float dockFloorX = g2MaxX - 11.5f;
@@ -946,10 +1694,16 @@ namespace PraxisVirtual.Editor
                 var flInt = flGo.AddComponent<MvpInteractable>();
                 flInt.kind = InteractableKind.ForkliftDrive;
                 flInt.itemId = "Veiculo_Forklift_NR11";
-                flInt.displayLabel = "Dirigir Empilhadeira Contrapeso (NR-11 · Requer EPI · [G] Palete)";
+                flInt.displayLabel = "Dirigir Empilhadeira Contrapeso (NR-11 · Requer Capacete+Colete · [G] Palete)";
                 flInt.interactRadius = 3.6f;
                 flInt.forklift = drive;
             }
+
+            // Placa de orientação NR-11 de EPI Obrigatório na zona das Empilhadeiras & Docas do Galpão 2!
+            IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(g2.transform, "Placa_G2_EPI_NR11_Empilhadeiras",
+                new Vector3(dockFloorX - 1.2f, 3.45f, 0.0f), 90f,
+                "ZONA DE EMPILHADEIRAS & DOCAS · NR-11\nEPI OBRIGATÓRIO: CAPACETE + COLETE REFLETIVO (CA 31469)",
+                new Color(0.08f, 0.36f, 0.68f), 3.80f, 0.72f, true, p);
 
             // Paletes de Recebimento (Docas 1-2) e 4 Paletes de Expedição engatáveis [G] por AMBAS empilhadeiras!
             var rec1 = BuildLoadedPalletFull(g2.transform, "Palete_Receb_01", new Vector3(g2MaxX - 5.2f, 0f, -13.2f), 0);

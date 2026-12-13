@@ -79,10 +79,10 @@ namespace PraxisVirtual.Unity
             var meta = s != null ? SimulationRunner.GetScenarioMeta(s.cenarioAtivo) : SimulationRunner.OfficialScenarios[0];
 
             string tel = (s != null && snap != null)
-                ? $"Squad={s.equipe} | Encontro={meta.EncCode} ({s.cenarioAtivo}) | Rodada={s.rodadaAtual} | " +
+                ? $"Aprendiz={s.equipe} | Encontro={meta.EncCode} ({s.cenarioAtivo}) | Rodada={s.rodadaAtual} | " +
                   $"EPIs={(s.epiEquipado ? "OK" : "PENDENTE")} | OEE={snap.Oee.GlobalPct:0.0}% (D:{snap.Oee.DisponibilidadePct:0}% P:{snap.Oee.PerformancePct:0}% Q:{snap.Oee.QualidadePct:0}%) | " +
                   $"Gargalo={snap.Gargalo} | WIP={snap.Little.Wip} pç | LeadTime={snap.Little.LeadTimeMin:0.0}m | SetupLinhaB={snap.SmedLinhaBSeg}s"
-                : "Squad=Squad_01 | Modo=Unity6";
+                : "Aprendiz=Aprendiz_01 | Modo=Unity6";
 
             return new ContextDto
             {
@@ -120,6 +120,15 @@ namespace PraxisVirtual.Unity
             hist.Add(new HistoryEntryDto { role = "user", text = userMsg });
             if (hist.Count > 10) hist.RemoveRange(0, hist.Count - 10);
 
+            // Perguntas diretas sobre identidade/cargo do NPC: responde SEMPRE em 1ª pessoa como a chefia real (nunca Mentor JOTA!)
+            if (IsIdentityQuestion(userMsg))
+            {
+                string idReply = BuildNpcIdentityReply(key);
+                hist.Add(new HistoryEntryDto { role = "model", text = idReply });
+                onReply?.Invoke(idReply);
+                yield break;
+            }
+
             var payload = new JotaPayloadDto
             {
                 contexto = BuildRichContext(key, persona),
@@ -144,6 +153,12 @@ namespace PraxisVirtual.Unity
                     string ans = !string.IsNullOrWhiteSpace(res?.resposta) ? res.resposta : res?.reply;
                     if (!string.IsNullOrWhiteSpace(ans))
                     {
+                        // Garante que nenhum NPC da planta se apresente como "Mentor JOTA" (mesmo se o proxy antigo responder assim!)
+                        string lowAns = ans.ToLowerInvariant();
+                        if (lowAns.Contains("mentor jota") || lowAns.Contains("sou o jota") || lowAns.Contains("sou jota") || lowAns.Contains("jornada de aprendizagem"))
+                        {
+                            ans = BuildSmartOfflineFallback(key, userMsg);
+                        }
                         hist.Add(new HistoryEntryDto { role = "model", text = ans });
                         onReply?.Invoke(ans);
                         yield break;
@@ -164,32 +179,75 @@ namespace PraxisVirtual.Unity
             onReply?.Invoke(offline);
         }
 
+        private static bool IsIdentityQuestion(string msg)
+        {
+            string low = (msg ?? "").ToLowerInvariant();
+            return low.Contains("quem e voce") || low.Contains("quem é você") || low.Contains("quem e vc") || low.Contains("quem é vc")
+                || low.Contains("seu nome") || low.Contains("teu nome") || low.Contains("qual seu cargo")
+                || low.Contains("qual seu objetivo") || low.Contains("o que voce faz") || low.Contains("o que você faz")
+                || low.Contains("quem fala") || low.Contains("quem esta falando") || low.Contains("quem está falando");
+        }
+
+        private static string BuildNpcIdentityReply(string npcId)
+        {
+            if (npcId == "NPC_Fernanda")
+                return "Olá! Eu sou a Eng. Fernanda, Engenheira de Segurança do Trabalho (SST) e Meio Ambiente aqui da fábrica. Minha função é fazer sua integração NR-06 na recepção, validar o uso correto de EPCs e EPIs e garantir operação segura com zero acidentes. Comece indo ao Vestiário ao lado retirar seu Kit Básico no Dispenser!";
+            if (npcId == "NPC_Carlos")
+                return "Olá! Sou o Carlos, Supervisor de Produção das Linhas A, B e C. Acompanho o OEE, gargalos, 5S e o Setup Rápido SMED do turno. Qual linha você está analisando agora?";
+            if (npcId == "NPC_Helena")
+                return "Olá! Sou a Helena, Supervisora de PCP e Qualidade aqui no 2º andar. Cuido da programação das OPs 408–410, Kanban puxado, estoque FIFO e liberação de lotes.";
+            if (npcId == "NPC_Manutencao")
+                return "Olá! Sou o Marcos, Líder de Manutenção Industrial. Cuido da Subestação 380V (bloqueio LOTO NR-10), confiabilidade das máquinas e diagnóstico de sensores Smart 4.0.";
+            if (npcId == "NPC_Logistica")
+                return "Olá! Sou a Juliana, Supervisora de Logística do Galpão 2. Coordeno recebimento, porta-paletes, picking, expedição, empilhadeiras NR-11 e o AGV Milk Run.";
+            if (npcId == "NPC_Conferente")
+                return "Olá! Sou o Paulo, Conferente de Recebimento das Docas 01 e 02. Faço a conferência física de carga contra NF/OP e separo lotes não conformes na Quarentena.";
+            return "Olá! Sou o Roberto, Líder do 2º Turno. Conduzo a passagem de turno (CNV), DDS, 5S e ergonomia NR-17 na planta.";
+        }
+
         private string BuildSmartOfflineFallback(string npcId, string userMsg)
         {
+            if (IsIdentityQuestion(userMsg)) return BuildNpcIdentityReply(npcId);
             string low = (userMsg ?? "").ToLowerInvariant();
+            var s = runner != null ? runner.Session : null;
             var snap = runner != null ? runner.LatestSnapshot : null;
             string oee = snap != null ? $"{snap.Oee.GlobalPct:0.0}%" : "--";
             string garg = snap != null ? snap.Gargalo : "Linha_B";
 
-            if (low.Contains("epi") || low.Contains("capacete") || low.Contains("bot") || low.Contains("nr-06") || low.Contains("nr06"))
-                return "Pela NR-06, retire no Dispenser do Vestiário os 3 itens com CA válido (calçado com biqueira, óculos antirrisco e protetor auricular). Lembre-se: antes do EPI, sempre avaliamos medidas coletivas (EPC) na fonte do risco!";
+            // Perguntas práticas sobre o fluxo inicial (O que fazer / Onde ir / Como abrir o portão / EPIs específicos)
+            if (low.Contains("especific") || low.Contains("específic") || low.Contains("luva") || low.Contains("colete") || low.Contains("respirador") || low.Contains("mascara") || low.Contains("máscara") || low.Contains("aba 2"))
+                return "Na Aba 2 do Dispenser NR-06 (Vestiário), você pode retirar sob demanda os 4 EPIs específicos exigidos por cada setor: Capacete+Colete NR-11 (CA 31469 p/ Empilhadeiras e Docas), Luvas Isolantes Classe 0 NR-10 (CA 28910 p/ LOTO 380V), Luvas Anticorte Nível 5 NR-12 (CA 35412 p/ SMED/Poka-Yoke/Robô) e Respirador PFF2 + Luva Química (CA 38944 p/ CONAMA/Óleo)!";
+            if (low.Contains("fazer") || low.Contains("comec") || low.Contains("começ") || low.Contains("onde") || low.Contains("vestiario") || low.Contains("vestiário") || low.Contains("portao") || low.Contains("portão") || low.Contains("dispenser"))
+            {
+                if (s != null && !s.epiEquipado)
+                    return "Você chegou com roupa civil (sem EPI). Para liberar o Portão do Bloco 1: atravesse pela passagem de vidro ao lado para o Vestiário, abra o Dispenser Automático NR-06 [E], selecione apenas os 3 EPIs com CA vigente (Botina, Óculos e Protetor Auricular), marque os 3 itens do checklist e escreva sua justificativa!";
+                return $"Com o Kit Básico já vestido e OEE em {oee}, passe pelo Portão B1 para inspecionar a fábrica. Sempre que um setor exigir um EPI específico (NR-10, NR-11, NR-12 ou CONAMA), volte ao Dispenser NR-06 na Aba 2 para incluí-lo no seu avatar!";
+            }
+            if (low.Contains("epc") || low.Contains("hierarquia") || low.Contains("justificativa"))
+                return "Na hierarquia de controle de riscos (NR-01/NR-06), o EPC (Equipamento de Proteção Coletiva — como enclausuramento, cortina de luz ou guarda-corpo) vem SEMPRE antes do EPI, porque elimina ou reduz o risco na fonte para todos. O EPI entra como barreira individual complementar!";
+            if (low.Contains("bone") || low.Contains("boné") || low.Contains("tenis") || low.Contains("tênis") || low.Contains("vencido") || low.Contains("riscado") || low.Contains("distrator"))
+                return "Pela NR-06, nenhum item sem CA (como boné de algodão ou tênis esportivo sem biqueira) nem EPI danificado/com CA vencido (como óculos riscado de 2023) protege o trabalhador. Selecione apenas Botina CA 42108, Óculos CA 11268 e Protetor Auricular CA 14235!";
+            if (low.Contains("ca ") || low.EndsWith(" ca") || low.Contains("certificado") || low.Contains("validade"))
+                return "CA significa Certificado de Aprovação, emitido pelo Ministério do Trabalho para atestar que o EPI passou em ensaios de segurança. Antes de usar qualquer EPI na fábrica, confira sempre o número do CA e se a validade está vigente!";
+            if (low.Contains("epi") || low.Contains("capacete") || low.Contains("bot") || low.Contains("oculos") || low.Contains("óculos") || low.Contains("protetor") || low.Contains("nr-06") || low.Contains("nr06"))
+                return "No Dispenser Automático do Vestiário (NR-06), retire os 3 itens com CA válido: Botina com Biqueira Composite (CA 42108), Óculos Policarbonato Antirrisco (CA 11268) e Protetor Auricular 19 dB (CA 14235). Não esqueça de marcar o checklist de segurança!";
             if (low.Contains("loto") || low.Contains("eletric") || low.Contains("380") || low.Contains("nr-10"))
                 return "No bloqueio LOTO (NR-10/NR-12) da Manutenção sob o mezanino, siga a ordem rigorosa: 1) Seccionar disjuntor 380V, 2) Cadeado pessoal, 3) Etiqueta Tagout e 4) Testar energia zero (0 V) antes de intervir!";
             if (low.Contains("empilhadeira") || low.Contains("nr-11") || low.Contains("palete") || low.Contains("doca"))
                 return "Para operar a Empilhadeira NR-11 no Galpão 2 (Logística), você precisa estar com os EPIs NR-06 equipados, trafegar até 5 km/h, buzinar nos cruzamentos [B] e engatar os paletes com [G] elevando pouco os garfos [R/F].";
             if (low.Contains("smed") || low.Contains("setup") || low.Contains("molde") || low.Contains("troca"))
-                return $"Na Linha B (setup atual {snap?.SmedLinhaBSeg ?? 150} s), separe o que é Interno (máquina parada NR-12) do que pode ir para Externo (ferramentas, pré-aquecimento e etiquetas) e aplique engate rápido + batente fixo para bater ≤ 55 s!";
+                return $"Na Linha B (setup atual {snap?.SmedLinhaBSeg ?? 150} s), separe o que é Interno (máquina parada NR-12) do que pode ir para Externo (ferramentas, pré-aquecimento e etiquetas) e aplique engate rápido + batente fixo para bater <= 55 s!";
             if (low.Contains("kanban") || low.Contains("fifo") || low.Contains("estoque") || low.Contains("wip") || low.Contains("pcp"))
                 return $"No fluxo puxado (WIP atual: {snap?.Little.Wip ?? 16} pçs), ative FIFO (primeiro que entra, primeiro que sai), ajuste o ponto de pedido em 2–3 caixas e limite o WIP entre 6–12 peças para derrubar o Lead Time pela Lei de Little!";
             if (low.Contains("oee") || low.Contains("gargalo") || low.Contains("parada") || low.Contains("5s"))
-                return $"Nosso OEE está em {oee} com gargalo na {garg}. Corrija os 8 desvios 5S na Rodada 'Depois', implante Poka-Yoke na Qualidade e reduza o setup SMED na Linha B — observe o impacto direto no painel Analytics [O]!";
+                return $"Nosso OEE está em {oee} com gargalo na {garg}. Corrija os 8 desvios 5S na Rodada 'Depois' (botão no topo), implante Poka-Yoke na Qualidade e reduza o setup SMED na Linha B — observe o impacto direto no painel Analytics [O]!";
             if (low.Contains("ergo") || low.Contains("nr-17") || low.Contains("fadiga") || low.Contains("cnv"))
-                return "Na Linha B (NR-17), eleve a bancada para a altura da cintura (90–102 cm), forneça paleteira hidráulica e adote rodízio/micropausas. Na passagem de turno, use CNV: fato observado, impacto, necessidade e pedido claro!";
-            if (low.Contains("residuo") || low.Contains("lixo") || low.Contains("conama") || low.Contains("meio ambiente"))
-                return "Na Central Ambiental CONAMA 275 do Galpão 2: Azul=Papel, Vermelho=Plástico, Amarelo=Metal, Verde=Vidro e Laranja=Resíduos Perigosos (como estopas com óleo lubrificante — nunca misture no reciclável!).";
+                return "Na Linha B (NR-17), eleve a bancada para 90–102 cm, limite carga <= 20 kg, combine Mesa Pantográfica + Paleteira + Micropausas dentro do teto de R$ 3.500. Na passagem de turno, use CNV: fato, impacto, necessidade e pedido claro!";
+            if (low.Contains("residuo") || low.Contains("resíduo") || low.Contains("lixo") || low.Contains("conama") || low.Contains("meio ambiente"))
+                return "Na Central Ambiental CONAMA 275 do Galpão 2: Azul=Papel, Vermelho=Plástico limpo, Amarelo=Metal, Verde=Vidro e Laranja=Resíduos Perigosos (atenção: embalagem plástica suja com óleo vai no Laranja NR-25, nunca no reciclável!).";
 
             if (npcId == "NPC_Helena")
-                return $"Aqui no PCP (2º andar), estamos acompanhando OEE em {oee} e gargalo na {garg}. Qual indicador do nosso Painel Kanban 4K ou qual OP (408/409/410) você quer analisar agora?";
+                return $"Aqui no PCP (2º andar), estamos acompanhando OEE em {oee} e gargalo na {garg}. Qual indicador do Painel Kanban 4K ou qual OP (408/409/410) você quer analisar agora?";
             if (npcId == "NPC_Manutencao")
                 return "Aqui na Manutenção Industrial cuidamos do bloqueio LOTO 380V, preventiva e confiabilidade (MTBF/MTTR). Em qual equipamento ou etapa do LOTO você precisa de orientação técnica?";
             if (npcId == "NPC_Logistica")
@@ -197,8 +255,8 @@ namespace PraxisVirtual.Unity
             if (npcId == "NPC_Conferente")
                 return "Aqui nas Docas 01–02 (Recebimento) conferimos cada caminhão contra Nota Fiscal, OP e certificado de lote. Divergência de quantidade, validade ou código vai direto para Quarentena (etiqueta vermelha)!";
             if (npcId == "NPC_Carlos")
-                return $"No chão de produção estamos com OEE em {oee} e gargalo na {garg}. Qual problema de linha, 5S ou setup SMED sua equipe está investigando agora?";
-            return $"Aqui na Engenharia de SST (OEE {oee}), meu foco é manter 0 acidentes. Qual dúvida de NR-06, NR-11, NR-12, LOTO ou Mapa de Riscos você quer tirar?";
+                return $"No chão de produção estamos com OEE em {oee} e gargalo na {garg}. Qual problema de linha, 5S ou setup SMED você está investigando agora?";
+            return $"Aqui na Engenharia de SST (OEE {oee}), meu foco é garantir 0 acidentes. Pode perguntar sobre EPIs NR-06, validade do CA, EPC, Dispenser do Vestiário, LOTO ou Mapa de Riscos!";
         }
     }
 }

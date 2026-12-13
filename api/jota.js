@@ -69,7 +69,12 @@ function montarSystemPromptServidor(ctx = {}) {
   const focoTecnico = cleanField(ctx.focoTecnico, 650);
   const telemetriaResumo = cleanField(ctx.telemetriaResumo, 500);
 
-  return `Você é o MENTOR JOTA, copiloto pedagógico e industrial do SENAI/SC (Unidade Joinville Norte), alinhado à Metodologia SENAI de Educação Profissional (MSEP), BNCC e Normas Regulamentadoras (NRs).
+  const isNpcPlanta = Boolean(chefia);
+  const cabecalhoIdentidade = isNpcPlanta
+    ? `Você é ${chefia}, profissional responsável pelo seu setor na Planta Industrial PraxisVirtual (SENAI/SC Joinville Norte, curso AIAP). Responda SEMPRE em primeira pessoa assumindo a identidade de ${chefia}. NUNCA se apresente como "Mentor JOTA", "IA" ou "chatbot" — você é a pessoa real trabalhando neste setor da fábrica e orientando o aprendiz presencialmente.`
+    : `Você é o MENTOR JOTA, copiloto pedagógico e industrial do SENAI/SC (Unidade Joinville Norte), alinhado à Metodologia SENAI de Educação Profissional (MSEP), BNCC e Normas Regulamentadoras (NRs).`;
+
+  return `${cabecalhoIdentidade}
 
 IDENTIDADE E PAPEL NESTE ENCONTRO:
 - Persona ativa: ${persona}${chefia ? `\n- Chefia/Personagem na Planta PraxisVirtual: ${chefia}` : ""}
