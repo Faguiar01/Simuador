@@ -797,13 +797,24 @@ namespace PraxisVirtual.Editor
                 Box("Div_Box_Dir", stall.transform, new Vector3(0.78f, 1.12f, 0f), new Vector3(0.06f, 2.08f, 1.95f), p.LockerSteel, true);
                 Box("Front_Esq",   stall.transform, new Vector3(-0.56f, 1.12f, 0.96f), new Vector3(0.42f, 2.08f, 0.06f), p.LockerSteel, true);
                 Box("Front_Dir",   stall.transform, new Vector3( 0.56f, 1.12f, 0.96f), new Vector3(0.42f, 2.08f, 0.06f), p.LockerSteel, true);
-                // Porta do box (box 1 levemente entreaberta p/ dar vida e mostrar o vaso real!)
+                // Porta do box interativa [E] (abre, entra fechando automático e depois reabre ao sair!)
                 var doorPivot = new GameObject("Porta_Box");
                 doorPivot.transform.SetParent(stall.transform, false);
                 doorPivot.transform.localPosition = new Vector3(-0.35f, 0f, 0.96f);
-                doorPivot.transform.localRotation = Quaternion.Euler(0f, i == 0 ? 28f : 0f, 0f);
-                Box("Folha_Porta", doorPivot.transform, new Vector3(0.35f, 1.08f, 0f), new Vector3(0.68f, 1.92f, 0.045f), p.CeilingWhite, true);
+                var wcDoorLeaf = Box("Folha_Porta", doorPivot.transform, new Vector3(0.35f, 1.08f, 0f), new Vector3(0.68f, 1.92f, 0.045f), p.CeilingWhite, true);
                 Box("Trinco_Inox", doorPivot.transform, new Vector3(0.62f, 1.02f, 0.03f), new Vector3(0.08f, 0.04f, 0.03f), p.Steel, false);
+                var wcCtrl = stall.AddComponent<RestroomStallController>();
+                wcCtrl.isShower = false;
+                wcCtrl.useSlidingDoor = false;
+                wcCtrl.hingedOpenAngleY = -88f;
+                wcCtrl.doorTransform = doorPivot.transform;
+                wcCtrl.doorBlockingCollider = wcDoorLeaf.GetComponent<Collider>();
+                var wcInt = stall.AddComponent<MvpInteractable>();
+                wcInt.kind = InteractableKind.RestroomStall;
+                wcInt.itemId = $"Sanitario_Box_0{i + 1}";
+                wcInt.displayLabel = $"Abrir Porta do Sanitário 0{i + 1}";
+                wcInt.interactRadius = 1.9f;
+                wcInt.restroomStall = wcCtrl;
                 // Vaso Sanitário realista (bacia Lathe curva + caixa acoplada + assento + papeleira!)
                 AttachSmoothMeshProp("Vaso_Bacia_Porcelana", stall.transform,
                     SmoothEpiMeshBuilder.BuildLatheMesh($"Toilet_{i}", toiletBowlProf, 20),
@@ -826,15 +837,32 @@ namespace PraxisVirtual.Editor
                 Box("Div_Chuv_Esq", sh.transform, new Vector3(-0.78f, 1.12f, 0f), new Vector3(0.06f, 2.15f, 1.95f), p.CeilingWhite, true);
                 if (i == shXs.Length - 1)
                     Box("Div_Chuv_Dir", sh.transform, new Vector3(0.78f, 1.12f, 0f), new Vector3(0.06f, 2.15f, 1.95f), p.CeilingWhite, true);
-                // Box frontal com vidro temperado fosco + trilho inox + ralo + registro + ducha inox superior!
+                // Box frontal com vidro temperado fosco + porta deslizante interativa [E] + jato de água ao fechar!
                 Box("Trilho_Box_Top", sh.transform, new Vector3(0f, 2.08f, 0.96f), new Vector3(1.52f, 0.06f, 0.06f), p.Steel, false);
                 Box("Vidro_Fixo_Box", sh.transform, new Vector3(-0.36f, 1.06f, 0.96f), new Vector3(0.76f, 1.98f, 0.03f), p.AcrylicClear, true);
-                Box("Vidro_Porta_Box",sh.transform, new Vector3( 0.36f, 1.06f, 0.92f), new Vector3(0.76f, 1.98f, 0.03f), p.AcrylicClear, true);
+                var shDoor = Box("Vidro_Porta_Box", sh.transform, new Vector3(0.36f, 1.06f, 0.92f), new Vector3(0.76f, 1.98f, 0.03f), p.AcrylicClear, true);
                 Cyl("Ralo_Inox",      sh.transform, new Vector3(0f, 0.022f, -0.20f), new Vector3(0.14f, 0.01f, 0.14f), p.Steel, false);
                 Cyl("Cano_Ducha",     sh.transform, new Vector3(0f, 2.08f, -0.80f), new Vector3(0.028f, 0.22f, 0.028f), p.Steel, false, Quaternion.Euler(90f, 0f, 0f));
                 Cyl("Ducha_Cabeca",   sh.transform, new Vector3(0f, 2.03f, -0.58f), new Vector3(0.16f, 0.025f, 0.16f), p.Steel, false, Quaternion.Euler(22f, 0f, 0f));
                 Cyl("Registro_Agua",  sh.transform, new Vector3(0f, 1.18f, -0.94f), new Vector3(0.075f, 0.04f, 0.075f), p.Steel, false, Quaternion.Euler(90f, 0f, 0f));
                 Box("Saboneteira",    sh.transform, new Vector3(0.32f, 1.14f, -0.92f), new Vector3(0.18f, 0.04f, 0.12f), p.Steel, false);
+                var waterGo = Cyl("Jato_Agua_Chuveiro", sh.transform, new Vector3(0f, 1.02f, -0.44f), new Vector3(0.24f, 0.96f, 0.24f), p.OfficeGlass, false);
+                waterGo.SetActive(false);
+
+                var shCtrl = sh.AddComponent<RestroomStallController>();
+                shCtrl.isShower = true;
+                shCtrl.useSlidingDoor = true;
+                shCtrl.slidingOpenOffset = new Vector3(-0.68f, 0f, 0f);
+                shCtrl.doorTransform = shDoor.transform;
+                shCtrl.doorBlockingCollider = shDoor.GetComponent<Collider>();
+                shCtrl.waterStreamVisual = waterGo;
+
+                var shInt = sh.AddComponent<MvpInteractable>();
+                shInt.kind = InteractableKind.RestroomStall;
+                shInt.itemId = $"Chuveiro_Box_0{i + 1}";
+                shInt.displayLabel = $"Abrir Box de Chuveiro 0{i + 1}";
+                shInt.interactRadius = 1.9f;
+                shInt.restroomStall = shCtrl;
             }
             IndustrialFactoryDetailsBuilder.BuildWallSign(wc.transform, "Placa_Chuveiros_Banho",
                 new Vector3(-19.25f, 2.52f, -19.26f), 180f, "CHUVEIROS · VESTIÁRIO",

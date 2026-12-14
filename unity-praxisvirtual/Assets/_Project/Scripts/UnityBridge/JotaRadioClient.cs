@@ -194,7 +194,7 @@ namespace PraxisVirtual.Unity
             if (npcId == "NPC_ProfFabio")
                 return "Olá! Eu sou o Professor Fabio, docente do SENAI Joinville Norte I aqui no nosso Centro de Treinamento. Conduzo você na Unidade Curricular Aprimoramento Profissional (80h · 20 encontros), apresentando objetivos, capacidades técnicas e socioemocionais e todos os conhecimentos que vamos praticar nos 2 galpões da planta!";
             if (npcId == "NPC_Fernanda")
-                return "Olá! Eu sou a Eng. Fernanda, Engenheira de Segurança do Trabalho (SST) e Meio Ambiente aqui da fábrica. Minha função é fazer sua integração NR-06 na recepção, validar o uso correto de EPCs e EPIs e garantir operação segura com zero acidentes. Comece indo ao Vestiário ao lado retirar seu Kit Básico no Dispenser!";
+                return "Olá! Eu sou a Eng. Fernanda, Engenheira de Segurança do Trabalho (SST) e Meio Ambiente aqui da fábrica. Minha função é fazer sua integração NR-06 na recepção, validar o uso correto de EPCs e EPIs e garantir operação segura com zero acidentes. Você chegou com o uniforme de estudante do SENAI — entre no Vestiário ao lado para vestir o uniforme operacional da empresa e retirar seu Kit Básico no Dispenser!";
             if (npcId == "NPC_Carlos")
                 return "Olá! Sou o Carlos, Supervisor de Produção das Linhas A, B e C. Acompanho o OEE, gargalos, 5S e o Setup Rápido SMED do turno. Qual linha você está analisando agora?";
             if (npcId == "NPC_Helena")
@@ -240,7 +240,7 @@ namespace PraxisVirtual.Unity
             if (low.Contains("fazer") || low.Contains("comec") || low.Contains("começ") || low.Contains("onde") || low.Contains("vestiario") || low.Contains("vestiário") || low.Contains("portao") || low.Contains("portão") || low.Contains("dispenser"))
             {
                 if (s != null && !s.epiEquipado)
-                    return "Você chegou com roupa civil (sem EPI). Para liberar o Portão do Bloco 1: atravesse pela passagem de vidro ao lado para o Vestiário, abra o Dispenser Automático NR-06 [E], selecione apenas os 3 EPIs com CA vigente (Botina, Óculos e Protetor Auricular), marque os 3 itens do checklist e escreva sua justificativa!";
+                    return "Você está com a camiseta de estudante do SENAI (sem uniforme operacional e sem EPIs da fábrica). Para liberar o Portão do Bloco 1: entre pela porta automática ao lado no Vestiário fechado, vista o uniforme operacional nos Armários [E], depois siga ao Dispenser Automático NR-06 [E] para validar os 3 EPIs com CA vigente (Botina, Óculos e Protetor Auricular)!";
                 return $"Com o Kit Básico já vestido e OEE em {oee}, passe pelo Portão B1 para inspecionar a fábrica. Sempre que um setor exigir um EPI específico (NR-10, NR-11, NR-12 ou CONAMA), volte ao Dispenser NR-06 na Aba 2 para incluí-lo no seu avatar!";
             }
             if (low.Contains("epc") || low.Contains("hierarquia") || low.Contains("justificativa"))

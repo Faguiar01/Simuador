@@ -192,6 +192,12 @@ namespace PraxisVirtual.Unity
             ApplyAllVisualStates();
         }
 
+        public void SetMirrorRenderOverride(bool forceVisible)
+        {
+            if (!_hiddenForFirstPerson) return;
+            ApplyAllVisualStates(forceVisibleInMirror: forceVisible);
+        }
+
         private void CacheWorkerRenderersAndMaterials()
         {
             if (transform.childCount > 0) _visualModelRoot = transform.GetChild(0);
@@ -398,7 +404,7 @@ namespace PraxisVirtual.Unity
             return go;
         }
 
-        private void ApplyAllVisualStates()
+        private void ApplyAllVisualStates(bool forceVisibleInMirror = false)
         {
             // 0. SILHUETA, TOM DE PELE E COR DE CABELO PBR REAL DIRETO NA TEXTURA Worker_Head (ZERO peruca de plástico!)
             if (_visualModelRoot != null)
@@ -480,8 +486,8 @@ namespace PraxisVirtual.Unity
                 if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth);
             }
 
-            // 5. VISIBILIDADE DE RENDERERS, CABELO E ACESSÓRIOS SUAVES (respeitando 1ª pessoa!)
-            bool vis = !_hiddenForFirstPerson;
+            // 5. VISIBILIDADE DE RENDERERS, CABELO E ACESSÓRIOS SUAVES (respeitando 1ª pessoa e espelho real!)
+            bool vis = forceVisibleInMirror || !_hiddenForFirstPerson;
             foreach (var r in GetComponentsInChildren<Renderer>(true))
             {
                 if (r == null) continue;

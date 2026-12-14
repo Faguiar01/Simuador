@@ -1382,6 +1382,10 @@ namespace PraxisVirtual.Editor
                 seatPose.headPitchDeg = 3f;
                 seatPose.typingAmplitudeDeg = 1.6f;
 
+                var fMarker = fernandaGo.AddComponent<DiegeticStationMarker>();
+                fMarker.ringRadius = 0.90f;
+                fMarker.localOffset = new Vector3(0f, 0.23f, 1.38f);
+
                 var fInter = fernandaGo.AddComponent<MvpInteractable>();
                 fInter.kind = InteractableKind.ChefiaNpc;
                 fInter.itemId = "NPC_Fernanda";

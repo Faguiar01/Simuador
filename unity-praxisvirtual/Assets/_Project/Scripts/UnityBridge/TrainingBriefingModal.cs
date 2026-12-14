@@ -37,61 +37,61 @@ namespace PraxisVirtual.Unity
         {
             new QuizItem
             {
-                Question = "1/5 · Qual é o objetivo principal da UC Aprimoramento Profissional (AIAP 80h)?",
+                Question = "1/5 · Qual é o objetivo principal da UC Aprimoramento Profissional?",
                 Options = new[]
                 {
-                    "A) Apenas memorizar nomes de ferramentas sem aplicar na prática",
-                    "B) Identificar e resolver problemas reais da indústria de forma integrada e segura",
-                    "C) Substituir todas as normas de segurança por decisões individuais",
-                    "D) Operar máquinas sem acompanhar indicadores de produção"
+                    "A) Apenas assistir palestras teóricas sem contato com a rotina industrial",
+                    "B) Complementar a formação profissional para identificar e resolver problemas reais da indústria de forma integrada",
+                    "C) Substituir as demais Unidades Curriculares do curso de Aprendizagem Industrial",
+                    "D) Treinar apenas digitação de planilhas sem análise de processos"
                 },
                 CorrectIndex = 1
             },
             new QuizItem
             {
-                Question = "2/5 · Na hierarquia de controle de riscos (NR-01/NR-06), o que deve ser priorizado ANTES do EPI?",
+                Question = "2/5 · Como a UC Aprimoramento Profissional (AIAP) está estruturada no nosso curso?",
                 Options = new[]
                 {
-                    "A) Equipamento de Proteção Coletiva (EPC), reduzindo o risco na fonte para todos",
-                    "B) Uso de boné comum e tênis esportivo pessoal",
-                    "C) Aumentar a velocidade das esteiras produtivas",
-                    "D) Dispensar o Certificado de Aprovação (CA) dos equipamentos"
+                    "A) 80 horas divididas em 20 encontros de 4h, organizados em 5 Blocos integrados",
+                    "B) 12 horas em um único encontro sem atividades práticas",
+                    "C) 200 horas focadas apenas em provas escritas individuais",
+                    "D) 40 horas sem relação com o chão de fábrica ou logística"
                 },
                 CorrectIndex = 0
             },
             new QuizItem
             {
-                Question = "3/5 · Quais ferramentas compõem o diagnóstico de dados do Bloco 1 (Encontros 01 a 04)?",
+                Question = "3/5 · Quais Capacidades Técnicas vamos aprimorar ao longo dos encontros desta UC?",
                 Options = new[]
                 {
-                    "A) Apenas conversas informais sem registro de paradas",
-                    "B) Mapa de Riscos, 5S, Diagrama Espaguete, OEE (D×P×Q), Pareto 80/20 e APR",
-                    "C) Somente pintura de paredes sem medir tempo de parada",
-                    "D) Exclusivamente programação de robô 6-eixos sem segurança"
+                    "A) Somente memorizar siglas sem relacionar com os setores da fábrica",
+                    "B) Atuar na função de Assistente de Produção, analisando dados e integrando SST, Qualidade, Manutenção, Logística e Indústria 4.0",
+                    "C) Realizar tarefas isoladas sem olhar indicadores nem segurança",
+                    "D) Desenvolver apenas atividades administrativas fora do ambiente produtivo"
                 },
                 CorrectIndex = 1
             },
             new QuizItem
             {
-                Question = "4/5 · Qual procedimento e norma garantem Energia Zero (0 V) na Subestação 380V (Bloco 3)?",
+                Question = "4/5 · Quais Capacidades Socioemocionais (MSEP) são desenvolvidas e avaliadas nesta UC?",
                 Options = new[]
                 {
-                    "A) Conama 275 — coleta seletiva de papelão",
-                    "B) Setup Rápido SMED com a máquina ligada",
-                    "C) Bloqueio e Etiquetagem LOTO (NR-10) com cadeado pessoal e teste de ausência de tensão",
-                    "D) Diagrama Espaguete no corredor logístico"
+                    "A) Trabalhar sem comunicação e ignorar feedbacks das chefias",
+                    "B) Agir por tentativa e erro sem disciplina nem compromisso ético",
+                    "C) Postura crítica investigativa, autogestão, disciplina, comunicação assertiva, ética e responsabilidade socioambiental",
+                    "D) Competição individual sem colaboração ou respeito às normas"
                 },
                 CorrectIndex = 2
             },
             new QuizItem
             {
-                Question = "5/5 · Após concluir a aula no Centro SENAI, qual sequência segura você deve cumprir antes de operar a fábrica?",
+                Question = "5/5 · Quais grandes áreas de conhecimentos serão abrangidas nos 5 Blocos da UC?",
                 Options = new[]
                 {
-                    "A) Entrar direto nas linhas sem EPI e sem falar com a Segurança",
-                    "B) Atravessar o túnel até a Recepção SST (Eng. Fernanda) → Vestir uniforme no Vestiário → Retirar EPIs NR-06",
-                    "C) Ir direto dirigir a empilhadeira NR-11 de roupa civil",
-                    "D) Pular o vestiário e desativar os sensores de segurança"
+                    "A) Apenas história geral sem aplicação em processos produtivos",
+                    "B) SST/NRs e 5S; Qualidade/Lean e OEE; Ergonomia/Comunicação; Fluxo Puxado/Setup/Meio Ambiente; e Indústria 4.0",
+                    "C) Somente vendas comerciais e atendimento ao consumidor final",
+                    "D) Exclusivamente manutenção predial de escritórios"
                 },
                 CorrectIndex = 1
             }
@@ -99,6 +99,7 @@ namespace PraxisVirtual.Unity
 
         private Canvas _canvas;
         private GameObject _root;
+        private RectTransform _rootRt;
         private Text _txtHeaderTitle;
         private Text _txtHeaderSub;
         private Text _txtVoiceBtn;
@@ -202,8 +203,11 @@ namespace PraxisVirtual.Unity
             ShowSlide(startSlide, autoSpeak && !openedFromTablet);
 
             // Se abriu pelo Tablet e já viu todos os 5 slides, abre direto na Avaliação!
+            // Se falou com o Prof. Fabio em pé, abre na aba Perguntar (enquanto o modo Aula compacta no Tablet fica p/ quando sentar!)
             if (openedFromTablet && AllSlidesViewed())
                 SwitchTab(1);
+            else if (!openedFromTablet && SittableSeat.ActiveSeat == null)
+                SwitchTab(2);
             else
                 SwitchTab(0);
 
@@ -359,6 +363,28 @@ namespace PraxisVirtual.Unity
             if (_panelLesson != null) _panelLesson.SetActive(tabIdx == 0);
             if (_panelQuiz   != null) _panelQuiz.SetActive(tabIdx == 1);
             if (_panelAsk    != null) _panelAsk.SetActive(tabIdx == 2);
+
+            // Na Aba 1 (Aula / Telão 4K), o painel fica COMPACTO no canto inferior direito (560x285 px)
+            // para deixar o Telão 4K gigante 100% visível e nítido à frente do aluno sentado!
+            if (_rootRt != null)
+            {
+                if (tabIdx == 0)
+                {
+                    _rootRt.anchorMin = new Vector2(1f, 0f);
+                    _rootRt.anchorMax = new Vector2(1f, 0f);
+                    _rootRt.pivot = new Vector2(1f, 0f);
+                    _rootRt.anchoredPosition = new Vector2(-28f, 52f);
+                    _rootRt.sizeDelta = new Vector2(560f, 310f);
+                }
+                else
+                {
+                    _rootRt.anchorMin = new Vector2(1f, 0.5f);
+                    _rootRt.anchorMax = new Vector2(1f, 0.5f);
+                    _rootRt.pivot = new Vector2(1f, 0.5f);
+                    _rootRt.anchoredPosition = new Vector2(-28f, 0f);
+                    _rootRt.sizeDelta = new Vector2(600f, 650f);
+                }
+            }
 
             Color activeCol = new Color(0.08f, 0.44f, 0.64f, 1f);
             if (_tabLessonBg != null) _tabLessonBg.color = tabIdx == 0 ? activeCol : PraxisUiKit.ColCardAlt;
@@ -541,9 +567,10 @@ namespace PraxisVirtual.Unity
             scaler.matchWidthOrHeight = 0.5f;
             cGo.AddComponent<GraphicRaycaster>();
 
-            // Painel ancorado à direita (600×700) deixando o Telão 4K e o Prof. Fabio 100% visíveis à esquerda!
+            // Painel compacto no canto inferior direito na Aba Aula (deixando o Telão 4K livre) e expandido nas abas Avaliação/Perguntar!
             _root = PraxisUiKit.MakeRoundedPanel("SenaiTraining_Card", cGo.transform, PraxisUiKit.ColBgFloat, useSmallRadius: false, raycast: true);
-            PraxisUiKit.SetRect(_root, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-28f, 0f), new Vector2(600f, 700f));
+            _rootRt = _root.GetComponent<RectTransform>();
+            PraxisUiKit.SetRect(_root, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-28f, 52f), new Vector2(560f, 310f));
             PraxisUiKit.AddBorderOutline(_root.transform, new Color(0.14f, 0.78f, 0.90f, 0.75f));
 
             // Cabeçalho
@@ -600,30 +627,24 @@ namespace PraxisVirtual.Unity
             PraxisUiKit.SetRect(bTabA, new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-12, -82), new Vector2(180, 34));
             _tabAskBg = bTabA.GetComponent<Image>();
 
-            // === PAINEL 1: AULA GUIADA ===
+            // === PAINEL 1: CONTROLE COMPACTO NO TABLET (SLIDES PASSAM NO TELÃO 4K GIGANTE!) ===
             _panelLesson = new GameObject("PanelLesson", typeof(RectTransform));
             _panelLesson.transform.SetParent(_root.transform, false);
             PraxisUiKit.SetRect(_panelLesson, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -60), new Vector2(-24, -132));
 
             _txtSlideTag = PraxisUiKit.MakeText("SlideTag", _panelLesson.transform, "", 12, FontStyle.Bold, PraxisUiKit.ColEmerald, TextAnchor.MiddleLeft);
-            PraxisUiKit.SetRect(_txtSlideTag.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -2), new Vector2(0, 20));
+            PraxisUiKit.SetRect(_txtSlideTag.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -2), new Vector2(0, 18));
 
-            _txtSlideTitle = PraxisUiKit.MakeText("SlideTitle", _panelLesson.transform, "", 18, FontStyle.Bold, Color.white, TextAnchor.UpperLeft);
-            PraxisUiKit.SetRect(_txtSlideTitle.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -24), new Vector2(0, 44));
-
-            var bodyBox = PraxisUiKit.MakeRoundedPanel("BulletsBox", _panelLesson.transform, PraxisUiKit.ColCard, useSmallRadius: true, raycast: false);
-            PraxisUiKit.SetRect(bodyBox, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -72), new Vector2(0, 300));
-            PraxisUiKit.AddBorderOutline(bodyBox.transform, PraxisUiKit.ColBorder);
-            _txtSlideBullets = PraxisUiKit.MakeText("Bullets", bodyBox.transform, "", 13, FontStyle.Normal, PraxisUiKit.ColTextMain, TextAnchor.UpperLeft);
-            PraxisUiKit.SetRect(_txtSlideBullets.gameObject, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-22, -18));
+            _txtSlideTitle = PraxisUiKit.MakeText("SlideTitle", _panelLesson.transform, "", 15, FontStyle.Bold, Color.white, TextAnchor.UpperLeft);
+            PraxisUiKit.SetRect(_txtSlideTitle.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -20), new Vector2(0, 24));
 
             var speechBox = PraxisUiKit.MakeRoundedPanel("SpeechBox", _panelLesson.transform, new Color(0.06f, 0.16f, 0.26f, 0.96f), useSmallRadius: true, raycast: false);
-            PraxisUiKit.SetRect(speechBox, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 58), new Vector2(0, 122));
+            PraxisUiKit.SetRect(speechBox, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(0, 4), new Vector2(0, -104));
             PraxisUiKit.AddBorderOutline(speechBox.transform, new Color(0.14f, 0.78f, 0.90f, 0.45f));
-            var spLbl = PraxisUiKit.MakeText("SpLbl", speechBox.transform, "FALA DO PROF. FABIO:", 11, FontStyle.Bold, PraxisUiKit.ColCyan, TextAnchor.UpperLeft);
-            PraxisUiKit.SetRect(spLbl.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -6), new Vector2(-20, 16));
+            var spLbl = PraxisUiKit.MakeText("SpLbl", speechBox.transform, "PROF. FABIO (ACOMPANHE NO TELÃO 4K):", 11, FontStyle.Bold, PraxisUiKit.ColCyan, TextAnchor.UpperLeft);
+            PraxisUiKit.SetRect(spLbl.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -5), new Vector2(-18, 16));
             _txtSpeechQuote = PraxisUiKit.MakeText("SpTxt", speechBox.transform, "", 13, FontStyle.Normal, Color.white, TextAnchor.UpperLeft);
-            PraxisUiKit.SetRect(_txtSpeechQuote.gameObject, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -10), new Vector2(-20, -24));
+            PraxisUiKit.SetRect(_txtSpeechQuote.gameObject, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -10), new Vector2(-18, -22));
 
             var bPrev = PraxisUiKit.MakeButton("BtnPrev", _panelLesson.transform, "◀ Anterior", PraxisUiKit.ColCardAlt, Color.white, 14, () =>
             {

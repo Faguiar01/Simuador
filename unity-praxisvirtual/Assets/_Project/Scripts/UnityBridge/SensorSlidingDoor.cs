@@ -66,8 +66,12 @@ namespace PraxisVirtual.Unity
             if (runner == null || runner.Session == null) return true;
             if (!string.IsNullOrEmpty(requiredSessionFlag) && !SectorEpiCatalog.HasSpecificEpi(runner.Session, requiredSessionFlag))
                 return true;
-            if (requireBasicEpi && !runner.Session.epiEquipado)
-                return true;
+            if (requireBasicEpi)
+            {
+                bool epiAtivo = runner.Session.epiEquipado
+                    && !SectorEpiCatalog.HasSpecificEpi(runner.Session, SectorEpiCatalog.KeyEpiDevolvidoTurno);
+                if (!epiAtivo) return true;
+            }
             return false;
         }
 

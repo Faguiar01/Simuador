@@ -20,6 +20,7 @@ namespace PraxisVirtual.Unity
         public Vector3 seatLocalOffset = new Vector3(0f, -0.22f, 0.06f);
         public Vector3 standLocalOffset = new Vector3(0f, 0.06f, 0.85f);
         public float seatFacingLocalYaw = 0f;
+        public bool openSenaiTabletOnSit;
 
         private MvpPlayerController _sitter;
         private CharacterController _cc;
@@ -55,7 +56,16 @@ namespace PraxisVirtual.Unity
             }
 
             IndustrialAudioEngine.PlayUiClick();
-            _sitter.ShowToast($"Sentado em: {seatLabel}. Gire a câmera livremente ou aperte [W/A/S/D], [E] ou [ESC] para levantar.", 5.0f);
+            if (openSenaiTabletOnSit && TrainingBriefingModal.Instance != null)
+            {
+                var runner = FindFirstObjectByType<SimulationRunner>();
+                TrainingBriefingModal.Instance.Open(runner, _sitter, openedFromTablet: true, autoSpeak: true);
+                _sitter.ShowToast($"Sentado em: {seatLabel}. Use o Tablet abaixo à direita para passar os slides no Telão 4K! ([ESC] fecha o Tablet / levanta)", 6.5f);
+            }
+            else
+            {
+                _sitter.ShowToast($"Sentado em: {seatLabel}. Gire a câmera livremente ou aperte [W/A/S/D], [E] ou [ESC] para levantar.", 5.0f);
+            }
         }
 
         public void StandUp()

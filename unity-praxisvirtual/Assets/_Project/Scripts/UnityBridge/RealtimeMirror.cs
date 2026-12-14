@@ -22,6 +22,7 @@ namespace PraxisVirtual.Unity
         private Material _mirrorMat;
         private Renderer _rend;
         private Transform _playerTf;
+        private PlayerEpiVisualController _playerEpi;
         private float _renderTimer;
 
         private void Start()
@@ -74,7 +75,11 @@ namespace PraxisVirtual.Unity
             _mirrorCam.backgroundColor = new Color(0.10f, 0.13f, 0.17f, 1f);
 
             var player = FindFirstObjectByType<MvpPlayerController>();
-            if (player != null) _playerTf = player.transform;
+            if (player != null)
+            {
+                _playerTf = player.transform;
+                _playerEpi = player.GetComponent<PlayerEpiVisualController>();
+            }
 
             // Renderiza 1 frame inicial para nunca começar cinza
             _mirrorCam.Render();
@@ -86,7 +91,11 @@ namespace PraxisVirtual.Unity
             if (_playerTf == null)
             {
                 var p = FindFirstObjectByType<MvpPlayerController>();
-                if (p != null) _playerTf = p.transform;
+                if (p != null)
+                {
+                    _playerTf = p.transform;
+                    _playerEpi = p.GetComponent<PlayerEpiVisualController>();
+                }
                 if (_playerTf == null) return;
             }
 
@@ -108,7 +117,11 @@ namespace PraxisVirtual.Unity
             Vector3 blendedDir = Vector3.Slerp(worldNormal, flatDir.normalized, 0.35f);
             _mirrorCam.transform.position = camWorldPos;
             _mirrorCam.transform.rotation = Quaternion.LookRotation(blendedDir, Vector3.up);
+
+            // Garante que o avatar e EPIs apareçam no espelho MESMO em câmera de 1ª Pessoa!
+            if (_playerEpi != null) _playerEpi.SetMirrorRenderOverride(true);
             _mirrorCam.Render();
+            if (_playerEpi != null) _playerEpi.SetMirrorRenderOverride(false);
         }
 
         private void OnDestroy()

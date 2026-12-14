@@ -221,8 +221,9 @@ namespace PraxisVirtual.Editor
             var crt = cGo.GetComponent<RectTransform>();
             crt.sizeDelta = new Vector2(1920f, 840f);
 
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            Font boldFont = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI Bold", "Segoe UI Semibold", "Arial Bold" }, 32);
+            Font font = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Arial" }, 34);
+            if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font boldFont = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI Semibold", "Segoe UI Bold", "Arial Bold" }, 38);
             if (boldFont == null) boldFont = font;
 
             // Fundo dark corporativo SENAI
@@ -499,6 +500,7 @@ namespace PraxisVirtual.Editor
                 seat.seatLocalOffset = new Vector3(0f, -0.22f, 0.02f);
                 seat.standLocalOffset = new Vector3(0f, 0.06f, -0.78f); // Ao levantar, sai para trás no corredor livre!
                 seat.seatFacingLocalYaw = 0f; // Olhando para a frente da cadeira (= Norte -Z, direto para Prof. Fabio e Telão 4K!)
+                seat.openSenaiTabletOnSit = true;
 
                 var sInt = ch.AddComponent<MvpInteractable>();
                 sInt.kind = InteractableKind.SitSeat;

@@ -28,7 +28,8 @@ namespace PraxisVirtual.Unity
         FactoryExitDoor,
         TrainingProfessor,
         TrainingScreen,
-        TrainingDeskTablet
+        TrainingDeskTablet,
+        RestroomStall
     }
 
     /// <summary>
@@ -54,6 +55,7 @@ namespace PraxisVirtual.Unity
         public RoboticArmMotion roboticArm;
         public MezzanineDoorOpener mezzanineDoor;
         public SittableSeat sittableSeat;
+        public RestroomStallController restroomStall;
 
         private void OnEnable() => All.Add(this);
         private void OnDisable() => All.Remove(this);
@@ -160,6 +162,13 @@ namespace PraxisVirtual.Unity
 
             if (kind == InteractableKind.TrainingProfessor || kind == InteractableKind.TrainingScreen || kind == InteractableKind.TrainingDeskTablet)
             {
+                if (kind == InteractableKind.TrainingDeskTablet && SittableSeat.ActiveSeat == null)
+                {
+                    IndustrialAudioEngine.PlayUiClick();
+                    if (player != null)
+                        player.ShowToast("Sente-se na carteira [E] para usar o Tablet da mesa e acompanhar os slides no Telão 4K!", 5.5f);
+                    return;
+                }
                 var briefing = TrainingBriefingModal.Instance;
                 if (briefing != null)
                 {
@@ -266,6 +275,13 @@ namespace PraxisVirtual.Unity
                 return;
             }
 
+            if (kind == InteractableKind.RestroomStall)
+            {
+                var stall = restroomStall != null ? restroomStall : GetComponent<RestroomStallController>();
+                if (stall != null) stall.TriggerStall(player, this);
+                return;
+            }
+
             if (kind == InteractableKind.LockerUniformChange)
             {
                 bool epiReturned = SectorEpiCatalog.HasSpecificEpi(s, SectorEpiCatalog.KeyEpiDevolvidoTurno);
@@ -282,23 +298,23 @@ namespace PraxisVirtual.Unity
 
                 if (!uniformOn)
                 {
-                    // Início do turno: guarda roupa civil e veste o uniforme PRAXIS · SENAI!
+                    // Início do turno: guarda camiseta SENAI e veste o uniforme operacional da fábrica!
                     SectorEpiCatalog.SetSpecificEpi(s, SectorEpiCatalog.KeyUniformeVestido, true);
-                    runner.RecordAuditEvent("UNIFORME_VESTIDO", "Aprendiz guardou roupa civil no armário e vestiu o uniforme da empresa (PRAXIS · SENAI).");
+                    runner.RecordAuditEvent("UNIFORME_VESTIDO", "Aprendiz guardou a camiseta SENAI no armário e vestiu o uniforme operacional da empresa (PRAXIS · SENAI).");
                     if (player != null) player.SyncEpiVisualsFromSession();
                     IndustrialAudioEngine.PlayChime(true);
                     if (player != null)
-                        player.ShowToast("Uniforme PRAXIS · SENAI vestido no Vestiário! Agora siga pela porta automática até a Estação de EPIs (1C) e retire seu Kit Básico [E]!", 8.0f);
+                        player.ShowToast("Uniforme operacional PRAXIS · SENAI vestido no Vestiário! Agora siga pela porta automática até a Estação de EPIs (1C) e retire seu Kit Básico [E]!", 8.0f);
                 }
                 else if (epiReturned)
                 {
-                    // Fim do turno (EPIs já devolvidos): guarda uniforme e volta à roupa civil para sair da fábrica!
+                    // Fim do turno (EPIs já devolvidos): guarda uniforme e volta à camiseta SENAI para sair da fábrica!
                     SectorEpiCatalog.SetSpecificEpi(s, SectorEpiCatalog.KeyUniformeVestido, false);
-                    runner.RecordAuditEvent("FIM_TURNO_ROUPA_CIVIL", "Aprendiz guardou o uniforme no armário e vestiu sua roupa civil para saída do turno.");
+                    runner.RecordAuditEvent("FIM_TURNO_ROUPA_CIVIL", "Aprendiz guardou o uniforme operacional no armário e vestiu sua camiseta SENAI para saída do turno.");
                     if (player != null) player.SyncEpiVisualsFromSession();
                     IndustrialAudioEngine.PlayChime(true);
                     if (player != null)
-                        player.ShowToast("Uniforme guardado e roupa civil vestida! Volte à Recepção SST e registre sua saída na Porta de Saída da Fábrica [E]!", 8.5f);
+                        player.ShowToast("Uniforme guardado e camiseta SENAI vestida! Volte à Recepção SST e registre sua saída na Porta de Saída da Fábrica [E]!", 8.5f);
                 }
                 else
                 {
