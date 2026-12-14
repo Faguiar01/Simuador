@@ -290,6 +290,203 @@ namespace PraxisVirtual.Unity
             return FinalizeMesh(meshName, verts, tris);
         }
 
+        /// <summary>
+        /// Assento ergonômico anatômico com borda frontal arredondada ("borda cascata" NR-17 — ZERO cubo!).
+        /// </summary>
+        public static Mesh BuildErgonomicSeatMesh(float width = 0.48f, float depth = 0.46f, float thickness = 0.068f)
+        {
+            var verts = new List<Vector3>();
+            var tris = new List<int>();
+            int xSegs = 12;
+            int zSegs = 12;
+            float hw = width * 0.5f;
+            float hd = depth * 0.5f;
+
+            // Superfície superior e inferior fechadas com contornos arredondados
+            for (int layer = 0; layer < 2; layer++)
+            {
+                bool isTop = layer == 0;
+                for (int iz = 0; iz <= zSegs; iz++)
+                {
+                    float vz = (iz / (float)zSegs) * 2f - 1f; // -1 trás, +1 frente (joelhos)
+                    for (int ix = 0; ix <= xSegs; ix++)
+                    {
+                        float vx = (ix / (float)xSegs) * 2f - 1f;
+                        float edgeDist = Mathf.Sqrt(Mathf.Pow(Mathf.Abs(vx), 3.2f) + Mathf.Pow(Mathf.Abs(vz), 3.2f));
+                        float roundFactor = Mathf.Clamp01(1f - Mathf.Max(0f, edgeDist - 0.72f) / 0.34f);
+                        float x = vx * hw * (0.94f + 0.06f * roundFactor);
+                        float z = vz * hd * (0.94f + 0.06f * roundFactor);
+
+                        // Borda cascata suave na frente (+Z) + leve concavidade anatômica no centro
+                        float waterfall = vz > 0.55f ? -Mathf.Pow((vz - 0.55f) / 0.45f, 2f) * 0.032f : 0f;
+                        float scoop = isTop ? (-0.012f * (1f - vx * vx) * (1f - vz * vz)) : 0f;
+                        float halfT = (thickness * 0.5f) * Mathf.Lerp(0.32f, 1.0f, Mathf.Sqrt(roundFactor));
+                        float y = (isTop ? halfT : -halfT) + waterfall + scoop;
+                        verts.Add(new Vector3(x, y, z));
+                    }
+                }
+            }
+
+            int stride = xSegs + 1;
+            int layerSize = (xSegs + 1) * (zSegs + 1);
+            for (int iz = 0; iz < zSegs; iz++)
+            {
+                for (int ix = 0; ix < xSegs; ix++)
+                {
+                    int a = iz * stride + ix;
+                    int b = a + 1;
+                    int c = (iz + 1) * stride + ix;
+                    int d = c + 1;
+                    // Topo (+Y)
+                    tris.Add(a); tris.Add(c); tris.Add(b);
+                    tris.Add(b); tris.Add(c); tris.Add(d);
+                    // Base (-Y)
+                    int a2 = layerSize + a, b2 = layerSize + b, c2 = layerSize + c, d2 = layerSize + d;
+                    tris.Add(a2); tris.Add(b2); tris.Add(c2);
+                    tris.Add(b2); tris.Add(d2); tris.Add(c2);
+                }
+            }
+
+            // Costura das 4 bordas laterais
+            for (int ix = 0; ix < xSegs; ix++)
+            {
+                AddQuad(tris, ix, ix + 1, layerSize + ix + 1, layerSize + ix);
+                int bk = zSegs * stride + ix;
+                AddQuad(tris, bk + 1, bk, layerSize + bk, layerSize + bk + 1);
+            }
+            for (int iz = 0; iz < zSegs; iz++)
+            {
+                int l0 = iz * stride, l1 = (iz + 1) * stride;
+                AddQuad(tris, l1, l0, layerSize + l0, layerSize + l1);
+                int r0 = l0 + xSegs, r1 = l1 + xSegs;
+                AddQuad(tris, r0, r1, layerSize + r1, layerSize + r0);
+            }
+
+            return FinalizeMesh("Smooth_Ergonomic_Seat", verts, tris);
+        }
+
+        /// <summary>
+        /// Encosto ergonômico curvo com apoio lombar em S e contorno envolvente (tela mesh NR-17).
+        /// </summary>
+        public static Mesh BuildErgonomicBackrestMesh(bool highBack = false)
+        {
+            var verts = new List<Vector3>();
+            var tris = new List<int>();
+            float height = highBack ? 0.62f : 0.54f;
+            float width = 0.45f;
+            float thickness = 0.038f;
+            int uSegs = 12;
+            int vSegs = 14;
+
+            for (int layer = 0; layer < 2; layer++)
+            {
+                bool isFront = layer == 0;
+                for (int iv = 0; iv <= vSegs; iv++)
+                {
+                    float tv = iv / (float)vSegs; // 0 baixo -> 1 topo
+                    float taper = 1f - 0.14f * Mathf.Pow(tv, 1.4f);
+                    // Curva ergonômica lombar em "S" (avança na lombar tv~0.28, recua suavemente no topo)
+                    float lumbarZ = Mathf.Sin(tv * Mathf.PI) * 0.038f - tv * 0.045f;
+                    for (int iu = 0; iu <= uSegs; iu++)
+                    {
+                        float vu = (iu / (float)uSegs) * 2f - 1f;
+                        float x = vu * (width * 0.5f) * taper;
+                        // Abraço lateral ergonômico suave
+                        float wrapZ = vu * vu * 0.042f;
+                        float edgeFade = Mathf.Clamp01(1f - Mathf.Max(0f, Mathf.Abs(vu) - 0.80f) / 0.25f);
+                        float halfT = (thickness * 0.5f) * Mathf.Lerp(0.45f, 1f, edgeFade);
+                        float y = tv * height - Mathf.Pow(Mathf.Abs(vu), 3f) * 0.015f;
+                        float z = lumbarZ + wrapZ + (isFront ? halfT : -halfT);
+                        verts.Add(new Vector3(x, y, z));
+                    }
+                }
+            }
+
+            int stride = uSegs + 1;
+            int layerSize = (uSegs + 1) * (vSegs + 1);
+            for (int iv = 0; iv < vSegs; iv++)
+            {
+                for (int iu = 0; iu < uSegs; iu++)
+                {
+                    int a = iv * stride + iu;
+                    int b = a + 1;
+                    int c = (iv + 1) * stride + iu;
+                    int d = c + 1;
+                    // Frente (+Z)
+                    tris.Add(a); tris.Add(b); tris.Add(c);
+                    tris.Add(b); tris.Add(d); tris.Add(c);
+                    // Costas (-Z)
+                    int a2 = layerSize + a, b2 = layerSize + b, c2 = layerSize + c, d2 = layerSize + d;
+                    tris.Add(a2); tris.Add(c2); tris.Add(b2);
+                    tris.Add(b2); tris.Add(c2); tris.Add(d2);
+                }
+            }
+            for (int iu = 0; iu < uSegs; iu++)
+            {
+                AddQuad(tris, iu + 1, iu, layerSize + iu, layerSize + iu + 1);
+                int top = vSegs * stride + iu;
+                AddQuad(tris, top, top + 1, layerSize + top + 1, layerSize + top);
+            }
+            for (int iv = 0; iv < vSegs; iv++)
+            {
+                int l0 = iv * stride, l1 = (iv + 1) * stride;
+                AddQuad(tris, l0, l1, layerSize + l1, layerSize + l0);
+                int r0 = l0 + uSegs, r1 = l1 + uSegs;
+                AddQuad(tris, r1, r0, layerSize + r0, layerSize + r1);
+            }
+
+            return FinalizeMesh(highBack ? "Smooth_Ergonomic_Back_High" : "Smooth_Ergonomic_Back", verts, tris);
+        }
+
+        /// <summary>
+        /// Apoio de cabeça curvo para cadeira executiva do professor.
+        /// </summary>
+        public static Mesh BuildChairHeadrestMesh()
+        {
+            return BuildErgonomicSeatMesh(0.28f, 0.14f, 0.045f);
+        }
+
+        /// <summary>
+        /// Base estrela giratória de 5 hastes afiladas para cadeira ergonômica real.
+        /// </summary>
+        public static Mesh BuildChairFiveStarBaseMesh(float radius = 0.285f)
+        {
+            var verts = new List<Vector3>();
+            var tris = new List<int>();
+            const int legs = 5;
+
+            for (int l = 0; l < legs; l++)
+            {
+                float ang = (l / (float)legs) * Mathf.PI * 2f;
+                Vector3 dir = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang));
+                Vector3 perp = new Vector3(-dir.z, 0f, dir.x);
+
+                int baseIdx = verts.Count;
+                float[] ts = { 0.03f, radius };
+                float[] ys = { 0.036f, 0.004f };
+                float[] ws = { 0.028f, 0.017f };
+                float[] hs = { 0.022f, 0.014f };
+
+                for (int s = 0; s < 2; s++)
+                {
+                    Vector3 c = dir * ts[s] + Vector3.up * ys[s];
+                    verts.Add(c - perp * ws[s] - Vector3.up * hs[s]); // 0
+                    verts.Add(c + perp * ws[s] - Vector3.up * hs[s]); // 1
+                    verts.Add(c + perp * ws[s] + Vector3.up * hs[s]); // 2
+                    verts.Add(c - perp * ws[s] + Vector3.up * hs[s]); // 3
+                }
+
+                // 4 faces laterais + tampa da ponta
+                AddQuad(tris, baseIdx + 0, baseIdx + 4, baseIdx + 5, baseIdx + 1);
+                AddQuad(tris, baseIdx + 1, baseIdx + 5, baseIdx + 6, baseIdx + 2);
+                AddQuad(tris, baseIdx + 2, baseIdx + 6, baseIdx + 7, baseIdx + 3);
+                AddQuad(tris, baseIdx + 3, baseIdx + 7, baseIdx + 4, baseIdx + 0);
+                AddQuad(tris, baseIdx + 4, baseIdx + 7, baseIdx + 6, baseIdx + 5);
+            }
+
+            return FinalizeMesh("Smooth_Chair_5StarBase", verts, tris);
+        }
+
         private static void AddQuad(List<int> tris, int a, int b, int c, int d)
         {
             tris.Add(a); tris.Add(b); tris.Add(c);

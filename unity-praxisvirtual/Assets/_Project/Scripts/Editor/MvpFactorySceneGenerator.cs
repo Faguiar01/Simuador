@@ -86,6 +86,8 @@ namespace PraxisVirtual.Editor
             modal.jotaClient = jota;
             var npcDlg = simMgrGo.AddComponent<NpcDialogOverlay>();
             npcDlg.jotaClient = jota;
+            var senaiBrief = simMgrGo.AddComponent<TrainingBriefingModal>();
+            senaiBrief.jotaClient = jota;
             simMgrGo.AddComponent<EpiDispenserModal>();
             var hud = simMgrGo.AddComponent<MvpIndustrialHud>();
             hud.runner = runner;
@@ -112,9 +114,10 @@ namespace PraxisVirtual.Editor
             // 12. AGV Autônomo (Palletrobot.prefab) em Rota Milk Run conectando Galpão 2 (Picking) <-> Galpão 1 (Linhas A/B/C)!
             audioEngine.agvAudioAnchor = BuildMilkRunAgv(root.transform, runner, mats, hall1Bounds.max.x);
 
-            // 13. Dispenser Automático Realista de EPIs NR-06 [E] + Sala Fechada CCO 4.0 + Estações B2/B3/B4/B5 + Máquinas & Infraestrutura!
+            // 13. Dispenser Automático Realista de EPIs NR-06 [E] + Sala Fechada CCO 4.0 + Estações B2/B3/B4/B5 + Centro de Treinamento SENAI + Máquinas & Infraestrutura!
             BuildVestiarioStation(root.transform, gateB1, pal);
             BuildOfficeAndBlock2To5Stations(root.transform, runner, acIdle, acPlayer, mats, pal);
+            SenaiTrainingCenterBuilder.BuildSenaiTrainingCenter(root.transform, runner, jota, acIdle, pal);
             IndustrialFactoryDetailsBuilder.BuildIndustrialMachinesAndInfrastructure(root.transform, runner, pal);
 
             // 14. 8 Desvios 5S / NR-23 com Props Reais (Antes -> Depois)
@@ -667,13 +670,14 @@ namespace PraxisVirtual.Editor
             CreateBox("Parede_1A_1C_Sul",   vestWalls.transform, new Vector3(-18.00f, 1.6f,  -8.05f), new Vector3(0.16f, 3.2f, 5.15f), m.OfficeWall, true);
             CreateBox("Verga_Portal_1A_1B", vestWalls.transform, new Vector3(-18.00f, 2.95f, -11.90f), new Vector3(0.16f, 0.50f, 2.65f), m.OfficeWall, false);
 
-            // Divisória Leste envidraçada apenas da Recepção SST (Z -14.2..-5.5) + Fachada Sul envidraçada (Z=-5.5) com Portão Bloco 1 em X=-20.2!
-            BuildGlassPartition(vestWalls.transform, "Div_Recepcao_Leste",    new Vector3(-13.50f, 0f, -9.85f), 8.7f, 90f, m);
+            // Divisória Leste da Recepção SST (X=-13.5) dividida em Norte + Sul deixando vão aberto de 2,80 m (Z=-11.4..-8.6) p/ o Túnel Coberto do Centro SENAI!
+            BuildGlassPartition(vestWalls.transform, "Div_Recepcao_Leste_N",  new Vector3(-13.50f, 0f, -12.80f), 2.80f, 90f, m);
+            BuildGlassPartition(vestWalls.transform, "Div_Recepcao_Leste_S",  new Vector3(-13.50f, 0f,  -7.05f), 3.10f, 90f, m);
+            CreateBox("Verga_Portal_Tunel_SST", vestWalls.transform, new Vector3(-13.50f, 2.98f, -10.00f), new Vector3(0.16f, 0.44f, 2.85f), m.OfficeWall, false);
             BuildGlassPartition(vestWalls.transform, "Div_Recepcao_Sul",      new Vector3(-15.75f, 0f, -5.50f), 4.5f,  0f, m);
             BuildGlassPartition(vestWalls.transform, "Div_EpiHall_Sul_Oeste", new Vector3(-24.45f, 0f, -5.50f), 5.5f,  0f, m);
             CreateBox("Div_EpiHall_Sul_Leste", vestWalls.transform, new Vector3(-18.35f, 1.6f, -5.50f), new Vector3(0.72f, 3.2f, 0.16f), m.OfficeWall, true);
-            // Divisória entre Sala Qualidade B2 e Almoxarifado S3
-            BuildGlassPartition(vestWalls.transform, "Div_Qual_Almox",        new Vector3(  5.80f, 0f, -9.00f), 7.0f, 90f, m);
+            // (Antiga Div_Qual_Almox em X=5.80 substituída pela parede panorâmica de vidro Oeste do Centro de Treinamento SENAI em X=6.00!)
 
             // Porta Automática Biométrica NR-06 na saída da Estação de EPIs (X = -20.2, Z = -5.5):
             // Trava em VERMELHO sem EPI NR-06; após retirar EPIs no Dispenser, abre e FECHA automaticamente por sensor de presença!
@@ -732,9 +736,9 @@ namespace PraxisVirtual.Editor
             CreateBox("Faixa_Sul_A",   grp.transform, new Vector3(laneMid, 0.015f, 10.5f), new Vector3(laneLen, 0.01f, 0.14f), m.SafetyYellow, false);
             CreateBox("Faixa_Sul_B",   grp.transform, new Vector3(laneMid, 0.015f, 13.0f), new Vector3(laneLen, 0.01f, 0.14f), m.SafetyYellow, false);
 
-            // Perímetro discreto dos setores do Galpão 1 (Produção, Vestiário e Qualidade — Logística agora no Galpão 2!)
+            // Perímetro discreto dos setores do Galpão 1 (Setor 1 SST/Vestiário, Centro SENAI colado à Segurança e Sala Qualidade B2!)
             BuildFloorFrame(grp.transform, "Borda_S1_Vestiario",    new Vector3(-20.35f, 0.015f, -12.45f), 13.4f, 13.5f, m.SafetyCyan);
-            BuildFloorFrame(grp.transform, "Borda_S2_Qualidade",    new Vector3(-1.0f,   0.015f, -9.5f), 12.6f, 7.2f, m.SafetyViolet);
+            BuildFloorFrame(grp.transform, "Borda_S2_Qualidade",    new Vector3(  8.80f, 0.015f,  -9.00f), 12.2f,  6.4f, m.SafetyViolet);
         }
 
         private static void BuildFloorFrame(Transform parent, string name, Vector3 center, float w, float d, Material mat)
@@ -909,13 +913,13 @@ namespace PraxisVirtual.Editor
             var props = new GameObject("Setores_Produtivos_Galpao1");
             props.transform.SetParent(root);
 
-            // 1. SALA DE QUALIDADE B2 (Norte-Centro do Galpão 1)
+            // 1. SALA DE QUALIDADE B2 (Norte-Centro-Leste do Galpão 1: X +3.5..+14.8, Z -12.0..-6.0, ao lado do Centro SENAI e CCO!)
             SpawnPrefab($"{WpPref}/PackingTable.prefab", "Bancada_Qualidade_01", props.transform,
-                new Vector3(-3.0f, 0f, -10.5f), Quaternion.identity, Vector3.one);
+                new Vector3(5.6f, 0f, -9.6f), Quaternion.identity, Vector3.one);
             SpawnPrefab($"{WpPref}/PackingTable.prefab", "Bancada_Qualidade_02", props.transform,
-                new Vector3(1.2f, 0f, -10.5f), Quaternion.identity, Vector3.one);
+                new Vector3(9.8f, 0f, -9.6f), Quaternion.identity, Vector3.one);
             var estAmostra = SpawnPrefab($"{WpPref}/BoltlessShelvingUnit.prefab", "Estante_Amostras_B2", props.transform,
-                new Vector3(-5.8f, 0f, -11.4f), Quaternion.identity, Vector3.one);
+                new Vector3(3.4f, 0f, -10.8f), Quaternion.identity, Vector3.one);
             if (estAmostra != null)
             {
                 SpawnPrefab($"{WpPref}/StackingTote.prefab", "Amostra_Padrao_1", estAmostra.transform, new Vector3(0.26f, 0.503f, -0.22f), Quaternion.identity, Vector3.one * 0.72f);
@@ -923,11 +927,11 @@ namespace PraxisVirtual.Editor
                 SpawnPrefab($"{WpPref}/StackingTote.prefab", "Amostra_Padrao_3", estAmostra.transform, new Vector3(0.45f, 0.923f, -0.22f), Quaternion.identity, Vector3.one * 0.72f);
             }
             SpawnPrefab($"{UwBgPref}/PlasticBox_A.prefab", "Caixa_Quarentena_A", props.transform,
-                new Vector3(-3.0f, 0.88f, -10.5f), Quaternion.identity, Vector3.one);
+                new Vector3(5.6f, 0.88f, -9.6f), Quaternion.identity, Vector3.one);
             SpawnPrefab($"{UwBgPref}/PlasticBox_B.prefab", "Caixa_Quarentena_B", props.transform,
-                new Vector3(1.2f, 0.88f, -10.5f), Quaternion.identity, Vector3.one);
+                new Vector3(9.8f, 0.88f, -9.6f), Quaternion.identity, Vector3.one);
 
-            SpawnStyledWorker("Inspetora_Qualidade_Bia", props.transform, new Vector3(-1.0f, 0f, -11.4f),
+            SpawnStyledWorker("Inspetora_Qualidade_Bia", props.transform, new Vector3(7.7f, 0f, -10.6f),
                 Quaternion.Euler(0f, 180f, 0f), new Color(0.92f, 0.94f, 0.98f), new Color(0.96f, 0.96f, 0.98f), acIdle, false, true, true);
 
             // 2. ITEM #5 — OFICINA MECÂNICA, FERRAMENTARIA & UTILIDADES NR-13 (Sudoeste do Galpão 1: X: -35 .. -19, Z: +13.8 .. +20.2)
@@ -1165,10 +1169,10 @@ namespace PraxisVirtual.Editor
             AttachMission(stAudit, InteractableKind.B5Auditoria, "B5_AUDIT", "Bloco 5 · Auditoria Integrada MSEP (9/9) & Exportar .simlab", m, new Vector3(0f, 1.35f, 0f));
 
             // --- C) BLOCO 2 — SALA DE QUALIDADE (Conferência 6 Lotes + Poka-Yoke) ---
-            var stB2Conf = CreateMissionNode(grp.transform, "Estacao_B2_Conferencia", new Vector3(-3.0f, 0f, -10.5f));
+            var stB2Conf = CreateMissionNode(grp.transform, "Estacao_B2_Conferencia", new Vector3(5.6f, 0f, -9.6f));
             AttachMission(stB2Conf, InteractableKind.B2Conferencia, "B2_CONF_OP", "Bloco 2 · Conferência de 6 Lotes contra OP (Qualidade)", m, new Vector3(0f, 1.4f, 0f));
 
-            var stB2Poka = CreateMissionNode(grp.transform, "Estacao_B2_PokaYoke", new Vector3(1.2f, 0f, -10.5f));
+            var stB2Poka = CreateMissionNode(grp.transform, "Estacao_B2_PokaYoke", new Vector3(9.8f, 0f, -9.6f));
             AttachMission(stB2Poka, InteractableKind.B2PokaYoke, "B2_POKAYOKE", "Bloco 2 · Implantar Poka-Yoke nas Esteiras", m, new Vector3(0f, 1.4f, 0f));
 
             // --- D) BLOCO 3 — ERGONOMIA NR-17 (Linha B) com ativos PBR reais (palete baixo vs mesa pantográfica + paleteira!) ---
@@ -1253,7 +1257,7 @@ namespace PraxisVirtual.Editor
                 ("Obs_CarrinhoTravado_01",   "Paleteira Travada Corredor Sul (NR-11)",11.5f, 10.2f),
                 ("Obs_FerramentaSolta_01",   "Ferramentas Espalhadas Linha A (5S)",  -15.8f,  7.2f),
                 ("Obs_FioExposto_01",        "Cabo Solto no Corredor (NR-10)",         5.8f, -1.25f),
-                ("Obs_QuadroGestao_01",      "Quadro Gestão à Vista Desatualizado",   -9.5f, -5.2f)
+                ("Obs_QuadroGestao_01",      "Quadro Gestão à Vista Desatualizado",    3.2f, -5.2f)
             };
 
             foreach (var (oid, olbl, ox, oz) in obsList)

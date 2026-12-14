@@ -74,7 +74,8 @@ namespace PraxisVirtual.Unity
             if (_initialized) return;
             _initialized = true;
 
-            _texBodyCivil       = Resources.Load<Texture2D>("Textures/EPI/Worker_Body_Civil");
+            _texBodyCivil       = Resources.Load<Texture2D>("Textures/EPI/Worker_Body_SenaiStudent");
+            if (_texBodyCivil == null) _texBodyCivil = Resources.Load<Texture2D>("Textures/EPI/Worker_Body_Civil");
             _texBodyUniformLogo = Resources.Load<Texture2D>("Textures/EPI/Worker_Body_UniformLogo");
             _texBodyHiVis       = Resources.Load<Texture2D>("Textures/EPI/Worker_Body_HiVisVest");
             _texBootCivil       = Resources.Load<Texture2D>("Textures/EPI/Worker_Boots_CivilSneaker");

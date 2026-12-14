@@ -100,6 +100,7 @@ namespace PraxisVirtual.Unity
 
         private static string GetRoleFocus(string npcId)
         {
+            if (npcId == "NPC_ProfFabio")  return "Docente SENAI do Centro de Treinamento (Sala 4.0): explica o objetivo da UC Aprimoramento Profissional (80h, 20 encontros, AIAP CBO 7842-05), Capacidades Técnicas, Capacidades Socioemocionais (MSEP/BNCC), Conhecimentos dos 5 Blocos (NRs, 5S, OEE, Pareto, Ishikawa, Poka-Yoke, Ergonomia NR-17, LOTO 380V, Kanban/FIFO, SMED, CONAMA 275 e Smart 4.0) e como conduzir a jornada na fábrica.";
             if (npcId == "NPC_Fernanda")   return "SST, NR-06 (Dispenser EPIs com CA), EPC antes de EPI, LOTO 380V NR-10/12, NR-23 e CONAMA 275.";
             if (npcId == "NPC_Carlos")     return "Produção nas Linhas A/B/C, 5S, OEE, gargalos, SMED <= 55 s (Lab. Plásticos) e produtividade segura.";
             if (npcId == "NPC_Helena")     return "Escritório PCP (2º andar), programação de OPs, Kanban puxado, Supermercado FIFO, Lei de Little e qualidade/quarentena.";
@@ -190,6 +191,8 @@ namespace PraxisVirtual.Unity
 
         private static string BuildNpcIdentityReply(string npcId)
         {
+            if (npcId == "NPC_ProfFabio")
+                return "Olá! Eu sou o Professor Fabio, docente do SENAI Joinville Norte I aqui no nosso Centro de Treinamento. Conduzo você na Unidade Curricular Aprimoramento Profissional (80h · 20 encontros), apresentando objetivos, capacidades técnicas e socioemocionais e todos os conhecimentos que vamos praticar nos 2 galpões da planta!";
             if (npcId == "NPC_Fernanda")
                 return "Olá! Eu sou a Eng. Fernanda, Engenheira de Segurança do Trabalho (SST) e Meio Ambiente aqui da fábrica. Minha função é fazer sua integração NR-06 na recepção, validar o uso correto de EPCs e EPIs e garantir operação segura com zero acidentes. Comece indo ao Vestiário ao lado retirar seu Kit Básico no Dispenser!";
             if (npcId == "NPC_Carlos")
@@ -213,6 +216,23 @@ namespace PraxisVirtual.Unity
             var snap = runner != null ? runner.LatestSnapshot : null;
             string oee = snap != null ? $"{snap.Oee.GlobalPct:0.0}%" : "--";
             string garg = snap != null ? snap.Gargalo : "Linha_B";
+
+            // Respostas curriculares ricas para o Prof. Fabio (Centro de Treinamento SENAI — Multi-UC!)
+            if (npcId == "NPC_ProfFabio")
+            {
+                var uc = UcCurriculumCatalog.GetActive();
+                if (low.Contains("objetivo") || low.Contains("para que") || low.Contains("serve") || low.Contains("uc"))
+                    return $"O objetivo da UC {uc.UcName} ({uc.Workload}) é {uc.Objective} Aqui no simulador você une teoria na sala SENAI com prática real nos 2 galpões!";
+                if (low.Contains("capacidad") || low.Contains("aprender") || low.Contains("compet") || low.Contains("socio"))
+                    return "Vamos desenvolver 5 grandes capacidades técnicas (SST/NRs, 5S/OEE/Pareto, Qualidade/Ishikawa/Poka-Yoke, Ergonomia/LOTO e Kanban/SMED/CONAMA/4.0) e capacidades socioemocionais: postura crítica investigativa, autogestão, disciplina segura, comunicação assertiva (CNV) e ética profissional!";
+                if (low.Contains("conheciment") || low.Contains("assunto") || low.Contains("conteudo") || low.Contains("conteúdo") || low.Contains("bloco") || low.Contains("encontro"))
+                    return "A trilha tem 20 encontros em 5 Blocos: Bloco 1 (NR-06, Mapa de Riscos, 5S, Espaguete, OEE, Pareto, APR), Bloco 2 (OP/RNC, Quarentena, Ishikawa, Poka-Yoke), Bloco 3 (Ergonomia NR-17, CNV, LOTO 380V), Bloco 4 (Kanban/FIFO, SMED Lab. Plásticos, CONAMA 275, 5W2H) e Bloco 5 (Sensores/CLP/SCADA, Crise e Auditoria .simlab v3)!";
+                if (low.Contains("nota") || low.Contains("criterio") || low.Contains("critério") || low.Contains("avaliac") || low.Contains("avaliaç") || low.Contains("simlab"))
+                    return "Na MSEP avaliamos 6 Critérios Críticos (C1 SST/EPI, C2 Qualidade/Poka-Yoke, C3 Fluxo/Kanban/SMED, C4 Ergonomia/LOTO, C5 Dados/OEE/Pareto e C6 Smart 4.0). Tudo gera seu selo auditável .simlab v3 com SHA-256!";
+                if (low.Contains("fazer") || low.Contains("comec") || low.Contains("começ") || low.Contains("proximo") || low.Contains("próximo"))
+                    return "Primeiro acompanhe os 5 slides no Telão 4K ou no Tablet da carteira. Depois saia pela porta automática de vidro, siga a faixa verde de visitantes até a Recepção SST (Eng. Fernanda), vista o uniforme no Vestiário e retire seu Kit Básico NR-06 na estação de saída!";
+                return $"Aqui no Centro de Treinamento SENAI estamos trabalhando a UC {uc.UcName} ({uc.Workload}). Pode me perguntar sobre o objetivo da UC, capacidades técnicas e socioemocionais, os 5 blocos de conhecimentos, critérios MSEP ou como iniciar sua prática na fábrica!";
+            }
 
             // Perguntas práticas sobre o fluxo inicial (O que fazer / Onde ir / Como abrir o portão / EPIs específicos)
             if (low.Contains("especific") || low.Contains("específic") || low.Contains("luva") || low.Contains("colete") || low.Contains("respirador") || low.Contains("mascara") || low.Contains("máscara") || low.Contains("aba 2"))

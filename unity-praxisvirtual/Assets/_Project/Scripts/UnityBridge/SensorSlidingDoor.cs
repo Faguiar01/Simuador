@@ -15,6 +15,8 @@ namespace PraxisVirtual.Unity
         public Renderer sensorLedRenderer;
         public SimulationRunner runner;
         public bool requireBasicEpi;
+        public string requiredSessionFlag;
+        public string customLockMessage;
         public float slideDistance = 1.15f;
         public float openRadius = 1.85f;
         public float closeRadius = 2.35f;
@@ -59,11 +61,14 @@ namespace PraxisVirtual.Unity
 
         private bool IsLockedByEpi()
         {
-            if (!requireBasicEpi) return false;
+            if (!requireBasicEpi && string.IsNullOrEmpty(requiredSessionFlag)) return false;
             if (runner == null) runner = FindFirstObjectByType<SimulationRunner>();
             if (runner == null || runner.Session == null) return true;
-            // Destrava assim que o aprendiz validou o Kit Básico NR-06 (mantém acesso para voltar ao Vestiário no fim do turno!)
-            return !runner.Session.epiEquipado;
+            if (!string.IsNullOrEmpty(requiredSessionFlag) && !SectorEpiCatalog.HasSpecificEpi(runner.Session, requiredSessionFlag))
+                return true;
+            if (requireBasicEpi && !runner.Session.epiEquipado)
+                return true;
+            return false;
         }
 
         private void Update()
@@ -97,7 +102,10 @@ namespace PraxisVirtual.Unity
                 {
                     _lockToastCooldown = 4.5f;
                     IndustrialAudioEngine.PlayDispenserVend(false);
-                    _player.ShowToast("PORTA AUTOMÁTICA TRAVADA (NR-06): Retire seu Kit Básico na Máquina de EPIs ao lado [E] para liberar o sensor!", 5.5f);
+                    string lockMsg = !string.IsNullOrEmpty(customLockMessage)
+                        ? customLockMessage
+                        : "PORTA AUTOMÁTICA TRAVADA (NR-06): Retire seu Kit Básico na Máquina de EPIs ao lado [E] para liberar o sensor!";
+                    _player.ShowToast(lockMsg, 6.5f);
                 }
             }
             else

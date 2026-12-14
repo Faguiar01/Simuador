@@ -117,9 +117,17 @@ namespace PraxisVirtual.Unity
         public void ToggleFirstPerson()
         {
             firstPersonMode = !firstPersonMode;
-            if (firstPersonMode) camPitch = Mathf.Clamp(camPitch, -45f, 45f);
-            else camPitch = Mathf.Clamp(camPitch, 6f, 65f);
+            if (firstPersonMode)
+            {
+                camYaw = transform.eulerAngles.y;
+                camPitch = 2f;
+            }
+            else
+            {
+                camPitch = Mathf.Clamp(camPitch, 6f, 65f);
+            }
             SetSelfVisible(!firstPersonMode);
+            UpdateCameraTransform(SittableSeat.ActiveSeat != null);
             ShowToast(firstPersonMode
                 ? "Câmera: 1ª Pessoa (Olhos do Aprendiz) — arraste o mouse ou aperte C para girar livre!"
                 : "Câmera: 3ª Pessoa Orbital.", 3.5f);
@@ -284,7 +292,7 @@ namespace PraxisVirtual.Unity
                 return;
             }
 
-            // Quando sentado em poltrona/banco, mantém câmera orbital livre mas pausa deslocamento WASD!
+            // Quando sentado em poltrona/banco/cadeira SENAI, mantém câmera 1ª/3ª pessoa 100% responsiva e pausa WASD!
             if (SittableSeat.ActiveSeat != null)
             {
                 ReadInput(out _, out _, out _, out float sDx, out float sDy, out float sScroll, out float sYaw, out bool sToggleView, out _);
@@ -294,6 +302,7 @@ namespace PraxisVirtual.Unity
                 camDist = Mathf.Clamp(camDist - sScroll * 0.5f, 1.6f, 10.0f);
                 if (characterAnimator != null) characterAnimator.SetFloat("Speed", 0f, 0.1f, Time.deltaTime);
                 NearestInteractable = null;
+                UpdateCameraTransform(true);
                 return;
             }
 
@@ -370,34 +379,39 @@ namespace PraxisVirtual.Unity
                 NearestInteractable.TriggerInteract(this, runner);
             }
 
+            UpdateCameraTransform(false);
+        }
+
+        private void UpdateCameraTransform(bool isSeated)
+        {
             // Posiciona câmera: 1ª Pessoa (Olhos do Aprendiz) OU 3ª Pessoa Orbital com SphereCast anti-parede/anti-teto!
-            if (orbitalCamera != null)
+            if (orbitalCamera == null) return;
+
+            Quaternion rot = Quaternion.Euler(camPitch, camYaw, 0f);
+            if (firstPersonMode)
             {
-                Quaternion rot = Quaternion.Euler(camPitch, camYaw, 0f);
-                if (firstPersonMode)
+                float eyeH = isSeated ? 1.32f : 1.62f;
+                Vector3 eyePos = transform.position + Vector3.up * eyeH + (rot * Vector3.forward) * 0.10f;
+                orbitalCamera.transform.position = eyePos;
+                orbitalCamera.transform.rotation = rot;
+                if (!isSeated) transform.rotation = Quaternion.Euler(0f, camYaw, 0f);
+            }
+            else
+            {
+                Vector3 pivot = transform.position + Vector3.up * (isSeated ? 1.25f : 1.55f);
+                Vector3 backDir = -(rot * Vector3.forward);
+                float safeDist = camDist;
+                if (Physics.SphereCast(pivot, 0.22f, backDir, out RaycastHit hit, camDist))
                 {
-                    Vector3 eyePos = transform.position + Vector3.up * 1.62f;
-                    orbitalCamera.transform.position = eyePos;
-                    orbitalCamera.transform.rotation = rot;
-                    transform.rotation = Quaternion.Euler(0f, camYaw, 0f);
+                    if (!hit.transform.IsChildOf(transform))
+                        safeDist = Mathf.Max(0.85f, hit.distance - 0.18f);
                 }
-                else
-                {
-                    Vector3 pivot = transform.position + Vector3.up * 1.55f;
-                    Vector3 backDir = -(rot * Vector3.forward);
-                    float safeDist = camDist;
-                    if (Physics.SphereCast(pivot, 0.22f, backDir, out RaycastHit hit, camDist))
-                    {
-                        if (!hit.transform.IsChildOf(transform))
-                            safeDist = Mathf.Max(0.85f, hit.distance - 0.18f);
-                    }
-                    Vector3 desiredPos = pivot + backDir * safeDist;
-                    desiredPos.x = Mathf.Clamp(desiredPos.x, -40.5f, 108.5f);
-                    desiredPos.y = Mathf.Clamp(desiredPos.y, 0.5f, 8.8f);
-                    desiredPos.z = Mathf.Clamp(desiredPos.z, -24.0f, 24.0f);
-                    orbitalCamera.transform.position = desiredPos;
-                    orbitalCamera.transform.LookAt(pivot);
-                }
+                Vector3 desiredPos = pivot + backDir * safeDist;
+                desiredPos.x = Mathf.Clamp(desiredPos.x, -40.5f, 108.5f);
+                desiredPos.y = Mathf.Clamp(desiredPos.y, 0.5f, 8.8f);
+                desiredPos.z = Mathf.Clamp(desiredPos.z, -24.0f, 24.0f);
+                orbitalCamera.transform.position = desiredPos;
+                orbitalCamera.transform.LookAt(pivot);
             }
         }
 

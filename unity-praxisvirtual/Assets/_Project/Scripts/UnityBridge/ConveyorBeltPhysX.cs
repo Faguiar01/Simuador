@@ -29,6 +29,8 @@ namespace PraxisVirtual.Unity
         public float uvMetersPerTile = 1.0f;
 
         [Header("Peças, Buffer & Rejeito NOK")]
+        [Tooltip("Desativado temporariamente até o refinamento dedicado do setor de Produção (evita peças esticadas atravessando a planta).")]
+        public bool enableMovingWorkpieces = false;
         public GameObject okPartPrefab;
         public GameObject nokPartPrefab;
         public Transform spawnPoint;
@@ -108,6 +110,7 @@ namespace PraxisVirtual.Unity
 
         private void SeedInitialWorkpiecesOnBelt()
         {
+            if (!enableMovingWorkpieces) return;
             if (_beltItems.Count > 0 || okPartPrefab == null) return;
             const int count = 4;
             for (int i = 0; i < count; i++)
@@ -177,6 +180,7 @@ namespace PraxisVirtual.Unity
 
         private void HandlePartCompleted(string completedLineId, bool isGood)
         {
+            if (!enableMovingWorkpieces) return;
             if (completedLineId != lineId || spawnPoint == null) return;
             // Peças boas já fluem continuamente na correia e acumulam no palete de saída;
             // quando surge uma peça NOK com Poka-Yoke instalado, ejeta fisicamente uma caixa vermelha na calha lateral!

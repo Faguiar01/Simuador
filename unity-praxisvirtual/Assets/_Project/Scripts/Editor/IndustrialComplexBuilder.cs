@@ -526,8 +526,8 @@ namespace PraxisVirtual.Editor
             Box("Mesa_Centro_Rec_PeB",   coffeeRec.transform, new Vector3( 0.47f, 0.21f, 0f), new Vector3(0.05f, 0.40f, 0.48f), p.DarkFrame, false);
             Box("Manual_NR06_Mesa",      coffeeRec.transform, new Vector3(-0.10f, 0.455f, 0f), new Vector3(0.28f, 0.018f, 0.36f), p.Blue, false);
 
-            // Bebedouro Industrial 20L REALISTA (garrafão curvo, nicho rebaixado real, torneiras azul/vermelha e porta-copos transparente!)
-            BuildRealisticWaterCooler(s1.transform, "Bebedouro_Recepcao_1A", new Vector3(-13.95f, 0f, -9.6f), -90f, p);
+            // Bebedouro Industrial 20L REALISTA (movido p/ Z=-12.80 deixando livre o portal do Túnel Envidraçado para a Sala SENAI!)
+            BuildRealisticWaterCooler(s1.transform, "Bebedouro_Recepcao_1A", new Vector3(-13.95f, 0f, -12.80f), -90f, p);
 
             // Vaso de Planta Botânico no canto Nordeste da Recepção
             BuildOfficePlant(s1.transform, "Vaso_Planta_Recepcao_NE", new Vector3(-14.12f, 0f, -13.45f), p);
@@ -559,10 +559,10 @@ namespace PraxisVirtual.Editor
             BuildAutomaticSensorDoor(s1.transform, "Porta_Sensor_Recepcao_Vestiario", new Vector3(-18.00f, 0f, -11.90f), 90f, 2.55f, p);
             BuildAutomaticSensorDoor(s1.transform, "Porta_Sensor_Vestiario_EPI",      new Vector3(-22.50f, 0f,  -9.40f),  0f, 2.55f, p);
 
-            // PORTA CORPORATIVA DE ENTRADA / SAÍDA DA FÁBRICA (Fim de Turno — na Recepção SST, pronta p/ conectar área externa!)
+            // PORTA CORPORATIVA DE ENTRADA / SAÍDA DA FÁBRICA (Fim de Turno — deslocada p/ Z=-6.55 deixando o Túnel SENAI livre em Z=-10.0!)
             var exitDoor = new GameObject("Porta_Saida_Externa_Turno");
             exitDoor.transform.SetParent(s1.transform, false);
-            exitDoor.transform.position = new Vector3(-13.62f, 0f, -7.65f);
+            exitDoor.transform.position = new Vector3(-13.62f, 0f, -6.55f);
             Box("Batente_Top",  exitDoor.transform, new Vector3(0f, 2.38f, 0f),     new Vector3(0.14f, 0.12f, 1.56f), p.DarkFrame, false);
             Box("Batente_N",    exitDoor.transform, new Vector3(0f, 1.18f, -0.74f), new Vector3(0.14f, 2.36f, 0.10f), p.DarkFrame, false);
             Box("Batente_S",    exitDoor.transform, new Vector3(0f, 1.18f,  0.74f), new Vector3(0.14f, 2.36f, 0.10f), p.DarkFrame, false);
@@ -1130,7 +1130,7 @@ namespace PraxisVirtual.Editor
             meshGo.transform.localPosition = new Vector3(-b.center.x, -b.min.y, -b.center.z);
         }
 
-        private static void BuildOfficePlant(Transform parent, string name, Vector3 pos, IndustrialFactoryDetailsBuilder.DetailPalette p)
+        public static void BuildOfficePlant(Transform parent, string name, Vector3 pos, IndustrialFactoryDetailsBuilder.DetailPalette p)
         {
             var pl = new GameObject(name);
             pl.transform.SetParent(parent, false);

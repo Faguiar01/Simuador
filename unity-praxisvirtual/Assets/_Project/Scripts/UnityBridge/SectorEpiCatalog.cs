@@ -149,8 +149,10 @@ namespace PraxisVirtual.Unity
             missingSpecific = null;
             if (session == null) return true;
 
-            // Vestiário, Armário de Uniforme, Saída de Turno, Chefias, Porta do Mezanino e Assentos não bloqueiam entrada
-            if (kind == InteractableKind.VestiarioNr06 || kind == InteractableKind.LockerUniformChange || kind == InteractableKind.FactoryExitDoor || kind == InteractableKind.ChefiaNpc || kind == InteractableKind.MezzanineDoor || kind == InteractableKind.SitSeat)
+            // Vestiário, Armário de Uniforme, Saída de Turno, Chefias, Porta do Mezanino, Assentos e Centro de Treinamento SENAI não bloqueiam entrada
+            if (kind == InteractableKind.VestiarioNr06 || kind == InteractableKind.LockerUniformChange || kind == InteractableKind.FactoryExitDoor
+                || kind == InteractableKind.ChefiaNpc || kind == InteractableKind.MezzanineDoor || kind == InteractableKind.SitSeat
+                || kind == InteractableKind.TrainingProfessor || kind == InteractableKind.TrainingScreen || kind == InteractableKind.TrainingDeskTablet)
                 return true;
 
             bool epiAtivo = session.epiEquipado && !HasSpecificEpi(session, KeyEpiDevolvidoTurno);

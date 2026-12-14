@@ -1,0 +1,32 @@
+{
+  "UcId": "aprimoramento-profissional",
+  "UcName": "Aprimoramento Profissional",
+  "CourseName": "Aprendizagem Industrial — Assistente de Produção (AIAP · CONAP 409)",
+  "Workload": "80h · 20 Encontros de 4h",
+  "CboCode": "CBO 7842-05 (Alimentador de Linha de Produção)",
+  "UnitName": "SENAI/SC · Unidade Joinville Norte I · Oferta 2027/01",
+  "TeacherName": "Prof. Fabio",
+  "TeacherRole": "Docente SENAI · UC Aprimoramento Profissional",
+  "IsActiveInSimulator": true,
+  "StatusBadge": "UC ATIVA · TRILHA COMPLETA (20 ENCONTROS)",
+  "Objective": "Complementar a formação profissional, propiciando ao aprendiz atuar na identificação e resolução de problemas reais da indústria local e ampliar competências de gestão e inovação para responder a situações novas e imprevistas de forma integrada.",
+  "TechnicalCapabilities": [
+    "Aprimorar o conjunto das capacidades técnicas da ocupação Alimentador de Linha de Produção (CBO 7842-05).",
+    "Identificar e resolver problemas reais do chão de fábrica integrando SST (NRs), 5S, Qualidade, Manutenção e Logística.",
+    "Coletar e analisar indicadores reais (OEE, Gargalo, Pareto 80/20, Espaguete, Lei de Little) para propor melhorias sustentáveis.",
+    "Aplicar ferramentas práticas: Mapa de Riscos, RNC/Quarentena, Ishikawa/5 Porquês, Poka-Yoke, Ergonomia NR-17, LOTO 380V, Kanban/FIFO, Setup Rápido SMED e CONAMA 275.",
+    "Responder a situações novas e imprevistas (crises de turno e Indústria 4.0) mobilizando sensores, CLP e SCADA."
+  ],
+  "SocioemotionalCapabilities": [
+    "Postura crítica, investigativa e argumentativa na resolução de problemas complexos.",
+    "Autogestão, disciplina operacional, gestão do tempo e foco em resultados seguros.",
+    "Comunicação assertiva e empática (CNV) na passagem de turno e apresentações técnicas.",
+    "Comprometimento ético, responsabilidade socioambiental e abertura à inovação."
+  ],
+  "KnowledgeAreas": [
+    "Segurança e Saúde no Trabalho: Perigo x Risco, Mapa de Riscos, EPC/EPI (NR-06), LOTO (NR-10), Empilhadeira (NR-11), Proteção de Máquinas (NR-12), Ergonomia (NR-17), Incêndio (NR-23) e Sinalização (NR-26).",
+    "Qualidade, Lean e Produtividade: Programa 5S, 7+1 Desperdícios, Cronoanálise, Diagrama Espaguete, OEE (DxPxQ), Pareto 80/20, Ishikawa, 5 Porquês, Rastreabilidade OP/RNC e Poka-Yoke.",
+    "Logística, Setup e Sustentabilidade: Fábrica Puxada (Kanban, FIFO, Milk Run, Lei de Little), Setup Rápido SMED (Lab. Plásticos), 5W2H/SIPOC e Gestão de Resíduos CONAMA 275.",
+    "Indústria 4.0 e Gestão Integrada: Sensores industriais, Instrumentação, CLP, SCADA, Gestão de Crise/POP, Auditoria MSEP e Hackathon Inova+."
+  ]
+}

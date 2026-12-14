@@ -121,8 +121,10 @@ namespace PraxisVirtual.Unity
             FillWorldRect(_cleanFloorPixels, -27.2f, -14.2f, -18.0f,  -9.4f, new Color32(20, 78, 96, 255));    // S1B Vestiário Fechado (Uniforme)
             FillWorldRect(_cleanFloorPixels, -27.2f,  -9.4f, -18.0f,  -5.5f, new Color32(16, 98, 84, 255));    // S1C Estação Moderna EPI NR-06
             FillWorldRect(_cleanFloorPixels, -18.0f, -14.2f, -13.5f,  -5.5f, new Color32(34, 62, 102, 255));   // S1A Recepção & Integração SST
-            FillWorldRect(_cleanFloorPixels, -12.4f, -20.5f,  -3.2f, -13.5f, new Color32(25, 58, 108, 255));   // CCO 4.0
-            FillWorldRect(_cleanFloorPixels,  -7.5f, -13.0f,   5.5f,  -5.5f, new Color32(94, 62, 18, 255));    // S2 Sala de Qualidade & Quarentena
+            FillWorldRect(_cleanFloorPixels, -13.5f, -11.4f, -11.2f,  -8.6f, new Color32(20, 108, 152, 255));   // Túnel Coberto SENAI <-> SST
+            FillWorldRect(_cleanFloorPixels, -11.2f, -19.1f,   1.6f,  -5.6f, new Color32(14, 72, 142, 255));    // Centro de Treinamento SENAI (Sala 4.0)
+            FillWorldRect(_cleanFloorPixels,   2.8f, -12.2f,  14.8f,  -5.8f, new Color32(94, 62, 18, 255));     // S2 Sala de Qualidade & Quarentena
+            FillWorldRect(_cleanFloorPixels,  10.2f, -19.1f,  18.8f, -12.6f, new Color32(25, 58, 108, 255));    // CCO 4.0
 
             // Linhas A, B e C (esteiras produtivas no Galpão 1)
             FillWorldRect(_cleanFloorPixels, -12.6f, -1.5f, -10.4f, 8.8f, new Color32(51, 65, 85, 255));       // Linha A

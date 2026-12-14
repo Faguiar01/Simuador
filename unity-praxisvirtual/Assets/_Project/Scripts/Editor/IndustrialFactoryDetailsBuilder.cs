@@ -190,15 +190,26 @@ namespace PraxisVirtual.Editor
                 new[] { "wall", "shutter", "bollard", "steel", "brace" }, "Hall1_EastPassage",
                 new[] { "prefab_", "prefa_" });
 
-            // Desativa eventuais folhas de portão / postes que fiquem totalmente dentro do vão da passagem
+            // Desativa portas de doca antigas (Shutter/Bollard/Dock/Stopper/Cushion) na Passagem Leste E em toda a Parede Norte do Galpão 1
+            // (deixando a Parede Norte limpa atrás do Centro de Treinamento SENAI e do CCO 4.0 — todas as docas agora ficam no Galpão 2!)
             foreach (var r in inst.GetComponentsInChildren<Renderer>(false))
             {
                 string rn = r.name.ToLowerInvariant();
-                if ((rn.Contains("shutter") || rn.Contains("bollard")) && eastPassageCut.Intersects(r.bounds))
+                bool isDockPart = rn.Contains("shutter") || rn.Contains("bollard") || rn.Contains("dock") || rn.Contains("stopper") || rn.Contains("cushion");
+                if (isDockPart && eastPassageCut.Intersects(r.bounds))
+                {
+                    r.gameObject.SetActive(false);
+                    continue;
+                }
+                if (isDockPart && r.bounds.center.z < -17.5f && r.bounds.center.x > -13.5f && r.bounds.center.x < 21.5f)
                 {
                     r.gameObject.SetActive(false);
                 }
             }
+
+            // Fechamento contínuo limpo da parede estrutural Norte atrás do Centro de Treinamento SENAI e CCO 4.0 (ZERO portas de doca!)
+            Box("Parede_Norte_Limpa_SemDocas_G1", shellRoot.transform,
+                new Vector3(4.0f, 3.60f, -21.72f), new Vector3(34.0f, 7.20f, 0.24f), p.OfficeWall, true);
 
             // Rampa suave exata na escada + corrimão sólido + porta única PCP + analistas sentados + Helena + Lounge!
             BuildMezzanineStairAndPcpOffice(shellRoot.transform, inst, finalBuildingBounds, runner, jota, acIdle, acTablet, p);
@@ -676,9 +687,9 @@ namespace PraxisVirtual.Editor
             var cco = new GameObject("Sala_Fechada_CCO_Engenharia");
             cco.transform.SetParent(parent, false);
 
-            // Área fechada X: [-12.6 .. -4.0], Z: [-19.2 .. -12.8], altura 3.2m (afastada 2,2 m da parede Norte/pilares e separada do Vestiário!)
-            float cx = -8.3f;
-            float cz = -16.0f;
+            // Área fechada realocada p/ Norte-Leste X: [+10.2 .. +18.8], Z: [-19.05 .. -12.65], altura 3.2m (deixando o lado Oeste livre p/ Centro SENAI colado à Recepção SST!)
+            float cx = 14.5f;
+            float cz = -15.85f;
             float w = 8.6f;
             float d = 6.4f;
             float backZ = cz - d * 0.5f;   // -19.2
@@ -1028,9 +1039,9 @@ namespace PraxisVirtual.Editor
             Box("Ponte_Pe_A", g.transform, new Vector3(-1.95f, 0.42f, -0.20f), new Vector3(0.08f, 0.84f, 0.08f), p.Steel, false);
             Box("Ponte_Pe_B", g.transform, new Vector3(-1.95f, 0.42f,  0.70f), new Vector3(0.08f, 0.84f, 0.08f), p.Steel, false);
 
-            // Carrinho e bancada real de inspeção junto à Sala de Qualidade B2
-            SpawnCenteredFactoryPrefab($"{UfBgPref}/Cart.prefab",  "Carrinho_Qualidade_B2_Real", parent, new Vector3(-0.8f, 0f, -8.8f), 0f, 1.6f, true);
-            SpawnCenteredFactoryPrefab($"{UfBgPref}/Line_08.prefab", "Estacao_Inspecao_B2_Real", parent, new Vector3(-1.0f, 0f, -13.2f), 0f, 3.2f, true);
+            // Carrinho e bancada real de inspeção realocados junto à Sala de Qualidade B2 (Norte-Leste — ZERO invasão na Sala SENAI!)
+            SpawnCenteredFactoryPrefab($"{UfBgPref}/Cart.prefab",  "Carrinho_Qualidade_B2_Real", parent, new Vector3(12.2f, 0f, -8.8f), 0f, 1.6f, true);
+            SpawnCenteredFactoryPrefab($"{UfBgPref}/Line_08.prefab", "Estacao_Inspecao_B2_Real", parent, new Vector3(7.7f, 0f, -13.2f), 0f, 3.2f, true);
 
             // Interação direta [E] na Célula Robótica: testar Cortina de Luz / Parada NR-12!
             var inter = g.AddComponent<MvpInteractable>();
@@ -1143,7 +1154,7 @@ namespace PraxisVirtual.Editor
             Vector3[] extPos =
             {
                 new Vector3(-13.1f, 0f, -5.2f),
-                new Vector3( -5.5f, 0f, -5.2f),
+                new Vector3(  2.1f, 0f, -5.2f),
                 new Vector3(  6.2f, 0f, -5.2f),
                 new Vector3( 19.5f, 0f, -5.2f),
                 new Vector3(-18.5f, 0f, 13.8f),

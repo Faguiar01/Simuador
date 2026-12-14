@@ -25,7 +25,10 @@ namespace PraxisVirtual.Unity
         MezzanineDoor,
         SitSeat,
         LockerUniformChange,
-        FactoryExitDoor
+        FactoryExitDoor,
+        TrainingProfessor,
+        TrainingScreen,
+        TrainingDeskTablet
     }
 
     /// <summary>
@@ -151,6 +154,22 @@ namespace PraxisVirtual.Unity
                     var futureReq = SectorEpiCatalog.GetRequiredSpecificEpi(kind, itemId, "Depois");
                     string epiHint = futureReq != null ? $" Dica: p/ corrigir na Rodada Depois você precisará de {futureReq.ShortName} ({futureReq.CaLine}) no Dispenser!" : "";
                     player.ShowToast($"[DIAGNÓSTICO ANTES] {displayLabel} registrado!{epiHint}", 7.5f);
+                }
+                return;
+            }
+
+            if (kind == InteractableKind.TrainingProfessor || kind == InteractableKind.TrainingScreen || kind == InteractableKind.TrainingDeskTablet)
+            {
+                var briefing = TrainingBriefingModal.Instance;
+                if (briefing != null)
+                {
+                    briefing.Open(runner, player, openedFromTablet: kind == InteractableKind.TrainingDeskTablet, autoSpeak: kind == InteractableKind.TrainingProfessor);
+                    return;
+                }
+                if (TrainingScreenController.Instance != null)
+                {
+                    TrainingScreenController.Instance.NextSlide();
+                    IndustrialAudioEngine.PlayUiClick();
                 }
                 return;
             }
