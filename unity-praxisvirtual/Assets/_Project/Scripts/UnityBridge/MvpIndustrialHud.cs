@@ -46,7 +46,7 @@ namespace PraxisVirtual.Unity
             ("1. Recepção SST & Vestiário",    new Vector3(-15.4f, 0.08f, -10.5f)),
             ("2. Manutenção & LOTO (G1)",      new Vector3(-31.5f, 0.08f,  -9.5f)),
             ("3. Sala Qualidade B2 (G1)",      new Vector3(  7.7f, 0.08f,  -7.8f)),
-            ("4. Linhas · Ergo & SMED (G1)",   new Vector3(  2.5f, 0.08f,   3.5f)),
+            ("4. Fluxo PV-400 (Fases A→B→C)", new Vector3(  0.5f, 0.08f,   1.0f)),
             ("5. CCO 4.0 · IA (G1)",           new Vector3( 14.5f, 0.08f, -14.5f)),
             ("6. Escada → PCP 2º Andar",       new Vector3(-30.0f, 0.08f,  -3.75f)),
             ("7. Galpão 2 · Picking/Kanban",   new Vector3( 50.5f, 0.08f,  -6.5f)),

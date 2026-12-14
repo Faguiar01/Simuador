@@ -384,14 +384,8 @@ namespace PraxisVirtual.Editor
             dispRoot.transform.position = worldPos;
             dispRoot.transform.rotation = Quaternion.Euler(0f, rotY, 0f);
 
-            // Usa o gabinete industrial PBR real Controller_1.prefab + Vitrine Moderna Iluminada exibindo EPIs evidentes!
-            var realCabinet = IndustrialFactoryDetailsBuilder.SpawnCenteredFactoryPrefab(
-                $"{UfBgPref}/Controller_1.prefab", "Gabinete_Industrial_Dispenser_Real",
-                dispRoot.transform, new Vector3(-0.78f, 0f, 0f), 0f, 1.08f, true);
-            if (realCabinet == null)
-            {
-                Box("Modulo_Estoque_EPI_Aux", dispRoot.transform, new Vector3(-0.78f, 1.05f, 0f), new Vector3(0.92f, 2.10f, 0.72f), p.LockerSteel, true);
-            }
+            // Módulo Vending Automático de EPIs com leitor RFID, bandeja articulada, LED de status animado e tela HD!
+            // (Removido Controller_1.prefab que ficava desalinhado na frente do Dispenser; agora a frente da máquina e da vitrine ficam 100% livres)
 
             // Vitrine Moderna Iluminada de Vidro acoplada exibindo EPIs evidentes em prateleiras (Capacete real, Óculos, Abafador, Luvas!)
             BuildModernEpiShowcaseCabinet(dispRoot.transform, new Vector3(1.66f, 0f, 0f), p);

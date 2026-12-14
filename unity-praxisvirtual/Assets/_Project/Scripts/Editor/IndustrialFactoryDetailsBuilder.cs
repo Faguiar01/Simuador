@@ -893,22 +893,25 @@ namespace PraxisVirtual.Editor
             var ind = new GameObject("Maquinas_Industriais_e_Infraestrutura");
             ind.transform.SetParent(root, false);
 
-            // --- A) LINHA A: PORTAL DE VISÃO ÓPTICA & POKA-YOKE (X = -11.5, Z = 2.0) ---
-            BuildOpticalInspectionPortal(ind.transform, new Vector3(-11.5f, 0f, 2.0f), p);
+            // --- A) FASE 1 · LINHA A: MÁQUINA INJETORA PA66 & SETUP SMED (Entrada Oeste X = -19.8, Z = 3.8) ---
+            BuildInjectionMoldingMachine(ind.transform, new Vector3(-19.8f, 0f, 3.8f), p);
 
-            // --- B) LINHA B: MÁQUINA INJETORA / PRENSA SMED (X = -2.85, Z = 3.5) ---
-            BuildInjectionMoldingMachine(ind.transform, new Vector3(-2.85f, 0f, 3.5f), p);
+            // --- B) FASE 2 · LINHA B: PORTAL DE VISÃO ÓPTICA & POKA-YOKE (X = 0.5, Z = 1.6) ---
+            BuildOpticalInspectionPortal(ind.transform, new Vector3(0.5f, 0f, 1.6f), p);
 
-            // --- C) LINHA C: CÉLULA ROBOTIZADA 6-EIXOS ACOPLADA À SAÍDA DA ESTEIRA + GRADE NR-12 (X = 13.7, Z = 6.9) ---
-            BuildRoboticCellNr12(ind.transform, new Vector3(13.7f, 0f, 6.9f), runner, p);
+            // --- C) FASE 3 · LINHA C: CÉLULA ROBOTIZADA 6-EIXOS ACOPLADA À SAÍDA + GRADE NR-12 (X = 21.8, Z = 3.8) ---
+            BuildRoboticCellNr12(ind.transform, new Vector3(21.8f, 0f, 3.8f), runner, p);
 
-            // --- D) TUBULAÇÕES AÉREAS NBR 6493 (Ar Comprimido Azul, Incêndio Vermelho, Eletrocalha) ---
+            // --- D) SUBESTAÇÃO 380V (LOTO) & CASA DE COMPRESSORES NR-13 GRADEADA (Sudoeste X = -32.2, Z = 17.2) ---
+            BuildSouthWestSubstationFence(ind.transform, p);
+
+            // --- E) TUBULAÇÕES AÉREAS NBR 6493 (Ar Comprimido Azul, Incêndio Vermelho, Eletrocalha) ---
             BuildOverheadPipingNbr6493(ind.transform, p);
 
-            // --- E) DEFENSAS METÁLICAS AMARELAS (GUARD-RAILS NR-11) & EXTINTORES LIVRES DE PASSAGEM ---
+            // --- F) DEFENSAS METÁLICAS AMARELAS (GUARD-RAILS NR-11) & EXTINTORES LIVRES DE PASSAGEM ---
             BuildGuardRailsAndSafetyProps(ind.transform, p);
 
-            // --- F) PLACAS AÉREAS DE SETOR DO GALPÃO 1 (PRODUÇÃO, QUALIDADE, MANUTENÇÃO & PASSAGEM G2) ---
+            // --- G) PLACAS AÉREAS DE SETOR DO GALPÃO 1 (FLUXO 3 FASES PV-400, QUALIDADE, SMART 4.0 & PASSAGEM G2) ---
             BuildAllOverheadSectorSigns(ind.transform, p);
         }
 
@@ -1059,9 +1062,8 @@ namespace PraxisVirtual.Editor
             if (pref == null) return null;
 
             var wrapper = new GameObject(name);
-            wrapper.transform.SetParent(parent, false);
-            wrapper.transform.localPosition = Vector3.zero;
-            wrapper.transform.localRotation = Quaternion.identity;
+            wrapper.transform.position = Vector3.zero;
+            wrapper.transform.rotation = Quaternion.identity;
             wrapper.transform.localScale = Vector3.one;
 
             var inst = (GameObject)PrefabUtility.InstantiatePrefab(pref);
@@ -1079,6 +1081,7 @@ namespace PraxisVirtual.Editor
                 GameObjectUtility.RemoveMonoBehavioursWithMissingScript(t.gameObject);
             }
 
+            // Calcula bounds com wrapper na origem global (0,0,0) ANTES de parentar em `parent` (evita deslocar pelo offset mundial do pai!)
             var rends = inst.GetComponentsInChildren<Renderer>(false);
             if (rends != null && rends.Length > 0)
             {
@@ -1094,6 +1097,7 @@ namespace PraxisVirtual.Editor
                 inst.transform.localPosition = new Vector3(-b.center.x * scaleFactor, -b.min.y * scaleFactor, -b.center.z * scaleFactor);
             }
 
+            wrapper.transform.SetParent(parent, false);
             wrapper.transform.localPosition = targetFloorPos;
             wrapper.transform.localRotation = Quaternion.Euler(0f, rotY, 0f);
             if (addCollider) AddBoundsBoxCollider(wrapper);
@@ -1128,13 +1132,26 @@ namespace PraxisVirtual.Editor
             // Eletrocalha Galvanizada principal alimentando os 3 CLPs das Linhas A, B e C
             Box("Eletrocalha_Principal", util.transform, new Vector3(0f, 6.55f, 0.3f), new Vector3(52f, 0.10f, 0.38f), p.Steel, false);
 
-            float[] lineXs = { -11.5f, 0.0f, 11.5f };
+            float[] lineXs = { -14.5f, 0.5f, 15.5f };
             foreach (float lx in lineXs)
             {
-                // Descida de Ar Comprimido azul e Eletroduto de energia até o CLP de cada linha
-                Cyl($"Descida_Ar_{lx}", util.transform, new Vector3(lx - 1.55f, 3.95f, 3.5f), new Vector3(0.07f, 2.75f, 0.07f), p.PipeBlue, false);
+                // Descida de Ar Comprimido azul e Eletroduto de energia até o CLP de cada linha do fluxo sequencial
+                Cyl($"Descida_Ar_{lx}", util.transform, new Vector3(lx - 1.55f, 3.95f, 3.8f), new Vector3(0.07f, 2.75f, 0.07f), p.PipeBlue, false);
                 Cyl($"Eletroduto_CLP_{lx}", util.transform, new Vector3(lx + 1.55f, 4.15f, 0.3f), new Vector3(0.06f, 2.40f, 0.06f), p.Steel, false);
             }
+        }
+
+        private static void BuildSouthWestSubstationFence(Transform parent, DetailPalette p)
+        {
+            var sub = new GameObject("Subestacao_380V_Compressores_SW");
+            sub.transform.SetParent(parent, false);
+            sub.transform.localPosition = new Vector3(-32.2f, 0f, 17.2f);
+            BuildSafetyFenceSegment(sub.transform, "Grade_Sub_N", new Vector3(0f, 0f, -3.1f), 8.2f, 0f, p);
+            BuildSafetyFenceSegment(sub.transform, "Grade_Sub_E", new Vector3(4.1f, 0f, 0f), 6.2f, 90f, p);
+            Box("Transformador_380V", sub.transform, new Vector3(-1.4f, 0.95f, 0.5f), new Vector3(1.8f, 1.9f, 1.5f), p.MachineBlue, true);
+            Box("Quadro_Geral_380V",  sub.transform, new Vector3(-3.3f, 1.10f, -0.6f), new Vector3(0.7f, 2.2f, 2.2f), p.DarkFrame, true);
+            BuildOverheadSectorSign(sub.transform, "Placa_Subestacao_SW", new Vector3(0f, 4.9f, -0.2f), 0f,
+                "SUBESTAÇÃO 380V (LOTO) & COMPRESSORES NR-13", new Color(0.76f, 0.14f, 0.14f), 4.6f, 0.68f, true, p);
         }
 
         private static void BuildGuardRailsAndSafetyProps(Transform parent, DetailPalette p)
@@ -1142,12 +1159,12 @@ namespace PraxisVirtual.Editor
             var safe = new GameObject("GuardRails_Extintores_Seguranca");
             safe.transform.SetParent(parent, false);
 
-            // Guard-Rails amarelos (defensas metálicas NR-11) protegendo a frente das células produtivas
-            float[] railXs = { -11.5f, 0.0f, 11.5f };
+            // Guard-Rails amarelos (defensas metálicas NR-11) protegendo o Miolo Central (Fases 1, 2 e 3) contra tráfego dos corredores!
+            float[] railXs = { -14.5f, 0.5f, 15.5f };
             foreach (float rx in railXs)
             {
-                BuildGuardRail(safe.transform, $"GuardRail_N_{rx}", new Vector3(rx - 2.6f, 0f, -1.85f), 2.4f, 0f, p);
-                BuildGuardRail(safe.transform, $"GuardRail_S_{rx}", new Vector3(rx + 2.6f, 0f, 10.2f), 2.4f, 0f, p);
+                BuildGuardRail(safe.transform, $"GuardRail_N_{rx}", new Vector3(rx, 0f, -1.75f), 4.2f, 0f, p);
+                BuildGuardRail(safe.transform, $"GuardRail_S_{rx}", new Vector3(rx, 0f,  9.85f), 4.2f, 0f, p);
             }
 
             // Extintores de incêndio vermelhos (PQS/CO2) encostados em colunas/divisórias (ZERO obstrução na saída do Vestiário!)
@@ -1300,13 +1317,13 @@ namespace PraxisVirtual.Editor
 
             (string id, Vector3 pos, float rotY, string title, Color col)[] signs =
             {
-                ("Placa_LinhaA", new Vector3(-11.5f, 5.1f, -1.2f), 0f,    "LINHA A · MONTAGEM & POKA-YOKE",  new Color(0.10f, 0.36f, 0.72f)),
-                ("Placa_LinhaB", new Vector3(  0.0f, 5.1f, -1.2f), 0f,    "LINHA B · INJETORA & SETUP SMED", new Color(0.84f, 0.42f, 0.06f)),
-                ("Placa_LinhaC", new Vector3( 11.5f, 5.1f, -1.2f), 0f,    "LINHA C · CÉLULA ROBÓTICA 4.0",   new Color(0.06f, 0.52f, 0.68f)),
-                ("Placa_S1",     new Vector3(-18.25f, 3.55f, -5.3f), 180f, "S1 · RECEPÇÃO SST & VESTIÁRIO NR-06", new Color(0.08f, 0.52f, 0.66f)),
-                ("Placa_S2",     new Vector3( -1.0f, 4.8f, -6.5f), 180f,  "S2 · CONTROLE DE QUALIDADE",      new Color(0.42f, 0.22f, 0.68f)),
-                ("Placa_S5",     new Vector3(-28.0f, 5.1f,  3.5f), -90f,  "S5 · MANUTENÇÃO & SUBESTAÇÃO LOTO", new Color(0.76f, 0.14f, 0.14f)),
-                ("Placa_PassG2", new Vector3( 28.0f, 5.1f,  3.5f),  90f,  "PASSAGEM → GALPÃO 2 · LOGÍSTICA", new Color(0.08f, 0.54f, 0.30f))
+                ("Placa_LinhaA", new Vector3(-14.5f, 5.1f,  3.8f), 0f,    "FASE 1 · LINHA A (INJEÇÃO PA66 & SMED)",       new Color(0.84f, 0.42f, 0.06f)),
+                ("Placa_LinhaB", new Vector3(  0.5f, 5.1f,  3.8f), 0f,    "FASE 2 · LINHA B (SUBMONTAGEM & POKA-YOKE)",   new Color(0.10f, 0.36f, 0.72f)),
+                ("Placa_LinhaC", new Vector3( 15.5f, 5.1f,  3.8f), 0f,    "FASE 3 · LINHA C (TESTE 4.0 & ROBÔ NR-12)",    new Color(0.06f, 0.52f, 0.68f)),
+                ("Placa_S1",     new Vector3(-18.25f, 3.55f, -5.3f), 180f,"S1 · RECEPÇÃO SST & VESTIÁRIO NR-06",         new Color(0.08f, 0.52f, 0.66f)),
+                ("Placa_S2",     new Vector3(  7.7f, 4.8f, -6.5f), 180f,  "S2 · CONTROLE DE QUALIDADE & METROLOGIA",      new Color(0.42f, 0.22f, 0.68f)),
+                ("Placa_S5",     new Vector3(-28.0f, 5.1f,  3.5f), -90f,  "S5 · MANUTENÇÃO & SUBESTAÇÃO LOTO",          new Color(0.76f, 0.14f, 0.14f)),
+                ("Placa_PassG2", new Vector3( 29.0f, 5.1f,  3.8f),  90f,  "SAÍDA PV-400 → GALPÃO 2 · LOGÍSTICA",         new Color(0.08f, 0.54f, 0.30f))
             };
 
             foreach (var s in signs)

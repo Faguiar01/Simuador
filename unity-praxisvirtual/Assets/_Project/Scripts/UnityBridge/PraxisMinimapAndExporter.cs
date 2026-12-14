@@ -126,10 +126,13 @@ namespace PraxisVirtual.Unity
             FillWorldRect(_cleanFloorPixels,   2.8f, -12.2f,  14.8f,  -5.8f, new Color32(94, 62, 18, 255));     // S2 Sala de Qualidade & Quarentena
             FillWorldRect(_cleanFloorPixels,  10.2f, -19.1f,  18.8f, -12.6f, new Color32(25, 58, 108, 255));    // CCO 4.0
 
-            // Linhas A, B e C (esteiras produtivas no Galpão 1)
-            FillWorldRect(_cleanFloorPixels, -12.6f, -1.5f, -10.4f, 8.8f, new Color32(51, 65, 85, 255));       // Linha A
-            FillWorldRect(_cleanFloorPixels,  -1.1f, -1.5f,   1.1f, 8.8f, new Color32(51, 65, 85, 255));       // Linha B
-            FillWorldRect(_cleanFloorPixels,  10.4f, -1.5f,  12.6f, 8.8f, new Color32(51, 65, 85, 255));       // Linha C
+            FillWorldRect(_cleanFloorPixels,  20.0f, -18.6f,  35.5f,  -6.0f, new Color32(18, 86, 118, 255));    // Lab. Smart 4.0 & Automação (NE)
+
+            // Fluxo Produtivo Sequencial PV-400 no Galpão 1 (Fase 1 Linha A -> Fase 2 Linha B -> Fase 3 Linha C)
+            FillWorldRect(_cleanFloorPixels, -20.0f,  1.2f,  -9.5f,  6.4f, new Color32(51, 65, 85, 255));       // Fase 1: Linha A (Injeção/SMED)
+            FillWorldRect(_cleanFloorPixels,  -4.8f,  1.2f,   5.8f,  6.4f, new Color32(51, 65, 85, 255));       // Fase 2: Linha B (Submontagem/Poka-Yoke)
+            FillWorldRect(_cleanFloorPixels,  10.2f,  1.2f,  23.5f,  6.4f, new Color32(51, 65, 85, 255));       // Fase 3: Linha C (Teste 4.0/Robô NR-12)
+            FillWorldRect(_cleanFloorPixels, -36.5f, 14.0f, -27.5f, 20.5f, new Color32(120, 34, 38, 255));      // Subestação 380V & Compressores SW
 
             // --- GALPÃO 2: CENTRO LOGÍSTICO INTEGRADO (X: +39 .. +107) ---
             FillWorldRect(_cleanFloorPixels, 42.0f, -17.5f, 56.0f,  -6.5f, new Color32(22, 86, 62, 255));      // Picking & Supermercado Kanban
