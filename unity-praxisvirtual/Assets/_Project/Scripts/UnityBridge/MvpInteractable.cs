@@ -29,7 +29,14 @@ namespace PraxisVirtual.Unity
         TrainingProfessor,
         TrainingScreen,
         TrainingDeskTablet,
-        RestroomStall
+        RestroomStall,
+        MaintenancePcmTerminal,
+        MaintenanceLotoBoard,
+        EmergencyExitDoor,
+        InstrumentationCalibrate,
+        InstrumentationProcessPid,
+        InjectionMachineControl,
+        InjectionHoistControl
     }
 
     /// <summary>
@@ -68,8 +75,12 @@ namespace PraxisVirtual.Unity
             if (marker != null) marker.SetCompleted(true);
         }
 
-        /// <summary>Restaura o estado visual inicial da estação/obstáculo ao trocar de Encontro ou iniciar nova sessão.</summary>
-        public void ResetVisualState()
+        /// <summary>
+        /// Restaura o estado visual inicial da estação/obstáculo ao trocar de Encontro ou iniciar nova sessão.
+        /// Nos Encontros 01–04 (Bloco 1: B1_MAPA / B1_ANTES / B1_DEPOIS), os 8 desvios 5S ficam ativos p/ análise e correção.
+        /// A partir do Encontro 05 (Blocos 2, 3, 4 e 5), os desvios 5S já iniciam corrigidos e organizados (fábrica limpa!).
+        /// </summary>
+        public void ResetVisualState(string scenarioId = null)
         {
             if (gateToUnlock != null)
             {
@@ -77,10 +88,14 @@ namespace PraxisVirtual.Unity
                 if (sensorDoor != null) sensorDoor.ForceCloseAndRefresh();
                 else gateToUnlock.SetActive(true);
             }
-            if (problemVisual != null) problemVisual.SetActive(true);
-            if (fixedVisual != null) fixedVisual.SetActive(false);
+            bool autoClean5S = kind == InteractableKind.Obstacle5S
+                && !string.IsNullOrEmpty(scenarioId)
+                && !scenarioId.StartsWith("B1_", System.StringComparison.OrdinalIgnoreCase);
+
+            if (problemVisual != null) problemVisual.SetActive(!autoClean5S);
+            if (fixedVisual != null) fixedVisual.SetActive(autoClean5S);
             var marker = GetComponent<DiegeticStationMarker>();
-            if (marker != null) marker.SetCompleted(false);
+            if (marker != null) marker.SetCompleted(autoClean5S);
             var disp = GetComponent<EpiDispenser3DController>();
             if (disp != null) disp.ResetDispenser();
         }
@@ -236,6 +251,67 @@ namespace PraxisVirtual.Unity
                 IndustrialAudioEngine.PlayChime(true);
                 player.ShowToast("[CHECKLIST NR-11 · EMPILHADEIRA RETRÁTIL] Buzina: OK | Giroflex: OK | Freio: OK | Garfos sem trincas: OK | Bateria: 88%.", 7.5f);
                 return;
+            }
+
+            if (kind == InteractableKind.MaintenancePcmTerminal)
+            {
+                var pcm = MaintenancePcmModal.Instance;
+                if (pcm != null) pcm.OpenPcmTerminal(player);
+                return;
+            }
+
+            if (kind == InteractableKind.MaintenanceLotoBoard)
+            {
+                MaintenancePcmModal.ToggleLotoKit(player);
+                return;
+            }
+
+            if (kind == InteractableKind.EmergencyExitDoor)
+            {
+                IndustrialAudioEngine.PlayChime(true);
+                if (player != null)
+                    player.ShowToast("[SAÍDA DE EMERGÊNCIA NR-23] Porta Corta-Fogo com barra antipânico operacional e Rota de Fuga desobstruída! Uso exclusivo em evacuação.", 7.0f);
+                return;
+            }
+
+            if (kind == InteractableKind.InstrumentationCalibrate)
+            {
+                var instLab = InstrumentationLabModal.Instance;
+                if (instLab != null) instLab.OpenCalibrationBench(player);
+                return;
+            }
+
+            if (kind == InteractableKind.InstrumentationProcessPid)
+            {
+                var instLab = InstrumentationLabModal.Instance;
+                if (instLab != null) instLab.OpenProcessPlantPid(player);
+                return;
+            }
+
+            // Se a máquina tiver uma OS de Manutenção ativa emitida pelo Setor S5 (PCM/CMMS),
+            // pressionar [E] na máquina abre diretamente o Checklist Técnico de Intervenção em Campo & LOTO!
+            string maintLineId = null;
+            if (itemId == "Maquina_Injetora_SMED") maintLineId = "Linha_A";
+            else if (itemId == "Maquina_Portal_PokaYoke") maintLineId = "Linha_B";
+            else if (itemId == "Maquina_Robo_NR12") maintLineId = "Linha_C";
+            if (!string.IsNullOrEmpty(maintLineId) && MaintenancePcmModal.HasActiveWorkOrder(maintLineId))
+            {
+                var pcmField = MaintenancePcmModal.Instance;
+                if (pcmField != null)
+                {
+                    pcmField.OpenFieldRepair(maintLineId, player);
+                    return;
+                }
+            }
+
+            if (kind == InteractableKind.InjectionMachineControl || kind == InteractableKind.InjectionHoistControl)
+            {
+                var injModal = InjectionMachineModal.Instance;
+                if (injModal != null)
+                {
+                    injModal.Open(this, player, runner, startOnHoistTab: kind == InteractableKind.InjectionHoistControl);
+                    return;
+                }
             }
 
             if (kind == InteractableKind.MachineInspectRobot)

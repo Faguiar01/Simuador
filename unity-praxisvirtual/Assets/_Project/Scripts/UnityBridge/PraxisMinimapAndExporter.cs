@@ -116,35 +116,44 @@ namespace PraxisVirtual.Unity
 
             // --- GALPÃO 1: PRODUÇÃO, QUALIDADE, MANUTENÇÃO & PCP ---
             FillWorldRect(_cleanFloorPixels, -38.2f, -19.4f, -30.6f, -4.2f, new Color32(82, 46, 108, 255));    // Mezanino PCP (2º) & Manutenção (térreo)
-            FillWorldRect(_cleanFloorPixels, -38.2f,   1.0f, -32.5f, 12.0f, new Color32(120, 34, 38, 255));    // Subestação LOTO 380V & NR-13
+            FillWorldRect(_cleanFloorPixels, -38.4f,   0.8f, -32.2f, 13.0f, new Color32(120, 34, 38, 255));    // Subestação 380V (LOTO) & Compressores NR-13 (Unificada Oeste)
             FillWorldRect(_cleanFloorPixels, -27.2f, -19.4f, -13.5f, -14.2f, new Color32(28, 66, 86, 255));    // S1B Banheiros & Chuveiros Fechados
             FillWorldRect(_cleanFloorPixels, -27.2f, -14.2f, -18.0f,  -9.4f, new Color32(20, 78, 96, 255));    // S1B Vestiário Fechado (Uniforme)
             FillWorldRect(_cleanFloorPixels, -27.2f,  -9.4f, -18.0f,  -5.5f, new Color32(16, 98, 84, 255));    // S1C Estação Moderna EPI NR-06
             FillWorldRect(_cleanFloorPixels, -18.0f, -14.2f, -13.5f,  -5.5f, new Color32(34, 62, 102, 255));   // S1A Recepção & Integração SST
             FillWorldRect(_cleanFloorPixels, -13.5f, -11.4f, -11.2f,  -8.6f, new Color32(20, 108, 152, 255));   // Túnel Coberto SENAI <-> SST
             FillWorldRect(_cleanFloorPixels, -11.2f, -19.1f,   1.6f,  -5.6f, new Color32(14, 72, 142, 255));    // Centro de Treinamento SENAI (Sala 4.0)
-            FillWorldRect(_cleanFloorPixels,   2.8f, -12.2f,  14.8f,  -5.8f, new Color32(94, 62, 18, 255));     // S2 Sala de Qualidade & Quarentena
-            FillWorldRect(_cleanFloorPixels,  10.2f, -19.1f,  18.8f, -12.6f, new Color32(25, 58, 108, 255));    // CCO 4.0
-
-            FillWorldRect(_cleanFloorPixels,  20.0f, -18.6f,  35.5f,  -6.0f, new Color32(18, 86, 118, 255));    // Lab. Smart 4.0 & Automação (NE)
+            FillWorldRect(_cleanFloorPixels,   2.0f, -19.1f,  11.6f,  -5.1f, new Color32(94, 62, 18, 255));     // S2 Qualidade / Metrologia & Quarentena
+            FillWorldRect(_cleanFloorPixels,  12.0f, -19.1f,  23.0f,  -6.2f, new Color32(25, 58, 108, 255));    // CCO 4.0 (SCADA)
+            FillWorldRect(_cleanFloorPixels,  23.4f, -19.1f,  36.4f,  -6.2f, new Color32(18, 86, 118, 255));    // Lab. Smart 4.0 & Automação (NE)
 
             // Fluxo Produtivo Sequencial PV-400 no Galpão 1 (Fase 1 Linha A -> Fase 2 Linha B -> Fase 3 Linha C)
-            FillWorldRect(_cleanFloorPixels, -20.0f,  1.2f,  -9.5f,  6.4f, new Color32(51, 65, 85, 255));       // Fase 1: Linha A (Injeção/SMED)
+            FillWorldRect(_cleanFloorPixels, -23.0f,  1.2f,  -9.5f,  6.4f, new Color32(51, 65, 85, 255));       // Fase 1: Linha A (Injeção/SMED)
             FillWorldRect(_cleanFloorPixels,  -4.8f,  1.2f,   5.8f,  6.4f, new Color32(51, 65, 85, 255));       // Fase 2: Linha B (Submontagem/Poka-Yoke)
-            FillWorldRect(_cleanFloorPixels,  10.2f,  1.2f,  23.5f,  6.4f, new Color32(51, 65, 85, 255));       // Fase 3: Linha C (Teste 4.0/Robô NR-12)
-            FillWorldRect(_cleanFloorPixels, -36.5f, 14.0f, -27.5f, 20.5f, new Color32(120, 34, 38, 255));      // Subestação 380V & Compressores SW
+            FillWorldRect(_cleanFloorPixels,  10.2f,  1.2f,  25.5f,  6.4f, new Color32(51, 65, 85, 255));       // Fase 3: Linha C (Teste 4.0/2 Robôs NR-12)
+            // Faixa Sul: Almoxarifado MRO & Operação
+            FillWorldRect(_cleanFloorPixels, -36.8f, 14.2f, -25.2f, 20.8f, new Color32(28, 72, 118, 255));      // Almoxarifado MRO (Consumíveis & Peças)
+            FillWorldRect(_cleanFloorPixels, -24.2f, 14.2f, -11.0f, 20.6f, new Color32(18, 92, 118, 255));       // Sala Instrumentação Industrial & Controle de Processos
+            FillWorldRect(_cleanFloorPixels, -10.2f, 14.2f,   2.2f, 20.6f, new Color32(24, 78, 102, 255));      // Área DDS / Kaizen
+            FillWorldRect(_cleanFloorPixels,   3.2f, 14.2f,  35.0f, 20.6f, new Color32(92, 68, 22, 255));       // Retrabalho & Embalagem Final (Saída G2)
 
             // --- GALPÃO 2: CENTRO LOGÍSTICO INTEGRADO (X: +39 .. +107) ---
             FillWorldRect(_cleanFloorPixels, 42.0f, -17.5f, 56.0f,  -6.5f, new Color32(22, 86, 62, 255));      // Picking & Supermercado Kanban
-            FillWorldRect(_cleanFloorPixels, 45.0f,  14.0f, 54.5f,  19.5f, new Color32(18, 102, 58, 255));     // Central Ambiental CONAMA 275
+            FillWorldRect(_cleanFloorPixels, 40.5f,   3.0f, 47.8f,   7.4f, new Color32(34, 72, 118, 255));     // Posto de Controle WMS
+            FillWorldRect(_cleanFloorPixels, 40.0f,  15.0f, 45.2f,  20.4f, new Color32(124, 88, 18, 255));     // Recarga de Baterias NR-11
+            FillWorldRect(_cleanFloorPixels, 45.5f,  14.2f, 54.5f,  19.8f, new Color32(18, 102, 58, 255));     // Central Ambiental CONAMA 275 + Lava-Olhos
+            FillWorldRect(_cleanFloorPixels, 57.5f,  15.4f, 63.8f,  20.2f, new Color32(84, 66, 42, 255));      // Paletes Vazios & Logística Reversa
+            FillWorldRect(_cleanFloorPixels, 66.4f,  15.0f, 77.8f,  20.2f, new Color32(28, 76, 120, 255));     // Conferência, Triagem & Stretch
+            FillWorldRect(_cleanFloorPixels, 80.5f,  15.0f, 91.5f,  20.2f, new Color32(118, 76, 22, 255));     // Área de Staging (Rotas A-D)
+            FillWorldRect(_cleanFloorPixels, 84.5f, -20.4f, 93.0f, -15.4f, new Color32(24, 78, 102, 255));     // Área DDS & Kaizen Logística
             // 4 Ruas de Porta-Paletes 9-vãos (24,3 m) lotadas em 4 níveis (RUA A, B, C, D)
             FillWorldRect(_cleanFloorPixels, 57.5f, -17.6f, 82.0f, -15.4f, new Color32(78, 56, 36, 255));      // RUA A
             FillWorldRect(_cleanFloorPixels, 57.5f, -11.6f, 82.0f,  -9.4f, new Color32(78, 56, 36, 255));      // RUA B
             FillWorldRect(_cleanFloorPixels, 57.5f,   1.6f, 82.0f,   3.8f, new Color32(78, 56, 36, 255));      // RUA C
             FillWorldRect(_cleanFloorPixels, 57.5f,   6.8f, 82.0f,   9.0f, new Color32(78, 56, 36, 255));      // RUA D
             // Docas de Recebimento (NE) & Expedição (SE)
-            FillWorldRect(_cleanFloorPixels, 90.0f, -16.5f, 106.5f, -3.0f, new Color32(24, 62, 114, 255));     // Docas 01-02 Recebimento
-            FillWorldRect(_cleanFloorPixels, 90.0f,   1.0f, 106.5f, 17.5f, new Color32(118, 62, 18, 255));     // Docas 03-05 Expedição & Empilhadeira
+            FillWorldRect(_cleanFloorPixels, 94.0f, -16.5f, 106.5f, -3.0f, new Color32(24, 62, 114, 255));     // Docas 01-02 Recebimento
+            FillWorldRect(_cleanFloorPixels, 94.0f,   1.0f, 106.5f, 17.5f, new Color32(118, 62, 18, 255));     // Docas 03-05 Expedição & Empilhadeira
 
             // Corredores amarelos contínuos ligando Galpão 1 <-> Passagem <-> Galpão 2!
             Color32 yellowAisle = new Color32(217, 175, 36, 255);

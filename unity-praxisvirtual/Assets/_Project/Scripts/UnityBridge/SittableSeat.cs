@@ -103,7 +103,7 @@ namespace PraxisVirtual.Unity
         private void Update()
         {
             if (ActiveSeat != this || _sitter == null || Time.frameCount <= _satFrame + 2) return;
-            if (MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || MvpIndustrialHud.IsUiBlockingMovement)
+            if (MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || MaintenancePcmModal.IsAnyOpen || InstrumentationLabModal.IsAnyOpen || InjectionMachineModal.IsAnyOpen || MvpIndustrialHud.IsUiBlockingMovement)
                 return;
 
             bool wantStand = false;

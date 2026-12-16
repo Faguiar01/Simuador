@@ -42,7 +42,7 @@ namespace PraxisVirtual.Unity
 
         private void Update()
         {
-            if (nr12SafetyStopped) return;
+            if (nr12SafetyStopped || MaintenancePcmModal.IsLineStoppedForMaintenance(lineId)) return;
 
             float speedMult = 1.0f;
             if (runner != null && runner.LatestSnapshot != null && runner.LatestSnapshot.Lines.TryGetValue(lineId, out var line))

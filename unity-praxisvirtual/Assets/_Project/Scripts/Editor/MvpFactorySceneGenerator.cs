@@ -89,6 +89,9 @@ namespace PraxisVirtual.Editor
             var senaiBrief = simMgrGo.AddComponent<TrainingBriefingModal>();
             senaiBrief.jotaClient = jota;
             simMgrGo.AddComponent<EpiDispenserModal>();
+            simMgrGo.AddComponent<MaintenancePcmModal>();
+            simMgrGo.AddComponent<InstrumentationLabModal>();
+            simMgrGo.AddComponent<InjectionMachineModal>();
             var hud = simMgrGo.AddComponent<MvpIndustrialHud>();
             hud.runner = runner;
             var audioEngine = simMgrGo.AddComponent<IndustrialAudioEngine>();
@@ -740,7 +743,7 @@ namespace PraxisVirtual.Editor
 
             // Perímetro discreto dos setores do Galpão 1 (Setor 1 SST/Vestiário, Centro SENAI colado à Segurança e Sala Qualidade B2!)
             BuildFloorFrame(grp.transform, "Borda_S1_Vestiario",    new Vector3(-20.35f, 0.015f, -12.45f), 13.4f, 13.5f, m.SafetyCyan);
-            BuildFloorFrame(grp.transform, "Borda_S2_Qualidade",    new Vector3(  8.80f, 0.015f,  -9.00f), 12.2f,  6.4f, m.SafetyViolet);
+            // (Setores da Faixa Norte: Qualidade/Metrologia, CCO 4.0 e Lab Smart 4.0 agora são salas envidraçadas fechadas com fachada contínua!)
         }
 
         private static void BuildFloorFrame(Transform parent, string name, Vector3 center, float w, float d, Material mat)
@@ -841,19 +844,28 @@ namespace PraxisVirtual.Editor
                 Quaternion benchRot = lid == "Linha_C" ? Quaternion.Euler(0f, 90f, 0f) : Quaternion.Euler(0f, -90f, 0f);
                 SpawnPrefab($"{WpPref}/PackingTable.prefab", "Bancada_Apoio", lineGo.transform, benchPos, benchRot, Vector3.one);
 
-                // Flow-Rack Buffer com 6 Caixas KLT centralizadas exatamente nos decks da BoltlessShelvingUnit!
+                // Flow-Rack Buffer com 6 Caixas KLT centralizadas pelo Bounds real da BoltlessShelvingUnit (ZERO item flutuando!)
                 var flowShelf = SpawnPrefab($"{WpPref}/BoltlessShelvingUnit.prefab", "FlowRack_Buffer", lineGo.transform,
                     new Vector3(-1.85f, 0f, -3.4f), Quaternion.Euler(0f, 90f, 0f), Vector3.one);
                 var slots = new GameObject[6];
-                for (int b = 0; b < 6; b++)
+                if (flowShelf != null)
                 {
-                    int shelfLevel = b / 2; // 0, 1, 2 -> decks 0.503, 0.923, 1.343
-                    float sy = shelfLevel == 0 ? 0.503f : (shelfLevel == 1 ? 0.923f : 1.343f);
-                    float sx = (b % 2 == 0) ? 0.25f : 0.65f;
-                    Transform slotParent = flowShelf != null ? flowShelf.transform : lineGo.transform;
-                    Vector3 bPos = flowShelf != null ? new Vector3(sx, sy, -0.22f) : new Vector3(-1.85f, 0.42f + shelfLevel * 0.44f, -3.7f + (b % 2) * 0.55f);
-                    var tote = SpawnPrefab($"{WpPref}/StackingTote.prefab", $"BufTote_{b}", slotParent, bPos, Quaternion.identity, Vector3.one * 0.72f);
-                    slots[b] = tote != null ? tote : CreateBox($"BufBox_{b}", slotParent, bPos, new Vector3(0.32f, 0.24f, 0.32f), m.SafetyBlue, false);
+                    Quaternion sRot = flowShelf.transform.rotation;
+                    Vector3 sPos = flowShelf.transform.position;
+                    flowShelf.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                    var sRends = flowShelf.GetComponentsInChildren<Renderer>(false);
+                    Bounds sb = sRends != null && sRends.Length > 0 ? sRends[0].bounds : new Bounds(Vector3.zero, new Vector3(0.9f, 1.8f, 0.45f));
+                    if (sRends != null) for (int r = 1; r < sRends.Length; r++) sb.Encapsulate(sRends[r].bounds);
+                    for (int b = 0; b < 6; b++)
+                    {
+                        int shelfLevel = b / 2;
+                        float sy = shelfLevel == 0 ? 0.503f : (shelfLevel == 1 ? 0.923f : 1.343f);
+                        float sx = sb.center.x + (b % 2 == 0 ? -0.20f : 0.20f);
+                        var tote = IndustrialComplexBuilder.PlacePropCenteredAt(flowShelf.transform, $"{WpPref}/StackingTote.prefab", $"BufTote_{b}",
+                            new Vector3(sx, sy, sb.center.z), 0.64f);
+                        slots[b] = tote != null ? tote : CreateBox($"BufBox_{b}", flowShelf.transform, new Vector3(sx, sy + 0.12f, sb.center.z), new Vector3(0.32f, 0.24f, 0.32f), m.SafetyBlue, false);
+                    }
+                    flowShelf.transform.SetPositionAndRotation(sPos, sRot);
                 }
                 conv.inputBufferVisualSlots = slots;
 
@@ -882,13 +894,39 @@ namespace PraxisVirtual.Editor
                 conv.andonAmberLens = lAmarela.GetComponent<Renderer>();
                 conv.andonRedLens   = lVermelha.GetComponent<Renderer>();
 
-                // Operador de Linha Real com Uniforme Branco de Fábrica trabalhando na estação (na Linha B coloca 2 operadores frente a frente!)
+                // Operador de Linha Real com Uniforme Azul PRAXIS trabalhando na estação (na Linha B coloca 3 operadores na Célula Ergonômica NR-17!)
                 SpawnStyledWorker(opName, lineGo.transform, new Vector3(-1.45f, 0f, 0.8f), Quaternion.Euler(0f, 88f, 0f),
-                    new Color(0.92f, 0.95f, 0.98f), new Color(0.95f, 0.80f, 0.12f), acIdle, false, true);
+                    new Color(0.14f, 0.36f, 0.68f), new Color(0.95f, 0.80f, 0.12f), acIdle, false, true);
                 if (lid == "Linha_B")
                 {
                     SpawnStyledWorker("Operadora_LinhaB_Camila", lineGo.transform, new Vector3(1.45f, 0f, -0.8f), Quaternion.Euler(0f, -92f, 0f),
-                        new Color(0.92f, 0.95f, 0.98f), new Color(0.95f, 0.80f, 0.12f), acIdle, false, true, true);
+                        new Color(0.14f, 0.36f, 0.68f), new Color(0.95f, 0.80f, 0.12f), acIdle, false, true, true);
+
+                    // Onda 3 (Imagem 3): Estrutura tubular alumínio sobre a Linha B + LED + 6 Bins Coloridos Inclinados (Verde/Azul/Vermelho) + Cadeira Ergonômica NR-17!
+                    var ergoRig = new GameObject("Portico_Ergonomico_PokaYoke_LinhaB");
+                    ergoRig.transform.SetParent(lineGo.transform, false);
+                    for (float pz = -2.8f; pz <= 2.8f; pz += 2.8f)
+                    {
+                        CreateBox($"Portico_Col_E_{pz:0}", ergoRig.transform, new Vector3(-0.76f, 1.56f, pz), new Vector3(0.06f, 1.32f, 0.06f), m.SteelColumn, false);
+                        CreateBox($"Portico_Col_D_{pz:0}", ergoRig.transform, new Vector3( 0.76f, 1.56f, pz), new Vector3(0.06f, 1.32f, 0.06f), m.SteelColumn, false);
+                        CreateBox($"Portico_Viga_{pz:0}",  ergoRig.transform, new Vector3( 0.00f, 2.22f, pz), new Vector3(1.58f, 0.06f, 0.06f), m.SteelColumn, false);
+                    }
+                    CreateBox("Portico_Long_E", ergoRig.transform, new Vector3(-0.76f, 2.22f, 0f), new Vector3(0.06f, 0.06f, 5.65f), m.SteelColumn, false);
+                    CreateBox("Portico_Long_D", ergoRig.transform, new Vector3( 0.76f, 2.22f, 0f), new Vector3(0.06f, 0.06f, 5.65f), m.SteelColumn, false);
+                    CreateBox("Portico_LED_B",  ergoRig.transform, new Vector3( 0.00f, 2.18f, 0f), new Vector3(0.18f, 0.03f, 5.20f), pal.SkylightEmissive, false);
+
+                    Material[] binMats = { m.SafetyGreen, m.SafetyBlue, m.SafetyRed };
+                    for (int bi = 0; bi < 6; bi++)
+                    {
+                        float bz = -2.25f + bi * 0.90f;
+                        var bMat = binMats[bi % binMats.Length];
+                        var binL = CreateBox($"Bin_KLT_L_{bi}", ergoRig.transform, new Vector3(-0.56f, 1.56f, bz), new Vector3(0.28f, 0.16f, 0.36f), bMat, false);
+                        binL.transform.localRotation = Quaternion.Euler(0f, 0f, -18f);
+                        var binR = CreateBox($"Bin_KLT_R_{bi}", ergoRig.transform, new Vector3( 0.56f, 1.56f, bz), new Vector3(0.28f, 0.16f, 0.36f), binMats[(bi + 1) % binMats.Length], false);
+                        binR.transform.localRotation = Quaternion.Euler(0f, 0f,  18f);
+                    }
+                    CreateBox("Trilho_Bins_E", ergoRig.transform, new Vector3(-0.62f, 1.44f, 0f), new Vector3(0.08f, 0.05f, 5.5f), m.SteelColumn, false);
+                    CreateBox("Trilho_Bins_D", ergoRig.transform, new Vector3( 0.62f, 1.44f, 0f), new Vector3(0.08f, 0.05f, 5.5f), m.SteelColumn, false);
                 }
 
                 // Monitor IHM 4K Vivo da Linha (Canvas World-Space nítido: OP, OEE, Ciclo, Buffer e OK/NOK!)
@@ -916,22 +954,33 @@ namespace PraxisVirtual.Editor
                 var fifo = new GameObject($"Buffer_FIFO_{f + 1}");
                 fifo.transform.SetParent(linesParent.transform, false);
                 fifo.transform.localPosition = new Vector3(fifoXs[f], 0f, 3.8f);
-                BuildFloorFrame(fifo.transform, "Borda_FIFO", Vector3.zero, 2.6f, 4.2f, m.SafetyCyan);
-                CreateBox("Mesa_Transicao_FIFO", fifo.transform, new Vector3(0f, 0.88f, 0f), new Vector3(2.2f, 0.12f, 1.35f), m.ConveyorFrame, true);
-                CreateBox("Pe_FIFO_W", fifo.transform, new Vector3(-0.95f, 0.42f, 0f), new Vector3(0.08f, 0.84f, 1.25f), m.SteelColumn, false);
-                CreateBox("Pe_FIFO_E", fifo.transform, new Vector3( 0.95f, 0.42f, 0f), new Vector3(0.08f, 0.84f, 1.25f), m.SteelColumn, false);
-                SpawnPrefab($"{WpPref}/StackingTote.prefab", $"FIFO_Tote_{f + 1}_A", fifo.transform, new Vector3(-0.45f, 0.95f, -0.22f), Quaternion.identity, Vector3.one * 0.78f);
-                SpawnPrefab($"{WpPref}/StackingTote.prefab", $"FIFO_Tote_{f + 1}_B", fifo.transform, new Vector3( 0.45f, 0.95f,  0.22f), Quaternion.identity, Vector3.one * 0.78f);
-                var rack = SpawnPrefab($"{WpPref}/BoltlessShelvingUnit.prefab", $"Rack_FIFO_{f + 1}", fifo.transform, new Vector3(0f, 0f, -1.55f), Quaternion.identity, Vector3.one);
-                if (rack != null)
+                BuildFloorFrame(fifo.transform, "Borda_FIFO", Vector3.zero, 2.8f, 4.4f, m.SafetyCyan);
+                CreateBox("Mesa_Transicao_FIFO", fifo.transform, new Vector3(0f, 0.88f, 0f), new Vector3(2.4f, 0.12f, 1.38f), m.ConveyorFrame, true);
+                CreateBox("Pe_FIFO_W", fifo.transform, new Vector3(-1.05f, 0.42f, 0f), new Vector3(0.08f, 0.84f, 1.25f), m.SteelColumn, false);
+                CreateBox("Pe_FIFO_E", fifo.transform, new Vector3( 1.05f, 0.42f, 0f), new Vector3(0.08f, 0.84f, 1.25f), m.SteelColumn, false);
+                // Caixas plásticas KLT azuis alinhadas sobre os roletes do Buffer FIFO (Imagem 3!)
+                for (int k = 0; k < 3; k++)
                 {
-                    SpawnPrefab($"{WpPref}/StackingTote.prefab", $"Rack_Tote_{f}_1", rack.transform, new Vector3(0.26f, 0.503f, -0.22f), Quaternion.identity, Vector3.one * 0.72f);
-                    SpawnPrefab($"{WpPref}/StackingTote.prefab", $"Rack_Tote_{f}_2", rack.transform, new Vector3(0.64f, 0.923f, -0.22f), Quaternion.identity, Vector3.one * 0.72f);
+                    CreateBox($"Caixa_KLT_Azul_{f}_{k}", fifo.transform, new Vector3(-0.72f + k * 0.72f, 1.08f, 0f),
+                        new Vector3(0.56f, 0.28f, 0.86f), m.SafetyBlue, false);
+                }
+                var rack = SpawnPrefab($"{WpPref}/BoltlessShelvingUnit.prefab", $"Rack_FIFO_{f + 1}", fifo.transform, new Vector3(0f, 0f, -1.65f), Quaternion.identity, Vector3.one);
+                IndustrialComplexBuilder.PopulateBoltlessShelfClean(rack, f + 40);
+                // No Buffer FIFO 2 adiciona o carrinho metálico vermelho de ferramentas/setup (Imagem 3!)
+                if (f == 1)
+                {
+                    CreateBox("Carrinho_Setup_Vermelho_Base", fifo.transform, new Vector3(0f, 0.48f, 1.55f), new Vector3(0.95f, 0.76f, 0.58f), m.SafetyRed, true);
+                    CreateBox("Carrinho_Setup_Tampo",         fifo.transform, new Vector3(0f, 0.88f, 1.55f), new Vector3(1.00f, 0.05f, 0.62f), m.ConveyorFrame, false);
                 }
                 IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(fifo.transform, $"Placa_FIFO_{f + 1}",
-                    new Vector3(0f, 2.35f, 0f), 0f, $"BUFFER FIFO {f + 1}\nFLUXO PUXADO PV-400",
-                    new Color(0.08f, 0.44f, 0.58f), 1.75f, 0.44f, false, pal);
+                    new Vector3(0f, 2.38f, 0f), 0f, $"BUFFER FIFO {f + 1}",
+                    new Color(0.08f, 0.12f, 0.18f), 1.85f, 0.42f, false, pal);
             }
+
+            // Painel Andon Aéreo Central do Miolo Produtivo (Imagem 3 & 4!)
+            IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(linesParent.transform, "Painel_Andon_Central_Miolo",
+                new Vector3(0.5f, 5.45f, 3.8f), 0f, "MIOLO CENTRAL · CHÃO PRODUTIVO\nOEE: 85,3%  |  GARGALO REAL: LINHA B  |  FLUXO CONTÍNUO",
+                new Color(0.08f, 0.12f, 0.18f), 6.4f, 0.92f, true, pal);
             return anchors;
         }
 
@@ -945,153 +994,36 @@ namespace PraxisVirtual.Editor
             var props = new GameObject("Setores_Produtivos_Galpao1");
             props.transform.SetParent(root);
 
-            // 1. SALA DE QUALIDADE B2 (Norte-Centro-Leste do Galpão 1: X +3.5..+14.8, Z -12.0..-6.0, ao lado do Centro SENAI e CCO!)
-            SpawnPrefab($"{WpPref}/PackingTable.prefab", "Bancada_Qualidade_01", props.transform,
-                new Vector3(5.6f, 0f, -9.6f), Quaternion.identity, Vector3.one);
-            SpawnPrefab($"{WpPref}/PackingTable.prefab", "Bancada_Qualidade_02", props.transform,
-                new Vector3(9.8f, 0f, -9.6f), Quaternion.identity, Vector3.one);
-            var estAmostra = SpawnPrefab($"{WpPref}/BoltlessShelvingUnit.prefab", "Estante_Amostras_B2", props.transform,
-                new Vector3(3.4f, 0f, -10.8f), Quaternion.identity, Vector3.one);
-            if (estAmostra != null)
-            {
-                SpawnPrefab($"{WpPref}/StackingTote.prefab", "Amostra_Padrao_1", estAmostra.transform, new Vector3(0.26f, 0.503f, -0.22f), Quaternion.identity, Vector3.one * 0.72f);
-                SpawnPrefab($"{WpPref}/StackingTote.prefab", "Amostra_Padrao_2", estAmostra.transform, new Vector3(0.64f, 0.503f, -0.22f), Quaternion.identity, Vector3.one * 0.72f);
-                SpawnPrefab($"{WpPref}/StackingTote.prefab", "Amostra_Padrao_3", estAmostra.transform, new Vector3(0.45f, 0.923f, -0.22f), Quaternion.identity, Vector3.one * 0.72f);
-            }
-            SpawnPrefab($"{UwBgPref}/PlasticBox_A.prefab", "Caixa_Quarentena_A", props.transform,
-                new Vector3(5.6f, 0.88f, -9.6f), Quaternion.identity, Vector3.one);
-            SpawnPrefab($"{UwBgPref}/PlasticBox_B.prefab", "Caixa_Quarentena_B", props.transform,
-                new Vector3(9.8f, 0.88f, -9.6f), Quaternion.identity, Vector3.one);
+            // 1. SALA DE QUALIDADE / METROLOGIA & QUARENTENA (agora construída como sala envidraçada fechada em BuildOfficeAndBlock2To5Stations!)
 
-            SpawnStyledWorker("Inspetora_Qualidade_Bia", props.transform, new Vector3(7.7f, 0f, -10.6f),
-                Quaternion.Euler(0f, 180f, 0f), new Color(0.92f, 0.94f, 0.98f), new Color(0.96f, 0.96f, 0.98f), acIdle, false, true, true);
+            // 1B. Almoxarife MRO atendendo no balcão do novo Almoxarifado de Consumíveis (Canto Sudoeste X: -31, Z: 17.5!)
+            SpawnStyledWorker("Almoxarife_MRO_Paulo", props.transform, new Vector3(-30.65f, 0f, 15.85f),
+                Quaternion.Euler(0f, 180f, 0f), new Color(0.14f, 0.36f, 0.68f), new Color(0.95f, 0.78f, 0.12f), acIdle, false, true, false);
 
-            // 2. FAIXA SUL (Oeste -> Leste): OFICINA MECÂNICA & FERRAMENTARIA (X: -26 .. -12, Z: +14.0 .. +20.4)
-            // (Nota: Subestação 380V LOTO e Compressores NR-13 agora ocupam X: -36.5 .. -27.5 em área isolada!)
-            var swZone = new GameObject("Oficina_Ferramentaria_SW_G1");
-            swZone.transform.SetParent(props.transform, false);
-            BuildFloorFrame(swZone.transform, "Borda_Oficina_SW", new Vector3(-19.5f, 0.015f, 17.2f), 13.0f, 6.2f, m.SafetyOrange);
-            IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(swZone.transform, "Placa_Oficina_SW",
-                new Vector3(-19.5f, 4.9f, 17.0f), 0f, "OFICINA MECÂNICA & FERRAMENTARIA",
-                new Color(0.76f, 0.28f, 0.08f), 4.6f, 0.68f, true, pal);
-            IndustrialFactoryDetailsBuilder.SpawnCenteredFactoryPrefab($"{UfBgPref}/Line_02.prefab", "Estacao_Usinagem_Ferramentaria",
-                swZone.transform, new Vector3(-23.2f, 0f, 17.6f), 0f, 3.6f, true);
-            IndustrialFactoryDetailsBuilder.SpawnCenteredFactoryPrefab($"{UfBgPref}/Line_03.prefab", "Bancada_Testes_Pneumaticos",
-                swZone.transform, new Vector3(-18.8f, 0f, 17.6f), 0f, 3.4f, true);
-            SpawnPrefab($"{WpPref}/PackingTable.prefab", "Bancada_Ferramentaria_01", swZone.transform, new Vector3(-15.0f, 0f, 18.6f), Quaternion.identity, Vector3.one);
-            SpawnPrefab($"{WpPref}/StackingTote.prefab", "Kit_Ferramentas_SW", swZone.transform, new Vector3(-15.0f, 0.88f, 18.6f), Quaternion.identity, Vector3.one * 0.82f);
-            for (int r = 0; r < 2; r++)
+            // 1C. OPERADOR COLETOR ANIMADO DA FASE 1 (Final da Esteira Linha A -> Buffer FIFO 1!)
+            // Coleta ao vivo as peças PA66 geradas pela Injetora PA66 quando ligada e abastece as caixas KLT do Buffer 1!
+            var collectorGo = SpawnStyledWorker("Coletor_LinhaA_Buffer1", props.transform, new Vector3(-9.95f, 0f, 5.05f),
+                Quaternion.Euler(0f, 180f, 0f), new Color(0.14f, 0.36f, 0.68f), new Color(0.95f, 0.78f, 0.12f),
+                acWalk != null ? acWalk : acIdle, false, true, false);
+            if (collectorGo != null)
             {
-                var sh = SpawnPrefab($"{WpPref}/BoltlessShelvingUnit.prefab", $"Estante_Sobressalentes_SW_{r + 1}", swZone.transform,
-                    new Vector3(-16.4f + r * 1.15f, 0f, 15.2f), Quaternion.identity, Vector3.one);
-                if (sh != null)
-                {
-                    SpawnPrefab($"{WpPref}/StackingTote.prefab", $"Tote_SW_{r}_A", sh.transform, new Vector3(0.25f, 0.503f, -0.22f), Quaternion.identity, Vector3.one * 0.72f);
-                    SpawnPrefab($"{WpPref}/StackingTote.prefab", $"Tote_SW_{r}_B", sh.transform, new Vector3(0.65f, 0.503f, -0.22f), Quaternion.identity, Vector3.one * 0.72f);
-                    SpawnPrefab($"{UwBgPref}/PlasticBox_B.prefab", $"Box_SW_{r}_C", sh.transform, new Vector3(0.45f, 0.923f, -0.22f), Quaternion.identity, Vector3.one * 0.74f);
-                }
+                collectorGo.AddComponent<InjectionLineCollectorNpc>();
             }
-            IndustrialFactoryDetailsBuilder.SpawnCenteredFactoryPrefab($"{UfBgPref}/Wagon.prefab", "Carrinho_Manut_Pesada_SW",
-                swZone.transform, new Vector3(-13.8f, 0f, 15.6f), -90f, 2.2f, true);
-            SpawnStyledWorker("Mecanico_Manutencao_Ricardo", swZone.transform, new Vector3(-15.0f, 0f, 17.2f),
-                Quaternion.Euler(0f, 10f, 0f), new Color(0.32f, 0.38f, 0.48f), new Color(0.88f, 0.18f, 0.14f), acIdle, false, false, false);
 
-            // 3. FAIXA SUL (Centro): ÁREA DDS & GESTÃO À VISTA KAIZEN (X: -11.5 .. +1.5, Z: +14.0 .. +20.4)
-            var ddsZone = new GameObject("Area_DDS_Kaizen_GestaoVista_G1");
-            ddsZone.transform.SetParent(props.transform, false);
-            BuildFloorFrame(ddsZone.transform, "Borda_Area_DDS", new Vector3(-5.0f, 0.015f, 17.2f), 12.2f, 6.2f, m.SafetyCyan);
-            IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(ddsZone.transform, "Placa_Area_DDS",
-                new Vector3(-5.0f, 4.9f, 17.0f), 0f, "ÁREA DDS · GESTÃO À VISTA KAIZEN & 5S",
-                new Color(0.08f, 0.46f, 0.68f), 4.6f, 0.68f, true, pal);
-            CreateBox("Suporte_DDS_Esq", ddsZone.transform, new Vector3(-6.6f, 0.95f, 19.3f), new Vector3(0.10f, 1.90f, 0.10f), m.SteelColumn, true);
-            CreateBox("Suporte_DDS_Dir", ddsZone.transform, new Vector3(-3.4f, 0.95f, 19.3f), new Vector3(0.10f, 1.90f, 0.10f), m.SteelColumn, true);
-            IndustrialFactoryDetailsBuilder.BuildCanvasIhmMonitor(ddsZone.transform, "Painel_DDS_GestaoVista_4K",
-                new Vector3(-5.0f, 1.72f, 19.22f), 0f, 3.15f, 1.32f, runner, "SCADA_GLOBAL", pal);
-            for (int b = 0; b < 3; b++)
-            {
-                float bx = -8.6f + b * 3.6f;
-                CreateBox($"Banco_DDS_Ass_{b}", ddsZone.transform, new Vector3(bx, 0.44f, 15.8f), new Vector3(2.4f, 0.08f, 0.46f), m.DeskWood, true);
-                CreateBox($"Banco_DDS_PeA_{b}", ddsZone.transform, new Vector3(bx - 0.95f, 0.21f, 15.8f), new Vector3(0.10f, 0.42f, 0.40f), m.SteelColumn, false);
-                CreateBox($"Banco_DDS_PeB_{b}", ddsZone.transform, new Vector3(bx + 0.95f, 0.21f, 15.8f), new Vector3(0.10f, 0.42f, 0.40f), m.SteelColumn, false);
-            }
-            SpawnStyledWorker("Operador_DDS_Joao", ddsZone.transform, new Vector3(-9.0f, 0f, 17.5f),
-                Quaternion.Euler(0f, 55f, 0f), new Color(0.24f, 0.48f, 0.78f), new Color(0.95f, 0.78f, 0.10f), acIdle, false, true, false);
-            SpawnStyledWorker("Operadora_DDS_Larissa", ddsZone.transform, new Vector3(-1.2f, 0f, 17.6f),
-                Quaternion.Euler(0f, -55f, 0f), new Color(0.24f, 0.48f, 0.78f), new Color(0.95f, 0.78f, 0.10f), acIdle, false, true, true);
+            // 2. FAIXA SUL (Oeste -> Leste): TÉCNICOS DA SALA DE INSTRUMENTAÇÃO INDUSTRIAL & CONTROLE DE PROCESSOS (X: -24.2 .. -11.0, Z: +14.2 .. +20.6)
+            // (A arquitetura fechada envidraçada, Porta Automática por Sensor, Planta Didática PID e Bancadas de Calibração são montadas em BuildInstrumentationAndProcessControlRoom!)
+            SpawnStyledWorker("Instrumentista_Ricardo", props.transform, new Vector3(-18.70f, 0f, 17.25f),
+                Quaternion.Euler(0f, 0f, 0f), new Color(0.14f, 0.36f, 0.68f), new Color(0.95f, 0.78f, 0.12f), acIdle, false, true, false);
+            SpawnStyledWorker("Instrumentista_Diego", props.transform, new Vector3(-15.45f, 0f, 17.25f),
+                Quaternion.Euler(0f, 0f, 0f), new Color(0.14f, 0.36f, 0.68f), new Color(0.95f, 0.78f, 0.12f), acIdle, false, true, false);
 
-            // Célula de Retrabalho & Dinâmica Takt (Kit Massinha) — Sul-Centro-Leste (X: +3.0 .. +17.0, Z: +14.0 .. +20.4)
-            var subZone = new GameObject("Celula_Submontagem_Retrabalho_G1");
-            subZone.transform.SetParent(props.transform, false);
-            BuildFloorFrame(subZone.transform, "Borda_Submontagem", new Vector3(10.0f, 0.015f, 17.2f), 13.0f, 6.2f, m.SafetyGreen);
-            IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(subZone.transform, "Placa_Submontagem_Takt",
-                new Vector3(10.0f, 4.9f, 17.0f), 0f, "RETRABALHO, KIT MASSINHA & TAKT",
-                new Color(0.08f, 0.54f, 0.34f), 4.6f, 0.68f, true, pal);
-            float[] benchXs = { 5.2f, 9.4f, 13.6f };
-            for (int i = 0; i < benchXs.Length; i++)
-            {
-                SpawnPrefab($"{WpPref}/PackingTable.prefab", $"Bancada_Submontagem_{i + 1}", subZone.transform,
-                    new Vector3(benchXs[i], 0f, 17.4f), Quaternion.identity, Vector3.one);
-                SpawnPrefab($"{WpPref}/StackingTote.prefab", $"Kit_Submont_{i + 1}", subZone.transform,
-                    new Vector3(benchXs[i] - 0.32f, 0.88f, 17.4f), Quaternion.identity, Vector3.one * 0.76f);
-                SpawnPrefab($"{UwBgPref}/PlasticBox_A.prefab", $"Peca_Submont_{i + 1}", subZone.transform,
-                    new Vector3(benchXs[i] + 0.36f, 0.88f, 17.4f), Quaternion.identity, Vector3.one * 0.76f);
-            }
-            SpawnPrefab($"{UwBgPref}/Trolley.prefab", "Carrinho_Submont_1", subZone.transform, new Vector3(15.8f, 0f, 16.5f), Quaternion.Euler(0f, -20f, 0f), Vector3.one);
-            SpawnPrefab($"{WpPref}/EuroPallet.prefab", "Palete_Submont_WIP", subZone.transform, new Vector3(15.8f, 0f, 18.8f), Quaternion.identity, Vector3.one);
-            SpawnPrefab($"{WpPref}/AssembledCardboardBox.prefab", "Caixa_Submont_WIP", subZone.transform, new Vector3(15.8f, 0.145f, 18.8f), Quaternion.identity, Vector3.one);
-            SpawnStyledWorker("Operador_Submont_Felipe", subZone.transform, new Vector3(9.4f, 0f, 16.2f),
-                Quaternion.Euler(0f, 0f, 0f), new Color(0.88f, 0.93f, 0.98f), new Color(0.95f, 0.78f, 0.12f), acIdle, false, true, false);
+            // 3. FAIXA SUL (Centro-Oeste): SALA / LOUNGE ACONCHEGANTE DE DDS & KAIZEN (X: -10.80 .. -2.60, Z: +14.20 .. +19.65)
+            //    Compacta e moderna em painel ripado de madeira — libera +5,4m em X [-2.60 .. +2.80] para novos setores futuros!
+            IndustrialFactoryDetailsBuilder.BuildCozyDdsKaizenLounge(props.transform, acIdle, pal);
 
-            // 4. ASAS LESTE DO GALPÃO 1:
-            // 4A) Nordeste (X: +20.0 .. +35.5, Z: -18.6 .. -6.0): LAB. SMART 4.0 & AUTOMAÇÃO (CLP · SENSORES M18 · INSTRUMENTAÇÃO)
-            var neZone = new GameObject("Lab_Smart40_Automacao_NE");
-            neZone.transform.SetParent(props.transform, false);
-            BuildFloorFrame(neZone.transform, "Borda_Lab_Smart40", new Vector3(27.5f, 0.015f, -12.4f), 14.4f, 11.4f, m.SafetyCyan);
-            IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(neZone.transform, "Placa_Lab_Smart40_NE",
-                new Vector3(27.5f, 5.0f, -12.2f), 180f, "LAB. SMART 4.0 & AUTOMAÇÃO (CLP · SENSORES M18)",
-                new Color(0.06f, 0.42f, 0.66f), 5.2f, 0.68f, true, pal);
-            IndustrialFactoryDetailsBuilder.SpawnCenteredFactoryPrefab($"{UfBgPref}/Line_01.prefab", "Bancada_Instrumentacao_40",
-                neZone.transform, new Vector3(23.5f, 0f, -14.8f), 0f, 4.2f, true);
-            IndustrialFactoryDetailsBuilder.SpawnCenteredFactoryPrefab($"{UfBgPref}/Line_05.prefab", "Celula_Didatica_CLP_Sensores",
-                neZone.transform, new Vector3(31.2f, 0f, -14.8f), 0f, 4.0f, true);
-            SpawnPrefab($"{WpPref}/PackingTable.prefab", "Bancada_Sensores_M18", neZone.transform, new Vector3(24.5f, 0f, -9.2f), Quaternion.identity, Vector3.one);
-            SpawnPrefab($"{WpPref}/PackingTable.prefab", "Bancada_Testes_CLP",   neZone.transform, new Vector3(29.5f, 0f, -9.2f), Quaternion.identity, Vector3.one);
-            for (int r = 0; r < 2; r++)
-            {
-                var sh = SpawnPrefab($"{WpPref}/BoltlessShelvingUnit.prefab", $"Estante_Componentes_40_{r + 1}", neZone.transform,
-                    new Vector3(33.6f, 0f, -10.5f + r * 2.1f), Quaternion.Euler(0f, -90f, 0f), Vector3.one);
-                if (sh != null)
-                {
-                    SpawnPrefab($"{WpPref}/StackingTote.prefab", $"Comp40_Tote_{r}_A", sh.transform, new Vector3(0.45f, 0.503f, -0.22f), Quaternion.identity, Vector3.one * 0.78f);
-                    SpawnPrefab($"{UwBgPref}/PlasticBox_A.prefab", $"Comp40_Box_{r}_B", sh.transform, new Vector3(0.45f, 0.923f, -0.22f), Quaternion.identity, Vector3.one * 0.78f);
-                }
-            }
-            IndustrialFactoryDetailsBuilder.SpawnCenteredFactoryPrefab($"{UfBgPref}/Cart.prefab", "Carrinho_Instrumentacao_NE",
-                neZone.transform, new Vector3(27.0f, 0f, -7.8f), 90f, 1.55f, true);
-            SpawnStyledWorker("Engenheiro_Automacao_Andre", neZone.transform, new Vector3(24.5f, 0f, -10.4f),
-                Quaternion.Euler(0f, 175f, 0f), new Color(0.88f, 0.92f, 0.96f), new Color(0.96f, 0.96f, 0.98f), acIdle, true, true, false);
-
-            // 4B) Sudeste (X: +19.5 .. +35.5, Z: +13.8 .. +20.2): EMBALAGEM FINAL, PESAGEM & TRANSFERÊNCIA → GALPÃO 2
-            var seZone = new GameObject("Area_Embalagem_Saida_G1_SE");
-            seZone.transform.SetParent(props.transform, false);
-            BuildFloorFrame(seZone.transform, "Borda_Embalagem_SE", new Vector3(27.0f, 0.015f, 17.0f), 15.0f, 6.4f, m.SafetyOrange);
-            IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(seZone.transform, "Placa_Embalagem_SE",
-                new Vector3(27.0f, 4.9f, 16.8f), 0f, "EMBALAGEM FINAL, PESAGEM & SAÍDA → GALPÃO 2",
-                new Color(0.82f, 0.42f, 0.08f), 4.8f, 0.68f, true, pal);
-            SpawnPrefab($"{WpPref}/PackingTable.prefab", "Bancada_Embalagem_01", seZone.transform, new Vector3(21.8f, 0f, 17.8f), Quaternion.identity, Vector3.one);
-            SpawnPrefab($"{WpPref}/PackingTable.prefab", "Bancada_Embalagem_02", seZone.transform, new Vector3(25.2f, 0f, 17.8f), Quaternion.identity, Vector3.one);
-            SpawnPrefab($"{WpPref}/AssembledCardboardBox.prefab", "Caixa_Embal_1", seZone.transform, new Vector3(21.8f, 0.88f, 17.8f), Quaternion.identity, Vector3.one * 0.8f);
-            SpawnPrefab($"{WpPref}/ShippedParcel.prefab",         "Caixa_Embal_2", seZone.transform, new Vector3(25.2f, 0.88f, 17.8f), Quaternion.identity, Vector3.one * 0.85f);
-            for (int pIdx = 0; pIdx < 4; pIdx++)
-            {
-                float px = 28.4f + (pIdx % 2) * 2.0f;
-                float pz = 15.8f + (pIdx / 2) * 2.2f;
-                SpawnPrefab($"{WpPref}/EuroPallet.prefab", $"Palete_SaidaG1_{pIdx + 1}", seZone.transform, new Vector3(px, 0f, pz), Quaternion.identity, Vector3.one);
-                SpawnPrefab($"{UwBgPref}/Cardboard_A1.prefab", $"Carga_SaidaG1_{pIdx + 1}", seZone.transform, new Vector3(px, 0.145f, pz), Quaternion.Euler(0f, pIdx * 8f, 0f), Vector3.one);
-            }
-            SpawnPrefab($"{WpPref}/HandPalletJack.prefab", "Paleteira_Transferencia_G1", seZone.transform, new Vector3(33.2f, 0f, 16.5f), Quaternion.Euler(0f, 80f, 0f), Vector3.one);
-            SpawnStyledWorker("Operador_Embalagem_Marcos", seZone.transform, new Vector3(23.5f, 0f, 16.4f),
-                Quaternion.Euler(0f, 15f, 0f), new Color(0.24f, 0.50f, 0.78f), new Color(0.95f, 0.78f, 0.12f), acIdle, false, true, false);
+            // 4. FAIXA SUL-LESTE COMPLETA (X: -2.40 .. +38.20):
+            //    1) Ferramentaria & Moldes SMED  2) Central de Polímeros PA66 (c/ patrulha!)  3) Lab. Ensaios Materiais  4) Retrabalho, Embalagem & Stretch -> G2!
+            SouthEastIndustrialSectorsBuilder.BuildAllSouthEastSectors(props.transform, runner, acIdle, acWalk, pal);
 
             // 5. ITEM #7 — OPERADOR DE ABASTECIMENTO PATRULHANDO AO VIVO ENTRE GALPÃO 1 E GALPÃO 2!
             var patrolOp = SpawnStyledWorker("Operador_Logistica_Patrulha", props.transform,
@@ -1195,17 +1127,16 @@ namespace PraxisVirtual.Editor
 
             // (Armários numerados 01–06, bancos de troca, Espelho NR-06 e Recepção SST agora são montados por BuildSector1ReceptionAndLockerDetails!)
 
-            // --- B) SALA FECHADA E ENVIDRAÇADA DO ESCRITÓRIO CCO 4.0 COM ENGENHEIROS TRABALHANDO + PATRULHA! ---
+            // --- B) FAIXA NORTE COMPLETA: QUALIDADE/METROLOGIA + CCO 4.0 (SCADA) + LAB. SMART 4.0 ENVIDRAÇADOS ---
+            IndustrialFactoryDetailsBuilder.BuildQualityMetrologyAndQuarantine(grp.transform, runner, acIdle, pal, out GameObject stB2Conf, out GameObject stB2Poka);
+            AttachMission(stB2Conf, InteractableKind.B2Conferencia, "B2_CONF_OP", "Bloco 2 · Conferência de 6 Lotes contra OP (Qualidade / Metrologia)", m, new Vector3(0f, 1.35f, 0f));
+            AttachMission(stB2Poka, InteractableKind.B2PokaYoke, "B2_POKAYOKE", "Bloco 2 · Implantar Poka-Yoke nas Esteiras (Qualidade)", m, new Vector3(0f, 1.35f, 0f));
+
             IndustrialFactoryDetailsBuilder.BuildEnclosedCcoOffice(grp.transform, runner, acIdle, acWalk, pal, out GameObject stSmart40, out GameObject stAudit);
             AttachMission(stSmart40, InteractableKind.B5Smart40Terminal, "B5_SMART40", "Bloco 5 · Terminal CLP Smart 4.0 & Copiloto IA (PraxisOS)", m, new Vector3(0f, 1.35f, 0f));
             AttachMission(stAudit, InteractableKind.B5Auditoria, "B5_AUDIT", "Bloco 5 · Auditoria Integrada MSEP (9/9) & Exportar .simlab", m, new Vector3(0f, 1.35f, 0f));
 
-            // --- C) BLOCO 2 — SALA DE QUALIDADE (Conferência 6 Lotes + Poka-Yoke) ---
-            var stB2Conf = CreateMissionNode(grp.transform, "Estacao_B2_Conferencia", new Vector3(5.6f, 0f, -9.6f));
-            AttachMission(stB2Conf, InteractableKind.B2Conferencia, "B2_CONF_OP", "Bloco 2 · Conferência de 6 Lotes contra OP (Qualidade)", m, new Vector3(0f, 1.4f, 0f));
-
-            var stB2Poka = CreateMissionNode(grp.transform, "Estacao_B2_PokaYoke", new Vector3(9.8f, 0f, -9.6f));
-            AttachMission(stB2Poka, InteractableKind.B2PokaYoke, "B2_POKAYOKE", "Bloco 2 · Implantar Poka-Yoke nas Esteiras", m, new Vector3(0f, 1.4f, 0f));
+            IndustrialFactoryDetailsBuilder.BuildEnclosedSmart40Lab(grp.transform, runner, acIdle, pal);
 
             // --- D) BLOCO 3 — ERGONOMIA NR-17 (Fase 2 · Linha B Submontagem) com ativos PBR reais! ---
             var stB3Ergo = CreateMissionNode(grp.transform, "Estacao_B3_Ergonomia", new Vector3(0.5f, 0f, 7.2f));
@@ -1431,7 +1362,7 @@ namespace PraxisVirtual.Editor
             (string id, string nome, float x, float z, float rotY, Color uniform, Color helmet, RuntimeAnimatorController ac, bool tablet, bool useWhiteFactoryCoat, bool isFemale)[] npcs =
             {
                 ("NPC_Carlos",   "Carlos (Supervisor de Produção)",      -5.0f,   0.4f, 175f, new Color(0.24f, 0.50f, 0.88f), new Color(0.14f, 0.38f, 0.86f), acStand1,  false, false, false),
-                ("NPC_Roberto",  "Roberto (Líder do 2º Turno · DDS)",    -9.5f,  17.4f, 180f, new Color(0.92f, 0.54f, 0.22f), new Color(0.95f, 0.46f, 0.08f), acListen,  false, true,  false)
+                ("NPC_Roberto",  "Roberto (Líder do 2º Turno · DDS)",    -9.62f, 18.70f, 128f, new Color(0.14f, 0.36f, 0.68f), new Color(0.14f, 0.38f, 0.86f), acStand1,  false, true,  false)
             };
 
             foreach (var n in npcs)

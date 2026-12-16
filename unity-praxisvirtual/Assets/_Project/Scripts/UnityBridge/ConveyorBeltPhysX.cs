@@ -136,6 +136,22 @@ namespace PraxisVirtual.Unity
             if (runner == null || runner.LatestSnapshot == null) return;
             if (!runner.LatestSnapshot.Lines.TryGetValue(lineId, out var lineSnap)) return;
 
+            // Se a linha foi parada pelo Terminal PCM do Setor S5 Manutenção (OS Ativa / LOTO), trava esteira e acende Andon VERMELHO!
+            if (MaintenancePcmModal.IsLineStoppedForMaintenance(lineId))
+            {
+                UpdateAndonLights(AndonVisualStatus.Parada);
+                _currentSpeed = 0f;
+                return;
+            }
+
+            // Na Linha A (Fase 1), sincroniza esteira e torre Andon diretamente com a Injetora PA66 operacional (ligada/desligada/porta aberta)!
+            if (lineId == "Linha_A" && InjectionMoldingController.Instance != null && !InjectionMoldingController.Instance.IsEffectivelyRunning)
+            {
+                UpdateAndonLights(AndonVisualStatus.Alerta);
+                _currentSpeed = 0f;
+                return;
+            }
+
             UpdateAndonLights(lineSnap.VisualStatus);
             UpdateBufferSlots(lineSnap.InputBuffer);
             UpdateOutputPalletSlots(lineSnap.GoodCount);

@@ -188,6 +188,12 @@ namespace PraxisVirtual.Unity
                 gameObject.AddComponent<NpcDialogOverlay>();
             if (EpiDispenserModal.Instance == null && FindFirstObjectByType<EpiDispenserModal>() == null)
                 gameObject.AddComponent<EpiDispenserModal>();
+            if (MaintenancePcmModal.Instance == null && FindFirstObjectByType<MaintenancePcmModal>() == null)
+                gameObject.AddComponent<MaintenancePcmModal>();
+            if (InstrumentationLabModal.Instance == null && FindFirstObjectByType<InstrumentationLabModal>() == null)
+                gameObject.AddComponent<InstrumentationLabModal>();
+            if (InjectionMachineModal.Instance == null && FindFirstObjectByType<InjectionMachineModal>() == null)
+                gameObject.AddComponent<InjectionMachineModal>();
             if (minimapExporter == null)
             {
                 minimapExporter = FindFirstObjectByType<PraxisMinimapAndExporter>();
@@ -265,7 +271,7 @@ namespace PraxisVirtual.Unity
             }
 
             // Não dispara atalhos de letra enquanto digita em campos de texto ou modal aberto
-            if (MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || TrainingBriefingModal.IsOpen || (_loginRoot != null && _loginRoot.activeSelf)) return;
+            if (MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || TrainingBriefingModal.IsOpen || MaintenancePcmModal.IsAnyOpen || InstrumentationLabModal.IsAnyOpen || InjectionMachineModal.IsAnyOpen || (_loginRoot != null && _loginRoot.activeSelf)) return;
             if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null
                 && EventSystem.current.currentSelectedGameObject.GetComponent<InputField>() != null)
                 return;
@@ -1011,7 +1017,7 @@ namespace PraxisVirtual.Unity
 
         private void UpdateToastAndPrompt()
         {
-            bool modalOpen = MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || TrainingBriefingModal.IsOpen || IsUiBlockingMovement;
+            bool modalOpen = MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || TrainingBriefingModal.IsOpen || MaintenancePcmModal.IsAnyOpen || InstrumentationLabModal.IsAnyOpen || InjectionMachineModal.IsAnyOpen || IsUiBlockingMovement;
 
             bool showToast = !modalOpen && player != null && player.ToastTimer > 0f && !string.IsNullOrEmpty(player.LastToastMessage);
             if (_toastRoot != null)
@@ -1028,6 +1034,12 @@ namespace PraxisVirtual.Unity
                 {
                     var ni = player.NearestInteractable;
                     string label = ni.displayLabel;
+                    string mLine = ni.itemId == "Maquina_Injetora_SMED" ? "Linha_A"
+                                 : ni.itemId == "Maquina_Portal_PokaYoke" ? "Linha_B"
+                                 : ni.itemId == "Maquina_Robo_NR12" ? "Linha_C" : null;
+                    var activeWo = MaintenancePcmModal.GetActiveWorkOrder(mLine);
+                    if (activeWo != null)
+                        label = $"EXECUTAR {activeWo.OrderCode} ({activeWo.Type.ToString().ToUpper()}) · Fazer Ajustes & Religar Máquina";
                     if (runner != null && runner.Session != null)
                     {
                         var req = SectorEpiCatalog.GetRequiredSpecificEpi(ni.kind, ni.itemId, runner.Session.rodadaAtual);
@@ -1139,13 +1151,18 @@ namespace PraxisVirtual.Unity
             // 1. Se estava dirigindo empilhadeira, desce antes de resetar sessão!
             if (ForkliftDrivable.ActiveDriver != null) ForkliftDrivable.ActiveDriver.ExitForklift();
 
-            // 2. Restaura estado visual 3D do mundo (portão B1, Dispenser EPI, 8 pontos 5S, marcadores e formulários)
+            // 2. Restaura estado visual 3D do mundo (portão B1, Dispenser EPI, 8 pontos 5S conforme o Encontro escolhido, marcadores e formulários)
             for (int i = 0; i < MvpInteractable.All.Count; i++)
-                if (MvpInteractable.All[i] != null) MvpInteractable.All[i].ResetVisualState();
+                if (MvpInteractable.All[i] != null) MvpInteractable.All[i].ResetVisualState(meta.Key);
             if (MissionStationModal.Instance != null) MissionStationModal.Instance.ResetAllFormState();
             if (NpcDialogOverlay.Instance != null) NpcDialogOverlay.Instance.Close();
             if (TrainingBriefingModal.Instance != null) TrainingBriefingModal.Instance.ResetProgress();
             if (EpiDispenserModal.Instance != null) EpiDispenserModal.Instance.ResetState();
+            if (MaintenancePcmModal.Instance != null) MaintenancePcmModal.Instance.Close();
+            MaintenancePcmModal.ResetAllOrders();
+            if (InstrumentationLabModal.Instance != null) InstrumentationLabModal.Instance.Close();
+            InstrumentationLabModal.ResetLabState();
+            if (InjectionMachineModal.Instance != null) InjectionMachineModal.Instance.Close();
             if (TrainingScreenController.Instance != null) TrainingScreenController.Instance.ShowSlide(0);
 
             // 3. Configura nova sessão individual + Avatar (papeis internos padrão preservam compatibilidade .simlab v3!)

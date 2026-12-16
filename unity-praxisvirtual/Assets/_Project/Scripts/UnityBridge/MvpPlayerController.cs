@@ -280,7 +280,7 @@ namespace PraxisVirtual.Unity
             if (ToastTimer > 0f) ToastTimer -= Time.deltaTime;
 
             // Pausa movimentação WASD quando um painel de missão, Diálogo NPC, Dispenser EPI, Login/Analytics/Docente está aberto ou dirigindo a empilhadeira!
-            if (MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || MvpIndustrialHud.IsUiBlockingMovement || ForkliftDrivable.ActiveDriver != null)
+            if (MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || MaintenancePcmModal.IsAnyOpen || InstrumentationLabModal.IsAnyOpen || InjectionMachineModal.IsAnyOpen || MvpIndustrialHud.IsUiBlockingMovement || ForkliftDrivable.ActiveDriver != null)
             {
                 if (mouseLookLocked)
                 {
