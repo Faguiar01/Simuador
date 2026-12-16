@@ -767,6 +767,15 @@ namespace PraxisVirtual.Editor
         {
             var linesParent = new GameObject("Linhas_Producao_PhysX");
             linesParent.transform.SetParent(root);
+            var spineFlow = linesParent.AddComponent<ProductionSpineFlowController>();
+
+            // Material Inox Escovado Brilhante limpo (sem textura escura!) para roletes livres gravitacionais e arcos fotoelétricos
+            Shader rollerLit = Shader.Find("Universal Render Pipeline/Lit");
+            if (rollerLit == null) rollerLit = Shader.Find("Standard");
+            Material brightRollerInox = new Material(rollerLit);
+            brightRollerInox.SetColor("_BaseColor", new Color(0.84f, 0.87f, 0.90f, 1f));
+            brightRollerInox.SetFloat("_Metallic", 0.22f);
+            brightRollerInox.SetFloat("_Smoothness", 0.50f);
 
             (string id, float x, float z, float yaw, string opName)[] lineDefs =
             {
@@ -794,18 +803,20 @@ namespace PraxisVirtual.Editor
                 CreateBox("Guia_Inox_Esq", lineGo.transform, new Vector3(-0.68f, 1.07f, 0f), new Vector3(0.03f, 0.09f, 8.6f), m.SteelColumn, false);
                 CreateBox("Guia_Inox_Dir", lineGo.transform, new Vector3( 0.68f, 1.07f, 0f), new Vector3(0.03f, 0.09f, 8.6f), m.SteelColumn, false);
 
-                // Estação Alimentadora / Túnel de Entrada fechado (Z = -4.40) + Motorredutor acoplado (zero ponta solta no ar!)
-                CreateBox("Entrada_Col_Esq",  lineGo.transform, new Vector3(-0.78f, 0.85f, -4.42f), new Vector3(0.14f, 1.70f, 0.56f), m.ConveyorFrame, true);
-                CreateBox("Entrada_Col_Dir",  lineGo.transform, new Vector3( 0.78f, 0.85f, -4.42f), new Vector3(0.14f, 1.70f, 0.56f), m.ConveyorFrame, true);
-                CreateBox("Entrada_Cabecote", lineGo.transform, new Vector3( 0.00f, 1.62f, -4.42f), new Vector3(1.72f, 0.34f, 0.62f), m.SafetyBlue, false);
-                CreateBox("Entrada_Motor",    lineGo.transform, new Vector3(-0.98f, 0.72f, -4.15f), new Vector3(0.32f, 0.30f, 0.44f), m.SteelColumn, false);
-                CreateBox("Entrada_Rolo",     lineGo.transform, new Vector3( 0.00f, 0.92f, -4.35f), new Vector3(1.40f, 0.16f, 0.22f), m.SteelColumn, false);
+                // Arco Fotoelétrico Aberto na Entrada (Z = -4.42): permite passagem livre e contínua vinda da Injetora ou dos Roletes FIFO!
+                CreateBox("Entrada_Poste_Esq", lineGo.transform, new Vector3(-0.76f, 1.24f, -4.40f), new Vector3(0.08f, 0.72f, 0.12f), m.ConveyorFrame, false);
+                CreateBox("Entrada_Poste_Dir", lineGo.transform, new Vector3( 0.76f, 1.24f, -4.40f), new Vector3(0.08f, 0.72f, 0.12f), m.ConveyorFrame, false);
+                CreateBox("Entrada_Arco_Sup",  lineGo.transform, new Vector3( 0.00f, 1.58f, -4.40f), new Vector3(1.60f, 0.12f, 0.16f), m.SafetyBlue, false);
+                CreateBox("Entrada_Sensor_OE", lineGo.transform, new Vector3(-0.68f, 1.18f, -4.34f), new Vector3(0.06f, 0.08f, 0.08f), m.SafetyYellow, false);
+                CreateBox("Entrada_Sensor_OD", lineGo.transform, new Vector3( 0.68f, 1.18f, -4.34f), new Vector3(0.06f, 0.08f, 0.08f), m.SafetyYellow, false);
+                CreateBox("Entrada_Motor",     lineGo.transform, new Vector3(-0.96f, 0.70f, -4.15f), new Vector3(0.28f, 0.28f, 0.42f), m.SteelColumn, false);
+                CreateBox("Entrada_Rolo",      lineGo.transform, new Vector3( 0.00f, 0.92f, -4.35f), new Vector3(1.36f, 0.14f, 0.18f), brightRollerInox, false);
 
-                // Estação de Acúmulo / Transbordo de Saída conectada ao Palete de Saída (Z = +4.42)
-                CreateBox("Saida_Mesa_Roletes", lineGo.transform, new Vector3(0f, 0.88f, 4.46f), new Vector3(1.48f, 0.14f, 0.58f), m.ConveyorFrame, true);
-                CreateBox("Saida_Batente",      lineGo.transform, new Vector3(0f, 1.03f, 4.72f), new Vector3(1.44f, 0.16f, 0.06f), m.SafetyYellow, false);
-                CreateBox("Saida_Pe_Esq",       lineGo.transform, new Vector3(-0.68f, 0.42f, 4.60f), new Vector3(0.08f, 0.84f, 0.08f), m.SteelColumn, false);
-                CreateBox("Saida_Pe_Dir",       lineGo.transform, new Vector3( 0.68f, 0.42f, 4.60f), new Vector3(0.08f, 0.84f, 0.08f), m.SteelColumn, false);
+                // Transbordo de Saída aberto conectando fisicamente aos Roletes Gravitacionais FIFO (ou à Célula Robótica na Linha C!)
+                CreateBox("Saida_Mesa_Roletes", lineGo.transform, new Vector3(0f, 0.90f, 4.44f), new Vector3(1.44f, 0.12f, 0.34f), m.ConveyorFrame, false);
+                CreateBox("Saida_Rolo_Trans",   lineGo.transform, new Vector3(0f, 0.96f, 4.54f), new Vector3(1.32f, 0.07f, 0.09f), brightRollerInox, false);
+                CreateBox("Saida_Pe_Esq",       lineGo.transform, new Vector3(-0.68f, 0.44f, 4.52f), new Vector3(0.08f, 0.88f, 0.08f), m.SteelColumn, false);
+                CreateBox("Saida_Pe_Dir",       lineGo.transform, new Vector3( 0.68f, 0.44f, 4.52f), new Vector3(0.08f, 0.88f, 0.08f), m.SteelColumn, false);
 
                 for (float lz = -4.0f; lz <= 4.0f; lz += 2.0f)
                 {
@@ -839,51 +850,102 @@ namespace PraxisVirtual.Editor
                     CreateBox("Pedestal_CLP", lineGo.transform, new Vector3(1.55f, 0.06f, -3.2f), new Vector3(0.72f, 0.12f, 0.52f), m.SafetyYellow, false);
                 }
 
-                // Bancada de Trabalho Real (Na Linha C vai para o lado esquerdo -X deixando o lado direito 100% livre para o Robô 6-Eixos!)
-                Vector3 benchPos = lid == "Linha_C" ? new Vector3(-2.05f, 0f, 2.2f) : new Vector3(2.05f, 0f, 1.2f);
-                Quaternion benchRot = lid == "Linha_C" ? Quaternion.Euler(0f, 90f, 0f) : Quaternion.Euler(0f, -90f, 0f);
-                SpawnPrefab($"{WpPref}/PackingTable.prefab", "Bancada_Apoio", lineGo.transform, benchPos, benchRot, Vector3.one);
-
-                // Flow-Rack Buffer com 6 Caixas KLT centralizadas pelo Bounds real da BoltlessShelvingUnit (ZERO item flutuando!)
-                var flowShelf = SpawnPrefab($"{WpPref}/BoltlessShelvingUnit.prefab", "FlowRack_Buffer", lineGo.transform,
-                    new Vector3(-1.85f, 0f, -3.4f), Quaternion.Euler(0f, 90f, 0f), Vector3.one);
-                var slots = new GameObject[6];
-                if (flowShelf != null)
+                // Bancada de Apoio apenas na Fase 1 e Fase 2 (lado Norte livre); na Fase 3 removida para manter fluxo limpo até o Robô!
+                if (lid != "Linha_C")
                 {
-                    Quaternion sRot = flowShelf.transform.rotation;
-                    Vector3 sPos = flowShelf.transform.position;
-                    flowShelf.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-                    var sRends = flowShelf.GetComponentsInChildren<Renderer>(false);
-                    Bounds sb = sRends != null && sRends.Length > 0 ? sRends[0].bounds : new Bounds(Vector3.zero, new Vector3(0.9f, 1.8f, 0.45f));
-                    if (sRends != null) for (int r = 1; r < sRends.Length; r++) sb.Encapsulate(sRends[r].bounds);
-                    for (int b = 0; b < 6; b++)
+                    SpawnPrefab($"{WpPref}/PackingTable.prefab", "Bancada_Apoio", lineGo.transform,
+                        new Vector3(2.05f, 0f, 1.2f), Quaternion.Euler(0f, -90f, 0f), Vector3.one);
+                }
+
+                // SUPERMERCADO KANBAN FLOW-RACK (Point-of-Use Lean por fase!):
+                // - Fase 1 (Linha A): NÃO usa supermercado de montagem (recebe PA66 da Central de Polímeros + Moldes da Mesa SMED!)
+                // - Fase 2 (Linha B): Supermercado Principal Kanban (4 faixas BOM PV-400: Suporte SAE 1020, Parafusos M6, Anel NBR, Conector 24V)
+                // - Fase 3 (Linha C): Mini-Supermercado de Fechamento & Embalagem (Tampas, Etiquetas QR e Caixas de Embarque)
+                if (lid == "Linha_B" || lid == "Linha_C")
+                {
+                    bool isMainMarket = lid == "Linha_B";
+                    float mLen = isMainMarket ? 4.40f : 2.20f;
+                    int lanes = isMainMarket ? 4 : 2;
+                    var market = new GameObject(isMainMarket ? "Supermercado_Kanban_LinhaB" : "Supermercado_Kanban_LinhaC");
+                    market.transform.SetParent(lineGo.transform, false);
+                    // localX = -2.55 -> World Z = 3.80 + 2.55 = 6.35 (atrás do operador Sul, abastecido pelo Corredor Sul / Milk-Run!)
+                    market.transform.localPosition = new Vector3(-2.55f, 0f, isMainMarket ? 0.15f : -0.60f);
+
+                    BuildFloorFrame(market.transform, "Faixa_Supermercado", new Vector3(0f, 0.008f, 0f), 1.25f, mLen + 0.35f, m.SafetyCyan);
+
+                    // Colisor sólido completo do Flow-Rack Kanban (impede avatar/operador de entrar dentro da estante!)
+                    var marketCol = market.AddComponent<BoxCollider>();
+                    marketCol.center = new Vector3(0f, 0.96f, 0f);
+                    marketCol.size   = new Vector3(0.92f, 1.92f, mLen + 0.10f);
+
+                    // Colunas verticais do Flow-Rack Kanban (3 postes na Linha B, 2 na Linha C)
+                    int cols = isMainMarket ? 3 : 2;
+                    for (int c = 0; c < cols; c++)
                     {
-                        int shelfLevel = b / 2;
-                        float sy = shelfLevel == 0 ? 0.503f : (shelfLevel == 1 ? 0.923f : 1.343f);
-                        float sx = sb.center.x + (b % 2 == 0 ? -0.20f : 0.20f);
-                        var tote = IndustrialComplexBuilder.PlacePropCenteredAt(flowShelf.transform, $"{WpPref}/StackingTote.prefab", $"BufTote_{b}",
-                            new Vector3(sx, sy, sb.center.z), 0.64f);
-                        slots[b] = tote != null ? tote : CreateBox($"BufBox_{b}", flowShelf.transform, new Vector3(sx, sy + 0.12f, sb.center.z), new Vector3(0.32f, 0.24f, 0.32f), m.SafetyBlue, false);
+                        float cz = Mathf.Lerp(-mLen * 0.5f, mLen * 0.5f, cols > 1 ? c / (float)(cols - 1) : 0.5f);
+                        CreateBox($"Col_Op_{c}",  market.transform, new Vector3( 0.38f, 0.94f, cz), new Vector3(0.06f, 1.88f, 0.06f), m.ConveyorFrame, true);
+                        CreateBox($"Col_Cor_{c}", market.transform, new Vector3(-0.38f, 1.02f, cz), new Vector3(0.06f, 2.04f, 0.06f), m.ConveyorFrame, true);
+                        CreateBox($"Trav_Inf_{c}",market.transform, new Vector3( 0.00f, 0.18f, cz), new Vector3(0.80f, 0.05f, 0.05f), m.SteelColumn, false);
+                        CreateBox($"Trav_Sup_{c}",market.transform, new Vector3( 0.00f, 1.86f, cz), new Vector3(0.80f, 0.05f, 0.05f), m.SteelColumn, false);
                     }
-                    flowShelf.transform.SetPositionAndRotation(sPos, sRot);
-                }
-                conv.inputBufferVisualSlots = slots;
 
-                // Palete real na saída da esteira com empilhamento progressivo de até 6 caixas (começa com 2 visíveis!)
-                SpawnPrefab($"{WpPref}/EuroPallet.prefab", "Palete_Saida", lineGo.transform,
-                    new Vector3(0f, 0f, 5.25f), Quaternion.identity, Vector3.one);
-                var outSlots = new GameObject[6];
-                for (int ob = 0; ob < 6; ob++)
-                {
-                    int col = ob % 2;
-                    int row = (ob / 2) % 3;
-                    Vector3 opPos = new Vector3((col == 0 ? -0.24f : 0.24f), 0.145f + (row / 2) * 0.32f, 5.08f + (row % 2) * 0.36f);
-                    var boxOut = SpawnPrefab($"{WpPref}/AssembledCardboardBox.prefab", $"Saida_Box_{ob}", lineGo.transform, opPos, Quaternion.identity, Vector3.one * 0.72f);
-                    if (boxOut == null) boxOut = CreateBox($"Saida_Box_{ob}", lineGo.transform, opPos, new Vector3(0.36f, 0.30f, 0.36f), m.DeskWood, false);
-                    boxOut.SetActive(ob < 2);
-                    outSlots[ob] = boxOut;
+                    // 3 Prateleiras inclinadas por gravidade (caem para +localX = direção do operador!) + roletes internos + faixas Kanban
+                    float[] shelfHeights = { 0.56f, 1.04f, 1.52f };
+                    var slotList = new System.Collections.Generic.List<GameObject>(lanes * 2);
+                    for (int s = 0; s < shelfHeights.Length; s++)
+                    {
+                        var deck = new GameObject($"Prateleira_Inclinada_{s}");
+                        deck.transform.SetParent(market.transform, false);
+                        deck.transform.localPosition = new Vector3(0f, shelfHeights[s], 0f);
+                        // Rotação em Z (-10°) faz o lado +X (operador) ficar mais baixo que o lado -X (corredor de abastecimento)!
+                        deck.transform.localRotation = Quaternion.Euler(0f, 0f, -10f);
+
+                        CreateBox("Base_Trilhos", deck.transform, Vector3.zero, new Vector3(0.82f, 0.04f, mLen), m.ConveyorFrame, false);
+                        CreateBox("Batente_Op",   deck.transform, new Vector3( 0.40f, 0.055f, 0f), new Vector3(0.03f, 0.09f, mLen), m.SafetyYellow, false);
+
+                        // Trilhos de roletes cinza/inox + divisórias de pistas Kanban + caixas KLT reais assentadas
+                        for (int l = 0; l < lanes; l++)
+                        {
+                            float lzLane = Mathf.Lerp(-mLen * 0.5f + 0.52f, mLen * 0.5f - 0.52f, lanes > 1 ? l / (float)(lanes - 1) : 0.5f);
+                            // Faixa Kanban visual (Verde = OK, Amarelo = Ponto Pedido no lote 2 da Linha B!)
+                            Material kanbanMat = (isMainMarket && l == 2 && s == 1) ? m.SafetyYellow : m.SafetyGreen;
+                            CreateBox($"Kanban_Strip_{s}_{l}", deck.transform, new Vector3(0.42f, 0.05f, lzLane), new Vector3(0.015f, 0.06f, 0.72f), kanbanMat, false);
+
+                            // 2 Caixas KLT em fila por pista (uma na frente para o operador e uma reserva atrás!)
+                            for (int depth = 0; depth < 2; depth++)
+                            {
+                                float dx = depth == 0 ? 0.17f : -0.19f;
+                                var tote = IndustrialComplexBuilder.PlacePropCenteredAt(deck.transform, $"{WpPref}/StackingTote.prefab",
+                                    $"KLT_{s}_{l}_{depth}", new Vector3(dx, 0.025f, lzLane), 0.54f);
+                                if (tote == null)
+                                    tote = CreateBox($"KLT_Box_{s}_{l}_{depth}", deck.transform, new Vector3(dx, 0.12f, lzLane), new Vector3(0.30f, 0.20f, 0.42f), m.SafetyBlue, false);
+                                if (s == 1 && depth == 0) slotList.Add(tote);
+                            }
+                        }
+                    }
+                    conv.inputBufferVisualSlots = slotList.ToArray();
+
+                    // Letreiro Kanban aéreo voltado ao Corredor Sul (-localX) e ao Operador (+localX)
+                    string marketTitle = isMainMarket
+                        ? "SUPERMERCADO KANBAN · FASE 2 (LINHA B)\nSAE 1020  |  M6×20  |  ANEL NBR  |  CONECTOR 24V"
+                        : "SUPERMERCADO DE EMBALAGEM · FASE 3\nTAMPAS PV-400  |  ETIQUETAS QR  |  CAIXAS";
+                    IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(market.transform, "Placa_Supermercado_Sul",
+                        new Vector3(-0.38f, 2.28f, 0f), 90f, marketTitle, new Color(0.07f, 0.24f, 0.44f), mLen - 0.15f, 0.46f, false, pal);
+
+                    // Interação [E] para auditar Kanban / reposição Milk-Run do supermercado + círculo azul fora da estante (no corredor Sul!)
+                    var mInter = market.AddComponent<MvpInteractable>();
+                    mInter.kind = InteractableKind.B2Conferencia;
+                    mInter.itemId = isMainMarket ? "Supermercado_Kanban_LinhaB" : "Supermercado_Kanban_LinhaC";
+                    mInter.displayLabel = isMainMarket
+                        ? "Supermercado Kanban · Linha B (Abastecimento Kits PV-400)"
+                        : "Supermercado Embalagem · Linha C (Tampas & Etiquetas QR)";
+                    mInter.interactRadius = 3.5f;
+                    var mMark = market.AddComponent<DiegeticStationMarker>();
+                    mMark.ringRadius = 0.72f;
+                    mMark.localOffset = new Vector3(-1.12f, 0.03f, 0f);
                 }
-                conv.outputPalletVisualSlots = outSlots;
+                // Paletes intermediários removidos das Linhas A, B e C (WIP circula em fluxo contínuo pelos Roletes FIFO; paletização real acontece na Saída Leste da Célula Robótica NR-12!)
+                conv.outputPalletVisualSlots = null;
 
                 // Torre Andon Industrial de 3 cores com lentes HDR emissivas (zero Point Light extra -> respeita limite URP <= 8 luzes/objeto!)
                 CreateBox("Torre_Andon_Poste", lineGo.transform, new Vector3(1.55f, 2.35f, -3.2f), new Vector3(0.08f, 1.25f, 0.08f), m.SteelColumn, false);
@@ -947,34 +1009,68 @@ namespace PraxisVirtual.Editor
                     new Vector3(0.08f, 0.34f, -0.42f), 0f, "REJEITO NOK\nPOKA-YOKE", new Color(0.76f, 0.14f, 0.14f), 0.56f, 0.24f, false, pal);
             }
 
-            // Buffers FIFO intermediários conectando fisicamente as 3 Fases: Linha A -> Buffer FIFO 1 -> Linha B -> Buffer FIFO 2 -> Linha C!
-            float[] fifoXs = { -7.0f, 8.0f };
+            // BUFFERS FIFO 1 & 2 -> ESTEIRAS DE ROLETES LIVRES INCLINADAS (ACUMULADORAS GRAVITACIONAIS)!
+            // Conectam fisicamente Fase 1 (Linha A: X = -10.04) -> Fase 2 (Linha B: X = -3.92) e Fase 2 (X = +4.96) -> Fase 3 (X = +11.08),
+            // eliminando mão de obra de transferência manual e mantendo fila visual FIFO real!
+            float[] fifoXs = { -6.98f, 8.02f };
             for (int f = 0; f < fifoXs.Length; f++)
             {
                 var fifo = new GameObject($"Buffer_FIFO_{f + 1}");
                 fifo.transform.SetParent(linesParent.transform, false);
                 fifo.transform.localPosition = new Vector3(fifoXs[f], 0f, 3.8f);
-                BuildFloorFrame(fifo.transform, "Borda_FIFO", Vector3.zero, 2.8f, 4.4f, m.SafetyCyan);
-                CreateBox("Mesa_Transicao_FIFO", fifo.transform, new Vector3(0f, 0.88f, 0f), new Vector3(2.4f, 0.12f, 1.38f), m.ConveyorFrame, true);
-                CreateBox("Pe_FIFO_W", fifo.transform, new Vector3(-1.05f, 0.42f, 0f), new Vector3(0.08f, 0.84f, 1.25f), m.SteelColumn, false);
-                CreateBox("Pe_FIFO_E", fifo.transform, new Vector3( 1.05f, 0.42f, 0f), new Vector3(0.08f, 0.84f, 1.25f), m.SteelColumn, false);
-                // Caixas plásticas KLT azuis alinhadas sobre os roletes do Buffer FIFO (Imagem 3!)
-                for (int k = 0; k < 3; k++)
+
+                const float spanX = 6.16f;
+                const float widthZ = 1.24f;
+                BuildFloorFrame(fifo.transform, "Borda_FIFO", new Vector3(0f, 0.008f, 0f), spanX + 0.24f, 2.30f, m.SafetyCyan);
+
+                // Calha inclinada (caimento suave de ~0,9° Oeste -> Leste para peças rolarem por gravidade!)
+                var inclinedBed = new GameObject($"Leito_Roletes_Inclinado_{f + 1}");
+                inclinedBed.transform.SetParent(fifo.transform, false);
+                inclinedBed.transform.localPosition = new Vector3(0f, 0.92f, 0f);
+                inclinedBed.transform.localRotation = Quaternion.Euler(0f, 0f, -0.88f);
+
+                // Longarinas laterais + guias inox de contenção + faixa amarela de segurança
+                CreateBox("Longarina_N", inclinedBed.transform, new Vector3(0f, -0.02f, -widthZ * 0.5f), new Vector3(spanX, 0.14f, 0.08f), m.ConveyorFrame, true);
+                CreateBox("Longarina_S", inclinedBed.transform, new Vector3(0f, -0.02f,  widthZ * 0.5f), new Vector3(spanX, 0.14f, 0.08f), m.ConveyorFrame, true);
+                CreateBox("Guia_Inox_N", inclinedBed.transform, new Vector3(0f,  0.09f, -widthZ * 0.45f), new Vector3(spanX - 0.10f, 0.06f, 0.03f), brightRollerInox, false);
+                CreateBox("Guia_Inox_S", inclinedBed.transform, new Vector3(0f,  0.09f,  widthZ * 0.45f), new Vector3(spanX - 0.10f, 0.06f, 0.03f), brightRollerInox, false);
+                CreateBox("Faixa_Am_S",  inclinedBed.transform, new Vector3(0f, -0.02f,  widthZ * 0.54f), new Vector3(spanX - 0.04f, 0.03f, 0.02f), m.SafetyYellow, false);
+
+                // 24 Roletes Cilíndricos Livres em Aço Inox Escovado ao longo de toda a extensão (6,16m)!
+                const int rollerCount = 24;
+                for (int r = 0; r < rollerCount; r++)
                 {
-                    CreateBox($"Caixa_KLT_Azul_{f}_{k}", fifo.transform, new Vector3(-0.72f + k * 0.72f, 1.08f, 0f),
-                        new Vector3(0.56f, 0.28f, 0.86f), m.SafetyBlue, false);
+                    float rx = Mathf.Lerp(-spanX * 0.5f + 0.14f, spanX * 0.5f - 0.14f, r / (float)(rollerCount - 1));
+                    var rol = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    rol.name = $"Rolete_Livre_{r:00}";
+                    rol.transform.SetParent(inclinedBed.transform, false);
+                    rol.transform.localPosition = new Vector3(rx, 0.025f, 0f);
+                    rol.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                    rol.transform.localScale = new Vector3(0.068f, (widthZ - 0.12f) * 0.5f, 0.068f);
+                    var rc = rol.GetComponent<Collider>();
+                    if (rc != null) UObject.DestroyImmediate(rc);
+                    rol.GetComponent<Renderer>().sharedMaterial = brightRollerInox;
                 }
-                var rack = SpawnPrefab($"{WpPref}/BoltlessShelvingUnit.prefab", $"Rack_FIFO_{f + 1}", fifo.transform, new Vector3(0f, 0f, -1.65f), Quaternion.identity, Vector3.one);
-                IndustrialComplexBuilder.PopulateBoltlessShelfClean(rack, f + 40);
-                // No Buffer FIFO 2 adiciona o carrinho metálico vermelho de ferramentas/setup (Imagem 3!)
-                if (f == 1)
+
+                // 4 Pares de pés metálicos ajustados ao desnível da rampa gravitacional
+                float[] legXs = { -2.75f, -0.92f, 0.92f, 2.75f };
+                for (int l = 0; l < legXs.Length; l++)
                 {
-                    CreateBox("Carrinho_Setup_Vermelho_Base", fifo.transform, new Vector3(0f, 0.48f, 1.55f), new Vector3(0.95f, 0.76f, 0.58f), m.SafetyRed, true);
-                    CreateBox("Carrinho_Setup_Tampo",         fifo.transform, new Vector3(0f, 0.88f, 1.55f), new Vector3(1.00f, 0.05f, 0.62f), m.ConveyorFrame, false);
+                    float tLeg = Mathf.InverseLerp(-3.08f, 3.08f, legXs[l]);
+                    float hLeg = Mathf.Lerp(0.92f, 0.82f, tLeg);
+                    CreateBox($"Pe_FIFO_N_{l}", fifo.transform, new Vector3(legXs[l], hLeg * 0.5f, -widthZ * 0.48f), new Vector3(0.07f, hLeg, 0.07f), m.SteelColumn, false);
+                    CreateBox($"Pe_FIFO_S_{l}", fifo.transform, new Vector3(legXs[l], hLeg * 0.5f,  widthZ * 0.48f), new Vector3(0.07f, hLeg, 0.07f), m.SteelColumn, false);
+                    CreateBox($"Trav_FIFO_{l}", fifo.transform, new Vector3(legXs[l], 0.24f, 0f), new Vector3(0.05f, 0.05f, widthZ - 0.12f), m.SteelColumn, false);
                 }
+
+                // Barra LED de Lotação FIFO ao vivo + placa de controle visual (MAX 6 UN · ACÚMULO GRAVITACIONAL)
+                var ledBar = CreateBox($"LED_Nivel_FIFO_{f + 1}", fifo.transform, new Vector3(0f, 0.80f, widthZ * 0.56f), new Vector3(1.85f, 0.06f, 0.03f), m.SafetyGreen, false);
+                if (f == 0) spineFlow.fifo1LedBar = ledBar.GetComponent<Renderer>();
+                else        spineFlow.fifo2LedBar = ledBar.GetComponent<Renderer>();
+
                 IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(fifo.transform, $"Placa_FIFO_{f + 1}",
-                    new Vector3(0f, 2.38f, 0f), 0f, $"BUFFER FIFO {f + 1}",
-                    new Color(0.08f, 0.12f, 0.18f), 1.85f, 0.42f, false, pal);
+                    new Vector3(0f, 2.38f, 0f), 0f, $"BUFFER FIFO {f + 1}\nROLETES GRAVITACIONAIS (MAX 6)",
+                    new Color(0.08f, 0.14f, 0.24f), 2.85f, 0.54f, false, pal);
             }
 
             // Painel Andon Aéreo Central do Miolo Produtivo (Imagem 3 & 4!)
@@ -1000,15 +1096,7 @@ namespace PraxisVirtual.Editor
             SpawnStyledWorker("Almoxarife_MRO_Paulo", props.transform, new Vector3(-30.65f, 0f, 15.85f),
                 Quaternion.Euler(0f, 180f, 0f), new Color(0.14f, 0.36f, 0.68f), new Color(0.95f, 0.78f, 0.12f), acIdle, false, true, false);
 
-            // 1C. OPERADOR COLETOR ANIMADO DA FASE 1 (Final da Esteira Linha A -> Buffer FIFO 1!)
-            // Coleta ao vivo as peças PA66 geradas pela Injetora PA66 quando ligada e abastece as caixas KLT do Buffer 1!
-            var collectorGo = SpawnStyledWorker("Coletor_LinhaA_Buffer1", props.transform, new Vector3(-9.95f, 0f, 5.05f),
-                Quaternion.Euler(0f, 180f, 0f), new Color(0.14f, 0.36f, 0.68f), new Color(0.95f, 0.78f, 0.12f),
-                acWalk != null ? acWalk : acIdle, false, true, false);
-            if (collectorGo != null)
-            {
-                collectorGo.AddComponent<InjectionLineCollectorNpc>();
-            }
+            // 1C. Transferência Fase 1 -> Fase 2 automatizada via Buffer FIFO 1 (Esteira de Roletes Gravitacionais Acumuladora — Lean zero mão de obra de transferência!)
 
             // 2. FAIXA SUL (Oeste -> Leste): TÉCNICOS DA SALA DE INSTRUMENTAÇÃO INDUSTRIAL & CONTROLE DE PROCESSOS (X: -24.2 .. -11.0, Z: +14.2 .. +20.6)
             // (A arquitetura fechada envidraçada, Porta Automática por Sensor, Planta Didática PID e Bancadas de Calibração são montadas em BuildInstrumentationAndProcessControlRoom!)

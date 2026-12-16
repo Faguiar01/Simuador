@@ -65,9 +65,9 @@ namespace PraxisVirtual.Unity
             new Vector3( 0.61f, 0.90f, 2.25f)
         };
 
-        [Header("Fluxo de Peças na Esteira Linha A -> Coletor Buffer 1")]
+        [Header("Fluxo de Peças na Esteira Linha A -> Buffer FIFO 1 (Roletes Gravitacionais)")]
         public Vector3 beltStartWorld = new Vector3(-18.25f, 1.03f, 3.80f);
-        public Vector3 beltEndWorld   = new Vector3(-10.10f, 1.03f, 3.80f);
+        public Vector3 beltEndWorld   = new Vector3(-10.04f, 1.03f, 3.80f);
         public float beltPartSpeed = 1.45f;
         public InjectionLineCollectorNpc collectorNpc;
 
@@ -625,9 +625,17 @@ namespace PraxisVirtual.Unity
                     if (p.Progress >= 0.995f)
                         p.WaitingAtExit = true;
                 }
-                if (p.WaitingAtExit && collectorNpc != null && collectorNpc.TryAcceptPartForCollection(p.Go, p.MoldIdx))
+                if (p.WaitingAtExit)
                 {
-                    _activeParts.RemoveAt(i);
+                    if (ProductionSpineFlowController.Instance != null)
+                    {
+                        if (ProductionSpineFlowController.Instance.AcceptPartFromLineA(p.Go, p.MoldIdx))
+                            _activeParts.RemoveAt(i);
+                    }
+                    else if (collectorNpc != null && collectorNpc.TryAcceptPartForCollection(p.Go, p.MoldIdx))
+                    {
+                        _activeParts.RemoveAt(i);
+                    }
                 }
             }
         }

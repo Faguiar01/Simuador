@@ -1224,7 +1224,7 @@ namespace PraxisVirtual.Editor
             var inter = g.AddComponent<MvpInteractable>();
             inter.kind = InteractableKind.B2PokaYoke;
             inter.itemId = "Maquina_Portal_PokaYoke";
-            inter.displayLabel = "Máquina Linha A · Célula Óptica Poka-Yoke";
+            inter.displayLabel = "Fase 2 · Linha B · Célula Óptica Poka-Yoke";
             inter.interactRadius = 3.6f;
         }
 
@@ -1403,32 +1403,75 @@ namespace PraxisVirtual.Editor
             g.transform.SetParent(parent, false);
             g.transform.localPosition = pos;
 
-            // Cercado NR-12 completo em gradil amarelo (5,4m × 4,4m) igual às Imagens 3 e 4, com vão Oeste para entrada da esteira!
-            BuildSafetyFenceSegment(g.transform, "Grade_NR12_Norte",  new Vector3( 0.0f,  0f, -2.20f), 5.4f, 0f,  p);
-            BuildSafetyFenceSegment(g.transform, "Grade_NR12_Sul",    new Vector3( 0.0f,  0f,  2.20f), 5.4f, 0f,  p);
-            BuildSafetyFenceSegment(g.transform, "Grade_NR12_Leste",  new Vector3( 2.70f, 0f,  0.00f), 4.4f, 90f, p);
+            // Material Inox Escovado Brilhante limpo (sem textura escura herdada!) para roletes de saída de paletes
+            Shader litSh = Shader.Find("Universal Render Pipeline/Lit");
+            if (litSh == null) litSh = Shader.Find("Standard");
+            Material brightInox = new Material(litSh);
+            brightInox.SetColor("_BaseColor", new Color(0.84f, 0.87f, 0.90f, 1f));
+            brightInox.SetFloat("_Metallic", 0.22f);
+            brightInox.SetFloat("_Smoothness", 0.50f);
+
+            // Material emissivo vermelho suave para feixes ópticos da Cortina de Luz NR-12
+            Material laserRedMat = new Material(litSh);
+            laserRedMat.SetColor("_BaseColor", new Color(0.96f, 0.14f, 0.14f, 1f));
+            laserRedMat.EnableKeyword("_EMISSION");
+            laserRedMat.SetColor("_EmissionColor", new Color(1.6f, 0.15f, 0.15f, 1f));
+
+            // Cercado NR-12 (5,4m × 4,4m) com VÃO OESTE para entrada da Linha C E VÃO LESTE COM CORTINA DE LUZ NR-12 para saída de paletes prontos!
+            BuildSafetyFenceSegment(g.transform, "Grade_NR12_Norte",  new Vector3( 0.0f,  0f, -2.20f), 5.4f,  0f,  p);
+            BuildSafetyFenceSegment(g.transform, "Grade_NR12_Sul",    new Vector3( 0.0f,  0f,  2.20f), 5.4f,  0f,  p);
             BuildSafetyFenceSegment(g.transform, "Grade_NR12_OesteN", new Vector3(-2.70f, 0f, -1.52f), 1.36f, 90f, p);
             BuildSafetyFenceSegment(g.transform, "Grade_NR12_OesteS", new Vector3(-2.70f, 0f,  1.52f), 1.36f, 90f, p);
+            BuildSafetyFenceSegment(g.transform, "Grade_NR12_LesteN", new Vector3( 2.70f, 0f, -1.62f), 1.16f, 90f, p);
+            BuildSafetyFenceSegment(g.transform, "Grade_NR12_LesteS", new Vector3( 2.70f, 0f,  1.62f), 1.16f, 90f, p);
 
-            // Cabine central de Teste Funcional 4.0 + IHM voltada ao corredor Sul
-            Box("Cabine_Teste40_Corpo", g.transform, new Vector3(0.40f, 1.05f, 1.45f), new Vector3(1.10f, 2.10f, 0.78f), p.OfficeWall, true);
-            Box("Cabine_Teste40_Borda", g.transform, new Vector3(0.40f, 2.08f, 1.45f), new Vector3(1.14f, 0.12f, 0.82f), p.DarkFrame, false);
-            AttachDesktopDashboardCanvas(g.transform, new Vector3(0.40f, 1.42f, 1.86f), 0.78f, 0.48f,
-                "TESTE FUNCIONAL 4.0 · NR-12", "ROBO A (CARGA)  : CICLO 18s\nROBO B (TESTE)  : OK 99,2%\nCORTINA DE LUZ  : ARMADA");
+            // Portal de Cortina de Luz NR-12 na abertura Leste (túnel exclusivo para paletes + anteparo superior + feixes ópticos + bloqueio físico de pedestres!)
+            Box("Cortina_Luz_Pilar_N", g.transform, new Vector3(2.72f, 1.05f, -0.98f), new Vector3(0.11f, 2.10f, 0.11f), p.Yellow, true);
+            Box("Cortina_Luz_Pilar_S", g.transform, new Vector3(2.72f, 1.05f,  0.98f), new Vector3(0.11f, 2.10f, 0.11f), p.Yellow, true);
+            Box("Cortina_Luz_Viga",    g.transform, new Vector3(2.72f, 2.12f,  0.00f), new Vector3(0.14f, 0.14f, 2.08f), p.DarkFrame, false);
+            var curtainLed = Box("Cortina_Luz_LED", g.transform, new Vector3(2.78f, 2.12f, 0.00f), new Vector3(0.04f, 0.07f, 1.80f), p.Green, false);
+            // Anteparo superior transparente acima da altura do palete + barra amarela de gabarito + 4 feixes laser vermelhos NR-12!
+            Box("Anteparo_Sup_Acrilico", g.transform, new Vector3(2.72f, 1.72f, 0f), new Vector3(0.03f, 0.72f, 1.86f), p.AcrylicClear, false);
+            Box("Anteparo_Barra_Inf",    g.transform, new Vector3(2.72f, 1.35f, 0f), new Vector3(0.08f, 0.06f, 1.92f), p.Yellow, false);
+            for (int lb = 0; lb < 4; lb++)
+            {
+                float ly = 0.48f + lb * 0.26f;
+                Box($"Feixe_Cortina_NR12_{lb}", g.transform, new Vector3(2.72f, ly, 0f), new Vector3(0.016f, 0.016f, 1.86f), laserRedMat, false);
+            }
+            // Barreira física invisível de proteção NR-12 (impede o avatar de entrar na célula do robô pela saída de paletes; o palete motorizado atravessa normalmente!)
+            var nr12Block = new GameObject("Bloqueio_Pedestre_NR12_Leste");
+            nr12Block.transform.SetParent(g.transform, false);
+            nr12Block.transform.localPosition = new Vector3(2.72f, 1.05f, 0f);
+            var nr12Bc = nr12Block.AddComponent<BoxCollider>();
+            nr12Bc.size = new Vector3(0.22f, 2.10f, 2.08f);
+            // Guard-rails laterais baixos na saída da esteira de paletes (Norte e Sul do túnel) guiando o palete e afastando pedestres
+            BuildGuardRail(g.transform, "Defensa_Saida_Palete_N", new Vector3(3.75f, 0f, -0.92f), 1.90f, 0f, p);
+            BuildGuardRail(g.transform, "Defensa_Saida_Palete_S", new Vector3(3.75f, 0f,  0.92f), 1.90f, 0f, p);
+            BuildOverheadSectorSign(g.transform, "Placa_Cortina_Saida_Paletes", new Vector3(2.85f, 2.48f, 0f), 90f,
+                "SAÍDA DE PALETES · CORTINA DE LUZ NR-12", new Color(0.76f, 0.48f, 0.04f), 2.10f, 0.34f, false, p);
+
+            // Cabine de Teste Funcional 4.0 (canto Noroeste) + Console IHM voltado para FORA do gradil Sul (operação segura NR-12!)
+            Box("Cabine_Teste40_Corpo", g.transform, new Vector3(-1.55f, 1.02f, -1.52f), new Vector3(1.18f, 2.04f, 0.78f), p.DarkFrame, true);
+            Box("Cabine_Teste40_Borda", g.transform, new Vector3(-1.55f, 2.02f, -1.52f), new Vector3(1.22f, 0.10f, 0.82f), p.MachineBlue, false);
+            Box("Pedestal_IHM_Externo", g.transform, new Vector3(-0.20f, 0.72f,  2.38f), new Vector3(0.18f, 1.44f, 0.18f), p.DarkFrame, true);
+            Box("Moldura_IHM_Externo",  g.transform, new Vector3(-0.20f, 1.46f,  2.44f), new Vector3(0.88f, 0.56f, 0.08f), p.MonitorDark, false);
+            AttachDesktopDashboardCanvas(g.transform, new Vector3(-0.20f, 1.46f, 2.49f), 0.78f, 0.46f,
+                "TESTE 4.0 & PALETIZAÇÃO · NR-12", "ROBO 6-EIXOS : PALETIZANDO PV-400\nTESTE 24V    : OK 99,2% | NOK 0,8%\nSAÍDA LESTE  : CORTINA ARMADA [E]", 180f);
 
             RoboticArmMotion motion = g.AddComponent<RoboticArmMotion>();
             motion.runner = runner;
             motion.lineId = "Linha_C";
 
-            // 2 Braços Robóticos Articulados Amarelos (Arm.prefab real se existir + segundo braço articulado amarelo contraposto!)
+            // ÚNICO Braço Robótico Industrial 6-Eixos Realista (Arm.prefab) fazendo coleta na Ponte de Roletes -> Paletização Leste!
+            // (Removido o segundo braço amarelo procedural de blocos que prejudicava o realismo!)
             var realArmPref = AssetDatabase.LoadAssetAtPath<GameObject>($"{UfMovPref}/Arm.prefab");
             if (realArmPref != null)
             {
                 var armInst = (GameObject)PrefabUtility.InstantiatePrefab(realArmPref);
-                armInst.name = "Robo_6Eixos_A_Real";
+                armInst.name = "Robo_6Eixos_Paletizador_Real";
                 armInst.transform.SetParent(g.transform, false);
-                armInst.transform.localPosition = new Vector3(-0.85f, 0.02f, -0.55f);
-                armInst.transform.localRotation = Quaternion.Euler(0f, -45f, 0f);
+                armInst.transform.localPosition = new Vector3(-0.25f, 0.02f, -0.78f);
+                armInst.transform.localRotation = Quaternion.Euler(0f, -25f, 0f);
                 foreach (var t in armInst.GetComponentsInChildren<Transform>(true))
                 {
                     GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
@@ -1439,55 +1482,134 @@ namespace PraxisVirtual.Editor
             }
             else
             {
-                Cyl("Pedestal_Robo_A", g.transform, new Vector3(-0.85f, 0.45f, -0.55f), new Vector3(0.75f, 0.45f, 0.75f), p.DarkFrame, true);
+                Cyl("Pedestal_Robo_A", g.transform, new Vector3(-0.25f, 0.45f, -0.78f), new Vector3(0.75f, 0.45f, 0.75f), p.DarkFrame, true);
                 var turret = new GameObject("Robo_Eixo1_Base");
                 turret.transform.SetParent(g.transform, false);
-                turret.transform.localPosition = new Vector3(-0.85f, 0.90f, -0.55f);
+                turret.transform.localPosition = new Vector3(-0.25f, 0.90f, -0.78f);
                 Cyl("Torre_Giratoria", turret.transform, new Vector3(0f, 0.22f, 0f), new Vector3(0.56f, 0.22f, 0.56f), p.Yellow, false);
-                var lowerArm = new GameObject("Robo_Eixo2_Ombro");
-                lowerArm.transform.SetParent(turret.transform, false);
-                lowerArm.transform.localPosition = new Vector3(0f, 0.40f, 0.10f);
-                Box("Braco_Inferior", lowerArm.transform, new Vector3(0f, 0.55f, 0f), new Vector3(0.24f, 1.15f, 0.28f), p.Yellow, false);
-                var upperArm = new GameObject("Robo_Eixo3_Cotovelo");
-                upperArm.transform.SetParent(lowerArm.transform, false);
-                upperArm.transform.localPosition = new Vector3(0f, 1.08f, 0f);
-                Box("Antebraco", upperArm.transform, new Vector3(0f, 0.08f, 0.52f), new Vector3(0.18f, 0.20f, 1.05f), p.Yellow, false);
-                var wrist = new GameObject("Robo_Eixo6_Garra");
-                wrist.transform.SetParent(upperArm.transform, false);
-                wrist.transform.localPosition = new Vector3(0f, 0.08f, 1.08f);
-                Cyl("Punho", wrist.transform, Vector3.zero, new Vector3(0.16f, 0.14f, 0.16f), p.DarkFrame, false, Quaternion.Euler(90f, 0f, 0f));
                 motion.baseTurret = turret.transform;
-                motion.lowerArm = lowerArm.transform;
-                motion.upperArm = upperArm.transform;
-                motion.wristHead = wrist.transform;
             }
 
-            // Segundo Braço Robótico Amarelo (Paletizador / Teste 4.0) no lado Leste da célula NR-12!
-            var botB = new GameObject("Robo_6Eixos_B_Paletizacao");
-            botB.transform.SetParent(g.transform, false);
-            botB.transform.localPosition = new Vector3(1.15f, 0f, -0.65f);
-            botB.transform.localRotation = Quaternion.Euler(0f, -135f, 0f);
-            Cyl("Pedestal_B", botB.transform, new Vector3(0f, 0.42f, 0f), new Vector3(0.68f, 0.42f, 0.68f), p.DarkFrame, true);
-            Cyl("Torre_B",    botB.transform, new Vector3(0f, 0.96f, 0f), new Vector3(0.46f, 0.18f, 0.46f), p.Yellow, false);
-            var bArm1 = Box("Braco1_B", botB.transform, new Vector3(0f, 1.52f, 0.14f), new Vector3(0.22f, 1.05f, 0.24f), p.Yellow, false);
-            bArm1.transform.localRotation = Quaternion.Euler(20f, 0f, 0f);
-            var bArm2 = Box("Braco2_B", botB.transform, new Vector3(0f, 1.98f, 0.68f), new Vector3(0.18f, 0.20f, 0.96f), p.Yellow, false);
-            bArm2.transform.localRotation = Quaternion.Euler(12f, 0f, 0f);
-            Box("Garra_B",    botB.transform, new Vector3(0f, 1.88f, 1.18f), new Vector3(0.22f, 0.18f, 0.22f), p.DarkFrame, false);
-
-            // Ponte de transferência de roletes acoplando a saída da Linha C diretamente à célula NR-12!
-            Box("Ponte_Roletes_Robo_Base", g.transform, new Vector3(-2.15f, 0.86f, 0.0f), new Vector3(1.95f, 0.14f, 1.15f), p.DarkFrame, true);
-            Box("Ponte_Roletes_Robo_Topo", g.transform, new Vector3(-2.15f, 0.94f, 0.0f), new Vector3(1.88f, 0.04f, 1.00f), p.Steel, false);
+            // Ponte de transferência de roletes de entrada acoplando a saída da Linha C diretamente à estação de Teste 4.0 / Robô!
+            Box("Ponte_Roletes_Robo_Base", g.transform, new Vector3(-1.95f, 0.86f, 0.0f), new Vector3(2.25f, 0.14f, 1.15f), p.DarkFrame, true);
+            Box("Ponte_Roletes_Robo_Topo", g.transform, new Vector3(-1.95f, 0.94f, 0.0f), new Vector3(2.18f, 0.04f, 1.00f), brightInox, false);
             Box("Ponte_Pe_A", g.transform, new Vector3(-2.85f, 0.42f, -0.45f), new Vector3(0.08f, 0.84f, 0.08f), p.Steel, false);
             Box("Ponte_Pe_B", g.transform, new Vector3(-2.85f, 0.42f,  0.45f), new Vector3(0.08f, 0.84f, 0.08f), p.Steel, false);
+            Box("Ponte_Pe_C", g.transform, new Vector3(-0.98f, 0.42f, -0.45f), new Vector3(0.08f, 0.84f, 0.08f), p.Steel, false);
+            Box("Ponte_Pe_D", g.transform, new Vector3(-0.98f, 0.42f,  0.45f), new Vector3(0.08f, 0.84f, 0.08f), p.Steel, false);
+
+            // =========================================================================
+            // ESTEIRA MOTORIZADA DE SAÍDA DE PALETES (ATRAVESSA CORTINA LESTE -> BAIA DE EMPILHADEIRA!)
+            // =========================================================================
+            var outfeed = new GameObject("Esteira_Saida_Paletes_Fase3");
+            outfeed.transform.SetParent(g.transform, false);
+            outfeed.transform.localPosition = new Vector3(2.95f, 0f, 0f); // Estende de localX = +0.55 (dentro) até +5.35 (fora!)
+            const float outLen = 4.80f;
+            const float outW = 1.36f;
+            Box("Paleteira_Long_N", outfeed.transform, new Vector3(0f, 0.16f, -outW * 0.5f), new Vector3(outLen, 0.18f, 0.09f), p.DarkFrame, true);
+            Box("Paleteira_Long_S", outfeed.transform, new Vector3(0f, 0.16f,  outW * 0.5f), new Vector3(outLen, 0.18f, 0.09f), p.DarkFrame, true);
+            Box("Paleteira_Guia_N", outfeed.transform, new Vector3(0f, 0.25f, -outW * 0.54f), new Vector3(outLen, 0.04f, 0.03f), p.Yellow, false);
+            Box("Paleteira_Guia_S", outfeed.transform, new Vector3(0f, 0.25f,  outW * 0.54f), new Vector3(outLen, 0.04f, 0.03f), p.Yellow, false);
+            Box("Paleteira_Batente",outfeed.transform, new Vector3(outLen * 0.5f - 0.04f, 0.28f, 0f), new Vector3(0.08f, 0.26f, outW), p.Yellow, true);
+
+            for (int r = 0; r < 16; r++)
+            {
+                float rx = Mathf.Lerp(-outLen * 0.5f + 0.16f, outLen * 0.5f - 0.16f, r / 15f);
+                Cyl($"Rolete_Palete_{r:00}", outfeed.transform, new Vector3(rx, 0.23f, 0f),
+                    new Vector3(0.082f, (outW - 0.12f) * 0.5f, 0.082f), brightInox, false, Quaternion.Euler(90f, 0f, 0f));
+            }
+
+            // Palete 1 (Em formação pelo Robô dentro da célula NR-12, desliza para fora ao completar 6 caixas!)
+            var formingPallet = new GameObject("Palete_Em_Formacao_Robo");
+            formingPallet.transform.SetParent(g.transform, false);
+            formingPallet.transform.localPosition = new Vector3(1.15f, 0.27f, 0f);
+            SpawnPalletWithSixBoxes(formingPallet.transform, p, out var formingBoxes, 2);
+
+            // Palete 2 (Pronto na Baia Externa da Empilhadeira — fora da área de risco, livre p/ levar ao Stretch ou Galpão 2!)
+            var readyPallet = new GameObject("Palete_Pronto_Expedicao_G2");
+            readyPallet.transform.SetParent(g.transform, false);
+            readyPallet.transform.localPosition = new Vector3(4.45f, 0.27f, 0f);
+            SpawnPalletWithSixBoxes(readyPallet.transform, p, out _, 6);
+
+            // Demarcação de piso NR-11 da Baia Externa de Retirada por Empilhadeira (Leste da Célula, acesso direto ao G2 e Stretch!)
+            var bayFloor = new GameObject("Baia_Retirada_Empilhadeira_Fase3");
+            bayFloor.transform.SetParent(g.transform, false);
+            bayFloor.transform.localPosition = new Vector3(4.55f, 0.01f, 0f);
+            Box("Baia_Faixa_N", bayFloor.transform, new Vector3(0f, 0f, -1.65f), new Vector3(3.40f, 0.012f, 0.10f), p.Green, false);
+            Box("Baia_Faixa_S", bayFloor.transform, new Vector3(0f, 0f,  1.65f), new Vector3(3.40f, 0.012f, 0.10f), p.Green, false);
+            Box("Baia_Faixa_L", bayFloor.transform, new Vector3( 1.65f, 0f, 0f), new Vector3(0.10f, 0.012f, 3.40f), p.Green, false);
+            Box("Baia_Faixa_O", bayFloor.transform, new Vector3(-1.65f, 0f, 0f), new Vector3(0.10f, 0.012f, 3.40f), p.Green, false);
+            BuildOverheadSectorSign(g.transform, "Placa_Baia_Empilhadeira_F3", new Vector3(4.55f, 3.35f, 0f), 0f,
+                "BAIA DE EMPILHADEIRA · SAÍDA FASE 3\nPALETES PRONTOS PV-400 → STRETCH / EXPEDIÇÃO G2",
+                new Color(0.08f, 0.36f, 0.22f), 3.60f, 0.62f, false, p);
+
+            // Conecta o fluxo contínuo da espinha central à Célula Robótica e Esteira de Saída de Paletes!
+            var spine = UObject.FindFirstObjectByType<ProductionSpineFlowController>();
+            if (spine != null)
+            {
+                spine.roboticCellMotion = motion;
+                spine.formingPalletRoot = formingPallet.transform;
+                spine.formingPalletBoxes = formingBoxes;
+                spine.readyPalletOutside = readyPallet;
+                spine.lightCurtainStatusLed = curtainLed.GetComponent<Renderer>();
+                spine.palletInsideWorldX = pos.x + 1.15f;
+                spine.palletOutsideWorldX = pos.x + 4.45f;
+            }
 
             // Interação direta [E] na Célula Robótica: testar Cortina de Luz / Parada NR-12!
             var inter = g.AddComponent<MvpInteractable>();
             inter.kind = InteractableKind.MachineInspectRobot;
             inter.itemId = "Maquina_Robo_NR12";
-            inter.displayLabel = "Fase 3 · Célula Robótica NR-12 · Acionar/Rearmar Cortina";
-            inter.interactRadius = 4.2f;
+            inter.displayLabel = "Fase 3 · Célula Robótica NR-12 · Testar Cortina de Luz / Paletização";
+            inter.interactRadius = 4.4f;
             inter.roboticArm = motion;
+        }
+
+        private static void SpawnPalletWithSixBoxes(Transform parent, DetailPalette p, out GameObject[] boxes, int initialVisible)
+        {
+            const string wpPref = "Assets/WarehousePack/Prefabs/URP";
+            var palPref = AssetDatabase.LoadAssetAtPath<GameObject>($"{wpPref}/EuroPallet.prefab");
+            if (palPref != null)
+            {
+                var inst = (GameObject)PrefabUtility.InstantiatePrefab(palPref);
+                inst.name = "EuroPallet_Real";
+                inst.transform.SetParent(parent, false);
+                inst.transform.localPosition = Vector3.zero;
+            }
+            else
+            {
+                Box("Pallet_Base", parent, new Vector3(0f, 0.07f, 0f), new Vector3(1.18f, 0.14f, 0.96f), p.DeskWood, true);
+            }
+
+            var boxPref = AssetDatabase.LoadAssetAtPath<GameObject>($"{wpPref}/AssembledCardboardBox.prefab");
+            boxes = new GameObject[6];
+            Vector3[] offsets =
+            {
+                new Vector3(-0.24f, 0.145f, -0.22f),
+                new Vector3( 0.24f, 0.145f, -0.22f),
+                new Vector3(-0.24f, 0.145f,  0.22f),
+                new Vector3( 0.24f, 0.145f,  0.22f),
+                new Vector3(-0.24f, 0.465f,  0.00f),
+                new Vector3( 0.24f, 0.465f,  0.00f)
+            };
+            for (int i = 0; i < 6; i++)
+            {
+                GameObject b;
+                if (boxPref != null)
+                {
+                    b = (GameObject)PrefabUtility.InstantiatePrefab(boxPref);
+                    b.name = $"Caixa_PV400_Palete_{i + 1}";
+                    b.transform.SetParent(parent, false);
+                    b.transform.localPosition = offsets[i];
+                    b.transform.localScale = Vector3.one * 0.72f;
+                }
+                else
+                {
+                    b = Box($"Caixa_PV400_Palete_{i + 1}", parent, offsets[i] + Vector3.up * 0.15f, new Vector3(0.40f, 0.30f, 0.36f), p.DeskWood, false);
+                }
+                b.SetActive(i < initialVisible);
+                boxes[i] = b;
+            }
         }
 
         public static GameObject SpawnCenteredFactoryPrefab(string assetPath, string name, Transform parent,
@@ -2180,8 +2302,12 @@ namespace PraxisVirtual.Editor
             g.transform.localRotation = Quaternion.Euler(0f, rotY, 0f);
             Box("Poste_A", g.transform, new Vector3(-len * 0.45f, 0.52f, 0f), new Vector3(0.12f, 1.04f, 0.12f), p.Yellow, true);
             Box("Poste_B", g.transform, new Vector3( len * 0.45f, 0.52f, 0f), new Vector3(0.12f, 1.04f, 0.12f), p.Yellow, true);
-            Box("Tril_Sup", g.transform, new Vector3(0f, 0.92f, 0f), new Vector3(len, 0.14f, 0.08f), p.Yellow, false);
-            Box("Tril_Mid", g.transform, new Vector3(0f, 0.48f, 0f), new Vector3(len, 0.14f, 0.08f), p.Yellow, false);
+            Box("Tril_Sup", g.transform, new Vector3(0f, 0.92f, 0f), new Vector3(len, 0.14f, 0.08f), p.Yellow, true);
+            Box("Tril_Mid", g.transform, new Vector3(0f, 0.48f, 0f), new Vector3(len, 0.14f, 0.08f), p.Yellow, true);
+            // Colisor contínuo na extensão inteira da guarnição/defensa NR-11 (impede o avatar de atravessar entre os postes!)
+            var bc = g.AddComponent<BoxCollider>();
+            bc.center = new Vector3(0f, 0.56f, 0f);
+            bc.size   = new Vector3(len + 0.06f, 1.12f, 0.20f);
         }
 
         // =========================================================================
