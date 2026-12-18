@@ -27,6 +27,9 @@ namespace PraxisVirtual.Unity
             get
             {
                 if (!VoiceEnabled || IndustrialAudioEngine.IsMuted) return false;
+#if UNITY_WEBGL && !UNITY_EDITOR
+                return PraxisWebBridge.IsSpeaking();
+#else
                 if (_activeProcess != null)
                 {
                     try
@@ -36,6 +39,7 @@ namespace PraxisVirtual.Unity
                     catch { /* processo já finalizado */ }
                 }
                 return false;
+#endif
             }
         }
 
@@ -163,11 +167,22 @@ namespace PraxisVirtual.Unity
             {
                 UnityEngine.Debug.LogWarning($"[PraxisVirtual] Voz TTS indisponível neste ambiente: {ex.Message}");
             }
+#elif UNITY_WEBGL && !UNITY_EDITOR
+            string cleanWeb = CleanForSpeech(text);
+            if (!string.IsNullOrEmpty(cleanWeb))
+            {
+                _speakStartUnscaled = Time.realtimeSinceStartup;
+                _estimatedDuration = Mathf.Clamp(cleanWeb.Length * 0.065f, 1.5f, 26f);
+                PraxisWebBridge.SpeakPtBr(cleanWeb, preferFemale);
+            }
 #endif
         }
 
         public static void StopSpeaking()
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            PraxisWebBridge.StopSpeech();
+#endif
             if (_activeProcess == null) return;
             try
             {

@@ -221,10 +221,9 @@ namespace PraxisVirtual.Editor
             var crt = cGo.GetComponent<RectTransform>();
             crt.sizeDelta = new Vector2(1920f, 840f);
 
-            Font font = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Arial" }, 34);
-            if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            Font boldFont = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI Semibold", "Segoe UI Bold", "Arial Bold" }, 38);
-            if (boldFont == null) boldFont = font;
+            // Fonte embutida LegacyRuntime.ttf garante renderização nítida em Windows e WebGL (Vercel) sem perder referência de fonte OS!
+            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font boldFont = font;
 
             // Fundo dark corporativo SENAI
             var bgImg = MakeScreenPanel("BG", cGo.transform, new Color(0.035f, 0.075f, 0.155f, 1f));

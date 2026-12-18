@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PraxisVirtual 3D — Simulador Industrial | SENAI/SC</title>
+  <link rel="shortcut icon" href="TemplateData/favicon.ico" />
+  <style>
+    :root {
+      --navy: #07111f;
+      --navy-2: #0d1d33;
+      --blue: #0ea5e9;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--navy);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    }
+
+    /* Barra superior compacta (42px) */
+    .prx-bar {
+      height: 42px;
+      background: linear-gradient(90deg, #07111f 0%, #0f2440 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 10px;
+      position: relative;
+      z-index: 30;
+    }
+    .prx-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .prx-hex {
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      padding: 4px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .prx-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .prx-pill {
+      background: rgba(14, 165, 233, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .prx-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .prx-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(15, 36, 64, 0.85);
+      color: var(--text);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    .prx-btn:hover {
+      background: rgba(30, 58, 95, 0.95);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+    .prx-btn-erp {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+    .prx-btn-erp:hover { background: linear-gradient(135deg, #0ea5e9, #0284c7); }
+    .prx-btn-muted { color: var(--muted); font-weight: 600; }
+
+    /* Área principal do canvas 3D */
+    .prx-stage {
+      position: relative;
+      width: 100vw;
+      height: calc(100vh - 42px);
+      background: #050c17;
+    }
+    #unity-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #050c17;
+      outline: none;
+    }
+
+    /* Overlay de carregamento PRAXIS / SENAI */
+    #prx-loader {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(14, 165, 233, 0.16), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.12), transparent 45%),
+        linear-gradient(160deg, #07111f 0%, #0d213d 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.35s ease;
+    }
+    #prx-loader.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .loader-card {
+      width: min(520px, 94vw);
+      background: rgba(11, 25, 44, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 16px;
+      padding: 28px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(10px);
+    }
+    .loader-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .loader-logo .prx-hex { font-size: 0.95rem; padding: 7px 11px; border-radius: 9px; }
+    .loader-logo span { font-size: 1.15rem; font-weight: 900; letter-spacing: 0.03em; }
+    .loader-sub {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+    .loader-bar-wrap {
+      width: 100%;
+      height: 12px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .loader-bar-fill {
+      width: 4%;
+      height: 100%;
+      background: linear-gradient(90deg, #0ea5e9, #10b981);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+    .loader-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      margin-bottom: 18px;
+    }
+    .loader-keys {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      text-align: left;
+      background: rgba(7, 17, 31, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+    }
+    .loader-keys kbd {
+      display: inline-block;
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #38bdf8;
+      margin-right: 4px;
+    }
+    #prx-error {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(185, 28, 28, 0.2);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      text-align: left;
+    }
+    #unity-warning {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      max-width: 90vw;
+    }
+
+    @media (max-width: 720px) {
+      .prx-pill, .prx-btn-muted { display: none; }
+      .loader-keys { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="prx-bar">
+    <div class="prx-brand">
+      <div class="prx-hex">PRX</div>
+      <div class="prx-title">PRAXISVIRTUAL 3D · SENAI/SC</div>
+      <span class="prx-pill" id="prx-ctx-pill">Planta Industrial 2 Galpões · PV-400</span>
+    </div>
+    <div class="prx-actions">
+      <a class="prx-btn prx-btn-erp" id="btn-erp" href="../erp.html" target="_blank" rel="noopener noreferrer">
+        📋 PRAXIS ERP (OS &amp; PDF)
+      </a>
+      <button class="prx-btn" id="btn-fullscreen" type="button" title="Alternar Tela Cheia">
+        ⛶ Tela Cheia
+      </button>
+      <a class="prx-btn prx-btn-muted" id="btn-legacy" href="../simulador/" title="Alternativa leve para PCs sem WebGL2">
+        ⚡ Versão Leve
+      </a>
+    </div>
+  </header>
+
+  <main class="prx-stage">
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="unity-warning"></div>
+
+    <div id="prx-loader">
+      <div class="loader-card">
+        <div class="loader-logo">
+          <div class="prx-hex">PRX</div>
+          <span>PRAXISVIRTUAL 3D</span>
+        </div>
+        <p class="loader-sub" id="loader-subtitle">
+          Planta Industrial 3D (Unity 6.3 URP) · Complexo 2 Galpões (146×44 m) · Atuador Eletromecânico PV-400
+        </p>
+        <div class="loader-bar-wrap">
+          <div class="loader-bar-fill" id="loader-fill"></div>
+        </div>
+        <div class="loader-status">
+          <span id="loader-msg">Verificando suporte gráfico WebGL2...</span>
+          <strong id="loader-pct">0%</strong>
+        </div>
+        <div class="loader-keys">
+          <div><kbd>W A S D</kbd> Caminhar / Dirigir</div>
+          <div><kbd>Mouse</kbd> Girar câmera (clique)</div>
+          <div><kbd>E</kbd> Interagir / Conversar</div>
+          <div><kbd>V</kbd> 1ª / 3ª Pessoa</div>
+          <div><kbd>M</kbd> Minimapa da Planta</div>
+          <div><kbd>Shift</kbd> Correr na fábrica</div>
+        </div>
+        <div id="prx-error"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const enc = params.get("enc") || "";
+      const cenario = params.get("cenario") || "";
+      const pill = document.getElementById("prx-ctx-pill");
+      const btnErp = document.getElementById("btn-erp");
+      const btnLegacy = document.getElementById("btn-legacy");
+      const loaderFill = document.getElementById("loader-fill");
+      const loaderMsg = document.getElementById("loader-msg");
+      const loaderPct = document.getElementById("loader-pct");
+      const loaderEl = document.getElementById("prx-loader");
+      const errEl = document.getElementById("prx-error");
+      const canvas = document.getElementById("unity-canvas");
+
+      if (enc || cenario) {
+        const parts = [];
+        if (enc) parts.push("Encontro " + enc.padStart(2, "0"));
+        if (cenario) parts.push(cenario);
+        pill.textContent = parts.join(" · ");
+      }
+      if (enc) {
+        btnErp.href = "../erp.html?enc=" + encodeURIComponent(enc);
+      }
+      btnLegacy.href = "../simulador/" + (window.location.search || "");
+
+      function showError(html) {
+        errEl.innerHTML = html;
+        errEl.style.display = "block";
+        loaderMsg.textContent = "Falha ao inicializar WebGL2";
+      }
+
+      // Verifica WebGL2 num canvas temporário (nunca tocar no #unity-canvas antes do createUnityInstance!)
+      try {
+        const probe = document.createElement("canvas");
+        const gl = probe.getContext("webgl2");
+        if (!gl) {
+          showError(
+            "<b>Seu navegador ou placa de vídeo não habilitou WebGL2.</b><br/>" +
+            "Ative a aceleração de hardware no Chrome/Edge ou abra a " +
+            "<a href='" + btnLegacy.href + "' style='color:#38bdf8;font-weight:700;'>Versão Leve do Simulador</a>."
+          );
+          return;
+        }
+      } catch (e) {
+        // segue tentativa padrão do Unity loader
+      }
+
+      function unityShowBanner(msg, type) {
+        const warningBanner = document.getElementById("unity-warning");
+        const div = document.createElement("div");
+        div.innerHTML = msg;
+        div.style.cssText =
+          "padding:8px 14px;border-radius:8px;margin-bottom:6px;font-size:0.8rem;font-weight:600;" +
+          (type === "error"
+            ? "background:#b91c1c;color:#fff;"
+            : "background:#f59e0b;color:#111827;");
+        warningBanner.appendChild(div);
+        if (type !== "error") {
+          setTimeout(() => {
+            if (div.parentNode) div.parentNode.removeChild(div);
+          }, 5000);
+        }
+      }
+
+      const buildUrl = "Build";
+      const loaderUrl = buildUrl + "/simulador-unity.loader.js";
+      const config = {
+        arguments: [],
+        dataUrl: buildUrl + "/simulador-unity.data.unityweb",
+        frameworkUrl: buildUrl + "/simulador-unity.framework.js.unityweb",
+        codeUrl: buildUrl + "/simulador-unity.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "SENAI SC - PRAXIS Industrial",
+        productName: "PraxisVirtual 3D",
+        productVersion: "3.0.0",
+        showBanner: unityShowBanner,
+        autoSyncPersistentDataPath: true,
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
+      };
+
+      loaderMsg.textContent = "Baixando motor gráfico e planta 3D (~41 MB)...";
+
+      const script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onerror = function () {
+        showError("Não foi possível carregar <code>" + loaderUrl + "</code>. Recarregue a página (Ctrl+F5).");
+      };
+      script.onload = function () {
+        createUnityInstance(canvas, config, function (progress) {
+          const pct = Math.min(100, Math.round(progress * 100));
+          loaderFill.style.width = Math.max(4, pct) + "%";
+          loaderPct.textContent = pct + "%";
+          if (pct < 75) {
+            loaderMsg.textContent = "Baixando planta 3D PRAXIS (cache local ativo)...";
+          } else if (pct < 95) {
+            loaderMsg.textContent = "Descompactando galpões G1 + G2 e avatares...";
+          } else {
+            loaderMsg.textContent = "Inicializando Centro SENAI e sistemas da fábrica...";
+          }
+        })
+          .then(function (unityInstance) {
+            loaderFill.style.width = "100%";
+            loaderPct.textContent = "100%";
+            loaderEl.classList.add("hidden");
+            setTimeout(function () {
+              loaderEl.style.display = "none";
+            }, 400);
+
+            document.getElementById("btn-fullscreen").addEventListener("click", function () {
+              unityInstance.SetFullscreen(1);
+            });
+          })
+          .catch(function (message) {
+            showError(
+              "<b>Erro ao carregar o PraxisVirtual 3D:</b><br/>" +
+              String(message) +
+              "<br/><br/>Dica: recarregue com <b>Ctrl+F5</b> ou use a " +
+              "<a href='" + btnLegacy.href + "' style='color:#38bdf8;font-weight:700;'>Versão Leve</a>."
+            );
+          });
+      };
+
+      document.body.appendChild(script);
+    })();
+  </script>
+</body>
+</html>

@@ -209,12 +209,11 @@ namespace PraxisVirtual.Unity
 
         public string ExportCleanFloorPlanPng(string folderPath = null)
         {
-            string dir = ResolveExportDir(folderPath);
             string team = SimlabSerializer.SanitizeFilePart(runner != null && runner.Session != null ? runner.Session.equipe : "Aprendiz_01");
-            string file = Path.Combine(dir, $"Planta_2D_Limpa_{team}.png");
+            string fileName = $"Planta_2D_Limpa_{team}.png";
 
             var tex = new Texture2D(TexW, TexH, TextureFormat.RGBA32, false);
-            // Versão clara para impressão/Mapa de Riscos no Word (T01)!
+            // Versão clara para impressão/Mapa de Riscos no PRAXIS ERP (T01)!
             Color32[] printPixels = new Color32[TexW * TexH];
             for (int i = 0; i < _cleanFloorPixels.Length; i++)
             {
@@ -228,20 +227,35 @@ namespace PraxisVirtual.Unity
             DrawRectOutline(printPixels, 2, 2, TexW - 4, TexH - 4, new Color32(15, 23, 42, 255), 2);
             tex.SetPixels32(printPixels);
             tex.Apply(false);
-            File.WriteAllBytes(file, tex.EncodeToPNG());
+            byte[] pngBytes = tex.EncodeToPNG();
             Destroy(tex);
+#if UNITY_WEBGL && !UNITY_EDITOR
+            PraxisWebBridge.DownloadBinaryFile(fileName, pngBytes, "image/png");
+            return $"Downloads/{fileName}";
+#else
+            string dir = ResolveExportDir(folderPath);
+            string file = Path.Combine(dir, fileName);
+            File.WriteAllBytes(file, pngBytes);
             return file;
+#endif
         }
 
         public string ExportSpaghettiPng(string folderPath = null)
         {
             RedrawLiveMap(includeLiveActors: false);
-            string dir = ResolveExportDir(folderPath);
             string team = SimlabSerializer.SanitizeFilePart(runner != null && runner.Session != null ? runner.Session.equipe : "Aprendiz_01");
             string round = SimlabSerializer.SanitizeFilePart(runner != null && runner.Session != null ? runner.Session.rodadaAtual : "Antes", "Antes");
-            string file = Path.Combine(dir, $"Espaguete_{team}_{round}.png");
-            File.WriteAllBytes(file, LiveTexture.EncodeToPNG());
+            string fileName = $"Espaguete_{team}_{round}.png";
+            byte[] pngBytes = LiveTexture.EncodeToPNG();
+#if UNITY_WEBGL && !UNITY_EDITOR
+            PraxisWebBridge.DownloadBinaryFile(fileName, pngBytes, "image/png");
+            return $"Downloads/{fileName}";
+#else
+            string dir = ResolveExportDir(folderPath);
+            string file = Path.Combine(dir, fileName);
+            File.WriteAllBytes(file, pngBytes);
             return file;
+#endif
         }
 
         private static string ResolveExportDir(string folderPath)

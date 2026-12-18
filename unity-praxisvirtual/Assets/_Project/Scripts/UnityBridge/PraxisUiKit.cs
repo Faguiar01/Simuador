@@ -116,6 +116,7 @@ namespace PraxisVirtual.Unity
         private static Font LoadCrispFont(string[] osCandidates, int baseSize, out bool hasNativeBoldWeight)
         {
             hasNativeBoldWeight = false;
+#if !UNITY_WEBGL || UNITY_EDITOR
             try
             {
                 string[] installed = Font.GetOSInstalledFontNames();
@@ -140,6 +141,7 @@ namespace PraxisVirtual.Unity
                 }
             }
             catch { /* fallback seguro abaixo */ }
+#endif
             return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         }
 

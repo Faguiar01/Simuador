@@ -2589,31 +2589,7 @@ namespace PraxisVirtual.Editor
         private static Font GetSignFont()
         {
             if (_cachedSignFont != null) return _cachedSignFont;
-            try
-            {
-                string[] osFonts = Font.GetOSInstalledFontNames();
-                if (osFonts != null)
-                {
-                    string[] prefs = { "Segoe UI Bold", "Segoe UI Semibold", "Arial Bold", "Segoe UI", "Arial" };
-                    for (int p = 0; p < prefs.Length; p++)
-                    {
-                        for (int i = 0; i < osFonts.Length; i++)
-                        {
-                            if (string.Equals(osFonts[i], prefs[p], System.StringComparison.OrdinalIgnoreCase))
-                            {
-                                _cachedSignFont = Font.CreateDynamicFontFromOSFont(osFonts[i], 72);
-                                if (_cachedSignFont != null)
-                                {
-                                    string low = osFonts[i].ToLowerInvariant();
-                                    _cachedSignFontIsBold = low.Contains("bold") || low.Contains("semibold");
-                                    return _cachedSignFont;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            catch { /* fallback */ }
+            // Usa LegacyRuntime.ttf embutida no Unity Engine para garantir 100% de compatibilidade e nitidez tanto em Windows quanto em WebGL (Vercel)!
             _cachedSignFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             _cachedSignFontIsBold = false;
             return _cachedSignFont;

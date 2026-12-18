@@ -284,30 +284,45 @@ namespace PraxisVirtual.Unity
             OnTelemetryTick?.Invoke(LatestSnapshot);
         }
 
-        /// <summary>Exporta .simlab v3 SHA-256 pronto para importar no docente-auditoria.html.</summary>
+        /// <summary>Exporta .simlab v3 SHA-256 pronto para importar no PRAXIS ERP e no docente-auditoria.html.</summary>
         public string ExportSimlabToFolder(string blocoTag = "B1", string folderPath = null)
         {
             SyncSessionOee();
-            string dir = ResolveExportFolder(folderPath);
             string safeTeam = SimlabSerializer.SanitizeFilePart(Session.equipe);
             string safeTag = SimlabSerializer.SanitizeFilePart(blocoTag, "UNITY");
-            string filePath = Path.Combine(dir, $"PraxisVirtual_{safeTeam}_{safeTag}.simlab");
-            RecordAuditEvent("EXPORT_SIMLAB", $"Exportado {Path.GetFileName(filePath)} (OEE {LatestSnapshot.Oee.GlobalPct:0.0}%).");
-            File.WriteAllText(filePath, SimlabSerializer.BuildSimlabFileJson(Session));
+            string fileName = $"PraxisVirtual_{safeTeam}_{safeTag}.simlab";
+            RecordAuditEvent("EXPORT_SIMLAB", $"Exportado {fileName} (OEE {LatestSnapshot.Oee.GlobalPct:0.0}%).");
+            string json = SimlabSerializer.BuildSimlabFileJson(Session);
+#if UNITY_WEBGL && !UNITY_EDITOR
+            PraxisWebBridge.DownloadTextFile(fileName, json, "application/json;charset=utf-8");
+            Debug.Log($"[PraxisVirtual] Download WebGL iniciado: {fileName}");
+            return $"Downloads/{fileName}";
+#else
+            string dir = ResolveExportFolder(folderPath);
+            string filePath = Path.Combine(dir, fileName);
+            File.WriteAllText(filePath, json);
             Debug.Log($"[PraxisVirtual] Arquivo .simlab v3 exportado em: {filePath}");
             return filePath;
+#endif
         }
 
         /// <summary>Exporta qualquer planilha CSV padrão Excel-BR (UTF-8 BOM + ';') com nome sanitizado.</summary>
         public string ExportCsvToFolder(string baseFileName, string csvContent, string folderPath = null)
         {
-            string dir = ResolveExportFolder(folderPath);
             string safeName = SimlabSerializer.SanitizeFilePart(baseFileName, "Export");
-            string filePath = Path.Combine(dir, $"{safeName}.csv");
+            string fileName = $"{safeName}.csv";
+            RecordAuditEvent("EXPORT_CSV", $"Planilha {fileName} exportada.");
+#if UNITY_WEBGL && !UNITY_EDITOR
+            PraxisWebBridge.DownloadTextFile(fileName, csvContent ?? "", "text/csv;charset=utf-8");
+            Debug.Log($"[PraxisVirtual] Download WebGL CSV iniciado: {fileName}");
+            return $"Downloads/{fileName}";
+#else
+            string dir = ResolveExportFolder(folderPath);
+            string filePath = Path.Combine(dir, fileName);
             File.WriteAllText(filePath, csvContent ?? "");
-            RecordAuditEvent("EXPORT_CSV", $"Planilha {Path.GetFileName(filePath)} exportada.");
             Debug.Log($"[PraxisVirtual] CSV exportado em: {filePath}");
             return filePath;
+#endif
         }
 
         public static string ResolveExportFolder(string folderPath = null)

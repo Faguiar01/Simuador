@@ -16,9 +16,24 @@ namespace PraxisVirtual.Unity
     /// </summary>
     public sealed class JotaRadioClient : MonoBehaviour
     {
-        public const string DefaultProxyUrl = "https://portal-ensino.vercel.app/api/jota";
+        public const string DefaultProxyUrl = "https://simuador.vercel.app/api/jota";
         public string proxyUrl = DefaultProxyUrl;
         public SimulationRunner runner;
+
+        private void Awake()
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            try
+            {
+                if (!string.IsNullOrEmpty(Application.absoluteURL))
+                {
+                    var uri = new Uri(Application.absoluteURL);
+                    proxyUrl = $"{uri.Scheme}://{uri.Authority}/api/jota";
+                }
+            }
+            catch { }
+#endif
+        }
 
         [Serializable]
         private sealed class ContextDto

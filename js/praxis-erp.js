@@ -500,7 +500,7 @@
 
     const simBtn = document.getElementById("btn-top-sim");
     const cen = enc.simulador?.cenario || "B1_DIAG";
-    simBtn.href = `simulador/?enc=${num}&cenario=${encodeURIComponent(cen)}`;
+    simBtn.href = `simulador-unity/?enc=${num}&cenario=${encodeURIComponent(cen)}`;
     simBtn.textContent = `🚀 Abrir Simulador 3D (${cen})`;
 
     document.getElementById("btn-prev-enc").disabled = encId <= 1;
@@ -577,7 +577,7 @@
             ${setores.map((s) => `<span class="erp-chip">📍 ${esc(s)}</span>`).join("")}
           </div>
           <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;">
-            <a class="erp-btn erp-btn-blue" href="simulador/?enc=${num}&cenario=${encodeURIComponent(cen)}" target="_blank" rel="noopener noreferrer">🚀 Abrir Simulador 3D (${esc(cen)})</a>
+            <a class="erp-btn erp-btn-blue" href="simulador-unity/?enc=${num}&cenario=${encodeURIComponent(cen)}" target="_blank" rel="noopener noreferrer">🚀 Abrir Simulador 3D (${esc(cen)})</a>
             <button class="erp-btn erp-btn-light" type="button" id="os-go-kb">📚 Consultar Biblioteca PRAXIS</button>
             <button class="erp-btn erp-btn-emerald" type="button" id="os-go-form">📝 Ir para Lançamentos →</button>
           </div>

@@ -211,8 +211,32 @@ namespace PraxisVirtual.Unity
                 }
             }
 
+            ApplyInitialScenarioFromWebUrl();
             BuildCompleteUi();
             ShowLoginOverlay(true);
+        }
+
+        private void ApplyInitialScenarioFromWebUrl()
+        {
+            if (!PraxisWebBridge.IsWebGlRuntime) return;
+            string cen = PraxisWebBridge.GetQueryParam("cenario");
+            string enc = PraxisWebBridge.GetQueryParam("enc");
+            if (!string.IsNullOrWhiteSpace(cen))
+            {
+                for (int i = 0; i < SimulationRunner.OfficialScenarios.Length; i++)
+                {
+                    if (string.Equals(SimulationRunner.OfficialScenarios[i].Key, cen.Trim(), StringComparison.OrdinalIgnoreCase))
+                    {
+                        _selectedScenarioIdx = i;
+                        return;
+                    }
+                }
+            }
+            if (!string.IsNullOrWhiteSpace(enc) && int.TryParse(enc.Trim(), out int encNum))
+            {
+                if (encNum >= 1 && encNum <= SimulationRunner.OfficialScenarios.Length)
+                    _selectedScenarioIdx = encNum - 1;
+            }
         }
 
         private void OnDestroy()
@@ -471,7 +495,7 @@ namespace PraxisVirtual.Unity
                     }
                 }
             }
-            string baseOrigin = "https://portal-ensino.vercel.app";
+            string baseOrigin = "https://simuador.vercel.app";
 #if UNITY_WEBGL && !UNITY_EDITOR
             try
             {
@@ -484,7 +508,7 @@ namespace PraxisVirtual.Unity
             catch { }
 #endif
             string url = $"{baseOrigin}/erp.html?enc={encNum:00}";
-            Application.OpenURL(url);
+            PraxisWebBridge.OpenUrl(url);
             IndustrialAudioEngine.PlayUiClick();
             if (player != null)
                 player.ShowToast($"Abrindo PRAXIS ERP — Encontro {encNum:00} no navegador!", 4.5f);

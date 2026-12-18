@@ -43,7 +43,7 @@ function renderEncontroHTML(trilha, enc) {
         <a class="btn-jota" href="../../../erp.html?enc=${encNum}" target="_blank" rel="noopener noreferrer" style="background: #0ea5e9; color: #04101f;">
           Abrir PRAXIS ERP (OS + Biblioteca + PDF) &nearr;
         </a>
-        <a class="btn-jota" href="../../../simulador/?enc=${encNum}&cenario=${encodeURIComponent(enc.simulador.cenario)}" target="_blank" rel="noopener noreferrer" style="background: ${isAudit ? "#f59e0b; color: #1c1917;" : "#10b981; color: #052e16;"}">
+        <a class="btn-jota" href="../../../simulador-unity/?enc=${encNum}&cenario=${encodeURIComponent(enc.simulador.cenario)}" target="_blank" rel="noopener noreferrer" style="background: ${isAudit ? "#f59e0b; color: #1c1917;" : "#10b981; color: #052e16;"}">
           ${escapeHtml(enc.simulador.textoBotao || "Abrir Planta PraxisVirtual")} &nearr;
         </a>
       </div>
