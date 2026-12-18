@@ -1345,9 +1345,9 @@ namespace PraxisVirtual.Editor
                 new Vector3(-33.8f, 0.88f, -12.4f), Quaternion.identity, Vector3.one * 0.75f);
 
             IndustrialFactoryDetailsBuilder.SpawnCenteredFactoryPrefab($"{UfBgPref}/Cart.prefab", "Carrinho_Ferramentas_LOTO_Real",
-                maint.transform, new Vector3(-31.8f, 0f, -9.4f), 90f, 1.45f, true);
+                maint.transform, new Vector3(-31.5f, 0f, -9.4f), 0f, 1.35f, true);
             SpawnCleanPrefab($"{UwBgPref}/Trolley.prefab", "Carrinho_Manutencao_Preventiva", maint.transform,
-                new Vector3(-31.8f, 0f, -12.6f), Quaternion.Euler(0f, -35f, 0f), Vector3.one);
+                new Vector3(-31.5f, 0f, -12.6f), Quaternion.Euler(0f, 0f, 0f), Vector3.one);
 
             // -------------------------------------------------------------------------
             // ZONA 3 (NORTE SOB MEZANINO): ALMOXARIFADO DE SOBRESSALENTES PBR + PAINEL DIGITAL PCM AO VIVO + TERMINAL PCM [E]
@@ -1399,11 +1399,11 @@ namespace PraxisVirtual.Editor
             for (int z = 0; z < 4; z++)
                 Box($"Zebra_CorrN_{z}", corr.transform, new Vector3(-29.4f + z * 0.45f, 0.015f, -5.2f), new Vector3(0.24f, 0.008f, 0.95f), p.Yellow, false);
 
-            // Guarda-corpos amarelos separando o Corredor Norte da Oficina de Manutenção (vão largo aberto p/ acesso!)
+            // Guarda-corpos amarelos separando o Corredor Norte da Oficina de Manutenção (com colisão sólida contínua!)
             Box("Guard_Corr_Poste1", corr.transform, new Vector3(-30.15f, 0.50f, -18.2f), new Vector3(0.09f, 1.00f, 0.09f), p.Yellow, true);
             Box("Guard_Corr_Poste2", corr.transform, new Vector3(-30.15f, 0.50f, -12.4f), new Vector3(0.09f, 1.00f, 0.09f), p.Yellow, true);
-            Box("Guard_Corr_BarraN", corr.transform, new Vector3(-30.15f, 0.90f, -15.3f), new Vector3(0.07f, 0.08f, 5.85f), p.Yellow, false);
-            Box("Guard_Corr_BarraM", corr.transform, new Vector3(-30.15f, 0.48f, -15.3f), new Vector3(0.07f, 0.08f, 5.85f), p.Yellow, false);
+            Box("Guard_Corr_BarraN", corr.transform, new Vector3(-30.15f, 0.90f, -15.3f), new Vector3(0.07f, 0.08f, 5.85f), p.Yellow, true);
+            Box("Guard_Corr_BarraM", corr.transform, new Vector3(-30.15f, 0.48f, -15.3f), new Vector3(0.07f, 0.08f, 5.85f), p.Yellow, true);
 
             // 1) PORTA REAL DE SAÍDA DE EMERGÊNCIA CORTA-FOGO NR-23 no fundo Norte (X = -28.70, Z = -19.04) para onde a seta aponta!
             BuildEmergencyExitDoor(corr.transform, new Vector3(-28.70f, 0f, -19.04f), p);
@@ -1446,96 +1446,10 @@ namespace PraxisVirtual.Editor
                 new Color(0.08f, 0.44f, 0.24f), 2.85f, 0.44f, true, p);
 
             // =========================================================================
-            // C) SUBESTAÇÃO ELÉTRICA 380V (LOTO) & CASA DE COMPRESSORES NR-13 UNIFICADA NA PAREDE OESTE (X: -38.4..-32.2, Z: +0.8..+13.0)
-            // Reúne os 3 painéis PBR Controller_1 + Estação B5_LOTO + Transformador + 2 Vasos NR-13 + Compressor + Gradil NR-10/12!
+            // C) EXTENSÃO DO MEZANINO ADMINISTRATIVO (FINANCEIRO · RH · MARKETING) + MANUTENÇÃO ESPECIALIZADA EMBAIXO (ELÉTRICA · MECÂNICA · ROBÓTICA)!
+            // (Subestação 380V LOTO & Compressores NR-13 agora realocados para a Área Externa Traseira Sul em ExteriorCampusBuilder.cs!)
             // =========================================================================
-            var sub = new GameObject("Subestacao_LOTO_380V_Real");
-            sub.transform.SetParent(maint.transform, false);
-            BuildFloorBorder(sub.transform, "Borda_Subestacao_Unificada", new Vector3(-35.4f, 0.016f, 6.8f), 6.0f, 12.2f, p.Yellow);
-            Box("Tapete_Isolante_NR10", sub.transform, new Vector3(-35.3f, 0.015f, 4.1f), new Vector3(1.8f, 0.02f, 5.4f), p.DarkFrame, false);
-
-            // 3 Painéis Elétricos 380V PBR reais (Controller_1) encostados na parede Oeste
-            IndustrialFactoryDetailsBuilder.SpawnCenteredFactoryPrefab($"{UfBgPref}/Controller_1.prefab", "Quadro_Geral_380V_A",
-                sub.transform, new Vector3(-37.3f, 0f, 2.4f), 90f, 1.65f, true);
-            IndustrialFactoryDetailsBuilder.SpawnCenteredFactoryPrefab($"{UfBgPref}/Controller_1.prefab", "Quadro_Geral_380V_B",
-                sub.transform, new Vector3(-37.3f, 0f, 4.1f), 90f, 1.65f, true);
-            IndustrialFactoryDetailsBuilder.SpawnCenteredFactoryPrefab($"{UfBgPref}/Controller_1.prefab", "Quadro_Automacao_NR12",
-                sub.transform, new Vector3(-37.3f, 0f, 5.8f), 90f, 1.65f, true);
-            SpawnCleanPrefab($"{WpPref}/BlankAFrameSign.prefab", "Cavalete_NR10_LOTO", sub.transform,
-                new Vector3(-34.1f, 0f, 1.9f), Quaternion.Euler(0f, 90f, 0f), Vector3.one);
-
-            // Transformador 380V Industrial Aletado logo ao lado dos painéis (Z = 7.9)
-            var tr = new GameObject("Transformador_380V_Aletado");
-            tr.transform.SetParent(sub.transform, false);
-            tr.transform.position = new Vector3(-36.9f, 0f, 7.9f);
-            Box("Trafo_Tanque", tr.transform, new Vector3(0f, 0.92f, 0f), new Vector3(1.45f, 1.76f, 1.65f), p.MachineBlue, true);
-            for (int f = -3; f <= 3; f++)
-                Box($"Trafo_Aleta_{f}", tr.transform, new Vector3(0.78f, 0.94f, f * 0.21f), new Vector3(0.16f, 1.40f, 0.06f), p.Blue, false);
-            for (int iso = -1; iso <= 1; iso++)
-                Cyl($"Trafo_Isolador_{iso}", tr.transform, new Vector3(0f, 2.02f, iso * 0.42f), new Vector3(0.13f, 0.24f, 0.13f), p.OfficeWall, false);
-
-            // Casa de Compressores NR-13 (Z = 10.2 .. 12.2): Unidade real Line_09 + 2 Vasos de Pressão Azuis esculpidos (Lathe!)
-            var compUnit = IndustrialFactoryDetailsBuilder.SpawnCenteredFactoryPrefab($"{UfBgPref}/Line_09.prefab", "Unidade_Ar_Comprimido_NR13_Real",
-                sub.transform, new Vector3(-36.5f, 0f, 10.1f), 90f, 2.6f, true);
-            if (compUnit == null)
-            {
-                compUnit = IndustrialFactoryDetailsBuilder.SpawnCenteredFactoryPrefab($"{UfBgPref}/Controller_1.prefab", "Unidade_Ar_Comprimido_NR13_Real",
-                    sub.transform, new Vector3(-36.5f, 0f, 10.1f), 90f, 1.8f, true);
-            }
-            if (compUnit != null)
-            {
-                var compInt = compUnit.AddComponent<MvpInteractable>();
-                compInt.kind = InteractableKind.MachineInspectCompressor;
-                compInt.itemId = "Maquina_Compressor_NR13";
-                compInt.displayLabel = "Unidade de Ar Comprimido (NR-13) · Inspecionar Pressão / Temp";
-                compInt.interactRadius = 3.4f;
-            }
-            Vector2[] tankNr13Prof =
-            {
-                new Vector2(0.32f, 0.20f), new Vector2(0.42f, 0.34f), new Vector2(0.44f, 0.48f),
-                new Vector2(0.44f, 1.88f), new Vector2(0.40f, 2.04f), new Vector2(0.24f, 2.16f), new Vector2(0.001f, 2.20f)
-            };
-            for (int v = 0; v < 2; v++)
-            {
-                float vx = -37.25f + v * 1.15f;
-                AttachSmoothMeshProp($"Vaso_Pressao_NR13_{v + 1}", sub.transform,
-                    SmoothEpiMeshBuilder.BuildLatheMesh($"Nr13Tank_{v}", tankNr13Prof, 24),
-                    new Vector3(vx, 0f, 12.05f), Quaternion.identity, p.MachineBlue);
-                Cyl($"Vaso_Pe_{v + 1}", sub.transform, new Vector3(vx, 0.12f, 12.05f), new Vector3(0.54f, 0.12f, 0.54f), p.DarkFrame, true);
-                Cyl($"Vaso_Tubo_{v + 1}", sub.transform, new Vector3(vx, 2.52f, 12.05f), new Vector3(0.07f, 0.34f, 0.07f), p.PipeBlue, false);
-            }
-            Cyl("Coletor_Ar_NR13", sub.transform, new Vector3(-36.68f, 2.84f, 12.05f), new Vector3(0.08f, 0.72f, 0.08f), p.PipeBlue, false, Quaternion.Euler(0f, 0f, 90f));
-
-            // Gradil amarelo de proteção NR-10 / NR-12 fechando Norte, Sul e metade Sul-Leste (deixando vão aberto na frente dos painéis 380V p/ acesso B5_LOTO!)
-            IndustrialFactoryDetailsBuilder.BuildSafetyFencePublic(sub.transform, "Grade_Sub_Norte",  new Vector3(-35.4f, 0f,  0.75f), 5.8f,  0f, p);
-            IndustrialFactoryDetailsBuilder.BuildSafetyFencePublic(sub.transform, "Grade_Sub_Sul",    new Vector3(-35.4f, 0f, 12.95f), 5.8f,  0f, p);
-            IndustrialFactoryDetailsBuilder.BuildSafetyFencePublic(sub.transform, "Grade_Sub_LesteS", new Vector3(-32.45f, 0f,  9.75f), 6.4f, 90f, p);
-
-            IndustrialFactoryDetailsBuilder.BuildWallSign(sub.transform, "Placa_NR10_Subestacao_Oeste",
-                new Vector3(-37.8f, 3.05f, 4.1f), -90f,
-                "PERIGO · ALTA TENSÃO 380V · LOTO (NR-10)\nEPI OBRIGATÓRIO: LUVAS ISOLANTES CLASSE 0 (CA 28910)",
-                new Color(0.86f, 0.50f, 0.04f), 2.85f, 0.68f, p, 90);
-            IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(sub.transform, "Placa_Subestacao_Unificada_W",
-                new Vector3(-34.6f, 4.45f, 6.8f), -90f,
-                "SUBESTAÇÃO 380V (LOTO) & CASA DE COMPRESSORES NR-13",
-                new Color(0.08f, 0.12f, 0.18f), 5.4f, 0.64f, true, p);
-
-            var stB5Loto = new GameObject("Estacao_B5_LOTO_380V");
-            stB5Loto.transform.SetParent(sub.transform, false);
-            stB5Loto.transform.localPosition = new Vector3(-35.2f, 0f, 4.1f);
-            var lotoAlert = Box("Sinalizador_Energizado_380V", stB5Loto.transform, new Vector3(-1.3f, 2.45f, 0f), new Vector3(0.32f, 0.32f, 0.32f), p.Red, false);
-            var lotoSafe = Box("Sinalizador_LOTO_EnergiaZero", stB5Loto.transform, new Vector3(-1.3f, 2.45f, 0f), new Vector3(0.32f, 0.32f, 0.32f), p.Green, false);
-            lotoSafe.SetActive(false);
-
-            var intLoto = stB5Loto.AddComponent<MvpInteractable>();
-            intLoto.kind = InteractableKind.B5Loto;
-            intLoto.itemId = "B5_LOTO";
-            intLoto.displayLabel = "Bloco 3/5 · Painel 380V — Bloqueio LOTO (4 Passos NR-10/12)";
-            intLoto.interactRadius = 3.4f;
-            intLoto.problemVisual = lotoAlert;
-            intLoto.fixedVisual = lotoSafe;
-            var lotoMarker = stB5Loto.AddComponent<DiegeticStationMarker>();
-            lotoMarker.ringRadius = 1.15f;
+            WestWingMezzanineAndMaintenanceBuilder.BuildWestWingExtension(maint.transform, jota, acIdle, acStand, p);
 
             // =========================================================================
             // D) EQUIPE DE MANUTENÇÃO: TÉCNICO ANDRÉ + LÍDER MARCOS (AO LADO DO TERMINAL PCM, SEM TAMPAR O PAINEL!)
@@ -1675,32 +1589,51 @@ namespace PraxisVirtual.Editor
             door.transform.SetParent(parent, false);
             door.transform.position = pos;
 
-            // Batente metálico grafite + folha corta-fogo industrial + visor superior de vidro + barra antipânico inox!
+            // Batente metálico grafite + paredes laterais/verga vedando 100% as frestas entre a porta, o pilar amarelo e o Vestiário!
             Box("Batente_Esq",    door.transform, new Vector3(-0.68f, 1.12f, 0.06f), new Vector3(0.10f, 2.24f, 0.18f), p.DarkFrame, true);
             Box("Batente_Dir",    door.transform, new Vector3( 0.68f, 1.12f, 0.06f), new Vector3(0.10f, 2.24f, 0.18f), p.DarkFrame, true);
             Box("Batente_Sup",    door.transform, new Vector3( 0.00f, 2.22f, 0.06f), new Vector3(1.46f, 0.10f, 0.18f), p.DarkFrame, false);
-            Box("Folha_CortaFogo",door.transform, new Vector3( 0.00f, 1.09f, 0.05f), new Vector3(1.24f, 2.16f, 0.08f), p.OfficeWall, true);
-            Box("Faixa_Verde_Inf",door.transform, new Vector3( 0.00f, 0.20f, 0.095f),new Vector3(1.20f, 0.34f, 0.015f), p.Green, false);
-            // Visor de vidro superior emoldurado
-            Box("Visor_Mold",     door.transform, new Vector3( 0.00f, 1.66f, 0.092f),new Vector3(0.56f, 0.56f, 0.02f), p.DarkFrame, false);
-            Box("Visor_Vidro",    door.transform, new Vector3( 0.00f, 1.66f, 0.098f),new Vector3(0.48f, 0.48f, 0.015f), p.OfficeGlass, false);
-            // Barra Antipânico Horizontal em Aço Inox com 2 suportes vermelhos
-            Box("Antipanico_BaseE",door.transform,new Vector3(-0.46f, 1.02f, 0.12f), new Vector3(0.08f, 0.14f, 0.08f), p.Red, false);
-            Box("Antipanico_BaseD",door.transform,new Vector3( 0.46f, 1.02f, 0.12f), new Vector3(0.08f, 0.14f, 0.08f), p.Red, false);
-            Cyl("Antipanico_Barra",door.transform,new Vector3( 0.00f, 1.02f, 0.16f), new Vector3(0.045f, 0.48f, 0.045f), p.Steel, false, Quaternion.Euler(0f, 0f, 90f));
+            Box("Parede_Emerg_O", door.transform, new Vector3(-1.12f, 1.62f, 0.04f), new Vector3(0.84f, 3.24f, 0.20f), p.OfficeWall, true);
+            Box("Parede_Emerg_L", door.transform, new Vector3( 1.12f, 1.62f, 0.04f), new Vector3(0.84f, 3.24f, 0.20f), p.OfficeWall, true);
+            Box("Parede_Emerg_S", door.transform, new Vector3( 0.00f, 2.76f, 0.04f), new Vector3(1.50f, 0.98f, 0.20f), p.OfficeWall, true);
+            Box("Tunel_Emerg_O",  door.transform, new Vector3(-0.74f, 1.18f, -1.45f), new Vector3(0.10f, 2.36f, 2.95f), p.DarkFrame, true);
+            Box("Tunel_Emerg_L",  door.transform, new Vector3( 0.74f, 1.18f, -1.45f), new Vector3(0.10f, 2.36f, 2.95f), p.DarkFrame, true);
+            Box("Tunel_Emerg_T",  door.transform, new Vector3( 0.00f, 2.32f, -1.45f), new Vector3(1.58f, 0.10f, 2.95f), p.DarkFrame, false);
+
+            // Pivô articulado da Folha Corta-Fogo (empurra 95° para FORA em -Z ao apertar [E] na Barra Antipânico!)
+            var hinge = new GameObject("Folha_Emerg_Pivot");
+            hinge.transform.SetParent(door.transform, false);
+            hinge.transform.localPosition = new Vector3(-0.62f, 0f, 0.05f);
+
+            var leafColGo = Box("Folha_CortaFogo", hinge.transform, new Vector3(0.62f, 1.09f, 0.00f), new Vector3(1.24f, 2.16f, 0.08f), p.OfficeWall, true);
+            Box("Faixa_Verde_Inf", hinge.transform, new Vector3(0.62f, 0.20f,  0.045f), new Vector3(1.20f, 0.34f, 0.015f), p.Green, false);
+            Box("Visor_Mold",      hinge.transform, new Vector3(0.62f, 1.66f,  0.042f), new Vector3(0.56f, 0.56f, 0.02f), p.DarkFrame, false);
+            Box("Visor_Vidro",     hinge.transform, new Vector3(0.62f, 1.66f,  0.048f), new Vector3(0.48f, 0.48f, 0.015f), p.OfficeGlass, false);
+            Box("Antipanico_BaseE",hinge.transform, new Vector3(0.16f, 1.02f,  0.07f),  new Vector3(0.08f, 0.14f, 0.08f), p.Red, false);
+            Box("Antipanico_BaseD",hinge.transform, new Vector3(1.08f, 1.02f,  0.07f),  new Vector3(0.08f, 0.14f, 0.08f), p.Red, false);
+            Cyl("Antipanico_Barra",hinge.transform, new Vector3(0.62f, 1.02f,  0.11f),  new Vector3(0.045f, 0.48f, 0.045f), p.Steel, false, Quaternion.Euler(0f, 0f, 90f));
+
             // Luminária de Emergência Dupla acima da porta + Placa Fotoluminescente NR-23
             Box("Lum_Emerg_Caixa", door.transform, new Vector3(0f, 2.86f, 0.08f), new Vector3(0.42f, 0.18f, 0.12f), p.CeilingWhite, false);
             Cyl("Lum_Emerg_FarolE",door.transform, new Vector3(-0.14f, 2.98f, 0.12f), new Vector3(0.10f, 0.06f, 0.10f), p.SkylightEmissive, false, Quaternion.Euler(90f, 0f, 0f));
             Cyl("Lum_Emerg_FarolD",door.transform, new Vector3( 0.14f, 2.98f, 0.12f), new Vector3(0.10f, 0.06f, 0.10f), p.SkylightEmissive, false, Quaternion.Euler(90f, 0f, 0f));
             IndustrialFactoryDetailsBuilder.BuildWallSign(door.transform, "Placa_Porta_Saida_Emerg",
-                new Vector3(0f, 2.50f, 0.12f), 180f, "SAÍDA DE EMERGÊNCIA\nEMPURRE A BARRA ANTIPÂNICO",
+                new Vector3(0f, 2.50f, 0.12f), 180f, "SAÍDA DE EMERGÊNCIA\nEMPURRE A BARRA ANTIPÂNICO [E]",
                 new Color(0.06f, 0.56f, 0.24f), 1.48f, 0.42f, p, 80);
+
+            var opener = door.AddComponent<MezzanineDoorOpener>();
+            opener.hingePivot = hinge.transform;
+            opener.openYawDegrees = -95f;
+            opener.blockingCollider = leafColGo.GetComponent<Collider>();
+            opener.openToastMessage = "[SAÍDA DE EMERGÊNCIA NR-23] Barra antipânico acionada! Porta Corta-Fogo aberta -> siga até o Ponto de Encontro externo!";
+            opener.closeToastMessage = "[SAÍDA DE EMERGÊNCIA NR-23] Porta Corta-Fogo fechada com trava de segurança armada.";
 
             var inter = door.AddComponent<MvpInteractable>();
             inter.kind = InteractableKind.EmergencyExitDoor;
             inter.itemId = "Porta_Saida_Emergencia_CorrN";
-            inter.displayLabel = "Porta Corta-Fogo · Saída de Emergência NR-23 (Verificar Barra Antipânico)";
+            inter.displayLabel = "Porta Corta-Fogo NR-23 · Abrir / Fechar Barra Antipânico (Saída Externa)";
             inter.interactRadius = 2.8f;
+            inter.mezzanineDoor = opener;
         }
 
         private static void BuildRealisticFireExtinguisher(Transform parent, string name, Vector3 pos, float rotY, IndustrialFactoryDetailsBuilder.DetailPalette p)
@@ -1908,12 +1841,12 @@ namespace PraxisVirtual.Editor
                 "← GALPÃO 1: PRODUÇÃO, QUALIDADE & MANUTENÇÃO   |   GALPÃO 2: CENTRO LOGÍSTICO INTEGRADO →",
                 new Color(0.08f, 0.36f, 0.68f), 11.5f, 0.85f, false, p);
 
-            // Parede Leste com 5 VÃOS REAIS DE DOCAS (Z = -13, -6, +2, +9, +15.5) deixando ver os caminhões acoplados!
+            // Parede Leste com 5 VÃOS REAIS DE DOCAS (Z = -13, -6, +2, +9, +15.5) de 3,20m × 3,20m (ZERO vão aberto para o céu!)
             float[] dockZs = { -13.0f, -6.0f, 2.0f, 9.0f, 15.5f };
             float dockW = 3.2f;
-            float dockH = 3.6f;
-            // Painel contínuo superior acima das docas (Y = 3.6 .. 9.3m)
-            Box("G2_Leste_Superior", g2.transform, new Vector3(g2MaxX, 6.45f, g2MidZ), new Vector3(0.38f, 5.7f, g2Depth + 0.4f), wallCorrugated, true);
+            float dockH = 3.2f;
+            // Painel contínuo superior acima das docas (Y = 3.2 .. 9.3m)
+            Box("G2_Leste_Superior", g2.transform, new Vector3(g2MaxX, 6.25f, g2MidZ), new Vector3(0.38f, 6.1f, g2Depth + 0.4f), wallCorrugated, true);
             // Pilares de parede entre os 5 vãos de doca
             float cursorZ = hallMinZ;
             for (int d = 0; d < dockZs.Length; d++)
@@ -2019,55 +1952,71 @@ namespace PraxisVirtual.Editor
             for (int s = -2; s <= 2; s++)
                 Box($"Listra_{s + 3}", cw2.transform, new Vector3(0f, 0f, s * 0.44f), new Vector3(1.95f, 0.008f, 0.24f), p.CeilingWhite, false);
 
-            // --- B) Itens #15 & #18: 4 RUAS LONGAS DE PORTA-PALETES (9 VÃOS = 24,3 m!) COM PALETES 100% APOIADOS NAS LONGARINAS! ---
-            float rackStartX = g2MinX + 18.5f; // X ≈ 57.5 .. 81.8 (9 vãos completos de 2,70m, deixando 13 m livres até as docas!)
-            const int rackBays = 9;
-            BuildFull3LevelPalletRackRun(g2.transform, "G2_RackRun_RuaA_Recebimento",  new Vector3(rackStartX, 0f, -16.5f), 0f, rackBays, 0);
-            BuildFull3LevelPalletRackRun(g2.transform, "G2_RackRun_RuaB_Armazenagem",  new Vector3(rackStartX, 0f, -10.5f), 0f, rackBays, 1);
-            BuildFull3LevelPalletRackRun(g2.transform, "G2_RackRun_RuaC_PickingFIFO",  new Vector3(rackStartX, 0f,   2.8f), 0f, rackBays, 2);
-            BuildFull3LevelPalletRackRun(g2.transform, "G2_RackRun_RuaD_Expedicao",    new Vector3(rackStartX, 0f,   8.0f), 0f, rackBays, 3);
+            // --- B) 4 RUAS DE PORTA-PALETES (8 VÃOS = 21,6 m!) 100% FORA DA FAIXA VERDE, PONTA LESTE FECHADA & PLACAS LATERAIS! ---
+            float rackStartX = g2MinX + 19.4f; // Folga limpa de 3,2m após Borda_G2_Picking e 15m livres até as Docas!
+            const int rackBays = 8;
+            BuildFull3LevelPalletRackRun(g2.transform, "G2_RackRun_RuaA_Recebimento",  new Vector3(rackStartX, 0f, -16.5f), 0f, rackBays, 0,
+                "RUA A\nRECEBIMENTO\nNÍVEIS 01–04", new Color(0.10f, 0.30f, 0.56f), p);
+            BuildFull3LevelPalletRackRun(g2.transform, "G2_RackRun_RuaB_Armazenagem",  new Vector3(rackStartX, 0f, -10.5f), 0f, rackBays, 1,
+                "RUA B\nARMAZENAGEM\nFIFO 01–04", new Color(0.10f, 0.30f, 0.56f), p);
+            BuildFull3LevelPalletRackRun(g2.transform, "G2_RackRun_RuaC_PickingFIFO",  new Vector3(rackStartX, 0f,   2.8f), 0f, rackBays, 2,
+                "RUA C\nKANBAN FIFO\nNÍVEIS 01–04", new Color(0.08f, 0.48f, 0.34f), p);
+            BuildFull3LevelPalletRackRun(g2.transform, "G2_RackRun_RuaD_Expedicao",    new Vector3(rackStartX, 0f,   8.0f), 0f, rackBays, 3,
+                "RUA D\nEXPEDIÇÃO\nVAGA B1 LIVRE", new Color(0.76f, 0.38f, 0.06f), p);
 
-            // Item #14: Placas de Endereçamento montadas LIMPO acima da viga superior (Y = 6.65m, centradas em Z = ruaZ - 0.55m — ZERO recorte nas longarinas!)
-            IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(g2.transform, "G2_End_RuaA", new Vector3(rackStartX - 0.2f, 6.65f, -17.05f), -90f, "RUA A · RECEBIMENTO · NÍVEIS 01–04", new Color(0.10f, 0.30f, 0.56f), 2.35f, 0.46f, true, p);
-            IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(g2.transform, "G2_End_RuaB", new Vector3(rackStartX - 0.2f, 6.65f, -11.05f), -90f, "RUA B · ARMAZENAGEM FIFO · 01–04",   new Color(0.10f, 0.30f, 0.56f), 2.35f, 0.46f, true, p);
-            IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(g2.transform, "G2_End_RuaC", new Vector3(rackStartX - 0.2f, 6.65f,   2.25f), -90f, "RUA C · SUPERMERCADO KANBAN · 01–04",new Color(0.08f, 0.48f, 0.34f), 2.35f, 0.46f, true, p);
-            IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(g2.transform, "G2_End_RuaD", new Vector3(rackStartX - 0.2f, 6.65f,   7.45f), -90f, "RUA D · EXPEDIÇÃO PRONTA · 01–04",   new Color(0.76f, 0.38f, 0.06f), 2.35f, 0.46f, true, p);
-
-            // Placas aéreas de macro-setores do Galpão 2 elevadas com folga (Y = 6.9m) sobre corredores livres
-            IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(g2.transform, "Placa_G2_Picking",     new Vector3(g2MinX + 9.5f,  6.4f, -11.5f), 180f, "LOGÍSTICA · PICKING & KANBAN FIFO", new Color(0.08f, 0.54f, 0.32f), 4.6f, 0.72f, true, p);
-            IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(g2.transform, "Placa_G2_Armazenagem", new Vector3(rackStartX + 12.0f, 7.1f, -3.6f), 0f, "ARMAZENAMENTO VERTICAL · PORTA-PALETES (RUAS A–D)", new Color(0.10f, 0.36f, 0.72f), 5.8f, 0.74f, true, p);
+            // Apenas 3 placas aéreas macro bem espaçadas (zero poluição visual de placas duplicadas!)
+            IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(g2.transform, "Placa_G2_Armazenagem", new Vector3(rackStartX + 10.8f, 7.1f, -3.6f), 0f, "ARMAZENAMENTO VERTICAL · PORTA-PALETES (RUAS A–D)", new Color(0.10f, 0.36f, 0.72f), 5.8f, 0.74f, true, p);
             IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(g2.transform, "Placa_G2_Recebimento", new Vector3(g2MaxX - 10.5f, 6.4f, -9.5f),  90f, "DOCAS 01–02 · RECEBIMENTO & CONFERÊNCIA NF", new Color(0.12f, 0.42f, 0.76f), 5.0f, 0.72f, true, p);
             IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(g2.transform, "Placa_G2_Expedicao",   new Vector3(g2MaxX - 10.5f, 6.4f,  9.5f),  90f, "DOCAS 03–05 · EXPEDIÇÃO & EMPILHADEIRA NR-11", new Color(0.84f, 0.42f, 0.06f), 5.2f, 0.72f, true, p);
 
-            // --- C) ÁREA DE PICKING, SUPERMERCADO KANBAN 4K & ALMOXARIFADO (Oeste-Norte do Galpão 2) ---
-            float pickX = g2MinX + 9.5f;
-            BuildFloorBorder(g2.transform, "Borda_G2_Picking", new Vector3(pickX, 0.016f, -12.0f), 13.5f, 10.5f, p.Green);
+            // --- C) ÁREA DE PICKING, SUPERMERCADO KANBAN & KITTING (Oeste-Norte do Galpão 2 — 1 única placa aérea limpa!) ---
+            float pickX = g2MinX + 9.2f;
+            BuildFloorBorder(g2.transform, "Borda_G2_Picking", new Vector3(pickX, 0.016f, -12.0f), 13.4f, 11.4f, p.Green);
 
-            // Flow-Racks / Estantes de Picking com caixas KLT 100% encaixadas pelo Bounds real da prateleira!
-            for (int f = 0; f < 3; f++)
+            // Quadro Kanban de Abastecimento / Heijunka HD montado DENTRO da parede Norte (Z = hallMinZ + 0.55 — NUNCA vaza pra fora!)
+            Material heijunkaMat = LoadOrCreateG2ScreenMat("Mat_G2_Kanban_Heijunka", "Assets/_Project/Textures/Galpao2/Tex_G2_Kanban_Heijunka.jpg");
+            Material wmsDeskMat  = LoadOrCreateG2ScreenMat("Mat_G2_WMS_Desktop",     "Assets/_Project/Textures/Galpao2/Tex_G2_WMS_DesktopScreen.jpg");
+            Material cleanLightDesk = MakeCleanSolidMat(new Color(0.80f, 0.83f, 0.87f, 1f), 0.30f);
+
+            Box("Quadro_Heijunka_Mold", g2.transform, new Vector3(pickX - 4.4f, 1.95f, hallMinZ + 0.55f), new Vector3(4.20f, 2.05f, 0.08f), p.DarkFrame, false);
+            BuildTexturedPanelQuad(g2.transform, "Quadro_Heijunka_Tela", new Vector3(pickX - 4.4f, 1.95f, hallMinZ + 0.61f), 180f, 4.02f, 1.90f, heijunkaMat);
+            IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(g2.transform, "Placa_G2_Supermercado_Kanban",
+                new Vector3(pickX - 0.5f, 5.40f, -13.6f), 180f, "SUPERMERCADO KANBAN · PICKING & KITTING PV-400 (MILK RUN)",
+                new Color(0.08f, 0.38f, 0.62f), 5.6f, 0.72f, true, p);
+
+            // 2 Longas Estantes Flow-Rack Kanban com Bins Coloridos (Azul/Verde/Amarelo/Vermelho) + Defensas Amarelas NR-11!
+            string[] flowLabels = { "FIXADORES & PARAFUSOS M6", "SUBMONTAGENS & ELÉTRICOS 24V" };
+            for (int rIdx = 0; rIdx < 2; rIdx++)
             {
-                var sh = SpawnCleanPrefab($"{WpPref}/BoltlessShelvingUnit.prefab", $"FlowRack_Picking_{f + 1}", g2.transform,
-                    new Vector3(pickX - 3.6f + f * 2.4f, 0f, -16.8f), Quaternion.identity, Vector3.one);
-                PopulateBoltlessShelfClean(sh, f + 10);
+                float fx = pickX - 2.6f + rIdx * 4.6f;
+                BuildPickingFlowRackBay(g2.transform, $"FlowRack_Kanban_G2_{rIdx + 1}", new Vector3(fx, 0f, -16.2f), flowLabels[rIdx], rIdx, p);
             }
-            SpawnCleanPrefab($"{WpPref}/PackingTable.prefab", "Bancada_Picking_Separacao_1", g2.transform, new Vector3(pickX - 2.5f, 0f, -11.8f), Quaternion.identity, Vector3.one);
-            SpawnCleanPrefab($"{WpPref}/PackingTable.prefab", "Bancada_Picking_Separacao_2", g2.transform, new Vector3(pickX + 1.8f, 0f, -11.8f), Quaternion.identity, Vector3.one);
-            SpawnCleanPrefab($"{UwBgPref}/Trolley.prefab", "Carrinho_Picking_01", g2.transform, new Vector3(pickX - 4.4f, 0f, -9.2f), Quaternion.Euler(0f, 25f, 0f), Vector3.one);
-            SpawnCleanPrefab($"{UwBgPref}/Trolley.prefab", "Carrinho_Picking_02", g2.transform, new Vector3(pickX + 0.6f, 0f, -9.6f), Quaternion.Euler(0f, -18f, 0f), Vector3.one);
-            IndustrialFactoryDetailsBuilder.SpawnCenteredFactoryPrefab($"{UfBgPref}/Wagon.prefab", "Comboio_MilkRun_G2", g2.transform, new Vector3(pickX - 2.2f, 0f, -7.2f), 0f, 2.2f, true);
 
-            // Item #21: Estação B4 — Quadro Digital 4K Supermercado Kanban / FIFO (substitui bloco primitivo de 3 cores + carrinho afastado!)
+            // 2 Estações Ergonômicas de KITTING & PREPARAÇÃO com pórtico LED, painel perfurado, monitor WMS, balança e tapete antifadiga!
+            for (int k = 0; k < 2; k++)
+            {
+                float kx = pickX - 2.4f + k * 3.8f;
+                BuildKittingWorkstation(g2.transform, $"Estacao_Kitting_{k + 1}", new Vector3(kx, 0f, -11.8f), wmsDeskMat, cleanLightDesk, p);
+            }
+
+            // Carrinhos de Picking e Comboio Milk-Run estacionados LIMPOS na pista lateral (ZERO colisão com NPCs!)
+            SpawnCleanPrefab($"{UwBgPref}/Trolley.prefab", "Carrinho_Picking_01", g2.transform, new Vector3(pickX - 6.0f, 0f, -12.6f), Quaternion.Euler(0f, 90f, 0f), Vector3.one);
+            SpawnCleanPrefab($"{UwBgPref}/Trolley.prefab", "Carrinho_Picking_02", g2.transform, new Vector3(pickX - 6.0f, 0f, -9.8f),  Quaternion.Euler(0f, 90f, 0f), Vector3.one);
+            IndustrialFactoryDetailsBuilder.SpawnCenteredFactoryPrefab($"{UfBgPref}/Wagon.prefab", "Comboio_MilkRun_G2", g2.transform, new Vector3(pickX - 2.8f, 0f, -7.2f), 0f, 2.2f, true);
+
+            // Estação B4 — Quadro Digital 4K Supermercado Kanban / FIFO (postes ATRÁS da tela -> ZERO corte no texto!)
             var stB4Kanban = new GameObject("Estacao_B4_Kanban");
             stB4Kanban.transform.SetParent(g2.transform, false);
-            stB4Kanban.transform.position = new Vector3(pickX + 4.8f, 0f, -6.6f);
-            Box("Base_Kanban_4K",  stB4Kanban.transform, new Vector3(0f, 0.04f, 0f), new Vector3(2.15f, 0.08f, 0.52f), p.DarkFrame, true);
-            Box("Poste_Kanban_E",  stB4Kanban.transform, new Vector3(-0.92f, 1.05f, 0f), new Vector3(0.09f, 2.10f, 0.09f), steelCol, false);
-            Box("Poste_Kanban_D",  stB4Kanban.transform, new Vector3( 0.92f, 1.05f, 0f), new Vector3(0.09f, 2.10f, 0.09f), steelCol, false);
+            stB4Kanban.transform.position = new Vector3(pickX + 4.4f, 0f, -6.6f);
+            Box("Base_Kanban_4K",  stB4Kanban.transform, new Vector3(0f, 0.04f, -0.08f), new Vector3(2.40f, 0.08f, 0.56f), p.DarkFrame, true);
+            Box("Poste_Kanban_E",  stB4Kanban.transform, new Vector3(-0.96f, 0.56f, -0.14f), new Vector3(0.08f, 1.10f, 0.08f), steelCol, false);
+            Box("Poste_Kanban_D",  stB4Kanban.transform, new Vector3( 0.96f, 0.56f, -0.14f), new Vector3(0.08f, 1.10f, 0.08f), steelCol, false);
+            Box("Trav_Kanban_Tr",  stB4Kanban.transform, new Vector3( 0.00f, 1.56f, -0.14f), new Vector3(2.02f, 0.08f, 0.08f), steelCol, false);
             IndustrialFactoryDetailsBuilder.BuildCanvasIhmMonitor(stB4Kanban.transform, "Monitor_Kanban_FIFO_4K",
-                new Vector3(0f, 1.56f, 0f), 180f, 2.25f, 1.08f, runner, "PCP_KANBAN", p);
+                new Vector3(0f, 1.62f, 0.02f), 180f, 2.52f, 1.12f, runner, "PCP_KANBAN", p);
             IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(stB4Kanban.transform, "Cabecalho_Kanban_FIFO",
-                new Vector3(0f, 2.34f, 0f), 180f, "SUPERMERCADO KANBAN · FIFO & LEI DE LITTLE  [E]",
-                new Color(0.08f, 0.52f, 0.34f), 2.30f, 0.34f, false, p);
+                new Vector3(0f, 2.40f, 0.02f), 180f, "SUPERMERCADO KANBAN · FIFO & LEI DE LITTLE  [E]",
+                new Color(0.08f, 0.52f, 0.34f), 2.54f, 0.36f, false, p);
             var kbInt = stB4Kanban.AddComponent<MvpInteractable>();
             kbInt.kind = InteractableKind.B4Kanban;
             kbInt.itemId = "B4_KANBAN";
@@ -2112,15 +2061,16 @@ namespace PraxisVirtual.Editor
             BuildFloorBorder(g2.transform, "Borda_G2_Recebimento", new Vector3(dockFloorX + 3.0f, 0.016f, -9.5f), 14.0f, 13.0f, p.Blue);
             BuildFloorBorder(g2.transform, "Borda_G2_Expedicao",   new Vector3(dockFloorX + 3.0f, 0.016f,  9.0f), 14.0f, 15.0f, orangeMat);
 
-            // Item #17: Posto de Conferência de Entrada COMPLETO (mesa com monitor ERP, leitor, caixas e prancheta!)
+            // Item #17: Posto de Conferência de Entrada COMPLETO (mesa com monitor ERP ao vivo, teclado, manifesto e caixa amostra!)
             var recDesk = SpawnCleanPrefab($"{WpPref}/PackingTable.prefab", "Mesa_Conferencia_Recebimento", g2.transform,
                 new Vector3(dockFloorX - 0.8f, 0f, -14.2f), Quaternion.Euler(0f, 90f, 0f), Vector3.one);
             if (recDesk != null)
             {
                 Box("Monitor_ERP_Base",  recDesk.transform, new Vector3(0.0f, 0.90f, -0.18f), new Vector3(0.24f, 0.04f, 0.16f), p.DarkFrame, false);
                 Box("Monitor_ERP_Haste", recDesk.transform, new Vector3(0.0f, 1.04f, -0.22f), new Vector3(0.06f, 0.24f, 0.05f), p.DarkFrame, false);
-                Box("Monitor_ERP_Tela",  recDesk.transform, new Vector3(0.0f, 1.20f, -0.18f), new Vector3(0.62f, 0.36f, 0.04f), p.MonitorDark, false);
-                Box("Monitor_ERP_Glow",  recDesk.transform, new Vector3(0.0f, 1.20f, -0.155f), new Vector3(0.56f, 0.30f, 0.01f), p.ScreenGlow, false);
+                Box("Monitor_ERP_Tela",  recDesk.transform, new Vector3(0.0f, 1.20f, -0.18f), new Vector3(0.66f, 0.40f, 0.04f), p.MonitorDark, false);
+                IndustrialFactoryDetailsBuilder.AttachDesktopDashboardCanvas(recDesk.transform, new Vector3(0.0f, 1.20f, -0.155f), 0.60f, 0.34f,
+                    "ERP RECEBIMENTO · DOCAS 01–02", "NF 48291 : RESINA PA66 (2 BIG-BAGS)\nNF 48292 : KITS SAE 1020 / M6 / 24V\nSTATUS   : CONFERIR & ENDEREÇAR [E]", 180f);
                 Box("Teclado_ERP_Rec",   recDesk.transform, new Vector3(0.0f, 0.90f,  0.10f), new Vector3(0.42f, 0.025f, 0.14f), p.MonitorDark, false);
                 Box("Manifesto_NF_OP",   recDesk.transform, new Vector3(-0.46f, 0.90f, 0.08f), new Vector3(0.24f, 0.02f, 0.32f), p.CeilingWhite, false);
                 SpawnCleanPrefab($"{WpPref}/StackingTote.prefab", "Caixa_Amostra_Receb", recDesk.transform, new Vector3(0.52f, 0.88f, 0f), Quaternion.identity, Vector3.one * 0.65f);
@@ -2172,11 +2122,9 @@ namespace PraxisVirtual.Editor
                 "ZONA DE EMPILHADEIRAS & DOCAS · NR-11\nEPI OBRIGATÓRIO: CAPACETE + COLETE REFLETIVO (CA 31469)",
                 new Color(0.08f, 0.36f, 0.68f), 3.80f, 0.72f, true, p);
 
-            // Paletes de Recebimento (Docas 1-2) e 4 Paletes de Expedição engatáveis [G] por AMBAS empilhadeiras!
-            var rec1 = BuildLoadedPalletFull(g2.transform, "Palete_Receb_01", new Vector3(g2MaxX - 5.2f, 0f, -13.2f), 0);
-            if (rec1 != null) rec1.AddComponent<ForkliftCarryablePallet>();
-            var rec2 = BuildLoadedPalletFull(g2.transform, "Palete_Receb_02", new Vector3(g2MaxX - 5.2f, 0f, -11.4f), 1);
-            if (rec2 != null) rec2.AddComponent<ForkliftCarryablePallet>();
+            // Paletes de Recebimento (Docas 1-2: 2 Big-Bags PA66 Virgem + cargas gerais) e 4 Paletes de Expedição engatáveis [G]!
+            BuildCarryableBigBagPallet(g2.transform, "Palete_BigBag_PA66_Receb_01", new Vector3(g2MaxX - 5.2f, 0f, -13.2f), p);
+            BuildCarryableBigBagPallet(g2.transform, "Palete_BigBag_PA66_Receb_02", new Vector3(g2MaxX - 5.2f, 0f, -11.4f), p);
             var rec3 = BuildLoadedPalletFull(g2.transform, "Palete_Receb_03", new Vector3(g2MaxX - 5.2f, 0f,  -6.2f), 2);
             if (rec3 != null) rec3.AddComponent<ForkliftCarryablePallet>();
 
@@ -2193,9 +2141,8 @@ namespace PraxisVirtual.Editor
                 "ATENÇÃO · TRÁFEGO DE EMPILHADEIRA · MÁX. 5 KM/H · BUZINE (NR-11)",
                 new Color(0.86f, 0.56f, 0.04f), 3.65f, 0.62f, true, p);
 
-            // --- F) 5 PORTAS DE DOCA + BUMPERS + PÁTIO EXTERNO ASFALTADO + 4 CAMINHÕES ACOPLADOS! ---
-            Box("Patio_Externo_Docas_Asfalto", g2.transform, new Vector3(g2MaxX + 11.0f, -0.58f, g2MidZ),
-                new Vector3(22.0f, 0.40f, g2Depth + 8.0f), p.DarkFrame, true);
+            // --- F) 5 PORTAS DE DOCA + BUMPERS + 4 CAMINHÕES REALISTAS ACOPLADOS! ---
+            // (Piso asfáltico contínuo do Pátio de Carretas agora construído sem sobreposição em ExteriorCampusBuilder.cs — zero Z-fighting!)
 
             // Barreira invisível de segurança na borda das docas para o aprendiz não cair no pátio externo
             var dockGuard = new GameObject("Colisor_Borda_Docas_G2");
@@ -2209,19 +2156,42 @@ namespace PraxisVirtual.Editor
                 bool isReceiving = d < 2;
                 bool hasTruck = (d == 0 || d == 1 || d == 3 || d == 4); // 2 caminhões no Recebimento + 2 na Expedição!
 
-                // Porta seccional aberta acima (Y = 2.65m) nas docas com caminhão para enxergar a carga acoplada!
-                SpawnCleanPrefab($"{WpPref}/SectionalOverheadDoor.prefab", $"G2_Porta_Doca_0{d + 1}", g2.transform,
-                    new Vector3(g2MaxX - 0.28f, hasTruck ? 2.55f : 0f, dz), Quaternion.Euler(0f, -90f, 0f), Vector3.one);
+                // Abrigo / Vedação de Doca industrial preto (sela 100% o contorno do vão 3,2m × 3,2m — zero folha branca voando na parede!)
+                Box($"G2_Abrigo_Doca_N_{d + 1}",    g2.transform, new Vector3(g2MaxX - 0.12f, 1.60f, dz - 1.66f), new Vector3(0.46f, 3.24f, 0.20f), p.MonitorDark, true);
+                Box($"G2_Abrigo_Doca_S_{d + 1}",    g2.transform, new Vector3(g2MaxX - 0.12f, 1.60f, dz + 1.66f), new Vector3(0.46f, 3.24f, 0.20f), p.MonitorDark, true);
+                Box($"G2_Abrigo_Doca_Topo_{d + 1}", g2.transform, new Vector3(g2MaxX - 0.12f, 3.26f, dz),         new Vector3(0.50f, 0.28f, 3.52f), p.MonitorDark, false);
+
+                if (hasTruck)
+                {
+                    // Nas docas ABERTAS acopladas ao caminhão: folha seccional recolhida na verga superior (limpo, sem chapa subindo pela parede!)
+                    Box($"G2_Porta_Recolhida_0{d + 1}", g2.transform, new Vector3(g2MaxX - 0.28f, 3.04f, dz), new Vector3(0.14f, 0.32f, 3.10f), p.CeilingWhite, false);
+                }
+                else
+                {
+                    // Na Doca 03 FECHADA: porta seccional real encaixada rente dentro do abrigo preto (zero vão de céu azul!)
+                    SpawnCleanPrefab($"{WpPref}/SectionalOverheadDoor.prefab", $"G2_Porta_Doca_0{d + 1}", g2.transform,
+                        new Vector3(g2MaxX - 0.26f, 0f, dz), Quaternion.Euler(0f, -90f, 0f), new Vector3(1.0f, 1.12f, 1.0f));
+                }
+
+                // Niveladora de Doca (Dock Leveler) em chapa metálica antiderrapante com faixas amarelas laterais de segurança!
+                Box($"G2_Niveladora_0{d + 1}", g2.transform, new Vector3(g2MaxX - 1.15f, 0.014f, dz),         new Vector3(2.10f, 0.024f, 2.30f), p.DarkFrame, false);
+                Box($"G2_Niv_AmN_0{d + 1}",    g2.transform, new Vector3(g2MaxX - 1.15f, 0.018f, dz - 1.20f), new Vector3(2.14f, 0.026f, 0.09f), p.Yellow, false);
+                Box($"G2_Niv_AmS_0{d + 1}",    g2.transform, new Vector3(g2MaxX - 1.15f, 0.018f, dz + 1.20f), new Vector3(2.14f, 0.026f, 0.09f), p.Yellow, false);
+
+                // Semáforo de Doca NR-11 (Verde = Carreta Calçada / Liberada; Vermelho = Fechada)
+                Box($"G2_Semaf_Cx_0{d + 1}",  g2.transform, new Vector3(g2MaxX - 0.30f, 2.45f, dz - 1.92f), new Vector3(0.12f, 0.38f, 0.16f), p.MonitorDark, false);
+                Box($"G2_Semaf_Luz_0{d + 1}", g2.transform, new Vector3(g2MaxX - 0.37f, hasTruck ? 2.36f : 2.54f, dz - 1.92f), new Vector3(0.03f, 0.11f, 0.11f), hasTruck ? p.Green : p.Red, false);
+
                 SpawnCleanPrefab($"{WpPref}/DockBumper.prefab", $"G2_Bumper_Esq_0{d + 1}", g2.transform,
                     new Vector3(g2MaxX + 0.18f, 0.35f, dz - 1.55f), Quaternion.Euler(0f, 90f, 0f), Vector3.one);
                 SpawnCleanPrefab($"{WpPref}/DockBumper.prefab", $"G2_Bumper_Dir_0{d + 1}", g2.transform,
                     new Vector3(g2MaxX + 0.18f, 0.35f, dz + 1.55f), Quaternion.Euler(0f, 90f, 0f), Vector3.one);
 
-                // Placa de identificação de cada Doca acima do vão
+                // Placa limpa da Doca montada acima do abrigo preto (zero sobreposição!)
                 IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(g2.transform, $"Placa_Doca_0{d + 1}",
-                    new Vector3(g2MaxX - 0.35f, 4.15f, dz), 90f,
+                    new Vector3(g2MaxX - 0.36f, 3.82f, dz), 90f,
                     isReceiving ? $"DOCA 0{d + 1} · RECEBIMENTO" : $"DOCA 0{d + 1} · EXPEDIÇÃO",
-                    isReceiving ? new Color(0.10f, 0.40f, 0.76f) : new Color(0.84f, 0.42f, 0.06f), 2.4f, 0.42f, false, p);
+                    isReceiving ? new Color(0.10f, 0.40f, 0.76f) : new Color(0.84f, 0.42f, 0.06f), 2.8f, 0.46f, false, p);
 
                 if (hasTruck)
                 {
@@ -2233,8 +2203,11 @@ namespace PraxisVirtual.Editor
 
             // --- G) OPERADORES LOGÍSTICOS ANIMADOS + CONFERENTE PAULO [E] + SUPERVISORA JULIANA [E] + PATRULHA! ---
             MvpFactorySceneGenerator.SpawnStyledWorker("Operador_Picking_Rafael", g2.transform,
-                new Vector3(pickX - 2.2f, 0f, -10.4f), Quaternion.Euler(0f, 180f, 0f),
-                new Color(0.24f, 0.56f, 0.44f), new Color(0.95f, 0.80f, 0.12f), acIdle, false, true, false);
+                new Vector3(pickX - 2.4f, 0f, -10.85f), Quaternion.Euler(0f, 180f, 0f),
+                new Color(0.14f, 0.36f, 0.68f), new Color(0.95f, 0.80f, 0.12f), acIdle, false, true, false);
+            MvpFactorySceneGenerator.SpawnStyledWorker("Operadora_Kitting_Sofia", g2.transform,
+                new Vector3(pickX + 1.4f, 0f, -10.85f), Quaternion.Euler(0f, 180f, 0f),
+                new Color(0.14f, 0.36f, 0.68f), new Color(0.95f, 0.80f, 0.12f), acIdle, false, true, true);
 
             // Item #17: Conferente de Recebimento PAULO 100% interativo [E] junto à Mesa de Conferência NF x OP!
             var paulo = MvpFactorySceneGenerator.SpawnStyledWorker("NPC_Conferente", g2.transform,
@@ -2255,8 +2228,9 @@ namespace PraxisVirtual.Editor
                 new Vector3(dockFloorX + 2.8f, 0f, 10.5f), Quaternion.Euler(0f, -110f, 0f),
                 new Color(0.45f, 0.62f, 0.52f), new Color(0.95f, 0.80f, 0.12f), acIdle, false, true, false);
 
+            // Juliana posicionada LIVRE no corredor aberto à frente do Kitting (longe de qualquer carrinho!)
             var juliana = MvpFactorySceneGenerator.SpawnStyledWorker("NPC_Logistica", g2.transform,
-                new Vector3(pickX + 1.0f, 0f, -9.0f), Quaternion.Euler(0f, -135f, 0f),
+                new Vector3(pickX + 2.1f, 0f, -7.8f), Quaternion.Euler(0f, -150f, 0f),
                 new Color(0.16f, 0.56f, 0.42f), new Color(0.95f, 0.96f, 0.98f), acTablet, true, true, true);
             if (juliana != null)
             {
@@ -2290,13 +2264,13 @@ namespace PraxisVirtual.Editor
             }
 
             // --- G) ONDA 4 (Imagem 1): RECARGA DE BATERIAS NR-11, PALETES VAZIOS, STRETCH, STAGING (ROTAS A-D), POSTO WMS & DDS LOGÍSTICA! ---
-            BuildHall2ExtraLogisticsZones(g2.transform, g2MinX, g2MaxX, acIdle, p);
+            BuildHall2ExtraLogisticsZones(g2.transform, g2MinX, g2MaxX, hallMinZ, acIdle, jota, p);
 
             Debug.Log($"[PraxisVirtual] Galpão 2 (Centro Logístico Integrado) construído em X:[{g2MinX:0.0}..{g2MaxX:0.0}] com 4 Ruas 9-vãos × 4 níveis rentes, Recarga NR-11, Stretch, Staging A-D, Posto WMS, DDS, 5 Docas e 4 Caminhões!");
         }
 
-        private static void BuildHall2ExtraLogisticsZones(Transform g2, float g2MinX, float g2MaxX,
-            RuntimeAnimatorController acIdle, IndustrialFactoryDetailsBuilder.DetailPalette p)
+        private static void BuildHall2ExtraLogisticsZones(Transform g2, float g2MinX, float g2MaxX, float hallMinZ,
+            RuntimeAnimatorController acIdle, JotaRadioClient jota, IndustrialFactoryDetailsBuilder.DetailPalette p)
         {
             var extra = new GameObject("G2_Setores_Logistica_Avancada_Onda4");
             extra.transform.SetParent(g2, false);
@@ -2307,13 +2281,18 @@ namespace PraxisVirtual.Editor
             bat.transform.SetParent(extra.transform, false);
             bat.transform.position = new Vector3(batX, 0f, 17.8f);
             BuildFloorBorder(bat.transform, "Borda_Recarga_NR11", Vector3.zero, 4.8f, 5.2f, p.Yellow);
-            // Guarda-corpos amarelos laterais das 2 baias de recarga
+            // Guarda-corpos amarelos laterais das 2 baias de recarga (com colisão sólida contínua!)
             for (int r = -1; r <= 1; r++)
             {
                 float rx = r * 2.25f;
                 Box($"Guard_Bat_P1_{r}", bat.transform, new Vector3(rx, 0.50f, -2.2f), new Vector3(0.10f, 1.00f, 0.10f), p.Yellow, true);
                 Box($"Guard_Bat_P2_{r}", bat.transform, new Vector3(rx, 0.50f,  2.2f), new Vector3(0.10f, 1.00f, 0.10f), p.Yellow, true);
-                Box($"Guard_Bat_Tr_{r}", bat.transform, new Vector3(rx, 0.90f,  0.0f), new Vector3(0.08f, 0.10f, 4.45f), p.Yellow, false);
+                Box($"Guard_Bat_Tr_{r}", bat.transform, new Vector3(rx, 0.90f,  0.0f), new Vector3(0.08f, 0.10f, 4.45f), p.Yellow, true);
+                Box($"Guard_Bat_Md_{r}", bat.transform, new Vector3(rx, 0.48f,  0.0f), new Vector3(0.08f, 0.10f, 4.45f), p.Yellow, true);
+                var gCol = new GameObject($"Col_Guard_Bat_{r}");
+                gCol.transform.SetParent(bat.transform, false);
+                gCol.transform.localPosition = new Vector3(rx, 0.55f, 0f);
+                gCol.AddComponent<BoxCollider>().size = new Vector3(0.18f, 1.10f, 4.50f);
             }
             // 2 Carregadores industriais amarelos de bateria tracionária na parede Sul
             for (int c = 0; c < 2; c++)
@@ -2383,7 +2362,8 @@ namespace PraxisVirtual.Editor
             {
                 float rx = -3.9f + r * 2.6f;
                 Box($"Linha_Baia_{r}", stg.transform, new Vector3(rx - 1.25f, 0.016f, 0f), new Vector3(0.08f, 0.01f, 4.8f), p.Yellow, false);
-                BuildLoadedPalletFull(stg.transform, $"Palete_Staging_{routes[r]}_1", new Vector3(rx, 0f, -1.0f), r);
+                var stgPal1 = BuildLoadedPalletFull(stg.transform, $"Palete_Staging_{routes[r]}_1", new Vector3(rx, 0f, -1.0f), r);
+                if (stgPal1 != null) stgPal1.AddComponent<ForkliftCarryablePallet>();
                 BuildLoadedPalletFull(stg.transform, $"Palete_Staging_{routes[r]}_2", new Vector3(rx, 0f,  1.0f), r + 2);
                 IndustrialFactoryDetailsBuilder.BuildWallSign(stg.transform, $"Placa_{routes[r]}",
                     new Vector3(rx, 1.95f, 2.55f), 0f, $"{routes[r]}\nEXPEDIÇÃO", new Color(0.08f, 0.12f, 0.18f), 1.25f, 0.44f, p, 84);
@@ -2392,53 +2372,219 @@ namespace PraxisVirtual.Editor
                 new Vector3(0f, 4.4f, 0f), 0f, "ÁREA DE STAGING · EXPEDIÇÃO (ROTAS A – D)",
                 new Color(0.08f, 0.12f, 0.18f), 4.6f, 0.60f, true, p);
 
-            // 5) POSTO DE CONTROLE WMS (LOGÍSTICA) — Sala Meia-Parede Branca em L em X = g2MinX+4.5, Z = +5.2 (Corredor livre!)
-            float wmsX = g2MinX + 4.8f;
+            // 5) POSTO DE CONTROLE WMS (LOGÍSTICA) — Arquitetura Corporativa Clara c/ Vidros, Parede Painel HD, 2 Analistas Sentados + Supervisor Carlos [E]!
+            float wmsX = g2MinX + 5.2f;
             var wms = new GameObject("G2_Posto_Controle_WMS");
             wms.transform.SetParent(extra.transform, false);
-            wms.transform.position = new Vector3(wmsX, 0f, 5.2f);
-            Box("WMS_Piso",         wms.transform, new Vector3(0f, 0.015f, 0f),      new Vector3(5.6f, 0.02f, 4.4f), p.OfficeFloor, false);
-            Box("WMS_MeiaParede_N", wms.transform, new Vector3(0f, 0.60f, -2.15f),   new Vector3(5.6f, 1.20f, 0.14f), p.OfficeWall, true);
-            Box("WMS_MeiaParede_O", wms.transform, new Vector3(-2.75f, 0.60f, 0f),   new Vector3(0.14f, 1.20f, 4.4f), p.OfficeWall, true);
-            Box("WMS_MeiaParede_L", wms.transform, new Vector3( 2.75f, 0.60f, -0.6f),new Vector3(0.14f, 1.20f, 3.1f), p.OfficeWall, true);
-            // Bancada em L branca com 2 monitores WMS + impressora térmica de etiquetas
-            Box("WMS_Mesa_N",       wms.transform, new Vector3(0f, 0.76f, -1.62f),   new Vector3(4.6f, 0.06f, 0.78f), p.OfficeWall, true);
-            Box("WMS_Mesa_O",       wms.transform, new Vector3(-1.95f, 0.76f, 0.2f), new Vector3(0.78f, 0.06f, 2.8f), p.OfficeWall, true);
-            for (int m = 0; m < 2; m++)
-            {
-                float mx = -1.1f + m * 2.1f;
-                Box($"WMS_Mon_{m}",  wms.transform, new Vector3(mx, 1.08f, -1.78f), new Vector3(0.66f, 0.38f, 0.04f), p.MonitorDark, false);
-                Box($"WMS_Tela_{m}", wms.transform, new Vector3(mx, 1.08f, -1.75f), new Vector3(0.60f, 0.32f, 0.02f), p.ScreenGlow, false);
-            }
-            Box("WMS_Impressora_Etq", wms.transform, new Vector3(1.85f, 0.90f, -1.60f), new Vector3(0.32f, 0.24f, 0.34f), p.DarkFrame, false);
-            MvpFactorySceneGenerator.SpawnStyledWorker("Analista_WMS_Carlos", wms.transform,
-                new Vector3(0f, 0f, -0.75f), Quaternion.Euler(0f, 180f, 0f),
-                new Color(0.14f, 0.36f, 0.68f), new Color(0.95f, 0.78f, 0.12f), acIdle, false, true, false);
-            IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(wms.transform, "Placa_Posto_WMS",
-                new Vector3(0f, 2.65f, -2.15f), 180f, "POSTO DE CONTROLE WMS · LOGÍSTICA",
-                new Color(0.08f, 0.36f, 0.68f), 3.4f, 0.46f, false, p);
+            wms.transform.position = new Vector3(wmsX, 0f, 4.8f);
 
-            // 6) ÁREA DDS & KAIZEN · LOGÍSTICA (Canto Nordeste livre: X = g2MaxX-18.0, Z = -18.2)
+            Material wmsLightWall = MakeCleanSolidMat(new Color(0.86f, 0.88f, 0.91f, 1f), 0.24f);
+            Material wmsDeskLight = MakeCleanSolidMat(new Color(0.80f, 0.83f, 0.87f, 1f), 0.30f);
+            Material wmsTvMat     = LoadOrCreateG2ScreenMat("Mat_G2_WMS_StatusTV",    "Assets/_Project/Textures/Galpao2/Tex_G2_WMS_StatusTV.jpg");
+            Material wmsBoardMat  = LoadOrCreateG2ScreenMat("Mat_G2_WMS_GestaoVista", "Assets/_Project/Textures/Galpao2/Tex_G2_WMS_GestaoVista.jpg");
+            Material wmsDeskMat   = LoadOrCreateG2ScreenMat("Mat_G2_WMS_Desktop",     "Assets/_Project/Textures/Galpao2/Tex_G2_WMS_DesktopScreen.jpg");
+
+            // Piso elevado limpo + borda de segurança amarela
+            Box("WMS_Piso", wms.transform, new Vector3(0f, 0.016f, 0f), new Vector3(6.4f, 0.03f, 4.8f), p.OfficeFloor, false);
+            BuildFloorBorder(wms.transform, "WMS_Borda_Seg", new Vector3(0f, 0.02f, 0f), 6.6f, 5.0f, p.Yellow);
+
+            // Parede Principal de Fundo Norte (clara, 3.45m altura) suportando Letreiro Corporativo + TV Status WMS + Quadro Gestão à Vista + Mural Logo na Face Norte!
+            Material logoWallMat  = LoadOrCreateG2ScreenMat("Mat_G2_Praxis_LogoWall", "Assets/_Project/Textures/Galpao2/Tex_G2_Praxis_Senai_LogoWall.jpg");
+            Box("WMS_Parede_Fundo_N", wms.transform, new Vector3(0f, 1.72f, -2.35f), new Vector3(6.4f, 3.44f, 0.18f), wmsLightWall, true);
+            Box("WMS_Rodape_Fundo_N", wms.transform, new Vector3(0f, 0.10f, -2.25f), new Vector3(6.4f, 0.20f, 0.04f), p.DarkFrame, false);
+            // Mural Corporativo PRAXIS INDUSTRIAL · SENAI na face externa Norte (-Z) voltada para o corredor principal!
+            Box("WMS_Logo_Moldura_N", wms.transform, new Vector3(0f, 1.78f, -2.45f), new Vector3(6.02f, 3.04f, 0.04f), p.DarkFrame, false);
+            BuildTexturedPanelQuad(wms.transform, "WMS_Logo_Mural_N", new Vector3(0f, 1.78f, -2.48f), 0f, 5.88f, 2.92f, logoWallMat);
+            IndustrialFactoryDetailsBuilder.BuildWallSign(wms.transform, "Placa_Posto_WMS_Header",
+                new Vector3(0f, 2.98f, -2.24f), 180f, "POSTO DE CONTROLE WMS · LOGÍSTICA",
+                new Color(0.08f, 0.18f, 0.34f), 5.60f, 0.72f, p, 118);
+            // TV Status WMS (esquerda) + Quadro Gestão à Vista (direita) voltados para o lado Sul (+Z)
+            Box("WMS_TV_Mold",    wms.transform, new Vector3(-1.35f, 1.88f, -2.24f), new Vector3(2.42f, 1.18f, 0.06f), p.MonitorDark, false);
+            BuildTexturedPanelQuad(wms.transform, "WMS_TV_Screen", new Vector3(-1.35f, 1.88f, -2.20f), 180f, 2.30f, 1.08f, wmsTvMat);
+            Box("WMS_Board_Mold", wms.transform, new Vector3( 1.45f, 1.88f, -2.24f), new Vector3(2.42f, 1.18f, 0.06f), p.Steel, false);
+            BuildTexturedPanelQuad(wms.transform, "WMS_Board_Screen", new Vector3( 1.45f, 1.88f, -2.20f), 180f, 2.30f, 1.08f, wmsBoardMat);
+
+            // Divisórias laterais e frontais modernas (meia-parede clara 1.02m + vidro com moldura grafite até 1.56m, abertura Sul livre p/ acesso!)
+            BuildWmsGlassPartition(wms.transform, "WMS_Div_Oeste", new Vector3(-3.14f, 0f,  0.00f), 4.70f, 90f, wmsLightWall, p);
+            BuildWmsGlassPartition(wms.transform, "WMS_Div_Leste", new Vector3( 3.14f, 0f,  0.00f), 4.70f, 90f, wmsLightWall, p);
+            BuildWmsGlassPartition(wms.transform, "WMS_Div_Sul_O", new Vector3(-2.12f, 0f,  2.34f), 2.12f,  0f, wmsLightWall, p);
+            BuildWmsGlassPartition(wms.transform, "WMS_Div_Sul_L", new Vector3( 2.12f, 0f,  2.34f), 2.12f,  0f, wmsLightWall, p);
+
+            // Bancada em U moderna cinza claro (balcão de atendimento + 2 ilhas de analistas com monitores duplos!)
+            Box("WMS_Balcao_Fundo", wms.transform, new Vector3(-1.95f, 0.76f, -1.65f), new Vector3(2.15f, 0.06f, 0.78f), wmsDeskLight, true);
+            Box("WMS_Balcao_Fundo_P",wms.transform,new Vector3(-1.95f, 0.37f, -1.65f), new Vector3(2.05f, 0.74f, 0.68f), wmsLightWall, false);
+            Box("WMS_Mesa_Analistas",wms.transform,new Vector3( 0.00f, 0.76f,  0.30f), new Vector3(5.60f, 0.06f, 0.86f), wmsDeskLight, true);
+            Box("WMS_Mesa_Lateral_O",wms.transform,new Vector3(-2.45f, 0.76f,  1.25f), new Vector3(0.76f, 0.06f, 1.65f), wmsDeskLight, true);
+            Box("WMS_Mesa_Lateral_L",wms.transform,new Vector3( 2.45f, 0.76f,  1.25f), new Vector3(0.76f, 0.06f, 1.65f), wmsDeskLight, true);
+            for (int lp = -1; lp <= 1; lp += 2)
+            {
+                Box($"WMS_Mesa_Pe_{lp}", wms.transform, new Vector3(lp * 2.55f, 0.37f, 0.30f), new Vector3(0.08f, 0.74f, 0.76f), p.DarkFrame, false);
+                Box($"WMS_Gavet_{lp}",   wms.transform, new Vector3(lp * 2.45f, 0.36f, 1.75f), new Vector3(0.68f, 0.70f, 0.56f), wmsLightWall, true);
+            }
+
+            // 4 Monitores WMS HD (2 estações duplas voltadas aos analistas sentados!) + Impressora Zebra + Base Rádios HT
+            float[] monXs = { -1.55f, -0.78f, 0.78f, 1.55f };
+            for (int m = 0; m < monXs.Length; m++)
+            {
+                float mx = monXs[m];
+                Box($"WMS_Base_{m}",  wms.transform, new Vector3(mx, 0.80f, 0.10f), new Vector3(0.20f, 0.04f, 0.14f), p.DarkFrame, false);
+                Box($"WMS_Haste_{m}", wms.transform, new Vector3(mx, 0.94f, 0.06f), new Vector3(0.05f, 0.24f, 0.04f), p.DarkFrame, false);
+                Box($"WMS_Mon_{m}",   wms.transform, new Vector3(mx, 1.09f, 0.10f), new Vector3(0.66f, 0.38f, 0.04f), p.MonitorDark, false);
+                BuildTexturedPanelQuad(wms.transform, $"WMS_Tela_{m}", new Vector3(mx, 1.09f, 0.13f), 180f, 0.61f, 0.34f, wmsDeskMat);
+                Box($"WMS_Tecl_{m}",  wms.transform, new Vector3(mx, 0.80f, 0.44f), new Vector3(0.36f, 0.02f, 0.13f), p.MonitorDark, false);
+            }
+            // Impressora térmica Zebra + Rádios comunicadores na bancada lateral
+            Box("WMS_Zebra_Corpo", wms.transform, new Vector3(-2.45f, 0.94f, 1.05f), new Vector3(0.34f, 0.30f, 0.42f), p.DarkFrame, false);
+            Box("WMS_Zebra_Etq",   wms.transform, new Vector3(-2.26f, 0.90f, 1.05f), new Vector3(0.06f, 0.02f, 0.18f), p.CeilingWhite, false);
+            Box("WMS_Radios_Base", wms.transform, new Vector3( 2.45f, 0.83f, 0.95f), new Vector3(0.28f, 0.08f, 0.44f), p.DarkFrame, false);
+            for (int r = -1; r <= 1; r++)
+                Box($"WMS_Radio_HT_{r + 2}", wms.transform, new Vector3(2.45f, 0.97f, 0.95f + r * 0.12f), new Vector3(0.06f, 0.22f, 0.05f), p.MonitorDark, false);
+
+            // 2 Analistas WMS sentados operando os monitores duplos (PRAXIS azul!) + 3ª cadeira sentável [E] para o aluno!
+            string[] wmsAnalystNames = { "Analista_WMS_Lucas", "Analista_WMS_Marina" };
+            float[] analystXs = { -1.16f, 1.16f };
+            for (int a = 0; a < 2; a++)
+            {
+                var ch = BuildWmsSwivelChair(wms.transform, $"Cadeira_WMS_{a + 1}", new Vector3(analystXs[a], 0f, 1.08f), 180f, p);
+                var op = MvpFactorySceneGenerator.SpawnStyledWorker(wmsAnalystNames[a], wms.transform,
+                    new Vector3(analystXs[a], -0.20f, 1.08f), Quaternion.Euler(0f, 180f, 0f),
+                    new Color(0.14f, 0.36f, 0.68f), new Color(0.95f, 0.78f, 0.12f), acIdle, false, true, a == 1);
+                if (op != null)
+                {
+                    op.AddComponent<SeatedNpcPose>();
+                    // Remove capacete dentro do escritório WMS para visual mais realista
+                    foreach (var rr in op.GetComponentsInChildren<Renderer>(true))
+                        if (rr.name.ToLowerInvariant().Contains("helmet") || rr.name.ToLowerInvariant().Contains("helnet"))
+                            rr.enabled = false;
+                }
+            }
+            var studentChair = BuildWmsSwivelChair(wms.transform, "Cadeira_WMS_Estacao_Aluno", new Vector3(0f, 0f, 1.15f), 180f, p);
+            var wmsSeat = studentChair.AddComponent<SittableSeat>();
+            wmsSeat.seatLabel = "Sentar no Posto de Controle WMS";
+            wmsSeat.seatLocalOffset = new Vector3(0f, -0.20f, 0.04f);
+            wmsSeat.standLocalOffset = new Vector3(0f, 0.06f, -0.82f);
+            wmsSeat.seatFacingLocalYaw = 0f;
+
+            // Supervisor WMS Carlos em pé junto ao balcão de fundo [E] + círculo azul fora da entrada Sul!
+            var carlosWms = MvpFactorySceneGenerator.SpawnStyledWorker("Analista_WMS_Carlos", wms.transform,
+                new Vector3(-1.35f, 0f, -0.88f), Quaternion.Euler(0f, 0f, 0f),
+                new Color(0.14f, 0.36f, 0.68f), new Color(0.95f, 0.78f, 0.12f), acIdle, false, true, false);
+            if (carlosWms != null)
+            {
+                var cInt = carlosWms.AddComponent<MvpInteractable>();
+                cInt.kind = InteractableKind.ChefiaNpc;
+                cInt.itemId = "NPC_WMS_Carlos";
+                cInt.displayLabel = "Falar com Carlos (Supervisor WMS · Endereçamento & Expedição)";
+                cInt.interactRadius = 4.4f;
+                cInt.npcPersona = "Carlos (Supervisor WMS · Endereçamento, FIFO e Expedição PV-400)";
+                cInt.jotaClient = jota;
+            }
+            var wmsEntryMarker = new GameObject("Ponto_Interacao_WMS");
+            wmsEntryMarker.transform.SetParent(wms.transform, false);
+            wmsEntryMarker.transform.localPosition = new Vector3(0f, 0.03f, 2.95f);
+            wmsEntryMarker.AddComponent<DiegeticStationMarker>().ringRadius = 0.78f;
+
+            // 6) LOUNGE DDS & KAIZEN · LOGÍSTICA (Ancorado DENTRO da parede Norte em hallMinZ + 2.75 — NUNCA vaza pra fora!)
             float dds2X = g2MaxX - 18.0f;
             var dds2 = new GameObject("G2_Area_DDS_Kaizen_Logistica");
             dds2.transform.SetParent(extra.transform, false);
-            dds2.transform.position = new Vector3(dds2X, 0f, -18.0f);
-            BuildFloorBorder(dds2.transform, "Borda_DDS_Logistica", Vector3.zero, 8.2f, 4.8f, p.Cyan);
-            for (int q = 0; q < 2; q++)
+            dds2.transform.position = new Vector3(dds2X, 0f, hallMinZ + 2.75f);
+
+            Material ddsWoodDeck = MakeCleanSolidMat(new Color(0.62f, 0.45f, 0.28f, 1f), 0.28f);
+            Material ddsWoodSlat = MakeCleanSolidMat(new Color(0.54f, 0.36f, 0.20f, 1f), 0.24f);
+            Material ddsBoardTex = LoadOrCreateG2ScreenMat("Mat_G2_DDS_SafetyBoard", "Assets/_Project/Textures/DdsKaizen/Tex_DDS_Board.jpg");
+
+            // Piso deck amadeirado acolhedor + painel ripado ao fundo (Z = -2.10, livre da parede Norte!)
+            Box("G2_DDS_Piso_Deck",  dds2.transform, new Vector3(0f, 0.016f, 0f), new Vector3(8.4f, 0.03f, 4.8f), ddsWoodDeck, false);
+            BuildFloorBorder(dds2.transform, "Borda_DDS_Logistica", new Vector3(0f, 0.02f, 0f), 8.6f, 5.0f, p.Cyan);
+            Box("G2_DDS_Painel_Fundo", dds2.transform, new Vector3(0f, 1.65f, -2.22f), new Vector3(8.2f, 3.30f, 0.10f), p.DarkFrame, true);
+            for (int sl = 0; sl < 22; sl++)
             {
-                float qx = -2.0f + q * 4.0f;
-                Box($"G2_Quadro_Mold_{q}",  dds2.transform, new Vector3(qx, 1.80f, -2.25f), new Vector3(3.2f, 1.45f, 0.08f), p.Steel, true);
-                Box($"G2_Quadro_Fundo_{q}", dds2.transform, new Vector3(qx, 1.80f, -2.20f), new Vector3(3.08f, 1.32f, 0.04f), p.CeilingWhite, false);
+                float slx = Mathf.Lerp(-3.95f, 3.95f, sl / 21f);
+                Box($"G2_DDS_Ripa_{sl}", dds2.transform, new Vector3(slx, 1.65f, -2.15f), new Vector3(0.14f, 3.22f, 0.05f), ddsWoodSlat, false);
             }
+
+            // 2 Quadros HD grandes na parede ripada (DDS Segurança NR-11 + Gestão à Vista Logística!)
+            Box("G2_Quadro_Mold_0", dds2.transform, new Vector3(-1.95f, 1.85f, -2.10f), new Vector3(3.30f, 1.66f, 0.06f), p.DarkFrame, false);
+            BuildTexturedPanelQuad(dds2.transform, "G2_Quadro_Tela_0", new Vector3(-1.95f, 1.85f, -2.06f), 180f, 3.16f, 1.54f, ddsBoardTex);
+            Box("G2_Quadro_Mold_1", dds2.transform, new Vector3( 1.95f, 1.85f, -2.10f), new Vector3(3.30f, 1.66f, 0.06f), p.DarkFrame, false);
+            BuildTexturedPanelQuad(dds2.transform, "G2_Quadro_Tela_1", new Vector3( 1.95f, 1.85f, -2.06f), 180f, 3.16f, 1.54f, wmsBoardMat);
+
+            // Púlpito de briefing à esquerda + Cantinho do Café/Água à direita
+            Box("G2_Pulpito_Base", dds2.transform, new Vector3(-3.45f, 0.56f, -0.75f), new Vector3(0.58f, 1.12f, 0.44f), ddsWoodSlat, true);
+            var pulpTop = Box("G2_Pulpito_Tampo", dds2.transform, new Vector3(-3.45f, 1.16f, -0.75f), new Vector3(0.68f, 0.05f, 0.50f), ddsWoodDeck, false);
+            pulpTop.transform.localRotation = Quaternion.Euler(14f, 0f, 0f);
+            Box("G2_Cafe_Aparador", dds2.transform, new Vector3(3.45f, 0.44f, -1.42f), new Vector3(1.10f, 0.88f, 0.52f), p.DarkFrame, true);
+            Box("G2_Cafe_Maquina",  dds2.transform, new Vector3(3.25f, 1.06f, -1.42f), new Vector3(0.32f, 0.38f, 0.34f), p.MonitorDark, false);
+            Cyl("G2_Agua_Galao",    dds2.transform, new Vector3(3.75f, 1.12f, -1.42f), new Vector3(0.28f, 0.24f, 0.28f), p.Blue, false);
+
+            // 2 Bancos ergonômicos com encosto de madeira (sentáveis [E]) + 1 operador logístico sentado!
             for (int t = 0; t < 2; t++)
             {
-                float tx = -1.9f + t * 3.8f;
-                Box($"G2_Mesa_DDS_{t}",  dds2.transform, new Vector3(tx, 0.76f, 0.6f), new Vector3(2.4f, 0.06f, 0.72f), p.DeskWood, true);
-                Box($"G2_Banco_DDS_{t}", dds2.transform, new Vector3(tx, 0.44f, 1.35f), new Vector3(2.2f, 0.07f, 0.40f), p.DeskWood, true);
+                float tx = -1.65f + t * 3.10f;
+                var benchGo = new GameObject($"G2_Banco_DDS_{t}");
+                benchGo.transform.SetParent(dds2.transform, false);
+                benchGo.transform.localPosition = new Vector3(tx, 0f, 0.95f);
+                Box("Assento", benchGo.transform, new Vector3(0f, 0.44f, 0f),     new Vector3(2.40f, 0.06f, 0.42f), ddsWoodDeck, true);
+                Box("Encosto", benchGo.transform, new Vector3(0f, 0.78f, 0.20f),  new Vector3(2.40f, 0.34f, 0.05f), ddsWoodSlat, false);
+                Box("Pe_E",    benchGo.transform, new Vector3(-1.05f, 0.36f, 0f), new Vector3(0.06f, 0.72f, 0.38f), p.DarkFrame, false);
+                Box("Pe_D",    benchGo.transform, new Vector3( 1.05f, 0.36f, 0f), new Vector3(0.06f, 0.72f, 0.38f), p.DarkFrame, false);
+                var bSeat = benchGo.AddComponent<SittableSeat>();
+                bSeat.seatLabel = "Sentar no Lounge DDS Logística";
+                // No banco 1 o operador Pedro ocupa a metade esquerda (localX = -0.60); aprendiz senta livre na metade direita (+0.58)!
+                bSeat.seatLocalOffset = new Vector3(t == 1 ? 0.58f : 0f, -0.20f, 0.02f);
+                bSeat.standLocalOffset = new Vector3(t == 1 ? 0.58f : 0f, 0.06f, 0.78f);
+                bSeat.seatFacingLocalYaw = 180f;
+                var bInt = benchGo.AddComponent<MvpInteractable>();
+                bInt.kind = InteractableKind.SitSeat;
+                bInt.itemId = $"G2_Banco_DDS_{t}";
+                bInt.displayLabel = $"Sentar no Banco DDS Logística #{t + 1}";
+                bInt.interactRadius = 2.0f;
+                bInt.sittableSeat = bSeat;
             }
+            var ddsOp = MvpFactorySceneGenerator.SpawnStyledWorker("Operador_DDS_Logistica_Pedro", dds2.transform,
+                new Vector3(0.85f, -0.20f, 0.95f), Quaternion.Euler(0f, 180f, 0f),
+                new Color(0.14f, 0.36f, 0.68f), new Color(0.95f, 0.78f, 0.12f), acIdle, false, true, false);
+            if (ddsOp != null)
+            {
+                var pCap = ddsOp.GetComponent<CapsuleCollider>();
+                if (pCap != null) UObject.DestroyImmediate(pCap);
+                ddsOp.AddComponent<SeatedNpcPose>();
+            }
+
+            // Placa posicionada LIMPA acima do painel ripado (topo em Y=3.30 -> placa em Y=3.70, 100% legível e sem corte!)
+            Box("G2_DDS_Suporte_E", dds2.transform, new Vector3(-1.45f, 3.36f, -2.14f), new Vector3(0.07f, 0.16f, 0.07f), p.DarkFrame, false);
+            Box("G2_DDS_Suporte_D", dds2.transform, new Vector3( 1.45f, 3.36f, -2.14f), new Vector3(0.07f, 0.16f, 0.07f), p.DarkFrame, false);
             IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(dds2.transform, "Placa_DDS_Logistica",
-                new Vector3(0f, 4.1f, 0f), 180f, "ÁREA DDS & KAIZEN · LOGÍSTICA",
-                new Color(0.08f, 0.36f, 0.68f), 4.0f, 0.56f, true, p);
+                new Vector3(0f, 3.70f, -2.12f), 180f, "LOUNGE DDS & KAIZEN · LOGÍSTICA",
+                new Color(0.08f, 0.26f, 0.48f), 4.2f, 0.54f, false, p);
+        }
+
+        /// <summary>
+        /// Big-Bag de Resina PA66 Virgem (500 kg) sobre EuroPallet 100% carregável [G] pela Empilhadeira NR-11!
+        /// </summary>
+        private static GameObject BuildCarryableBigBagPallet(Transform parent, string name, Vector3 localPos,
+            IndustrialFactoryDetailsBuilder.DetailPalette p)
+        {
+            var g = new GameObject(name);
+            g.transform.SetParent(parent, false);
+            g.transform.localPosition = localPos;
+            SpawnCleanPrefab($"{WpPref}/EuroPallet.prefab", "EuroPallet", g.transform, Vector3.zero, Quaternion.identity, Vector3.one);
+
+            // Saco Big-Bag branco arredondado com alças amarelas e etiqueta azul PA66
+            Cyl("BigBag_Corpo", g.transform, new Vector3(0f, 0.62f, 0f), new Vector3(0.86f, 0.46f, 0.86f), p.CeilingWhite, false);
+            Cyl("BigBag_Bocal", g.transform, new Vector3(0f, 1.10f, 0f), new Vector3(0.28f, 0.08f, 0.28f), p.CeilingWhite, false);
+            Box("BigBag_Etq_N", g.transform, new Vector3(0f, 0.68f, -0.44f), new Vector3(0.36f, 0.24f, 0.02f), p.Blue, false);
+            Box("BigBag_Etq_S", g.transform, new Vector3(0f, 0.68f,  0.44f), new Vector3(0.36f, 0.24f, 0.02f), p.Blue, false);
+            for (int ix = -1; ix <= 1; ix += 2)
+                for (int iz = -1; iz <= 1; iz += 2)
+                    Box($"BigBag_Alca_{ix}_{iz}", g.transform, new Vector3(ix * 0.34f, 1.14f, iz * 0.34f), new Vector3(0.04f, 0.20f, 0.04f), p.Yellow, false);
+
+            var bc = g.AddComponent<BoxCollider>();
+            bc.center = new Vector3(0f, 0.60f, 0f);
+            bc.size   = new Vector3(1.18f, 1.20f, 0.96f);
+            g.AddComponent<ForkliftCarryablePallet>();
+            return g;
         }
 
         // =========================================================================
@@ -2477,41 +2623,265 @@ namespace PraxisVirtual.Editor
                 new Vector3(0f, 0.62f, -0.32f), 0f, label, uiCol, 0.54f, 0.30f, false, p);
         }
 
-        private static void BuildFull3LevelPalletRackRun(Transform parent, string name, Vector3 startPos, float rotY, int bays, int seedOffset)
+        private static void BuildFull3LevelPalletRackRun(Transform parent, string name, Vector3 startPos, float rotY, int bays, int seedOffset,
+            string sideSignLabel, Color sideSignColor, IndustrialFactoryDetailsBuilder.DetailPalette p)
         {
             var run = new GameObject(name);
             run.transform.SetParent(parent, false);
             run.transform.localPosition = startPos;
             run.transform.localRotation = Quaternion.Euler(0f, rotY, 0f);
 
-            // Coordenadas EXATAS extraídas da URPScene.unity oficial do WarehousePack:
-            // - Passo exato entre vãos = 2.70 m (StartBay + AddOnBays perfeitamente conectados!)
-            // - Centro Z da profundidade do rack = -0.55 m (100% sobre as duas longarinas laranjas!)
-            // - Alturas exatas dos 4 níveis = 0.000 m (térreo), 1.861 m (1ª longarina), 3.661 m (2ª longarina), 5.461 m (3ª longarina)!
+            // Mede dinamicamente o Bounds REAL do PalletRack_StartBay.prefab para:
+            // 1) Ancorar a face Oeste do rack exatamente em localX = 0 (nunca invade a faixa verde do Picking!)
+            // 2) Centralizar 100% dos paletes SOBRE as longarinas laranjas
+            // 3) Fechar a ponta Leste com montante azul sólido (zero viga em balanço sem apoio!)
+            // 4) Instalar placa lateral de endereçamento diretamente no montante Oeste!
             const float bayPitch = 2.70f;
             float[] levelYs = { 0.0f, 1.861f, 3.661f, 5.461f };
+
+            float rackCenterZ = 0.55f;
+            float rackMinZ = 0.0f;
+            float rackMaxZ = 1.10f;
+            float shiftX = 0f;
+            float baySpanX = bayPitch;
 
             for (int i = 0; i < bays; i++)
             {
                 string prefPath = i == 0 ? $"{WpPref}/PalletRack_StartBay.prefab" : $"{WpPref}/PalletRack_AddOnBay.prefab";
-                Vector3 bayPos = new Vector3(i * bayPitch, 0f, 0f);
-                SpawnCleanPrefab(prefPath, $"Bay_{i + 1}", run.transform, bayPos, Quaternion.identity, Vector3.one);
+                Vector3 bayPos = new Vector3(shiftX + i * bayPitch, 0f, 0f);
+                var bayGo = SpawnCleanPrefab(prefPath, $"Bay_{i + 1}", run.transform, bayPos, Quaternion.identity, Vector3.one);
 
-                if (i == 0 || i == bays - 1)
+                if (i == 0 && bayGo != null)
                 {
-                    SpawnCleanPrefab($"{WpPref}/RackUprightPostProtector.prefab", $"Protetor_F_{i}", run.transform,
-                        bayPos + new Vector3(0f, 0f, -1.08f), Quaternion.identity, Vector3.one);
-                    SpawnCleanPrefab($"{WpPref}/RackUprightPostProtector.prefab", $"Protetor_B_{i}", run.transform,
-                        bayPos + new Vector3(0f, 0f, 0.02f), Quaternion.identity, Vector3.one);
+                    var rends = bayGo.GetComponentsInChildren<Renderer>(false);
+                    if (rends != null && rends.Length > 0)
+                    {
+                        Vector3 minL = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+                        Vector3 maxL = new Vector3(float.MinValue, float.MinValue, float.MinValue);
+                        for (int r = 0; r < rends.Length; r++)
+                        {
+                            Bounds wb = rends[r].bounds;
+                            Vector3 c1 = run.transform.InverseTransformPoint(wb.min);
+                            Vector3 c2 = run.transform.InverseTransformPoint(wb.max);
+                            minL = Vector3.Min(minL, Vector3.Min(c1, c2));
+                            maxL = Vector3.Max(maxL, Vector3.Max(c1, c2));
+                        }
+                        rackMinZ = minL.z;
+                        rackMaxZ = maxL.z;
+                        rackCenterZ = (minL.z + maxL.z) * 0.5f;
+                        baySpanX = Mathf.Max(2.2f, maxL.x - minL.x);
+                        // Desloca Bay_1 para que a borda esquerda real (minL.x) comece em localX = 0.00!
+                        shiftX = -minL.x;
+                        bayGo.transform.localPosition = new Vector3(shiftX, 0f, 0f);
+                    }
                 }
 
                 for (int lv = 0; lv < levelYs.Length; lv++)
                 {
                     float y = levelYs[lv];
-                    BuildLoadedPalletFull(run.transform, $"Carga_B{i}_L{lv}_A", bayPos + new Vector3(0.75f, y, -0.55f), i + lv + seedOffset);
-                    BuildLoadedPalletFull(run.transform, $"Carga_B{i}_L{lv}_B", bayPos + new Vector3(1.85f, y, -0.55f), i + lv + seedOffset + 2);
+                    bool leaveOpenForStudent = (seedOffset == 3 && i == 0 && lv == 0);
+                    if (!leaveOpenForStudent)
+                    {
+                        float pAx = i * bayPitch + bayPitch * 0.28f;
+                        float pBx = i * bayPitch + bayPitch * 0.72f;
+                        BuildLoadedPalletFull(run.transform, $"Carga_B{i}_L{lv}_A", new Vector3(pAx, y, rackCenterZ), i + lv + seedOffset);
+                        BuildLoadedPalletFull(run.transform, $"Carga_B{i}_L{lv}_B", new Vector3(pBx, y, rackCenterZ), i + lv + seedOffset + 2);
+                    }
                 }
             }
+
+            float totalLenX = bays * bayPitch;
+            float rackDepthZ = Mathf.Max(1.00f, rackMaxZ - rackMinZ);
+
+            // Fechamento estrutural azul da ponta Leste (montantes + travessas fechando a última baia — ZERO viga solta no ar!)
+            Material rackBlue = MakeCleanSolidMat(new Color(0.11f, 0.34f, 0.68f, 1f), 0.35f);
+            Box("Montante_Fech_Leste_F", run.transform, new Vector3(totalLenX + 0.04f, 3.00f, rackMinZ + 0.05f), new Vector3(0.09f, 6.00f, 0.09f), rackBlue, true);
+            Box("Montante_Fech_Leste_B", run.transform, new Vector3(totalLenX + 0.04f, 3.00f, rackMaxZ - 0.05f), new Vector3(0.09f, 6.00f, 0.09f), rackBlue, true);
+            for (int brace = 0; brace < 5; brace++)
+            {
+                float by = 0.65f + brace * 1.15f;
+                Box($"Trav_Fech_Leste_{brace}", run.transform, new Vector3(totalLenX + 0.04f, by, rackCenterZ), new Vector3(0.05f, 0.05f, rackDepthZ - 0.08f), rackBlue, false);
+            }
+
+            // Protetores amarelos de piso encostados nos montantes Oeste (X = 0) e Leste (X = totalLenX)!
+            SpawnCleanPrefab($"{WpPref}/RackUprightPostProtector.prefab", "Protetor_Oeste_F", run.transform, new Vector3(0.04f, 0f, rackMinZ + 0.05f), Quaternion.identity, Vector3.one);
+            SpawnCleanPrefab($"{WpPref}/RackUprightPostProtector.prefab", "Protetor_Oeste_B", run.transform, new Vector3(0.04f, 0f, rackMaxZ - 0.05f), Quaternion.identity, Vector3.one);
+            SpawnCleanPrefab($"{WpPref}/RackUprightPostProtector.prefab", "Protetor_Leste_F", run.transform, new Vector3(totalLenX + 0.04f, 0f, rackMinZ + 0.05f), Quaternion.identity, Vector3.one);
+            SpawnCleanPrefab($"{WpPref}/RackUprightPostProtector.prefab", "Protetor_Leste_B", run.transform, new Vector3(totalLenX + 0.04f, 0f, rackMaxZ - 0.05f), Quaternion.identity, Vector3.one);
+
+            // Placa Lateral de Endereçamento fixada na cabeceira Oeste do porta-paletes (ZERO placa aérea batendo nos paletes!)
+            IndustrialFactoryDetailsBuilder.BuildWallSign(run.transform, "Placa_Lateral_Rua_Oeste",
+                new Vector3(-0.08f, 3.25f, rackCenterZ), 90f, sideSignLabel, sideSignColor, rackDepthZ + 0.14f, 0.96f, p, 72);
+            IndustrialFactoryDetailsBuilder.BuildWallSign(run.transform, "Placa_Lateral_Rua_Leste",
+                new Vector3(totalLenX + 0.14f, 3.25f, rackCenterZ), -90f, sideSignLabel, sideSignColor, rackDepthZ + 0.14f, 0.96f, p, 72);
+
+            // Colisor sólido dos porta-paletes alinhado exatamente em [0 .. totalLenX] (na Rua D deixa Bay 0 térreo livre para empilhadeira!)
+            float colStartX = (seedOffset == 3) ? bayPitch : 0f;
+            float colLenX   = Mathf.Max(1f, totalLenX - colStartX);
+            var rackCol = new GameObject("Colisor_PortaPaletes_Solido");
+            rackCol.transform.SetParent(run.transform, false);
+            rackCol.transform.localPosition = new Vector3((colStartX + totalLenX) * 0.5f, 3.1f, rackCenterZ);
+            rackCol.AddComponent<BoxCollider>().size = new Vector3(colLenX, 6.2f, rackDepthZ);
+        }
+
+        private static Material MakeCleanSolidMat(Color c, float smooth)
+        {
+            Shader sh = Shader.Find("Universal Render Pipeline/Lit");
+            if (sh == null) sh = Shader.Find("Standard");
+            var m = new Material(sh);
+            m.SetColor("_BaseColor", c);
+            m.SetFloat("_Smoothness", smooth);
+            return m;
+        }
+
+        private static Material LoadOrCreateG2ScreenMat(string matName, string texAssetPath)
+        {
+            AssetDatabase.ImportAsset(texAssetPath, ImportAssetOptions.ForceSynchronousImport);
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texAssetPath);
+            Shader sh = Shader.Find("Universal Render Pipeline/Unlit");
+            if (sh == null) sh = Shader.Find("Unlit/Texture");
+            string dir = "Assets/_Project/Materials/Galpao2";
+            if (!AssetDatabase.IsValidFolder(dir))
+            {
+                if (!AssetDatabase.IsValidFolder("Assets/_Project/Materials")) AssetDatabase.CreateFolder("Assets/_Project", "Materials");
+                AssetDatabase.CreateFolder("Assets/_Project/Materials", "Galpao2");
+            }
+            string matPath = $"{dir}/{matName}.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (mat == null)
+            {
+                mat = new Material(sh);
+                AssetDatabase.CreateAsset(mat, matPath);
+            }
+            else mat.shader = sh;
+            if (tex != null)
+            {
+                mat.SetTexture("_BaseMap", tex);
+                mat.mainTexture = tex;
+            }
+            mat.SetColor("_BaseColor", Color.white);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        private static void BuildTexturedPanelQuad(Transform parent, string name, Vector3 localPos, float rotY, float w, float h, Material mat)
+        {
+            var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            q.name = name;
+            q.transform.SetParent(parent, false);
+            q.transform.localPosition = localPos;
+            q.transform.localRotation = Quaternion.Euler(0f, rotY, 0f);
+            q.transform.localScale = new Vector3(w, h, 1f);
+            var c = q.GetComponent<Collider>();
+            if (c != null) UObject.DestroyImmediate(c);
+            if (mat != null) q.GetComponent<Renderer>().sharedMaterial = mat;
+        }
+
+        private static void BuildWmsGlassPartition(Transform parent, string name, Vector3 localPos, float len, float rotY,
+            Material lightWall, IndustrialFactoryDetailsBuilder.DetailPalette p)
+        {
+            var g = new GameObject(name);
+            g.transform.SetParent(parent, false);
+            g.transform.localPosition = localPos;
+            g.transform.localRotation = Quaternion.Euler(0f, rotY, 0f);
+            Box("Base_Clara",   g.transform, new Vector3(0f, 0.52f, 0f), new Vector3(len, 1.04f, 0.12f), lightWall, true);
+            Box("Rodape_Preto", g.transform, new Vector3(0f, 0.06f, 0f), new Vector3(len + 0.02f, 0.12f, 0.14f), p.DarkFrame, false);
+            Box("Vidro_Sup",    g.transform, new Vector3(0f, 1.32f, 0f), new Vector3(len - 0.08f, 0.52f, 0.03f), p.AcrylicClear, true);
+            Box("Moldura_Topo", g.transform, new Vector3(0f, 1.60f, 0f), new Vector3(len, 0.06f, 0.08f), p.DarkFrame, false);
+            Box("Poste_E",      g.transform, new Vector3(-len * 0.5f + 0.04f, 0.80f, 0f), new Vector3(0.08f, 1.60f, 0.10f), p.DarkFrame, false);
+            Box("Poste_D",      g.transform, new Vector3( len * 0.5f - 0.04f, 0.80f, 0f), new Vector3(0.08f, 1.60f, 0.10f), p.DarkFrame, false);
+        }
+
+        private static GameObject BuildWmsSwivelChair(Transform parent, string name, Vector3 localPos, float rotY,
+            IndustrialFactoryDetailsBuilder.DetailPalette p)
+        {
+            var ch = new GameObject(name);
+            ch.transform.SetParent(parent, false);
+            ch.transform.localPosition = localPos;
+            ch.transform.localRotation = Quaternion.Euler(0f, rotY, 0f);
+            Cyl("Base",    ch.transform, new Vector3(0f, 0.04f, 0f), new Vector3(0.48f, 0.04f, 0.48f), p.DarkFrame, false);
+            Cyl("Pistao",  ch.transform, new Vector3(0f, 0.24f, 0f), new Vector3(0.06f, 0.20f, 0.06f), p.Steel, false);
+            Box("Assento", ch.transform, new Vector3(0f, 0.46f, 0f), new Vector3(0.46f, 0.06f, 0.44f), p.DarkFrame, true);
+            Box("Encosto", ch.transform, new Vector3(0f, 0.76f, 0.20f), new Vector3(0.44f, 0.50f, 0.06f), p.MonitorDark, false);
+            return ch;
+        }
+
+        private static void BuildPickingFlowRackBay(Transform parent, string name, Vector3 worldPos, string header, int seed,
+            IndustrialFactoryDetailsBuilder.DetailPalette p)
+        {
+            var g = new GameObject(name);
+            g.transform.SetParent(parent, false);
+            g.transform.position = worldPos;
+            const float lenX = 3.80f;
+            const float depZ = 0.92f;
+            Material inox = MakeCleanSolidMat(new Color(0.80f, 0.83f, 0.86f, 1f), 0.46f);
+            Material orangeBeam = MakeCleanSolidMat(new Color(0.90f, 0.42f, 0.08f, 1f), 0.35f);
+            Material[] binMats = { p.Blue, p.Green, p.Yellow, p.Red };
+
+            // Colisor sólido total da estante Flow-Rack (impede atravessar!)
+            var col = g.AddComponent<BoxCollider>();
+            col.center = new Vector3(0f, 1.05f, 0f);
+            col.size   = new Vector3(lenX + 0.08f, 2.10f, depZ + 0.08f);
+
+            // Montantes verticais metálicos + defensas amarelas de piso nas pontas
+            for (int c = 0; c < 3; c++)
+            {
+                float cx = Mathf.Lerp(-lenX * 0.5f, lenX * 0.5f, c / 2f);
+                Box($"Col_N_{c}", g.transform, new Vector3(cx, 1.05f, -depZ * 0.5f), new Vector3(0.06f, 2.10f, 0.06f), inox, false);
+                Box($"Col_S_{c}", g.transform, new Vector3(cx, 1.05f,  depZ * 0.5f), new Vector3(0.06f, 2.10f, 0.06f), inox, false);
+            }
+            Box("Defensa_E", g.transform, new Vector3(-lenX * 0.5f - 0.14f, 0.24f, 0f), new Vector3(0.07f, 0.48f, depZ + 0.24f), p.Yellow, true);
+            Box("Defensa_D", g.transform, new Vector3( lenX * 0.5f + 0.14f, 0.24f, 0f), new Vector3(0.07f, 0.48f, depZ + 0.24f), p.Yellow, true);
+
+            // 4 Prateleiras inclinadas com longarinas laranjas e 6 bins KLT coloridos por nível!
+            float[] shelfYs = { 0.42f, 0.88f, 1.34f, 1.80f };
+            for (int s = 0; s < shelfYs.Length; s++)
+            {
+                var sh = new GameObject($"Nivel_{s}");
+                sh.transform.SetParent(g.transform, false);
+                sh.transform.localPosition = new Vector3(0f, shelfYs[s], 0f);
+                sh.transform.localRotation = Quaternion.Euler(9f, 0f, 0f); // Inclinada para o operador (+Z Sul!)
+                Box("Leito",      sh.transform, Vector3.zero, new Vector3(lenX, 0.03f, depZ), inox, false);
+                Box("Long_Laran", sh.transform, new Vector3(0f, 0.02f, depZ * 0.5f), new Vector3(lenX, 0.07f, 0.04f), orangeBeam, false);
+                for (int b = 0; b < 6; b++)
+                {
+                    float bx = Mathf.Lerp(-lenX * 0.42f, lenX * 0.42f, b / 5f);
+                    Material bm = binMats[(b + s + seed) % binMats.Length];
+                    Box($"Bin_{s}_{b}", sh.transform, new Vector3(bx, 0.13f, 0.14f), new Vector3(0.46f, 0.20f, 0.52f), bm, false);
+                }
+            }
+            IndustrialFactoryDetailsBuilder.BuildWallSign(g.transform, "Placa_FlowRack",
+                new Vector3(0f, 2.34f, 0f), 180f, header, new Color(0.08f, 0.22f, 0.44f), lenX - 0.10f, 0.34f, p, 64);
+        }
+
+        private static void BuildKittingWorkstation(Transform parent, string name, Vector3 worldPos, Material monMat, Material lightDesk,
+            IndustrialFactoryDetailsBuilder.DetailPalette p)
+        {
+            var g = new GameObject(name);
+            g.transform.SetParent(parent, false);
+            g.transform.position = worldPos;
+            Material inox = MakeCleanSolidMat(new Color(0.82f, 0.85f, 0.88f, 1f), 0.48f);
+
+            // Bancada clara + pés metálicos + tapete antifadiga escuro no piso
+            Box("Tampo",        g.transform, new Vector3(0f, 0.86f, 0f), new Vector3(2.30f, 0.06f, 0.92f), lightDesk, true);
+            Box("Prat_Inf",     g.transform, new Vector3(0f, 0.26f, 0f), new Vector3(2.14f, 0.04f, 0.78f), lightDesk, false);
+            Box("Tapete_NR17",  g.transform, new Vector3(0f, 0.01f, 0.82f), new Vector3(1.80f, 0.015f, 0.72f), p.MonitorDark, false);
+            for (int ix = -1; ix <= 1; ix += 2)
+                for (int iz = -1; iz <= 1; iz += 2)
+                    Box($"Pe_{ix}_{iz}", g.transform, new Vector3(ix * 1.08f, 0.43f, iz * 0.40f), new Vector3(0.06f, 0.86f, 0.06f), inox, false);
+
+            // Pórtico superior de alumínio + barra LED + painel perfurado branco + monitor WMS + balança digital + caixas de kit!
+            Box("Portico_E",    g.transform, new Vector3(-1.08f, 1.48f, -0.40f), new Vector3(0.05f, 1.24f, 0.05f), inox, false);
+            Box("Portico_D",    g.transform, new Vector3( 1.08f, 1.48f, -0.40f), new Vector3(0.05f, 1.24f, 0.05f), inox, false);
+            Box("Portico_Top",  g.transform, new Vector3( 0.00f, 2.08f, -0.40f), new Vector3(2.22f, 0.05f, 0.06f), inox, false);
+            Box("Led_Kitting",  g.transform, new Vector3( 0.00f, 2.04f, -0.15f), new Vector3(1.90f, 0.03f, 0.14f), p.CeilingWhite, false);
+            Box("Painel_Ferr",  g.transform, new Vector3(-0.35f, 1.36f, -0.40f), new Vector3(1.30f, 0.72f, 0.03f), p.CeilingWhite, false);
+            Box("Mon_Kitting",  g.transform, new Vector3( 0.68f, 1.34f, -0.34f), new Vector3(0.58f, 0.36f, 0.04f), p.MonitorDark, false);
+            BuildTexturedPanelQuad(g.transform, "Tela_Kitting", new Vector3(0.68f, 1.34f, -0.31f), 180f, 0.53f, 0.32f, monMat);
+            Box("Balanca_Base", g.transform, new Vector3( 0.22f, 0.92f,  0.04f), new Vector3(0.32f, 0.07f, 0.32f), p.DarkFrame, false);
+            Box("Balanca_Prat", g.transform, new Vector3( 0.22f, 0.96f,  0.04f), new Vector3(0.28f, 0.02f, 0.28f), inox, false);
+            Box("Kit_Bin_Azul", g.transform, new Vector3(-0.68f, 0.98f,  0.05f), new Vector3(0.42f, 0.18f, 0.32f), p.Blue, false);
+            SpawnCleanPrefab($"{WpPref}/AssembledCardboardBox.prefab", "Kit_Caixa_Pronta", g.transform, new Vector3(0.75f, 0.89f, 0.12f), Quaternion.identity, Vector3.one * 0.56f);
         }
 
         private static GameObject BuildLoadedPalletFull(Transform parent, string name, Vector3 localPos, int variant)
@@ -2537,7 +2907,9 @@ namespace PraxisVirtual.Editor
         }
 
         /// <summary>
-        /// Caminhão Baú / Carreta Industrial estacionado de ré encostado na doca (apontando para +X fora do galpão).
+        /// Caminhão Baú / Carreta Rodoviária Realista (estilo Scania / Volvo FH) estacionado de ré na doca (apontando para +X).
+        /// Com cabine aerodinâmica esculpida, defletor de teto, grade cromada, faróis LED, retrovisores duplos, tanque de alumínio,
+        /// pés de apoio do semirreboque, protetor lateral ciclista, frisos estruturais no baú e rodas duplas detalhadas!
         /// </summary>
         private static void BuildRealisticDockSemiTruck(Transform parent, string name, Vector3 rearBumperWorldPos,
             Material fleetAccentMat, IndustrialFactoryDetailsBuilder.DetailPalette p)
@@ -2546,46 +2918,126 @@ namespace PraxisVirtual.Editor
             trk.transform.SetParent(parent, false);
             trk.transform.position = rearBumperWorldPos;
 
-            // Baú / Semirreboque 9.2m x 2.55m x 2.65m com traseira aberta na doca (piso, teto, laterais e frente reais!)
-            Box("Bau_Piso",        trk.transform, new Vector3(4.6f, 1.04f, 0f),    new Vector3(9.1f, 0.14f, 2.55f), p.DeskWood, true);
-            Box("Bau_Teto",        trk.transform, new Vector3(4.6f, 3.68f, 0f),    new Vector3(9.1f, 0.12f, 2.55f), p.CeilingWhite, false);
-            Box("Bau_Lat_Esq",     trk.transform, new Vector3(4.6f, 2.36f, -1.24f),new Vector3(9.1f, 2.56f, 0.08f), p.CeilingWhite, true);
-            Box("Bau_Lat_Dir",     trk.transform, new Vector3(4.6f, 2.36f,  1.24f),new Vector3(9.1f, 2.56f, 0.08f), p.CeilingWhite, true);
-            Box("Bau_Frente",      trk.transform, new Vector3(9.12f, 2.36f, 0f),   new Vector3(0.10f, 2.56f, 2.55f), p.CeilingWhite, true);
-            Box("Bau_Faixa_Esq",   trk.transform, new Vector3(4.6f, 2.36f, -1.29f),new Vector3(9.12f, 0.52f, 0.02f), fleetAccentMat, false);
-            Box("Bau_Faixa_Dir",   trk.transform, new Vector3(4.6f, 2.36f,  1.29f),new Vector3(9.12f, 0.52f, 0.02f), fleetAccentMat, false);
-            Box("Bau_Chassi_Aco",  trk.transform, new Vector3(4.8f, 0.88f, 0f),    new Vector3(8.9f, 0.24f, 2.20f), p.DarkFrame, false);
-            Box("Parachoque_Tras", trk.transform, new Vector3(0.08f, 0.56f, 0f), new Vector3(0.14f, 0.22f, 2.40f), p.Steel, false);
-            Box("Lanterna_Esq",    trk.transform, new Vector3(0.04f, 0.96f, -1.05f), new Vector3(0.06f, 0.16f, 0.36f), p.Red, false);
-            Box("Lanterna_Dir",    trk.transform, new Vector3(0.04f, 0.96f,  1.05f), new Vector3(0.06f, 0.16f, 0.36f), p.Red, false);
+            Material glassDark  = MakeCleanSolidMat(new Color(0.06f, 0.10f, 0.14f, 1f), 0.90f);
+            Material chromeMat  = MakeCleanSolidMat(new Color(0.84f, 0.87f, 0.90f, 1f), 0.92f);
+            Material tireMat    = MakeCleanSolidMat(new Color(0.09f, 0.09f, 0.10f, 1f), 0.16f);
+            Material bumperDark = MakeCleanSolidMat(new Color(0.14f, 0.16f, 0.18f, 1f), 0.25f);
+            Material whiteBox   = MakeCleanSolidMat(new Color(0.92f, 0.94f, 0.96f, 1f), 0.35f);
+            Material amberLed   = MakeCleanSolidMat(new Color(0.98f, 0.64f, 0.08f, 1f), 0.85f);
 
-            // Interior visível de carga na boca traseira do baú (paletes dentro do caminhão!)
+            // --- 1) SEMIRREBOQUE / BAÚ ISOLADO 9,15m COM FRISOS METÁLICOS, MOLDURAS DE ALUMÍNIO & PROTETOR LATERAL ---
+            Box("Bau_Piso",        trk.transform, new Vector3(4.58f, 1.04f, 0f),    new Vector3(9.10f, 0.14f, 2.54f), p.DeskWood, true);
+            Box("Bau_Teto",        trk.transform, new Vector3(4.58f, 3.68f, 0f),    new Vector3(9.14f, 0.12f, 2.58f), whiteBox, false);
+            Box("Bau_Lat_Esq",     trk.transform, new Vector3(4.58f, 2.36f, -1.24f),new Vector3(9.10f, 2.56f, 0.08f), whiteBox, true);
+            Box("Bau_Lat_Dir",     trk.transform, new Vector3(4.58f, 2.36f,  1.24f),new Vector3(9.10f, 2.56f, 0.08f), whiteBox, true);
+            Box("Bau_Frente",      trk.transform, new Vector3(9.10f, 2.36f, 0f),    new Vector3(0.10f, 2.56f, 2.54f), whiteBox, true);
+
+            // Molduras metálicas de canto superior/inferior + Faixa corporativa da frota + Fita refletiva DOT vermelho/branco!
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float sz = side * 1.285f;
+                Box($"Bau_Cant_Sup_{side}", trk.transform, new Vector3(4.58f, 3.64f, sz), new Vector3(9.14f, 0.11f, 0.04f), chromeMat, false);
+                Box($"Bau_Cant_Inf_{side}", trk.transform, new Vector3(4.58f, 1.06f, sz), new Vector3(9.14f, 0.11f, 0.04f), chromeMat, false);
+                Box($"Bau_Faixa_{side}",    trk.transform, new Vector3(4.58f, 2.32f, sz), new Vector3(9.08f, 0.42f, 0.02f), fleetAccentMat, false);
+                // Frisos estruturais verticais do baú de alumínio (dá textura realista!)
+                for (float rx = 0.65f; rx <= 8.75f; rx += 1.02f)
+                    Box($"Bau_Friso_{side}_{rx:0.0}", trk.transform, new Vector3(rx, 2.36f, sz), new Vector3(0.045f, 2.48f, 0.025f), p.Steel, false);
+                // Faixas refletivas de segurança rodoviária (alternando vermelho e branco na barra inferior)
+                for (int rf = 0; rf < 9; rf++)
+                    Box($"DOT_{side}_{rf}", trk.transform, new Vector3(0.6f + rf * 1.0f, 1.12f, side * 1.30f), new Vector3(0.42f, 0.07f, 0.015f), (rf % 2 == 0) ? p.Red : whiteBox, false);
+                // Protetor lateral contra ciclistas (NR/CONTRAN) sob o semirreboque
+                Box($"Prot_Cic_Sup_{side}", trk.transform, new Vector3(5.6f, 0.72f, side * 1.18f), new Vector3(4.1f, 0.08f, 0.05f), chromeMat, false);
+                Box($"Prot_Cic_Inf_{side}", trk.transform, new Vector3(5.6f, 0.50f, side * 1.18f), new Vector3(4.1f, 0.08f, 0.05f), chromeMat, false);
+                // Pés de apoio retráteis do semirreboque (landing gear)
+                Box($"Pe_Apoio_{side}", trk.transform, new Vector3(7.95f, 0.58f, side * 0.88f), new Vector3(0.14f, 0.76f, 0.14f), bumperDark, false);
+            }
+            // Unidade de refrigeração / climatizador frontal no topo do baú
+            Box("Unidade_TermoKing", trk.transform, new Vector3(9.26f, 3.22f, 0f), new Vector3(0.28f, 0.72f, 1.56f), whiteBox, false);
+            Box("Grade_TermoKing",   trk.transform, new Vector3(9.41f, 3.22f, 0f), new Vector3(0.03f, 0.44f, 1.12f), bumperDark, false);
+
+            // Longarinas de aço do chassi + Parachoque traseiro + Lanternas + Para-lamas
+            Box("Bau_Chassi_Esq",  trk.transform, new Vector3(4.80f, 0.86f, -0.58f), new Vector3(8.9f, 0.24f, 0.18f), bumperDark, false);
+            Box("Bau_Chassi_Dir",  trk.transform, new Vector3(4.80f, 0.86f,  0.58f), new Vector3(8.9f, 0.24f, 0.18f), bumperDark, false);
+            Box("Parachoque_Tras", trk.transform, new Vector3(0.08f, 0.52f, 0f),     new Vector3(0.14f, 0.20f, 2.44f), chromeMat, false);
+            Box("Lanterna_Esq",    trk.transform, new Vector3(0.04f, 0.94f, -1.04f), new Vector3(0.06f, 0.16f, 0.42f), p.Red, false);
+            Box("Lanterna_Dir",    trk.transform, new Vector3(0.04f, 0.94f,  1.04f), new Vector3(0.06f, 0.16f, 0.42f), p.Red, false);
+            // Interior visível de carga na boca traseira do baú (paletes reais!)
             BuildLoadedPalletFull(trk.transform, "Palete_Dentro_Bau_1", new Vector3(0.75f, 1.06f, -0.55f), 0);
             BuildLoadedPalletFull(trk.transform, "Palete_Dentro_Bau_2", new Vector3(0.75f, 1.06f,  0.55f), 2);
 
-            // Rodas duplas traseiras da carreta (2 eixos) + eixo da cabine + eixo dianteiro
-            float[] axleXs = { 1.6f, 2.95f, 9.6f, 11.6f };
-            for (int a = 0; a < axleXs.Length; a++)
+            // --- 2) CAVALO MECÂNICO AERODINÂMICO (CABINE ESCULPIDA + DEFLETOR + GRADE CROMADA + TANQUE DE ALUMÍNIO!) ---
+            Box("Cabine_Longarina_E", trk.transform, new Vector3(10.45f, 0.84f, -0.52f), new Vector3(3.65f, 0.28f, 0.18f), bumperDark, true);
+            Box("Cabine_Longarina_D", trk.transform, new Vector3(10.45f, 0.84f,  0.52f), new Vector3(3.65f, 0.28f, 0.18f), bumperDark, true);
+            Cyl("Quinta_Roda",        trk.transform, new Vector3( 9.55f, 1.00f,  0.00f), new Vector3(0.95f, 0.08f, 0.95f), bumperDark, false);
+
+            // Corpo principal aerodinâmico da cabine + Defletor de teto usando malhas 3D extrudadas persistentes!
+            Mesh cabMesh = VehicleMeshFactory.GetTruckCabMesh();
+            Mesh defMesh = VehicleMeshFactory.GetTruckWindDeflectorMesh();
+            VehicleMeshFactory.SpawnMeshPart("Cabine_Aero_Corpo", trk.transform, cabMesh, new Vector3(11.10f, 0f, 0f), fleetAccentMat, true);
+            VehicleMeshFactory.SpawnMeshPart("Cabine_Defletor_Teto", trk.transform, defMesh, new Vector3(11.10f, 0f, 0f), whiteBox, false);
+
+            // Para-brisa panorâmico inclinado + Quebra-sol (viseira) + Vidros laterais + Molduras das portas!
+            var ws = Box("ParaBrisa_Aero", trk.transform, new Vector3(12.37f, 2.38f, 0f), new Vector3(0.06f, 0.94f, 2.24f), glassDark, false);
+            ws.transform.localRotation = Quaternion.Euler(0f, 0f, 8.5f);
+            var visor = Box("Viseira_Solar", trk.transform, new Vector3(12.34f, 2.94f, 0f), new Vector3(0.28f, 0.18f, 2.36f), bumperDark, false);
+            visor.transform.localRotation = Quaternion.Euler(0f, 0f, -18f);
+
+            for (int side = -1; side <= 1; side += 2)
             {
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    Cyl($"Pneu_{a}_{side}", trk.transform, new Vector3(axleXs[a], 0.50f, side * 1.12f),
-                        new Vector3(0.96f, 0.18f, 0.96f), p.MonitorDark, false, Quaternion.Euler(90f, 0f, 0f));
-                    Cyl($"Roda_Aro_{a}_{side}", trk.transform, new Vector3(axleXs[a], 0.50f, side * 1.15f),
-                        new Vector3(0.52f, 0.19f, 0.52f), p.Steel, false, Quaternion.Euler(90f, 0f, 0f));
-                }
+                // Janelas laterais das portas + coluna B + maçaneta cromada
+                Box($"Janela_Lat_{side}",   trk.transform, new Vector3(11.42f, 2.36f, side * 1.245f), new Vector3(1.18f, 0.78f, 0.03f), glassDark, false);
+                Box($"Macaneta_{side}",     trk.transform, new Vector3(10.88f, 1.72f, side * 1.25f),  new Vector3(0.22f, 0.06f, 0.05f), chromeMat, false);
+                // Degraus embutidos de acesso à cabine (atrás da roda dianteira — zero sobreposição no pneu!)
+                Box($"Degrau1_{side}",      trk.transform, new Vector3(10.88f, 0.62f, side * 1.22f),  new Vector3(0.56f, 0.06f, 0.16f), chromeMat, false);
+                Box($"Degrau2_{side}",      trk.transform, new Vector3(10.88f, 0.94f, side * 1.22f),  new Vector3(0.56f, 0.06f, 0.14f), chromeMat, false);
+                // Retrovisores rodoviários duplos (espelho principal + grande angular) em hastes tubulares!
+                Box($"Haste_Retr_S_{side}", trk.transform, new Vector3(12.18f, 2.74f, side * 1.38f),  new Vector3(0.05f, 0.05f, 0.34f), bumperDark, false);
+                Box($"Haste_Retr_I_{side}", trk.transform, new Vector3(12.18f, 2.02f, side * 1.38f),  new Vector3(0.05f, 0.05f, 0.34f), bumperDark, false);
+                Box($"Espelho_Pri_{side}",  trk.transform, new Vector3(12.22f, 2.42f, side * 1.54f),  new Vector3(0.08f, 0.56f, 0.20f), bumperDark, false);
+                Box($"Espelho_Aux_{side}",  trk.transform, new Vector3(12.22f, 2.04f, side * 1.54f),  new Vector3(0.07f, 0.18f, 0.18f), bumperDark, false);
+                // Para-lamas dianteiros sobre as rodas
+                Box($"Paralama_D_{side}",   trk.transform, new Vector3(11.60f, 1.04f, side * 1.18f),  new Vector3(1.18f, 0.08f, 0.44f), bumperDark, false);
             }
 
-            // Cavalo Mecânico / Cabine (X = 9.4 .. 12.4)
-            Box("Cabine_Chassi",   trk.transform, new Vector3(10.6f, 0.86f, 0f), new Vector3(3.4f, 0.34f, 2.15f), p.DarkFrame, true);
-            Box("Cabine_Corpo",    trk.transform, new Vector3(11.0f, 2.10f, 0f), new Vector3(2.45f, 2.15f, 2.45f), fleetAccentMat, true);
-            Box("Cabine_Teto",     trk.transform, new Vector3(10.8f, 3.30f, 0f), new Vector3(2.15f, 0.35f, 2.30f), p.CeilingWhite, false);
-            Box("ParaBrisa",       trk.transform, new Vector3(12.24f, 2.42f, 0f), new Vector3(0.06f, 0.88f, 2.22f), p.MonitorDark, false);
-            Box("Grade_Frontal",   trk.transform, new Vector3(12.26f, 1.48f, 0f), new Vector3(0.06f, 0.72f, 1.75f), p.DarkFrame, false);
-            Box("Farol_Esq",       trk.transform, new Vector3(12.27f, 1.15f, -0.92f), new Vector3(0.06f, 0.22f, 0.36f), p.SkylightEmissive, false);
-            Box("Farol_Dir",       trk.transform, new Vector3(12.27f, 1.15f,  0.92f), new Vector3(0.06f, 0.22f, 0.36f), p.SkylightEmissive, false);
-            Box("Parachoque_Diant",trk.transform, new Vector3(12.35f, 0.74f, 0f), new Vector3(0.22f, 0.32f, 2.48f), p.Steel, false);
-            Cyl("Escapamento_Inox",trk.transform, new Vector3(9.72f, 2.45f, -1.25f), new Vector3(0.11f, 1.25f, 0.11f), p.Steel, false);
+            // Grade frontal esculpida com 5 lâminas cromadas + emblema PRAXIS + Parachoque c/ faróis LED + placa!
+            Box("Grade_Fundo", trk.transform, new Vector3(12.44f, 1.48f, 0f), new Vector3(0.06f, 0.78f, 1.88f), bumperDark, false);
+            for (int g = 0; g < 5; g++)
+                Box($"Grade_Lam_{g}", trk.transform, new Vector3(12.47f, 1.18f + g * 0.145f, 0f), new Vector3(0.03f, 0.045f, 1.72f), chromeMat, false);
+            Box("Emblema_Frontal",  trk.transform, new Vector3(12.49f, 1.82f, 0f),      new Vector3(0.04f, 0.14f, 0.48f), chromeMat, false);
+            Box("Parachoque_Diant", trk.transform, new Vector3(12.46f, 0.76f, 0f),      new Vector3(0.32f, 0.44f, 2.48f), bumperDark, false);
+            Box("Placa_Dianteira",  trk.transform, new Vector3(12.63f, 0.70f, 0f),      new Vector3(0.02f, 0.16f, 0.52f), whiteBox, false);
+            // Faróis principais LED + setas âmbar + luzes de posição no teto
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Box($"Farol_LED_{side}",  trk.transform, new Vector3(12.61f, 0.82f, side * 0.96f), new Vector3(0.05f, 0.18f, 0.42f), p.SkylightEmissive, false);
+                Box($"Seta_Amb_{side}",   trk.transform, new Vector3(12.61f, 0.82f, side * 1.18f), new Vector3(0.05f, 0.16f, 0.10f), amberLed, false);
+                Box($"Farol_Neb_{side}",  trk.transform, new Vector3(12.61f, 0.62f, side * 0.88f), new Vector3(0.04f, 0.10f, 0.22f), p.SkylightEmissive, false);
+                Box($"Luz_Teto_{side}",   trk.transform, new Vector3(12.24f, 3.04f, side * 0.92f), new Vector3(0.06f, 0.06f, 0.16f), amberLed, false);
+            }
+
+            // Tanque cilíndrico de diesel em alumínio polido (esquerda) + Caixa de bateria & reservatórios de ar (direita) + Escapamento inox!
+            Cyl("Tanque_Diesel_Alum", trk.transform, new Vector3(10.55f, 0.64f, -0.96f), new Vector3(0.56f, 0.62f, 0.56f), chromeMat, false, Quaternion.Euler(0f, 0f, 90f));
+            Box("Caixa_Bateria",      trk.transform, new Vector3(10.55f, 0.66f,  0.96f), new Vector3(0.95f, 0.44f, 0.46f), bumperDark, false);
+            Cyl("Escapamento_Inox",   trk.transform, new Vector3( 9.74f, 2.38f, -1.24f), new Vector3(0.11f, 1.28f, 0.11f), chromeMat, false);
+
+            // --- 3) RODAS RODOVIÁRIAS REALISTAS (PNEU LARGO + ARO DE AÇO + CUBO PROFUNDO + PARA-LAMAS) ---
+            float[] axleXs = { 1.55f, 2.95f, 9.55f, 11.60f };
+            for (int a = 0; a < axleXs.Length; a++)
+            {
+                bool isDual = a < 3; // 3 eixos traseiros com rodado duplo, dianteiro simples!
+                Cyl($"Eixo_Barra_{a}", trk.transform, new Vector3(axleXs[a], 0.50f, 0f), new Vector3(0.14f, 1.05f, 0.14f), bumperDark, false, Quaternion.Euler(90f, 0f, 0f));
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float wThick = isDual ? 0.24f : 0.16f;
+                    float zOff = isDual ? side * 1.04f : side * 1.10f;
+                    Cyl($"Pneu_{a}_{side}",     trk.transform, new Vector3(axleXs[a], 0.50f, zOff),               new Vector3(0.98f, wThick, 0.98f), tireMat,    false, Quaternion.Euler(90f, 0f, 0f));
+                    Cyl($"Aro_{a}_{side}",      trk.transform, new Vector3(axleXs[a], 0.50f, zOff + side * 0.04f),new Vector3(0.56f, wThick, 0.56f), chromeMat,  false, Quaternion.Euler(90f, 0f, 0f));
+                    Cyl($"Cubo_{a}_{side}",     trk.transform, new Vector3(axleXs[a], 0.50f, zOff + side * 0.08f),new Vector3(0.24f, wThick, 0.24f), bumperDark, false, Quaternion.Euler(90f, 0f, 0f));
+                }
+            }
+            // Barro / Lameiros traseiros
+            Box("Lameiro_Esq", trk.transform, new Vector3(0.88f, 0.42f, -1.04f), new Vector3(0.04f, 0.44f, 0.52f), tireMat, false);
+            Box("Lameiro_Dir", trk.transform, new Vector3(0.88f, 0.42f,  1.04f), new Vector3(0.04f, 0.44f, 0.52f), tireMat, false);
         }
 
         // =========================================================================

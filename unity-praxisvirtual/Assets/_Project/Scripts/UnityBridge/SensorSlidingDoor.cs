@@ -15,6 +15,7 @@ namespace PraxisVirtual.Unity
         public Renderer sensorLedRenderer;
         public SimulationRunner runner;
         public bool requireBasicEpi;
+        public bool unlockAfterEncounter1 = true;
         public string requiredSessionFlag;
         public string customLockMessage;
         public float slideDistance = 1.15f;
@@ -64,6 +65,9 @@ namespace PraxisVirtual.Unity
             if (!requireBasicEpi && string.IsNullOrEmpty(requiredSessionFlag)) return false;
             if (runner == null) runner = FindFirstObjectByType<SimulationRunner>();
             if (runner == null || runner.Session == null) return true;
+            // A partir do Encontro 2 (cenarioAtivo != B1_DIAG), todas as portas por sensor podem abrir livremente!
+            bool isEncounter1 = string.IsNullOrEmpty(runner.Session.cenarioAtivo) || runner.Session.cenarioAtivo == "B1_DIAG";
+            if (unlockAfterEncounter1 && !isEncounter1) return false;
             if (!string.IsNullOrEmpty(requiredSessionFlag) && !SectorEpiCatalog.HasSpecificEpi(runner.Session, requiredSessionFlag))
                 return true;
             if (requireBasicEpi)
@@ -131,7 +135,19 @@ namespace PraxisVirtual.Unity
                     leftLeaf.localPosition = _leftClosedPos + Vector3.left * (slideDistance * _openAmount);
                 if (rightLeaf != null)
                     rightLeaf.localPosition = _rightClosedPos + Vector3.right * (slideDistance * _openAmount);
+                // Desativa colisores das folhas quando >65% abertas para passagem fluida sem enroscar ao correr!
+                bool solid = _openAmount < 0.65f;
+                SetLeafColliders(leftLeaf, solid);
+                SetLeafColliders(rightLeaf, solid);
             }
+        }
+
+        private static void SetLeafColliders(Transform leaf, bool enabled)
+        {
+            if (leaf == null) return;
+            var cols = leaf.GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < cols.Length; i++)
+                if (cols[i] != null && cols[i].enabled != enabled) cols[i].enabled = enabled;
         }
 
         private void UpdateLedVisual()

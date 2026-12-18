@@ -149,10 +149,10 @@ namespace PraxisVirtual.Unity
             missingSpecific = null;
             if (session == null) return true;
 
-            // Vestiário, Armário de Uniforme, Saída de Turno, Chefias, Porta do Mezanino, Assentos, Sanitários/Chuveiros e Centro SENAI não bloqueiam entrada
+            // Vestiário, Armário de Uniforme, Saída de Turno, Chefias, Porta do Mezanino, Assentos, Sanitários/Chuveiros, Centro SENAI e Carrinho Externo não exigem EPI!
             if (kind == InteractableKind.VestiarioNr06 || kind == InteractableKind.LockerUniformChange || kind == InteractableKind.FactoryExitDoor
                 || kind == InteractableKind.ChefiaNpc || kind == InteractableKind.MezzanineDoor || kind == InteractableKind.SitSeat
-                || kind == InteractableKind.RestroomStall
+                || kind == InteractableKind.RestroomStall || kind == InteractableKind.GolfCartDrive
                 || kind == InteractableKind.TrainingProfessor || kind == InteractableKind.TrainingScreen || kind == InteractableKind.TrainingDeskTablet)
                 return true;
 

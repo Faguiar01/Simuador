@@ -21,6 +21,7 @@ namespace PraxisVirtual.Unity
         public Material epiActiveBodyMat;
         public Material epiActiveHelmetMat;
         public LineRenderer spaghettiLine;
+        public bool showSpaghettiTrail = false; // Opcional (desligado por padrão — ativar com [T] ou no Minimapa!)
         public Animator characterAnimator;
 
         [Header("Movimentação & Câmera")]
@@ -80,8 +81,8 @@ namespace PraxisVirtual.Unity
             transform.rotation = _spawnRot;
             if (_cc != null) _cc.enabled = true;
             _velY = 0f;
-            camYaw = 180f;
-            camPitch = 18f;
+            camYaw = _spawnRot.eulerAngles.y;
+            camPitch = 15f;
             _lastSpaghettiPos = _spawnPos;
             if (spaghettiLine != null)
             {
@@ -89,6 +90,7 @@ namespace PraxisVirtual.Unity
                 spaghettiLine.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
                 spaghettiLine.positionCount = 1;
                 spaghettiLine.SetPosition(0, new Vector3(_spawnPos.x, 0.04f, _spawnPos.z));
+                spaghettiLine.enabled = showSpaghettiTrail;
                 _spaghettiCount = 1;
             }
             ApplyEpiVisual(false);
@@ -109,9 +111,20 @@ namespace PraxisVirtual.Unity
                 spaghettiLine.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
                 spaghettiLine.positionCount = 1;
                 spaghettiLine.SetPosition(0, new Vector3(transform.position.x, 0.04f, transform.position.z));
+                spaghettiLine.enabled = showSpaghettiTrail;
                 _spaghettiCount = 1;
             }
-            ShowToast("PraxisVirtual Pro (Unity 6)! Arraste o mouse (esq/dir) ou use Q/R para girar a câmera · [V] 1ª/3ª Pessoa · [E] Interagir.");
+            ShowToast("PraxisVirtual Pro (Unity 6)! Arraste o mouse (esq/dir) ou use Q/R para girar a câmera · [V] 1ª/3ª Pessoa · [T] Linha Espaguete · [E] Interagir.");
+        }
+
+        public bool ToggleSpaghettiTrail()
+        {
+            showSpaghettiTrail = !showSpaghettiTrail;
+            if (spaghettiLine != null) spaghettiLine.enabled = showSpaghettiTrail;
+            ShowToast(showSpaghettiTrail
+                ? "Trilha Espaguete 3D ATIVADA no piso! (Aperte [T] para ocultar novamente)"
+                : "Trilha Espaguete 3D OCULTADA (distância e mapa 2D continuam sendo registrados).", 4.0f);
+            return showSpaghettiTrail;
         }
 
         public void ToggleFirstPerson()
@@ -255,6 +268,11 @@ namespace PraxisVirtual.Unity
             }
         }
 
+        public void SetForceBodyVisible(bool forceVisible)
+        {
+            SetSelfVisible(forceVisible || !firstPersonMode);
+        }
+
         private void SetSelfVisible(bool visible)
         {
             if (_epiVisuals != null)
@@ -279,8 +297,8 @@ namespace PraxisVirtual.Unity
         {
             if (ToastTimer > 0f) ToastTimer -= Time.deltaTime;
 
-            // Pausa movimentação WASD quando um painel de missão, Diálogo NPC, Dispenser EPI, Login/Analytics/Docente está aberto ou dirigindo a empilhadeira!
-            if (MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || MaintenancePcmModal.IsAnyOpen || InstrumentationLabModal.IsAnyOpen || InjectionMachineModal.IsAnyOpen || MvpIndustrialHud.IsUiBlockingMovement || ForkliftDrivable.ActiveDriver != null)
+            // Pausa movimentação WASD quando um painel de missão, Diálogo NPC, Dispenser EPI, Login/Analytics/Docente está aberto ou dirigindo veículo!
+            if (MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || MaintenancePcmModal.IsAnyOpen || InstrumentationLabModal.IsAnyOpen || InjectionMachineModal.IsAnyOpen || ProductionStationsModal.IsAnyOpen || MvpIndustrialHud.IsUiBlockingMovement || ForkliftDrivable.ActiveDriver != null || GolfCartDrivable.ActiveDriver != null)
             {
                 if (mouseLookLocked)
                 {
@@ -346,6 +364,16 @@ namespace PraxisVirtual.Unity
             Vector3 velocity = move * moveSpeed + Vector3.up * _velY;
             _cc.Move(velocity * Time.deltaTime);
 
+            // Rede de proteção anti-queda: impede permanentemente qualquer queda para fora do cenário!
+            if (transform.position.y < -2.2f)
+            {
+                _velY = 0f;
+                _cc.enabled = false;
+                transform.position = new Vector3(-12.35f, 0.12f, -29.20f);
+                _cc.enabled = true;
+                ShowToast("Retornando à Portaria Principal da Fábrica (limite perimetral de segurança).", 4.0f);
+            }
+
             if (characterAnimator != null)
             {
                 float animSpeed = move.magnitude;
@@ -372,9 +400,9 @@ namespace PraxisVirtual.Unity
                 }
             }
 
-            // Detecta ponto interativo [E] mais próximo
-            NearestInteractable = FindNearestInteractable();
-            if (interactPressed && NearestInteractable != null)
+            // Detecta ponto interativo [E] mais próximo (se estiver empurrando carrinho, [E] solta o carrinho primeiro!)
+            NearestInteractable = PushCartInteractable.ActiveCart != null ? null : FindNearestInteractable();
+            if (interactPressed && PushCartInteractable.ActiveCart == null && NearestInteractable != null)
             {
                 NearestInteractable.TriggerInteract(this, runner);
             }
@@ -407,9 +435,9 @@ namespace PraxisVirtual.Unity
                         safeDist = Mathf.Max(0.85f, hit.distance - 0.18f);
                 }
                 Vector3 desiredPos = pivot + backDir * safeDist;
-                desiredPos.x = Mathf.Clamp(desiredPos.x, -40.5f, 108.5f);
-                desiredPos.y = Mathf.Clamp(desiredPos.y, 0.5f, 8.8f);
-                desiredPos.z = Mathf.Clamp(desiredPos.z, -24.0f, 24.0f);
+                desiredPos.x = Mathf.Clamp(desiredPos.x, -54.0f, 142.0f);
+                desiredPos.y = Mathf.Clamp(desiredPos.y, 0.5f, 12.0f);
+                desiredPos.z = Mathf.Clamp(desiredPos.z, -50.0f, 43.0f);
                 orbitalCamera.transform.position = desiredPos;
                 orbitalCamera.transform.LookAt(pivot);
             }

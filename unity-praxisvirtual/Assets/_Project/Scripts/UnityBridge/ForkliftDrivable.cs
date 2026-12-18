@@ -31,8 +31,11 @@ namespace PraxisVirtual.Unity
         private CharacterController _driverCc;
         private Transform _forkNode;
         private Transform _secondaryMastNode;
+        private Transform _carryAnchor;
         private Vector3 _forkBaseLocalPos;
+        private Vector3 _forkLocalUpPerMeter = Vector3.up;
         private Vector3 _secondaryMastBaseLocalPos;
+        private Vector3 _secondaryLocalUpPerMeter = Vector3.up;
         private float _forkHeight;
         private ForkliftCarryablePallet _carriedPallet;
         private readonly List<MeshRenderer> _wheelRenderers = new List<MeshRenderer>();
@@ -68,8 +71,27 @@ namespace PraxisVirtual.Unity
                     else if (_forkNode == null && low == "lift_mast_2") _forkNode = t;
                 }
             }
-            if (_forkNode != null) _forkBaseLocalPos = _forkNode.localPosition;
-            if (_secondaryMastNode != null) _secondaryMastBaseLocalPos = _secondaryMastNode.localPosition;
+            if (_forkNode != null)
+            {
+                _forkBaseLocalPos = _forkNode.localPosition;
+                if (_forkNode.parent != null)
+                    _forkLocalUpPerMeter = _forkNode.parent.InverseTransformVector(Vector3.up);
+            }
+            if (_secondaryMastNode != null)
+            {
+                _secondaryMastBaseLocalPos = _secondaryMastNode.localPosition;
+                if (_secondaryMastNode.parent != null)
+                    _secondaryLocalUpPerMeter = _secondaryMastNode.parent.InverseTransformVector(Vector3.up);
+            }
+
+            // Cria âncora filha direta do nó dos garfos calibrada na altura/profundidade real dos dentes de aço (funciona em Forklift E Reachlift!)
+            var anchorGo = new GameObject("Fork_Carry_Anchor");
+            Transform anchorParent = _forkNode != null ? _forkNode : transform;
+            anchorGo.transform.SetParent(anchorParent, false);
+            Vector3 restWorld = ComputeCalibratedForkRestWorld();
+            anchorGo.transform.position = restWorld;
+            anchorGo.transform.rotation = transform.rotation;
+            _carryAnchor = anchorGo.transform;
 
             foreach (var mr in GetComponentsInChildren<MeshRenderer>(true))
             {
@@ -116,6 +138,8 @@ namespace PraxisVirtual.Unity
             _driver.transform.SetParent(transform, true);
             _driver.transform.localPosition = driverSeatOffset;
             _driver.transform.localRotation = isReachlift ? Quaternion.Euler(0f, -20f, 0f) : Quaternion.identity;
+            // Garante avatar 100% VISÍVEL sentado/em pé na cabine mesmo se o aluno entrou em câmera de 1ª Pessoa!
+            _driver.SetForceBodyVisible(true);
             if (_driver.characterAnimator != null)
             {
                 _driver.characterAnimator.SetFloat("Speed", 0f);
@@ -185,6 +209,8 @@ namespace PraxisVirtual.Unity
             _driver.transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
 
             if (_driverCc != null) _driverCc.enabled = true;
+            // Restaura modo 1ª/3ª pessoa original do jogador ao descer da empilhadeira!
+            _driver.SetForceBodyVisible(false);
             IndustrialAudioEngine.PlayChime(true);
             _driver.ShowToast($"{vehicleLabel} estacionada com freio acionado (NR-11).", 4.0f);
 
@@ -252,15 +278,17 @@ namespace PraxisVirtual.Unity
             if (_forkNode != null && Mathf.Abs(forkDelta) > 0.01f)
             {
                 _forkHeight = Mathf.Clamp(_forkHeight + forkDelta * forkLiftSpeed * Time.deltaTime, 0f, maxForkHeight);
-                _forkNode.localPosition = _forkBaseLocalPos + Vector3.up * _forkHeight;
+                _forkNode.localPosition = _forkBaseLocalPos + _forkLocalUpPerMeter * _forkHeight;
                 if (_secondaryMastNode != null)
-                    _secondaryMastNode.localPosition = _secondaryMastBaseLocalPos + Vector3.up * (_forkHeight * 0.45f);
+                    _secondaryMastNode.localPosition = _secondaryMastBaseLocalPos + _secondaryLocalUpPerMeter * (_forkHeight * 0.45f);
             }
             if (_carriedPallet != null)
             {
-                Vector3 carryLocal = new Vector3(forkCarryOffset.x, forkCarryOffset.y + _forkHeight, forkCarryOffset.z);
-                _carriedPallet.transform.position = transform.TransformPoint(carryLocal);
-                _carriedPallet.transform.rotation = transform.rotation;
+                Vector3 anchorWorld = _carryAnchor != null
+                    ? _carryAnchor.position
+                    : transform.TransformPoint(new Vector3(forkCarryOffset.x, forkCarryOffset.y + _forkHeight, forkCarryOffset.z));
+                _carriedPallet.transform.position = anchorWorld;
+                _carriedPallet.transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
             }
 
             _camYaw += mdx * 0.25f;
@@ -280,9 +308,9 @@ namespace PraxisVirtual.Unity
                         safeDist = Mathf.Max(2.6f, hit.distance - 0.25f);
                 }
                 Vector3 camPos = pivot + backDir * safeDist;
-                camPos.x = Mathf.Clamp(camPos.x, -40.0f, 108.5f);
-                camPos.y = Mathf.Clamp(camPos.y, 0.8f, 8.6f);
-                camPos.z = Mathf.Clamp(camPos.z, -21.5f, 22.5f);
+                camPos.x = Mathf.Clamp(camPos.x, -44.0f, 138.0f);
+                camPos.y = Mathf.Clamp(camPos.y, 0.8f, 11.5f);
+                camPos.z = Mathf.Clamp(camPos.z, -50.0f, 28.0f);
                 cam.transform.position = camPos;
                 cam.transform.LookAt(pivot);
             }
@@ -299,6 +327,8 @@ namespace PraxisVirtual.Unity
                 if (c.transform.IsChildOf(transform)) continue;
                 if (_driver != null && c.transform.IsChildOf(_driver.transform)) continue;
                 if (_carriedPallet != null && c.transform.IsChildOf(_carriedPallet.transform)) continue;
+                // Permite que os garfos de aço entrem suavemente sob qualquer palete carregável antes de apertar [G]!
+                if (c.GetComponentInParent<ForkliftCarryablePallet>() != null) continue;
                 string cn = c.name.ToLowerInvariant();
                 if (cn.Contains("piso") || cn.Contains("floor") || cn.Contains("rampa")) continue;
                 return true;
@@ -306,22 +336,66 @@ namespace PraxisVirtual.Unity
             return false;
         }
 
+        private Vector3 ComputeCalibratedForkRestWorld()
+        {
+            // Mede exatamente o centro frontal dos dentes reais do garfo para assentar o palete 100% rente sobre o aço!
+            float targetZ = isReachlift ? 1.24f : 1.44f;
+            float targetY = 0.055f;
+            if (_forkNode != null)
+            {
+                var rends = _forkNode.GetComponentsInChildren<Renderer>(true);
+                if (rends != null && rends.Length > 0)
+                {
+                    Bounds b = rends[0].bounds;
+                    for (int i = 1; i < rends.Length; i++) b.Encapsulate(rends[i].bounds);
+                    Vector3 localMin = transform.InverseTransformPoint(b.min);
+                    Vector3 localMax = transform.InverseTransformPoint(b.max);
+                    float minZ = Mathf.Min(localMin.z, localMax.z);
+                    float maxZ = Mathf.Max(localMin.z, localMax.z);
+                    // Centraliza o palete nos 55% frontais do garfo (encostado no encosto do mastro, sem sobrar na ponta!)
+                    if (maxZ > 0.6f) targetZ = Mathf.Lerp(minZ, maxZ, 0.56f);
+                    float lowY = Mathf.Min(localMin.y, localMax.y);
+                    targetY = Mathf.Clamp(lowY + 0.045f, 0.03f, 0.14f);
+                }
+            }
+            return transform.TransformPoint(new Vector3(0f, targetY, targetZ));
+        }
+
         private void ToggleCarryPallet()
         {
+            Vector3 probePos = _carryAnchor != null
+                ? _carryAnchor.position
+                : transform.TransformPoint(new Vector3(0f, 0.06f, isReachlift ? 1.24f : 1.44f));
+
             if (_carriedPallet != null)
             {
-                Vector3 dropPos = transform.TransformPoint(new Vector3(0f, 0f, forkCarryOffset.z + 0.10f));
-                dropPos.y = 0f;
+                // Deposita sobre a superfície real abaixo do palete (piso Y=0 OU prateleira/longarina do porta-paletes!)
+                Vector3 dropPos = probePos;
+                float groundY = 0f;
+                var hits = Physics.RaycastAll(probePos + Vector3.up * 0.25f, Vector3.down, 4.5f, ~0, QueryTriggerInteraction.Ignore);
+                float bestY = -10f;
+                for (int i = 0; i < hits.Length; i++)
+                {
+                    var tr = hits[i].transform;
+                    if (tr == null || tr.IsChildOf(transform) || tr.IsChildOf(_carriedPallet.transform)) continue;
+                    if (_driver != null && tr.IsChildOf(_driver.transform)) continue;
+                    if (hits[i].point.y > bestY && hits[i].point.y <= probePos.y + 0.12f)
+                        bestY = hits[i].point.y;
+                }
+                if (bestY > -5f) groundY = Mathf.Max(0f, bestY);
+                dropPos.y = groundY;
                 _carriedPallet.transform.position = dropPos;
                 _carriedPallet.transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
                 _carriedPallet.SetCarried(false);
                 _carriedPallet = null;
                 IndustrialAudioEngine.PlayChime(true);
-                _driver.ShowToast("Palete depositado com segurança no piso (NR-11)!", 4.5f);
+                _driver.ShowToast(groundY > 0.35f
+                    ? $"Palete armazenado no nível {groundY:0.0} m com segurança (NR-11)!"
+                    : "Palete depositado com segurança no piso (NR-11)!", 4.5f);
                 return;
             }
 
-            Vector3 forkTip = transform.TransformPoint(new Vector3(0f, 0.2f, forkCarryOffset.z));
+            Vector3 forkTip = probePos;
             ForkliftCarryablePallet best = null;
             float bestDist = 2.75f;
             for (int i = 0; i < ForkliftCarryablePallet.All.Count; i++)
@@ -340,8 +414,10 @@ namespace PraxisVirtual.Unity
             {
                 _carriedPallet = best;
                 _carriedPallet.SetCarried(true);
+                _carriedPallet.transform.position = probePos;
+                _carriedPallet.transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
                 IndustrialAudioEngine.PlayChime(true);
-                _driver.ShowToast("Palete engatado nos garfos! Eleve um pouco com [R], transporte com cuidado e aperte [G] para depositar.", 5.5f);
+                _driver.ShowToast("Palete encaixado rente aos garfos! Eleve com [R], abaixe com [F] e aperte [G] para depositar.", 5.5f);
             }
             else
             {

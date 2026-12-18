@@ -42,15 +42,18 @@ namespace PraxisVirtual.Unity
 
         private static readonly (string Label, Vector3 Pos)[] SectorTeleports =
         {
-            ("0. Centro de Treinamento SENAI", new Vector3( -4.8f, 0.08f,  -7.25f)),
-            ("1. Recepção SST & Vestiário",    new Vector3(-15.4f, 0.08f, -10.5f)),
-            ("2. Manutenção & LOTO (G1)",      new Vector3(-31.5f, 0.08f,  -9.5f)),
-            ("3. Sala Qualidade B2 (G1)",      new Vector3(  7.7f, 0.08f,  -7.8f)),
-            ("4. Fluxo PV-400 (Fases A→B→C)", new Vector3(  0.5f, 0.08f,   1.0f)),
-            ("5. CCO 4.0 · IA (G1)",           new Vector3( 14.5f, 0.08f, -14.5f)),
-            ("6. Escada → PCP 2º Andar",       new Vector3(-30.0f, 0.08f,  -3.75f)),
-            ("7. Galpão 2 · Picking/Kanban",   new Vector3( 50.5f, 0.08f,  -6.5f)),
-            ("8. Galpão 2 · Docas/Empilh.",    new Vector3( 93.5f, 0.08f,   6.5f))
+            ("0. Área Externa · Portaria",       new Vector3(-12.35f, 0.08f, -29.2f)),
+            ("1. Centro de Treinamento SENAI", new Vector3( -4.8f, 0.08f,  -7.25f)),
+            ("2. Recepção SST & Vestiário",    new Vector3(-15.4f, 0.08f, -10.5f)),
+            ("3. Manutenção & LOTO (G1)",      new Vector3(-31.5f, 0.08f,  -9.5f)),
+            ("4. Sala Qualidade B2 (G1)",      new Vector3(  7.7f, 0.08f,  -7.8f)),
+            ("5. Fluxo PV-400 (Fases A→B→C)", new Vector3(  0.5f, 0.08f,   1.0f)),
+            ("6. CCO 4.0 · IA (G1)",           new Vector3( 14.5f, 0.08f, -14.5f)),
+            ("7. Escada → PCP & Adm 2º Andar", new Vector3(-30.0f, 0.08f,  -3.75f)),
+            ("8. Galpão 2 · Picking/Kanban",   new Vector3( 50.5f, 0.08f,  -6.5f)),
+            ("9. Galpão 2 · Docas/Empilh.",    new Vector3( 93.5f, 0.08f,   6.5f)),
+            ("10. Mezanino Adm (Fin/RH/Mkt)",  new Vector3(-37.1f, 3.12f,   1.2f)),
+            ("11. Subestação Externa (Fundos)",new Vector3(-22.5f, 0.10f,  26.5f))
         };
 
         private static readonly (string Slug, string Name, string RoleNote, Color Body, Color Helmet)[] AvatarPresets =
@@ -104,6 +107,7 @@ namespace PraxisVirtual.Unity
         private Image _imgRoundBtn;
         private Text _txtAudioBtn;
         private Text _txtCamBtn;
+        private Text _txtTrailBtn;
         private Text _txtTrackerTitle;
         private Text _txtTrackerList;
         private Text _txtToast;
@@ -194,6 +198,8 @@ namespace PraxisVirtual.Unity
                 gameObject.AddComponent<InstrumentationLabModal>();
             if (InjectionMachineModal.Instance == null && FindFirstObjectByType<InjectionMachineModal>() == null)
                 gameObject.AddComponent<InjectionMachineModal>();
+            if (ProductionStationsModal.Instance == null && FindFirstObjectByType<ProductionStationsModal>() == null)
+                gameObject.AddComponent<ProductionStationsModal>();
             if (minimapExporter == null)
             {
                 minimapExporter = FindFirstObjectByType<PraxisMinimapAndExporter>();
@@ -241,7 +247,7 @@ namespace PraxisVirtual.Unity
         private void ReadHotkeys()
         {
             bool ctrl = false, shift = false;
-            bool pDown = false, oDown = false, mDown = false, hDown = false, escDown = false;
+            bool pDown = false, oDown = false, mDown = false, hDown = false, tDown = false, escDown = false;
 #if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current;
             if (kb != null)
@@ -252,6 +258,7 @@ namespace PraxisVirtual.Unity
                 oDown = kb.oKey.wasPressedThisFrame;
                 mDown = kb.mKey.wasPressedThisFrame;
                 hDown = kb.hKey.wasPressedThisFrame;
+                tDown = kb.tKey.wasPressedThisFrame;
                 escDown = kb.escapeKey.wasPressedThisFrame;
             }
 #else
@@ -261,6 +268,7 @@ namespace PraxisVirtual.Unity
             oDown = Input.GetKeyDown(KeyCode.O);
             mDown = Input.GetKeyDown(KeyCode.M);
             hDown = Input.GetKeyDown(KeyCode.H);
+            tDown = Input.GetKeyDown(KeyCode.T);
             escDown = Input.GetKeyDown(KeyCode.Escape);
 #endif
             // Ctrl + Shift + P abre Painel Docente protegido por PIN!
@@ -271,7 +279,7 @@ namespace PraxisVirtual.Unity
             }
 
             // Não dispara atalhos de letra enquanto digita em campos de texto ou modal aberto
-            if (MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || TrainingBriefingModal.IsOpen || MaintenancePcmModal.IsAnyOpen || InstrumentationLabModal.IsAnyOpen || InjectionMachineModal.IsAnyOpen || (_loginRoot != null && _loginRoot.activeSelf)) return;
+            if (MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || TrainingBriefingModal.IsOpen || MaintenancePcmModal.IsAnyOpen || InstrumentationLabModal.IsAnyOpen || InjectionMachineModal.IsAnyOpen || ProductionStationsModal.IsAnyOpen || (_loginRoot != null && _loginRoot.activeSelf)) return;
             if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null
                 && EventSystem.current.currentSelectedGameObject.GetComponent<InputField>() != null)
                 return;
@@ -287,6 +295,11 @@ namespace PraxisVirtual.Unity
             if (oDown) ToggleAnalytics();
             if (mDown) ToggleMinimap();
             if (hDown) ToggleHelp();
+            if (tDown && player != null)
+            {
+                bool on = player.ToggleSpaghettiTrail();
+                if (_txtTrailBtn != null) _txtTrailBtn.text = on ? "Trilha: ON [T]" : "Trilha: OFF [T]";
+            }
         }
 
         // =====================================================================
@@ -460,23 +473,32 @@ namespace PraxisVirtual.Unity
             var leg = MakeText("Legend", _minimapRoot.transform, "Verde: Você · Ciano: Missão · Roxo: Chefia · Amarelo: Veículos", 11, FontStyle.Normal, ColSlateText, TextAnchor.MiddleCenter);
             SetRect(leg.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 38), new Vector2(-10, 20));
 
-            var bPl = MakeButton("Btn_Planta2D", _minimapRoot.transform, "Planta 2D (T01)", ColCardAlt, Color.white, 12, () =>
+            var bPl = MakeButton("Btn_Planta2D", _minimapRoot.transform, "Planta 2D", ColCardAlt, Color.white, 11, () =>
             {
                 if (minimapExporter == null) return;
                 string f = minimapExporter.ExportCleanFloorPlanPng();
                 IndustrialAudioEngine.PlayChime(true);
                 if (player != null) player.ShowToast($"Planta 2D Limpa salva para Mapa de Riscos (T01):\n{f}", 7f);
             });
-            SetRect(bPl, new Vector2(0, 0), new Vector2(0.5f, 0), new Vector2(0, 0), new Vector2(8, 6), new Vector2(-12, 28));
+            SetRect(bPl, new Vector2(0, 0), new Vector2(0.33f, 0), new Vector2(0, 0), new Vector2(8, 6), new Vector2(-10, 28));
 
-            var bSp = MakeButton("Btn_Espaguete", _minimapRoot.transform, "Espaguete PNG", new Color(0.08f, 0.44f, 0.62f, 1f), Color.white, 12, () =>
+            var bTr = MakeButton("Btn_ToggleTrilha", _minimapRoot.transform, "Trilha: OFF [T]", new Color(0.18f, 0.25f, 0.36f, 1f), ColCyan, 11, () =>
+            {
+                if (player == null) return;
+                bool on = player.ToggleSpaghettiTrail();
+                if (_txtTrailBtn != null) _txtTrailBtn.text = on ? "Trilha: ON [T]" : "Trilha: OFF [T]";
+            });
+            SetRect(bTr, new Vector2(0.33f, 0), new Vector2(0.67f, 0), new Vector2(0.5f, 0), new Vector2(0, 6), new Vector2(-8, 28));
+            _txtTrailBtn = bTr.GetComponentInChildren<Text>();
+
+            var bSp = MakeButton("Btn_Espaguete", _minimapRoot.transform, "Espaguete PNG", new Color(0.08f, 0.44f, 0.62f, 1f), Color.white, 11, () =>
             {
                 if (minimapExporter == null) return;
                 string f = minimapExporter.ExportSpaghettiPng();
                 IndustrialAudioEngine.PlayChime(true);
                 if (player != null) player.ShowToast($"Diagrama Espaguete PNG exportado:\n{f}", 7f);
             });
-            SetRect(bSp, new Vector2(0.5f, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-8, 6), new Vector2(-12, 28));
+            SetRect(bSp, new Vector2(0.67f, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-8, 6), new Vector2(-10, 28));
         }
 
         private void BuildToastAndPromptAndFooter(Transform root)
@@ -943,9 +965,13 @@ namespace PraxisVirtual.Unity
             {
                 _txtFooter.text = ForkliftDrivable.ActiveDriver != null
                     ? "EMPILHADEIRA NR-11  ·  W/S: Andar/Ré  ·  A/D: Virar  ·  R/F: Garfos  ·  G: Engatar/Soltar Palete  ·  B: Buzina  ·  E / ESC: Descer"
-                    : (SittableSeat.ActiveSeat != null
-                        ? "SENTADO  ·  Arraste o Mouse ou Q/R: Girar Câmera  ·  WASD / E / ESC: Levantar"
-                        : "WASD: Mover  ·  Arrastar Mouse (Esq/Dir) ou Q/R: Câmera  ·  E: Interagir / Sentar  ·  V: 1ª/3ª Pessoa  ·  C: Mouse Livre  ·  O: Analytics OEE  ·  M: Mapa 2D  ·  H: Ajuda");
+                    : (GolfCartDrivable.ActiveDriver != null
+                        ? "CARRINHO ELÉTRICO PRAXIS  ·  W/S: Acelerar/Ré  ·  A/D: Direção  ·  V: Câmera 1ª/3ª  ·  L: Faróis  ·  B: Buzina  ·  E / ESC: Descer"
+                        : (PushCartInteractable.ActiveCart != null
+                            ? $"EMPURRANDO {PushCartInteractable.ActiveCart.cartLabel.ToUpperInvariant()}  ·  WASD: Mover  ·  E / ESC: Soltar Carrinho"
+                            : (SittableSeat.ActiveSeat != null
+                                ? "SENTADO  ·  Arraste o Mouse ou Q/R: Girar Câmera  ·  WASD / E / ESC: Levantar"
+                                : "WASD: Mover  ·  Mouse ou Q/R: Câmera  ·  E: Interagir / Carrinhos  ·  V: 1ª/3ª Pessoa  ·  T: Trilha Espaguete  ·  M: Mapa 2D  ·  O: OEE  ·  H: Ajuda")));
             }
         }
 
@@ -1017,7 +1043,7 @@ namespace PraxisVirtual.Unity
 
         private void UpdateToastAndPrompt()
         {
-            bool modalOpen = MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || TrainingBriefingModal.IsOpen || MaintenancePcmModal.IsAnyOpen || InstrumentationLabModal.IsAnyOpen || InjectionMachineModal.IsAnyOpen || IsUiBlockingMovement;
+            bool modalOpen = MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || TrainingBriefingModal.IsOpen || MaintenancePcmModal.IsAnyOpen || InstrumentationLabModal.IsAnyOpen || InjectionMachineModal.IsAnyOpen || ProductionStationsModal.IsAnyOpen || IsUiBlockingMovement;
 
             bool showToast = !modalOpen && player != null && player.ToastTimer > 0f && !string.IsNullOrEmpty(player.LastToastMessage);
             if (_toastRoot != null)
@@ -1026,7 +1052,7 @@ namespace PraxisVirtual.Unity
                 if (showToast && _txtToast != null) _txtToast.text = player.LastToastMessage;
             }
 
-            bool showPrompt = !modalOpen && ForkliftDrivable.ActiveDriver == null && SittableSeat.ActiveSeat == null && player != null && player.NearestInteractable != null;
+            bool showPrompt = !modalOpen && ForkliftDrivable.ActiveDriver == null && GolfCartDrivable.ActiveDriver == null && SittableSeat.ActiveSeat == null && player != null && player.NearestInteractable != null;
             if (_promptRoot != null)
             {
                 _promptRoot.SetActive(showPrompt);
@@ -1148,8 +1174,10 @@ namespace PraxisVirtual.Unity
             string learnerCode = _inpSquad != null && !string.IsNullOrWhiteSpace(_inpSquad.text) ? _inpSquad.text : "Aprendiz_01";
             var preset = AvatarPresets[_selectedAvatarIdx];
 
-            // 1. Se estava dirigindo empilhadeira, desce antes de resetar sessão!
+            // 1. Se estava dirigindo veículo ou empurrando carrinho, libera antes de resetar sessão!
             if (ForkliftDrivable.ActiveDriver != null) ForkliftDrivable.ActiveDriver.ExitForklift();
+            if (GolfCartDrivable.ActiveDriver != null) GolfCartDrivable.ActiveDriver.ExitCart();
+            if (PushCartInteractable.ActiveCart != null) PushCartInteractable.ActiveCart.ReleaseCart();
 
             // 2. Restaura estado visual 3D do mundo (portão B1, Dispenser EPI, 8 pontos 5S conforme o Encontro escolhido, marcadores e formulários)
             for (int i = 0; i < MvpInteractable.All.Count; i++)
@@ -1163,6 +1191,7 @@ namespace PraxisVirtual.Unity
             if (InstrumentationLabModal.Instance != null) InstrumentationLabModal.Instance.Close();
             InstrumentationLabModal.ResetLabState();
             if (InjectionMachineModal.Instance != null) InjectionMachineModal.Instance.Close();
+            if (ProductionStationsModal.Instance != null) ProductionStationsModal.Instance.ResetState();
             if (TrainingScreenController.Instance != null) TrainingScreenController.Instance.ShowSlide(0);
 
             // 3. Configura nova sessão individual + Avatar (papeis internos padrão preservam compatibilidade .simlab v3!)
@@ -1174,25 +1203,19 @@ namespace PraxisVirtual.Unity
 
             if (player != null)
             {
+                // Todos os encontros iniciam na Área Externa (Praça de Entrada PRAXIS / SENAI) olhando para a Marquise Principal!
                 player.ResetToLockerRoomSpawn();
-                if (_startInSenaiRoom)
-                {
-                    var cc = player.GetComponent<CharacterController>();
-                    if (cc != null) cc.enabled = false;
-                    player.transform.position = new Vector3(-4.80f, 0.06f, -7.25f);
-                    player.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
-                    if (cc != null) cc.enabled = true;
-                }
                 player.ApplyAvatarAppearance(_selectedIsFemale, SkinTones[_selectedSkinIdx].Tint, HairColors[_selectedHairIdx].Name);
                 player.ApplyAvatarTintPreset(preset.Body, preset.Helmet);
-                if (_startInSenaiRoom)
+                bool isEnc1 = string.IsNullOrEmpty(meta.Key) || meta.Key == "B1_DIAG";
+                if (isEnc1)
                 {
                     var uc = UcCurriculumCatalog.GetActive();
-                    player.ShowToast($"Bem-vindo ao Centro de Treinamento SENAI ({uc.UcName})! Fale com o Prof. Fabio [E] e depois siga pelo túnel coberto à esquerda direto para a Recepção SST!", 9.0f);
+                    player.ShowToast($"Bem-vindo à PRAXIS INDUSTRIAL · SENAI ({uc.UcName})! Entre pela porta principal à frente e siga à esquerda para o Centro SENAI (a porta da SST abre após a avaliação no tablet)!", 10.0f);
                 }
                 else
                 {
-                    player.ShowToast($"{meta.EncCode} iniciado! Fale com a Eng. Fernanda [E] na Recepção SST, entre no Vestiário fechado p/ vestir o uniforme nos armários [E] e retire seus EPIs na saída!", 8.5f);
+                    player.ShowToast($"{meta.EncCode} iniciado! Entre pela recepção à frente — a partir do Encontro 2 todas as portas já estão liberadas para acesso direto!", 9.0f);
                 }
             }
             if (minimapExporter != null) minimapExporter.ResetSpaghetti();

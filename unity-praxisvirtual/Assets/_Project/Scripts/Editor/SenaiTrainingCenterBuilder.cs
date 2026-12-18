@@ -632,42 +632,55 @@ namespace PraxisVirtual.Editor
             for (int a = 0; a < archXs.Length; a++)
                 Box($"Tunel_Arco_Top_{a}", tun.transform, new Vector3(archXs[a], tH - 0.05f, tZ), new Vector3(0.08f, 0.10f, tW + 0.10f), senaiNavy, false);
 
-            // Parede externa Norte ao fundo do corredor (Z = -19.05) fechando 100% qualquer fresta azul + PORTA DUPLA DE ACESSO EXTERNO!
-            Box("Parede_Fundo_Hall_Externo", tun.transform, new Vector3(tMidX, tH * 0.5f, hallMinZ), new Vector3(tLen + 0.12f, tH, 0.18f), senaiNavy, true);
-            var extDoor = new GameObject("Porta_Acesso_Externo_Fabrica");
-            extDoor.transform.SetParent(tun.transform, false);
-            extDoor.transform.localPosition = new Vector3(tMidX, 0f, hallMinZ + 0.12f);
-            Box("Batente_Top",   extDoor.transform, new Vector3(0f, 2.42f, 0f),     new Vector3(1.88f, 0.12f, 0.14f), p.DarkFrame, false);
-            Box("Batente_Esq",   extDoor.transform, new Vector3(-0.90f, 1.20f, 0f), new Vector3(0.10f, 2.40f, 0.14f), p.DarkFrame, false);
-            Box("Batente_Dir",   extDoor.transform, new Vector3( 0.90f, 1.20f, 0f), new Vector3(0.10f, 2.40f, 0.14f), p.DarkFrame, false);
-            Box("Folha_Esq",     extDoor.transform, new Vector3(-0.42f, 1.18f, 0f), new Vector3(0.80f, 2.30f, 0.05f), p.OfficeGlass, true);
-            Box("Folha_Dir",     extDoor.transform, new Vector3( 0.42f, 1.18f, 0f), new Vector3(0.80f, 2.30f, 0.05f), p.OfficeGlass, true);
-            Box("Puxador_Esq",   extDoor.transform, new Vector3(-0.09f, 1.10f, 0.06f), new Vector3(0.035f, 0.54f, 0.035f), p.Steel, false);
-            Box("Puxador_Dir",   extDoor.transform, new Vector3( 0.09f, 1.10f, 0.06f), new Vector3(0.035f, 0.54f, 0.035f), p.Steel, false);
-            IndustrialFactoryDetailsBuilder.BuildWallSign(extDoor.transform, "Placa_Acesso_Externo_Portaria",
-                new Vector3(0f, 2.74f, 0.09f), 180f, "ENTRADA PRINCIPAL · ACESSO EXTERNO\n(FUTURA PORTARIA / RECEPÇÃO DA FÁBRICA)",
-                new Color(0.06f, 0.34f, 0.62f), 2.10f, 0.48f, p, 78);
+            // Parede externa Norte ao fundo do corredor (Z = -19.05) com VÃO ABERTO e PORTA AUTOMÁTICA DUPLA conectando à Área Externa & Portaria (Etapa C)!
+            Box("Parede_Fundo_Hall_O", tun.transform, new Vector3(tMidX - 1.38f, tH * 0.5f, hallMinZ), new Vector3(0.46f, tH, 0.18f), senaiNavy, true);
+            Box("Parede_Fundo_Hall_L", tun.transform, new Vector3(tMidX + 1.38f, tH * 0.5f, hallMinZ), new Vector3(0.46f, tH, 0.18f), senaiNavy, true);
+            Box("Parede_Fundo_Hall_S", tun.transform, new Vector3(tMidX,         2.75f,     hallMinZ), new Vector3(2.40f, 0.70f, 0.18f), senaiNavy, true);
+            var extDoorGo = IndustrialComplexBuilder.BuildAutomaticSensorDoor(tun.transform, "Porta_Acesso_Externo_Fabrica",
+                new Vector3(tMidX, 0f, hallMinZ + 0.04f), 0f, 2.30f, p, requireBasicEpi: false, runner: runner);
+            if (extDoorGo != null)
+            {
+                var esd = extDoorGo.GetComponent<SensorSlidingDoor>();
+                if (esd != null) { esd.openRadius = 2.60f; esd.closeRadius = 3.20f; }
+            }
+            IndustrialFactoryDetailsBuilder.BuildWallSign(tun.transform, "Placa_Acesso_Externo_Portaria",
+                new Vector3(tMidX, 2.74f, hallMinZ + 0.16f), 180f, "ACESSO EXTERNO · PORTARIA & PÁTIO PRAXIS / SENAI",
+                new Color(0.06f, 0.34f, 0.62f), 2.35f, 0.44f, p, 78);
 
-            // Porta Automática de Vidro com Sensor na saída da Sala SENAI -> Túnel (TRAVADA até concluir os 5 slides + Avaliação 5 Questões no Tablet!)
-            var tunnelDoorGo = IndustrialComplexBuilder.BuildAutomaticSensorDoor(tun.transform, "Porta_Sensor_Tunel_SENAI_SST",
+            // 1) Porta Automática de Entrada do Centro SENAI (X = MinX = -11.20): SEMPRE ABERTA por sensor para quem chega de fora escolher o SENAI!
+            var senaiInGo = IndustrialComplexBuilder.BuildAutomaticSensorDoor(tun.transform, "Porta_Sensor_Entrada_SENAI",
                 new Vector3(MinX, 0f, tZ), 90f, 2.76f, p, requireBasicEpi: false, runner: runner);
+            if (senaiInGo != null)
+            {
+                var ssd = senaiInGo.GetComponent<SensorSlidingDoor>();
+                if (ssd != null) { ssd.openRadius = 1.85f; ssd.closeRadius = 2.35f; }
+            }
+
+            // 2) Porta Automática de Entrada da Recepção SST (X = -13.50):
+            //    - No Encontro 1 (B1_DIAG): TRAVADA até concluir os 5 slides + Avaliação 5 Questões no Tablet do SENAI!
+            //    - A partir do Encontro 2 (ENC 02+): ABERTA automaticamente (unlockAfterEncounter1 = true)!
+            var tunnelDoorGo = IndustrialComplexBuilder.BuildAutomaticSensorDoor(tun.transform, "Porta_Sensor_Tunel_SENAI_SST",
+                new Vector3(-13.50f, 0f, tZ), 90f, 2.76f, p, requireBasicEpi: false, runner: runner);
             if (tunnelDoorGo != null)
             {
                 var sd = tunnelDoorGo.GetComponent<SensorSlidingDoor>();
                 if (sd != null)
                 {
                     sd.requiredSessionFlag = TrainingBriefingModal.KeySenaiQuizPassed;
-                    sd.customLockMessage = "PORTA DO TÚNEL TRAVADA: Veja os 5 slides no Telão 4K com o Prof. Fabio e conclua a Avaliação (5 questões) no Tablet da carteira para liberar o acesso à Recepção SST!";
+                    sd.unlockAfterEncounter1 = true;
+                    sd.openRadius = 1.05f; // Só dispara alerta de trava se o aluno realmente se aproximar da porta da SST!
+                    sd.closeRadius = 1.50f;
+                    sd.customLockMessage = "PORTA DA SST TRAVADA (ENCONTRO 1): Entre primeiro no Centro de Treinamento SENAI à frente, veja os 5 slides com o Prof. Fabio e conclua a Avaliação (5 questões) no Tablet!";
                 }
             }
 
-            // Placas de orientação nos 2 sentidos do Túnel Coberto!
-            IndustrialFactoryDetailsBuilder.BuildWallSign(tun.transform, "Placa_Tunel_Para_SST",
-                new Vector3(MinX + 0.10f, 2.68f, tZ), -90f, "TÚNEL → RECEPÇÃO SST (LIBERA APÓS AVALIAÇÃO)",
-                new Color(0.06f, 0.44f, 0.34f), 2.65f, 0.40f, p, 80);
+            // Placas de orientação nos 2 sentidos do Túnel / Hall de Entrada!
             IndustrialFactoryDetailsBuilder.BuildWallSign(tun.transform, "Placa_Tunel_Para_SENAI",
-                new Vector3(-13.56f, 2.68f, tZ), 90f, "←  CENTRO DE TREINAMENTO SENAI (SALA 4.0)",
+                new Vector3(MinX - 0.12f, 2.68f, tZ), 90f, "CENTRO DE TREINAMENTO SENAI →",
                 new Color(0.06f, 0.32f, 0.64f), 2.55f, 0.40f, p, 84);
+            IndustrialFactoryDetailsBuilder.BuildWallSign(tun.transform, "Placa_Tunel_Para_SST",
+                new Vector3(-13.38f, 2.68f, tZ), -90f, "← RECEPÇÃO SST (ENC 01: APÓS AVALIAÇÃO SENAI)",
+                new Color(0.06f, 0.44f, 0.34f), 2.65f, 0.40f, p, 78);
         }
 
         private static GameObject LoadRealTabletPrefab()

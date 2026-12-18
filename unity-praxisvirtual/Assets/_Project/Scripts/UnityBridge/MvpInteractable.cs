@@ -36,7 +36,9 @@ namespace PraxisVirtual.Unity
         InstrumentationCalibrate,
         InstrumentationProcessPid,
         InjectionMachineControl,
-        InjectionHoistControl
+        InjectionHoistControl,
+        GolfCartDrive,
+        PushCart
     }
 
     /// <summary>
@@ -59,6 +61,8 @@ namespace PraxisVirtual.Unity
         public JotaRadioClient jotaClient;
         public string npcPersona;
         public ForkliftDrivable forklift;
+        public GolfCartDrivable golfCart;
+        public PushCartInteractable pushCart;
         public RoboticArmMotion roboticArm;
         public MezzanineDoorOpener mezzanineDoor;
         public SittableSeat sittableSeat;
@@ -88,20 +92,27 @@ namespace PraxisVirtual.Unity
                 if (sensorDoor != null) sensorDoor.ForceCloseAndRefresh();
                 else gateToUnlock.SetActive(true);
             }
-            bool autoClean5S = kind == InteractableKind.Obstacle5S
-                && !string.IsNullOrEmpty(scenarioId)
-                && !scenarioId.StartsWith("B1_", System.StringComparison.OrdinalIgnoreCase);
-
-            if (problemVisual != null) problemVisual.SetActive(!autoClean5S);
-            if (fixedVisual != null) fixedVisual.SetActive(autoClean5S);
+            // Fábrica Modelo 5S: em TODOS os encontros, o chão de fábrica permanece limpo e organizado;
+            // os 8 pontos 5S funcionam como Pontos de Auditoria Positiva (evidências de aplicação dos 5 Sensos)!
+            bool isModel5S = kind == InteractableKind.Obstacle5S;
+            if (problemVisual != null) problemVisual.SetActive(!isModel5S);
+            if (fixedVisual != null) fixedVisual.SetActive(isModel5S);
             var marker = GetComponent<DiegeticStationMarker>();
-            if (marker != null) marker.SetCompleted(autoClean5S);
+            if (marker != null) marker.SetCompleted(false);
             var disp = GetComponent<EpiDispenser3DController>();
             if (disp != null) disp.ResetDispenser();
         }
 
         public void TriggerInteract(MvpPlayerController player, SimulationRunner runner)
         {
+            // Carrinho Elétrico Externo não exige EPI fabril (circula apenas no campus externo!)
+            if (kind == InteractableKind.GolfCartDrive)
+            {
+                var cart = golfCart != null ? golfCart : GetComponent<GolfCartDrivable>();
+                if (cart != null) cart.EnterCart(player);
+                return;
+            }
+
             if (runner == null || runner.Session == null) return;
             var s = runner.Session;
 
@@ -151,27 +162,16 @@ namespace PraxisVirtual.Unity
             {
                 bool firstInspect = !s.obstaculosInspecionados.TryGetValue(itemId, out bool prevI) || !prevI;
                 s.obstaculosInspecionados[itemId] = true;
-                if (s.rodadaAtual == "Depois")
-                {
-                    bool firstFix = !s.obstaculosCorrigidos.TryGetValue(itemId, out bool prevF) || !prevF;
-                    s.obstaculosCorrigidos[itemId] = true;
-                    MarkVisualFixed();
-                    runner.Engine.SyncModifiers(s);
-                    CriteriaEvaluator.Evaluate(s);
-                    runner.SyncSessionOee();
-                    if (firstFix) runner.RecordAuditEvent("5S_CORRIGIDO", $"{itemId} ({displayLabel}) corrigido na Rodada Depois.");
-                    IndustrialAudioEngine.PlayChime(true);
-                    player.ShowToast($"[5S CORRIGIDO] {displayLabel} — OEE atualizado: {runner.LatestSnapshot.Oee.GlobalPct:0.0}%!");
-                }
-                else
-                {
-                    CriteriaEvaluator.Evaluate(s);
-                    if (firstInspect) runner.RecordAuditEvent("5S_INSPECIONADO", $"{itemId} ({displayLabel}) registrado na Rodada Antes.");
-                    IndustrialAudioEngine.PlayChime(false);
-                    var futureReq = SectorEpiCatalog.GetRequiredSpecificEpi(kind, itemId, "Depois");
-                    string epiHint = futureReq != null ? $" Dica: p/ corrigir na Rodada Depois você precisará de {futureReq.ShortName} ({futureReq.CaLine}) no Dispenser!" : "";
-                    player.ShowToast($"[DIAGNÓSTICO ANTES] {displayLabel} registrado!{epiHint}", 7.5f);
-                }
+                s.obstaculosCorrigidos[itemId] = true;
+                MarkVisualFixed();
+                runner.Engine.SyncModifiers(s);
+                CriteriaEvaluator.Evaluate(s);
+                runner.SyncSessionOee();
+                if (firstInspect) runner.RecordAuditEvent("5S_AUDITORIA_APLICADA", $"Evidência positiva 5S registrada em {itemId}: {displayLabel}.");
+                IndustrialAudioEngine.PlayChime(true);
+                int totalAudit = 0;
+                foreach (var kv in s.obstaculosInspecionados) if (kv.Value) totalAudit++;
+                player.ShowToast($"[5S MODELO AUDITADO · {totalAudit}/8] {displayLabel} — Evidência registrada no relatório .simlab!", 7.0f);
                 return;
             }
 
@@ -268,9 +268,20 @@ namespace PraxisVirtual.Unity
 
             if (kind == InteractableKind.EmergencyExitDoor)
             {
-                IndustrialAudioEngine.PlayChime(true);
-                if (player != null)
-                    player.ShowToast("[SAÍDA DE EMERGÊNCIA NR-23] Porta Corta-Fogo com barra antipânico operacional e Rota de Fuga desobstruída! Uso exclusivo em evacuação.", 7.0f);
+                var emergOpener = mezzanineDoor != null ? mezzanineDoor : GetComponent<MezzanineDoorOpener>();
+                if (emergOpener != null)
+                {
+                    emergOpener.ToggleDoor(player);
+                    if (runner != null)
+                        runner.RecordAuditEvent(emergOpener.IsOpen ? "SAIDA_EMERGENCIA_NR23_ABERTA" : "SAIDA_EMERGENCIA_NR23_FECHADA",
+                            emergOpener.IsOpen ? "Aprendiz acionou a barra antipânico da Porta Corta-Fogo NR-23 (acesso ao Ponto de Encontro externo)." : "Porta Corta-Fogo NR-23 fechada após verificação.");
+                }
+                else
+                {
+                    IndustrialAudioEngine.PlayChime(true);
+                    if (player != null)
+                        player.ShowToast("[SAÍDA DE EMERGÊNCIA NR-23] Porta Corta-Fogo com barra antipânico operacional!", 6.0f);
+                }
                 return;
             }
 
@@ -314,9 +325,25 @@ namespace PraxisVirtual.Unity
                 }
             }
 
+            if (kind == InteractableKind.B2PokaYoke || itemId == "Supermercado_Kanban_LinhaB" || itemId == "Supermercado_Kanban_LinhaC")
+            {
+                var stModal = ProductionStationsModal.Instance;
+                if (stModal != null)
+                {
+                    stModal.Open(ProductionStationsModal.PanelMode.Phase2PokaYokeKanban, this, player, runner);
+                    return;
+                }
+            }
+
             if (kind == InteractableKind.MachineInspectRobot)
             {
                 var arm = roboticArm != null ? roboticArm : GetComponent<RoboticArmMotion>();
+                var stModal = ProductionStationsModal.Instance;
+                if (stModal != null)
+                {
+                    stModal.Open(ProductionStationsModal.PanelMode.Phase3RoboticCell, this, player, runner, arm);
+                    return;
+                }
                 if (arm != null)
                 {
                     arm.nr12SafetyStopped = !arm.nr12SafetyStopped;
@@ -334,6 +361,20 @@ namespace PraxisVirtual.Unity
                 var inst = runner.LatestSnapshot.Instrumentacao;
                 IndustrialAudioEngine.PlayChime(true);
                 player.ShowToast($"[COMPRESSOR & RESERVATÓRIO NR-13] Pressão Linha: {inst.PressaoBar:0.0} bar | Temp: {inst.TemperaturaC:0.0} °C | Nível Óleo/Ar: {inst.NivelPct:0}% (Normal).", 7.0f);
+                return;
+            }
+
+            if (kind == InteractableKind.GolfCartDrive)
+            {
+                var cart = golfCart != null ? golfCart : GetComponent<GolfCartDrivable>();
+                if (cart != null) cart.EnterCart(player);
+                return;
+            }
+
+            if (kind == InteractableKind.PushCart)
+            {
+                var pc = pushCart != null ? pushCart : GetComponent<PushCartInteractable>();
+                if (pc != null) pc.ToggleGrab(player);
                 return;
             }
 
@@ -403,6 +444,12 @@ namespace PraxisVirtual.Unity
 
             if (kind == InteractableKind.FactoryExitDoor)
             {
+                var stModal = ProductionStationsModal.Instance;
+                if (stModal != null)
+                {
+                    stModal.Open(ProductionStationsModal.PanelMode.ShiftCloseSummary, this, player, runner);
+                    return;
+                }
                 bool epiReturned = SectorEpiCatalog.HasSpecificEpi(s, SectorEpiCatalog.KeyEpiDevolvidoTurno);
                 bool epiActive   = s.epiEquipado && !epiReturned;
                 bool uniformOn   = SectorEpiCatalog.HasSpecificEpi(s, SectorEpiCatalog.KeyUniformeVestido) || epiActive;

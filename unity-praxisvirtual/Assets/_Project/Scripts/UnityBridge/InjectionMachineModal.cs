@@ -1,6 +1,9 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 namespace PraxisVirtual.Unity
 {
@@ -28,6 +31,8 @@ namespace PraxisVirtual.Unity
         private Text _btnPowerTxt;
         private Image _btnDoorImg;
         private Text _btnDoorTxt;
+        private Image _btnHoistDoorImg;
+        private Text _btnHoistDoorTxt;
         private readonly Image[] _moldBtnImgs = new Image[3];
         private readonly Image[] _batchBtnImgs = new Image[3];
         private readonly Image[] _cycleBtnImgs = new Image[3];
@@ -83,7 +88,14 @@ namespace PraxisVirtual.Unity
         private void Update()
         {
             if (!_isOpen) return;
-            if (Input.GetKeyDown(KeyCode.Escape))
+            bool escPressed = false;
+#if ENABLE_INPUT_SYSTEM
+            var kb = Keyboard.current;
+            if (kb != null) escPressed = kb.escapeKey.wasPressedThisFrame;
+#else
+            escPressed = Input.GetKeyDown(KeyCode.Escape);
+#endif
+            if (escPressed)
             {
                 Close();
                 return;
@@ -94,9 +106,15 @@ namespace PraxisVirtual.Unity
             {
                 float dt = Time.deltaTime;
                 if (Mathf.Abs(_holdDx) > 0.01f || Mathf.Abs(_holdDz) > 0.01f)
-                    ctrl.ManualMoveTrolley(_holdDx * 1.45f * dt, _holdDz * 1.45f * dt);
+                {
+                    if (!ctrl.ManualMoveTrolley(_holdDx * 1.65f * dt, _holdDz * 1.65f * dt, out string fb) && !string.IsNullOrEmpty(fb))
+                        SetFeedback(fb);
+                }
                 if (Mathf.Abs(_holdDy) > 0.01f)
-                    ctrl.ManualMoveHook(_holdDy * 1.15f * dt);
+                {
+                    if (!ctrl.ManualMoveHook(_holdDy * 1.25f * dt, out string fb) && !string.IsNullOrEmpty(fb))
+                        SetFeedback(fb);
+                }
             }
             RefreshUi();
         }
@@ -168,7 +186,7 @@ namespace PraxisVirtual.Unity
             _btnPowerImg = btnPower.GetComponent<Image>();
             _btnPowerTxt = btnPower.GetComponentInChildren<Text>();
 
-            var btnDoor = PraxisUiKit.MakeButton("BtnDoor", _tabProd.transform, "ABRIR PORTA NR-12", new Color(0.84f, 0.56f, 0.08f), Color.white, 14, OnToggleDoor);
+            var btnDoor = PraxisUiKit.MakeButton("BtnDoor", _tabProd.transform, "ABRIR / FECHAR PORTA NR-12", new Color(0.84f, 0.56f, 0.08f), Color.white, 12, OnToggleDoor);
             PraxisUiKit.SetRect(btnDoor, new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(0, -108), new Vector2(234, 52));
             _btnDoorImg = btnDoor.GetComponent<Image>();
             _btnDoorTxt = btnDoor.GetComponentInChildren<Text>();
@@ -250,31 +268,37 @@ namespace PraxisVirtual.Unity
             PraxisUiKit.SetRect(_tabHoist, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -158), new Vector2(-32, -252));
 
             var hInfo = PraxisUiKit.MakeRoundedPanel("HoistState", _tabHoist.transform, PraxisUiKit.ColCardAlt, useSmallRadius: true, raycast: false);
-            PraxisUiKit.SetRect(hInfo, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, 0), new Vector2(0, 74));
+            PraxisUiKit.SetRect(hInfo, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, 0), new Vector2(0, 66));
             _txtHoistState = PraxisUiKit.MakeText("HoistTxt", hInfo.transform, "Talha pronta.", 13, FontStyle.Normal, Color.white, TextAnchor.MiddleLeft);
-            _txtHoistState.lineSpacing = 1.3f;
-            PraxisUiKit.SetRect(_txtHoistState.gameObject, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-22, -10));
+            _txtHoistState.lineSpacing = 1.25f;
+            PraxisUiKit.SetRect(_txtHoistState.gameObject, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-20, -8));
 
-            var lMan = PraxisUiKit.MakeText("LblMan", _tabHoist.transform, "CONTROLE MANUAL DA TALHA (SEGURE P/ MOVER EM 3D):", 13, FontStyle.Bold, PraxisUiKit.ColAmber, TextAnchor.MiddleLeft);
-            PraxisUiKit.SetRect(lMan.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(2, -88), new Vector2(0, 24));
+            // Botão direto na aba Talha para Abrir / Fechar a Porta NR-12 sem precisar trocar de aba!
+            var btnHoistDoor = PraxisUiKit.MakeButton("BtnHoistDoor", _tabHoist.transform, "ABRIR / FECHAR PORTA NR-12", new Color(0.84f, 0.56f, 0.08f), Color.white, 13, OnToggleDoor);
+            PraxisUiKit.SetRect(btnHoistDoor, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -72), new Vector2(0, 38));
+            _btnHoistDoorImg = btnHoistDoor.GetComponent<Image>();
+            _btnHoistDoorTxt = btnHoistDoor.GetComponentInChildren<Text>();
 
-            CreateHoldButton(_tabHoist.transform, "BtnUp",   "▲ SUBIR GANCHO",     new Color(0.14f, 0.42f, 0.68f), new Vector2(0, -118),   new Vector2(234, 46), () => _holdDy = 1f,  () => _holdDy = 0f);
-            CreateHoldButton(_tabHoist.transform, "BtnDn",   "▼ DESCER GANCHO",    new Color(0.14f, 0.42f, 0.68f), new Vector2(244, -118), new Vector2(234, 46), () => _holdDy = -1f, () => _holdDy = 0f);
-            CreateHoldButton(_tabHoist.transform, "BtnInj",  "⬆ IR P/ INJETORA",   new Color(0.24f, 0.34f, 0.48f), new Vector2(0, -172),   new Vector2(234, 46), () => _holdDz = -1f, () => _holdDz = 0f);
-            CreateHoldButton(_tabHoist.transform, "BtnMesa", "⬇ IR P/ MESA SMED",  new Color(0.24f, 0.34f, 0.48f), new Vector2(244, -172), new Vector2(234, 46), () => _holdDz = 1f,  () => _holdDz = 0f);
-            CreateHoldButton(_tabHoist.transform, "BtnLeft", "◄ ESQUERDA (SLOT)",  new Color(0.24f, 0.34f, 0.48f), new Vector2(0, -226),   new Vector2(234, 42), () => _holdDx = -1f, () => _holdDx = 0f);
-            CreateHoldButton(_tabHoist.transform, "BtnRight","► DIREITA (SLOT)",   new Color(0.24f, 0.34f, 0.48f), new Vector2(244, -226), new Vector2(234, 42), () => _holdDx = 1f,  () => _holdDx = 0f);
+            var lMan = PraxisUiKit.MakeText("LblMan", _tabHoist.transform, "CONTROLE MANUAL DA TALHA (CLIQUE OU SEGURE EM 3D):", 12, FontStyle.Bold, PraxisUiKit.ColAmber, TextAnchor.MiddleLeft);
+            PraxisUiKit.SetRect(lMan.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(2, -116), new Vector2(0, 22));
 
-            var btnLatch = PraxisUiKit.MakeButton("BtnLatch", _tabHoist.transform, "ENGATAR / SOLTAR MOLDE NO GANCHO", new Color(0.84f, 0.50f, 0.06f), Color.white, 14, () =>
+            CreateHoldButton(_tabHoist.transform, "BtnUp",   "▲ SUBIR GANCHO",     new Color(0.14f, 0.42f, 0.68f), new Vector2(0, -142),   new Vector2(234, 42), 0f,  0f,  1f);
+            CreateHoldButton(_tabHoist.transform, "BtnDn",   "▼ DESCER GANCHO",    new Color(0.14f, 0.42f, 0.68f), new Vector2(244, -142), new Vector2(234, 42), 0f,  0f, -1f);
+            CreateHoldButton(_tabHoist.transform, "BtnInj",  "⬆ IR P/ INJETORA",   new Color(0.24f, 0.34f, 0.48f), new Vector2(0, -190),   new Vector2(234, 42), 0f, -1f,  0f);
+            CreateHoldButton(_tabHoist.transform, "BtnMesa", "⬇ IR P/ MESA SMED",  new Color(0.24f, 0.34f, 0.48f), new Vector2(244, -190), new Vector2(234, 42), 0f,  1f,  0f);
+            CreateHoldButton(_tabHoist.transform, "BtnLeft", "◄ ESQUERDA (SLOT)",  new Color(0.24f, 0.34f, 0.48f), new Vector2(0, -238),   new Vector2(234, 40), -1f, 0f,  0f);
+            CreateHoldButton(_tabHoist.transform, "BtnRight","► DIREITA (SLOT)",   new Color(0.24f, 0.34f, 0.48f), new Vector2(244, -238), new Vector2(234, 40),  1f, 0f,  0f);
+
+            var btnLatch = PraxisUiKit.MakeButton("BtnLatch", _tabHoist.transform, "ENGATAR / SOLTAR MOLDE NO GANCHO", new Color(0.84f, 0.50f, 0.06f), Color.white, 13, () =>
             {
                 var c = InjectionMoldingController.Instance;
                 if (c != null) SetFeedback(c.ToggleLatchMoldManual());
             });
-            PraxisUiKit.SetRect(btnLatch, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -280), new Vector2(0, 48));
+            PraxisUiKit.SetRect(btnLatch, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -286), new Vector2(0, 44));
 
             // Troca Automática Assistida SMED
-            var lAuto = PraxisUiKit.MakeText("LblAuto", _tabHoist.transform, "TROCA RÁPIDA ASSISTIDA (ASSISTA A TALHA EM 3D):", 13, FontStyle.Bold, PraxisUiKit.ColEmerald, TextAnchor.MiddleLeft);
-            PraxisUiKit.SetRect(lAuto.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(2, -346), new Vector2(0, 24));
+            var lAuto = PraxisUiKit.MakeText("LblAuto", _tabHoist.transform, "TROCA RÁPIDA AUTOMÁTICA (ASSISTA A TALHA EM 3D):", 12, FontStyle.Bold, PraxisUiKit.ColEmerald, TextAnchor.MiddleLeft);
+            PraxisUiKit.SetRect(lAuto.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(2, -342), new Vector2(0, 22));
             for (int i = 0; i < 3; i++)
             {
                 int target = i;
@@ -287,7 +311,7 @@ namespace PraxisVirtual.Unity
                         SetFeedback(msg);
                     }
                 });
-                PraxisUiKit.SetRect(ab, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -376 - i * 48), new Vector2(0, 42));
+                PraxisUiKit.SetRect(ab, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -370 - i * 44), new Vector2(0, 38));
             }
 
             // Rodapé de Feedback
@@ -299,23 +323,46 @@ namespace PraxisVirtual.Unity
             _rootPanel.SetActive(false);
         }
 
-        private void CreateHoldButton(Transform parent, string name, string label, Color bg, Vector2 pos, Vector2 size, System.Action onDown, System.Action onUp)
+        private sealed class HoistHoldHandler : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
         {
-            var btnGo = PraxisUiKit.MakeButton(name, parent, label, bg, Color.white, 13, () => { });
+            public System.Action onPress;
+            public System.Action onRelease;
+            public void OnPointerDown(PointerEventData eventData) { onPress?.Invoke(); }
+            public void OnPointerUp(PointerEventData eventData) { onRelease?.Invoke(); }
+            public void OnPointerExit(PointerEventData eventData) { onRelease?.Invoke(); }
+        }
+
+        private void CreateHoldButton(Transform parent, string name, string label, Color bg, Vector2 pos, Vector2 size, float dx, float dz, float dy)
+        {
+            var btnGo = PraxisUiKit.MakeButton(name, parent, label, bg, Color.white, 13, null);
             PraxisUiKit.SetRect(btnGo, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), pos, size);
-            var trig = btnGo.AddComponent<EventTrigger>();
-
-            var eDown = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
-            eDown.callback.AddListener(_ => onDown());
-            trig.triggers.Add(eDown);
-
-            var eUp = new EventTrigger.Entry { eventID = EventTriggerType.PointerUp };
-            eUp.callback.AddListener(_ => onUp());
-            trig.triggers.Add(eUp);
-
-            var eExit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
-            eExit.callback.AddListener(_ => onUp());
-            trig.triggers.Add(eExit);
+            var h = btnGo.AddComponent<HoistHoldHandler>();
+            h.onPress = () =>
+            {
+                _holdDx = dx;
+                _holdDz = dz;
+                _holdDy = dy;
+                // Pulso imediato ao clicar (funciona tanto clicando passo a passo quanto segurando!)
+                var c = InjectionMoldingController.Instance;
+                if (c != null)
+                {
+                    string fb = null;
+                    bool moved = false;
+                    if (Mathf.Abs(dx) > 0.01f || Mathf.Abs(dz) > 0.01f)
+                        moved = c.ManualMoveTrolley(dx * 0.24f, dz * 0.24f, out fb);
+                    if (Mathf.Abs(dy) > 0.01f)
+                        moved = c.ManualMoveHook(dy * 0.20f, out fb) || moved;
+                    if (!string.IsNullOrEmpty(fb)) SetFeedback(fb);
+                    else if (moved) SetFeedback(c.statusMessage);
+                    IndustrialAudioEngine.PlayUiClick();
+                }
+            };
+            h.onRelease = () =>
+            {
+                if (Mathf.Abs(dx) > 0.01f) _holdDx = 0f;
+                if (Mathf.Abs(dz) > 0.01f) _holdDz = 0f;
+                if (Mathf.Abs(dy) > 0.01f) _holdDy = 0f;
+            };
         }
 
         private void OnTogglePower()
@@ -361,8 +408,12 @@ namespace PraxisVirtual.Unity
             if (_btnPowerImg != null) _btnPowerImg.color = c.isRunning ? new Color(0.76f, 0.18f, 0.18f) : PraxisUiKit.ColEmerald;
             if (_btnPowerTxt != null) _btnPowerTxt.text = c.isRunning ? "■ DESLIGAR MÁQUINA" : "▶ LIGAR MÁQUINA";
 
-            if (_btnDoorImg != null) _btnDoorImg.color = c.isDoorOpen ? new Color(0.14f, 0.50f, 0.36f) : new Color(0.84f, 0.56f, 0.08f);
-            if (_btnDoorTxt != null) _btnDoorTxt.text = c.isDoorOpen ? "FECHAR PORTA NR-12" : "ABRIR PORTA NR-12";
+            Color doorCol = c.isDoorOpen ? new Color(0.14f, 0.50f, 0.36f) : new Color(0.84f, 0.56f, 0.08f);
+            string doorLbl = c.isDoorOpen ? "ABRIR / FECHAR PORTA NR-12 (ABERTA)" : "ABRIR / FECHAR PORTA NR-12 (FECHADA)";
+            if (_btnDoorImg != null) _btnDoorImg.color = doorCol;
+            if (_btnDoorTxt != null) _btnDoorTxt.text = doorLbl;
+            if (_btnHoistDoorImg != null) _btnHoistDoorImg.color = doorCol;
+            if (_btnHoistDoorTxt != null) _btnHoistDoorTxt.text = doorLbl;
 
             for (int i = 0; i < 3; i++)
                 if (_moldBtnImgs[i] != null)
@@ -381,9 +432,11 @@ namespace PraxisVirtual.Unity
             if (_txtHoistState != null)
             {
                 string carry = c.carriedMoldIndex >= 0 ? InjectionMoldingController.ShortMoldCode(c.carriedMoldIndex) : "Gancho Livre";
-                string door = c.isDoorOpen ? "ABERTA ✔" : "FECHADA (abra antes!)";
+                string door = c.isDoorOpen ? "ABERTA ✔" : "FECHADA";
+                Vector3 tp = c.CurrentTrolleyLocalPos;
+                string zone = tp.z < 0.75f ? "Sobre Injetora" : (tp.z > 1.65f ? "Sobre Mesa SMED" : "No Trilho");
                 _txtHoistState.text = $"Porta NR-12: {door}  |  Máquina: {(c.isRunning ? "LIGADA" : "DESLIGADA ✔")}\n" +
-                                      $"Talha: {carry}  |  Molde na Máquina: {InjectionMoldingController.ShortMoldCode(c.installedMoldIndex)}";
+                                      $"Talha: {carry} ({zone} · Y={c.CurrentHookLocalY:0.0}m)  |  Molde: {InjectionMoldingController.ShortMoldCode(c.installedMoldIndex)}";
             }
         }
     }

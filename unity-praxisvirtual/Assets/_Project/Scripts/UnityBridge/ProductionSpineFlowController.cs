@@ -67,7 +67,18 @@ namespace PraxisVirtual.Unity
         private float _feedTimerB;
         private float _feedTimerC;
         private int _formingBoxesCount = 2;
+        private int _dispatchedPalletsCount = 1;
+        private int _testedActuatorsCount = 14;
         private bool _indexingPalletOut;
+
+        public int Fifo1Count => CountInStage(Stage.Fifo1);
+        public int Fifo2Count => CountInStage(Stage.Fifo2);
+        public int LineBCount => CountInStage(Stage.LineB);
+        public int LineCCount => CountInStage(Stage.LineC);
+        public int FormingBoxesCount => _formingBoxesCount;
+        public int DispatchedPalletsCount => _dispatchedPalletsCount;
+        public int TestedActuatorsCount => _testedActuatorsCount;
+        public bool IsIndexingPalletOut => _indexingPalletOut;
         private float _palletSlideT;
         private Material _metalSubMat;
         private Material _cardboardBoxMat;
@@ -347,6 +358,7 @@ namespace PraxisVirtual.Unity
         private void OnRobotPalletizedOneBox()
         {
             if (formingPalletBoxes == null || formingPalletBoxes.Length == 0) return;
+            _testedActuatorsCount++;
             _formingBoxesCount++;
             ApplyFormingPalletVisuals();
 
@@ -356,6 +368,84 @@ namespace PraxisVirtual.Unity
                 _indexingPalletOut = true;
                 _palletSlideT = 0f;
             }
+        }
+
+        /// <summary>
+        /// Executa 1 ciclo instantâneo de Teste Funcional 24V (Torque · Corrente · IP65) e empilha +1 caixa PV-400 no palete do robô!
+        /// </summary>
+        public bool TriggerSingleActuatorTestAndPalletize(out string feedback)
+        {
+            if (roboticCellMotion != null && roboticCellMotion.nr12SafetyStopped)
+            {
+                feedback = "BLOQUEIO NR-12: Rearme a Cortina de Luz antes de executar o Teste Funcional 24V!";
+                return false;
+            }
+            if (MaintenancePcmModal.IsLineStoppedForMaintenance("Linha_C"))
+            {
+                feedback = "BLOQUEIO PCM/LOTO: Linha C em manutenção ativa! Libere a OS antes de testar.";
+                return false;
+            }
+            if (_indexingPalletOut)
+            {
+                feedback = "Aguarde a esteira de saída concluir a entrega do palete atual na Baia da Empilhadeira...";
+                return false;
+            }
+            OnRobotPalletizedOneBox();
+            feedback = _indexingPalletOut
+                ? "✔ PV-400 APROVADO (24,0V · 1,84A · 42 N·m · IP65)! Palete 6/6 completo -> saindo pela Cortina Leste!"
+                : $"✔ PV-400 APROVADO (24,0V · 1,84A · 42 N·m · IP65)! Palete em formação: {_formingBoxesCount}/6 caixas.";
+            return true;
+        }
+
+        /// <summary>
+        /// Aciona imediatamente a esteira motorizada de saída para entregar o palete atual na Baia da Empilhadeira!
+        /// </summary>
+        public bool ForceIndexCurrentPalletOut(out string feedback)
+        {
+            if (roboticCellMotion != null && roboticCellMotion.nr12SafetyStopped)
+            {
+                feedback = "BLOQUEIO NR-12: Rearme a Cortina de Luz antes de movimentar a esteira de saída!";
+                return false;
+            }
+            if (_indexingPalletOut)
+            {
+                feedback = "Palete já está em trânsito pela Cortina de Luz Leste...";
+                return false;
+            }
+            if (_formingBoxesCount < 1) _formingBoxesCount = 1;
+            ApplyFormingPalletVisuals();
+            _indexingPalletOut = true;
+            _palletSlideT = 0f;
+            feedback = "✔ Esteira motorizada acionada! Palete atravessando a Cortina Leste -> Baia de Empilhadeira.";
+            return true;
+        }
+
+        /// <summary>
+        /// Simula uma peça defeituosa (NOK) passando na Fase 2 (Linha B):
+        /// se Poka-Yoke ativo, ejeta fisicamente na calha vermelha; se inativo, deixa escapar na linha!
+        /// </summary>
+        public void SpawnSimulatedNokEjection(bool pokaYokeActive)
+        {
+            var nok = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            nok.name = "Sim_Peca_NOK_PokaYoke";
+            nok.transform.position = new Vector3(-0.85f, 1.18f, spineZ);
+            nok.transform.localScale = new Vector3(0.28f, 0.16f, 0.24f);
+            var r = nok.GetComponent<Renderer>();
+            if (r != null)
+            {
+                Shader sh = Shader.Find("Universal Render Pipeline/Lit");
+                if (sh == null) sh = Shader.Find("Standard");
+                var m = new Material(sh);
+                m.SetColor("_BaseColor", new Color(0.92f, 0.14f, 0.14f, 1f));
+                r.material = m;
+            }
+            var rb = nok.AddComponent<Rigidbody>();
+            rb.mass = 0.6f;
+            Vector3 impulse = pokaYokeActive
+                ? new Vector3(0.45f, 1.35f, -2.55f) // Desvia para a calha vermelha Poka-Yoke (lado Norte -Z da Linha B!)
+                : new Vector3(2.80f, 0.35f,  0.00f); // Sem Poka-Yoke: peça NOK escapa adiante rumo ao Buffer 2!
+            rb.AddForce(impulse, ForceMode.VelocityChange);
+            Destroy(nok, 4.5f);
         }
 
         private void UpdatePalletOutfeed(float dt, bool cellRunning)
@@ -371,8 +461,37 @@ namespace PraxisVirtual.Unity
 
             if (_palletSlideT >= 1f)
             {
-                // Entrega concluída na Baia Externa da Empilhadeira! Mantém palete pronto lá fora e indexa novo palete vazio dentro.
-                if (readyPalletOutside != null) readyPalletOutside.SetActive(true);
+                // Entrega concluída na Baia Externa da Empilhadeira!
+                // Se o aluno já retirou o palete anterior com a Empilhadeira NR-11 [G], cria um novo palete carregável na Baia!
+                bool bayOccupied = false;
+                if (readyPalletOutside != null)
+                {
+                    var carry = readyPalletOutside.GetComponent<ForkliftCarryablePallet>();
+                    float distFromBay = Mathf.Abs(readyPalletOutside.transform.position.x - palletOutsideWorldX);
+                    if ((carry == null || !carry.IsCarried) && distFromBay < 1.35f)
+                    {
+                        readyPalletOutside.SetActive(true);
+                        bayOccupied = true;
+                    }
+                }
+                if (!bayOccupied && formingPalletRoot != null)
+                {
+                    var fresh = Instantiate(formingPalletRoot.gameObject,
+                        new Vector3(palletOutsideWorldX, formingPalletRoot.position.y, spineZ),
+                        Quaternion.identity);
+                    fresh.name = "Palete_Pronto_Expedicao_G2";
+                    if (fresh.GetComponent<ForkliftCarryablePallet>() == null)
+                        fresh.AddComponent<ForkliftCarryablePallet>();
+                    if (fresh.GetComponentInChildren<Collider>() == null)
+                    {
+                        var bc = fresh.AddComponent<BoxCollider>();
+                        bc.center = new Vector3(0f, 0.42f, 0f);
+                        bc.size   = new Vector3(1.18f, 0.84f, 0.96f);
+                    }
+                    readyPalletOutside = fresh;
+                }
+
+                _dispatchedPalletsCount++;
                 _formingBoxesCount = 1;
                 ApplyFormingPalletVisuals();
                 pos.x = palletInsideWorldX;

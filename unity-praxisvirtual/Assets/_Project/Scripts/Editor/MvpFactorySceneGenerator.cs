@@ -38,6 +38,7 @@ namespace PraxisVirtual.Editor
             // 0. Garante leitura do Building.fbx ANTES de instanciar qualquer objeto na cena e limpa malhas recortadas antigas
             IndustrialComplexBuilder.EnsureBuildingMeshReadable();
             IndustrialComplexBuilder.ResetCarvedMeshesFolder();
+            VehicleMeshFactory.ResetVehicleMeshesForGeneration();
 
             // 1. Converte todos os materiais HDRP de UnityWarehouseSceneHDRP para URP Lit PBR
             HdrpToUrpMaterialConverter.ConvertAllWarehouseMaterials();
@@ -92,6 +93,7 @@ namespace PraxisVirtual.Editor
             simMgrGo.AddComponent<MaintenancePcmModal>();
             simMgrGo.AddComponent<InstrumentationLabModal>();
             simMgrGo.AddComponent<InjectionMachineModal>();
+            simMgrGo.AddComponent<ProductionStationsModal>();
             var hud = simMgrGo.AddComponent<MvpIndustrialHud>();
             hud.runner = runner;
             var audioEngine = simMgrGo.AddComponent<IndustrialAudioEngine>();
@@ -107,12 +109,15 @@ namespace PraxisVirtual.Editor
             PopulateWarehouseSectors(root.transform, runner, mats, pal, acIdle, acPlayer, hall1Bounds.max.x);
             IndustrialComplexBuilder.BuildUnderMezzanineMaintenanceDept(root.transform, runner, jota, acIdle, acStand1, pal);
 
-            // 11B. GALPÃO 2 — CENTRO LOGÍSTICO INTEGRADO (4 Ruas 9-vãos 100% cheias, Picking/Kanban 4K, CONAMA realista, 5 Docas, 2 Empilhadeiras dirigíveis e 4 Caminhões!)
+            // 11B. GALPÃO 2 — CENTRO LOGÍSTICO INTEGRADO (4 Ruas 8-vãos 100% cheias, Picking/Kanban HD, Posto WMS, CONAMA, 5 Docas, 2 Empilhadeiras e 4 Caminhões!)
             IndustrialComplexBuilder.BuildLogisticsHall2(root.transform,
                 hall1Bounds.max.x, hall1Bounds.min.z, hall1Bounds.max.z,
                 runner, jota, acIdle, acTablet2, acPlayer, pal,
                 mats.FloorEpoxy, mats.WallConcrete, mats.WallCorrugated, mats.RoofDeck,
                 mats.SteelColumn, mats.SkylightGlass, mats.SafetyOrange, mats.SafetyViolet);
+
+            // 11C. ETAPA C — ÁREA EXTERNA, FACHADA SENAI / PRAXIS, PORTARIA PRINCIPAL, ESTACIONAMENTO & PÁTIO DE MANOBRA DE CARRETAS!
+            ExteriorCampusBuilder.BuildExteriorCampus(root.transform, hall1Bounds, hall1Bounds.max.x + 68.0f, jota, acIdle, pal);
 
             // 12. AGV Autônomo (Palletrobot.prefab) em Rota Milk Run conectando Galpão 2 (Picking) <-> Galpão 1 (Linhas A/B/C)!
             audioEngine.agvAudioAnchor = BuildMilkRunAgv(root.transform, runner, mats, hall1Bounds.max.x);
@@ -128,6 +133,9 @@ namespace PraxisVirtual.Editor
 
             // 15. Chefias de Chão de Fábrica (Fernanda SST, Carlos Produção, Roberto 2º Turno — Helena PCP 2º andar, Marcos Manutenção e Juliana Logística já acoplados!)
             BuildChefiasNpcs(root.transform, jota, acIdle, acStand1, acTablet1, acTablet2);
+
+            // 15B. Torna TODOS os Carrinhos Plataforma (Trolley), Gaiolas (Cart) e Paleteiras Manuais (HandPalletJack) interativos [E]!
+            AttachInteractivePushCarts(root.transform);
 
             // 16. Avatar do Aprendiz (Worker.prefab Animado Idle/Walk!) + Câmera URP SMAA + Espaguete
             GameObject playerGo = BuildAnimatedPlayer(root.transform, runner, hud, acPlayer, mats);
@@ -732,14 +740,36 @@ namespace PraxisVirtual.Editor
             var grp = new GameObject("Sinalizacao_Piso_5S");
             grp.transform.SetParent(parent);
 
-            // Corredores principais Leste-Oeste do Galpão 1 estendidos até a Passagem de Integração com o Galpão 2!
-            float laneStart = -29.0f;
+            // Corredores principais Leste-Oeste do Galpão 1 + Anéis Transversais Norte↔Sul conectando 100% todas as faixas amarelas!
+            float laneStart = -26.4f;
             float laneLen = Mathf.Max(58f, hall1MaxX - laneStart + 0.5f);
             float laneMid = (laneStart + hall1MaxX + 0.5f) * 0.5f;
             CreateBox("Faixa_Norte_A", grp.transform, new Vector3(laneMid, 0.015f, -4.5f), new Vector3(laneLen, 0.01f, 0.14f), m.SafetyYellow, false);
             CreateBox("Faixa_Norte_B", grp.transform, new Vector3(laneMid, 0.015f, -2.0f), new Vector3(laneLen, 0.01f, 0.14f), m.SafetyYellow, false);
             CreateBox("Faixa_Sul_A",   grp.transform, new Vector3(laneMid, 0.015f, 10.5f), new Vector3(laneLen, 0.01f, 0.14f), m.SafetyYellow, false);
             CreateBox("Faixa_Sul_B",   grp.transform, new Vector3(laneMid, 0.015f, 13.0f), new Vector3(laneLen, 0.01f, 0.14f), m.SafetyYellow, false);
+
+            // Conexões transversais Norte ↔ Sul ligando os corredores (Oeste X=-26.4/-23.9 e Leste X=30.8/33.2) — anel viário fechado!
+            CreateBox("Faixa_Lig_Oeste_Ext", grp.transform, new Vector3(-26.4f, 0.015f, 4.25f), new Vector3(0.14f, 0.01f, 17.64f), m.SafetyYellow, false);
+            CreateBox("Faixa_Lig_Oeste_Int", grp.transform, new Vector3(-23.9f, 0.015f, 4.25f), new Vector3(0.14f, 0.01f, 12.64f), m.SafetyYellow, false);
+            CreateBox("Faixa_Lig_Leste_Int", grp.transform, new Vector3( 30.8f, 0.015f, 4.25f), new Vector3(0.14f, 0.01f, 12.64f), m.SafetyYellow, false);
+            CreateBox("Faixa_Lig_Leste_Ext", grp.transform, new Vector3( 33.2f, 0.015f, 4.25f), new Vector3(0.14f, 0.01f, 17.64f), m.SafetyYellow, false);
+
+            // FAIXA EXCLUSIVA DO AGV MILK-RUN (Trilho Ciano dedicado separado da área de pedestres: Norte Z=-2.65, Sul Z=11.15, Oeste X=-25.15!)
+            float agvLen = hall1MaxX + 12.2f - (-25.15f);
+            float agvMidX = (-25.15f + hall1MaxX + 12.2f) * 0.5f;
+            CreateBox("Pista_AGV_Excl_N_A", grp.transform, new Vector3(agvMidX, 0.017f, -3.15f), new Vector3(agvLen, 0.01f, 0.09f), m.SafetyCyan, false);
+            CreateBox("Pista_AGV_Excl_N_B", grp.transform, new Vector3(agvMidX, 0.017f, -2.15f), new Vector3(agvLen, 0.01f, 0.09f), m.SafetyCyan, false);
+            CreateBox("Pista_AGV_Excl_S_A", grp.transform, new Vector3(agvMidX, 0.017f, 10.65f), new Vector3(agvLen, 0.01f, 0.09f), m.SafetyCyan, false);
+            CreateBox("Pista_AGV_Excl_S_B", grp.transform, new Vector3(agvMidX, 0.017f, 11.65f), new Vector3(agvLen, 0.01f, 0.09f), m.SafetyCyan, false);
+            CreateBox("Pista_AGV_Excl_O_A", grp.transform, new Vector3(-25.65f, 0.017f,  4.25f), new Vector3(0.09f, 0.01f, 13.8f), m.SafetyCyan, false);
+            CreateBox("Pista_AGV_Excl_O_B", grp.transform, new Vector3(-24.65f, 0.017f,  4.25f), new Vector3(0.09f, 0.01f, 13.8f), m.SafetyCyan, false);
+            CreateBox("Pista_AGV_Excl_L_A", grp.transform, new Vector3(hall1MaxX + 11.7f, 0.017f, 4.25f), new Vector3(0.09f, 0.01f, 13.8f), m.SafetyCyan, false);
+            CreateBox("Pista_AGV_Excl_L_B", grp.transform, new Vector3(hall1MaxX + 12.7f, 0.017f, 4.25f), new Vector3(0.09f, 0.01f, 13.8f), m.SafetyCyan, false);
+
+            // Faixa de Pedestres exclusiva separada em verde no corredor Norte (Z=-4.05) e Sul (Z=12.45)!
+            CreateBox("Faixa_Pedestre_Seg_N", grp.transform, new Vector3(laneMid, 0.016f, -4.05f), new Vector3(laneLen, 0.01f, 0.72f), m.SafetyGreen, false);
+            CreateBox("Faixa_Pedestre_Seg_S", grp.transform, new Vector3(laneMid, 0.016f, 12.45f), new Vector3(laneLen, 0.01f, 0.72f), m.SafetyGreen, false);
 
             // Perímetro discreto dos setores do Galpão 1 (Setor 1 SST/Vestiário, Centro SENAI colado à Segurança e Sala Qualidade B2!)
             BuildFloorFrame(grp.transform, "Borda_S1_Vestiario",    new Vector3(-20.35f, 0.015f, -12.45f), 13.4f, 13.5f, m.SafetyCyan);
@@ -930,7 +960,7 @@ namespace PraxisVirtual.Editor
                         ? "SUPERMERCADO KANBAN · FASE 2 (LINHA B)\nSAE 1020  |  M6×20  |  ANEL NBR  |  CONECTOR 24V"
                         : "SUPERMERCADO DE EMBALAGEM · FASE 3\nTAMPAS PV-400  |  ETIQUETAS QR  |  CAIXAS";
                     IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(market.transform, "Placa_Supermercado_Sul",
-                        new Vector3(-0.38f, 2.28f, 0f), 90f, marketTitle, new Color(0.07f, 0.24f, 0.44f), mLen - 0.15f, 0.46f, false, pal);
+                        new Vector3(-0.38f, 2.34f, 0f), 90f, marketTitle, new Color(0.07f, 0.24f, 0.44f), mLen, 0.56f, false, pal);
 
                     // Interação [E] para auditar Kanban / reposição Milk-Run do supermercado + círculo azul fora da estante (no corredor Sul!)
                     var mInter = market.AddComponent<MvpInteractable>();
@@ -1068,6 +1098,9 @@ namespace PraxisVirtual.Editor
                 if (f == 0) spineFlow.fifo1LedBar = ledBar.GetComponent<Renderer>();
                 else        spineFlow.fifo2LedBar = ledBar.GetComponent<Renderer>();
 
+                // Pórtico metálico compacto fixado diretamente na longarina da esteira FIFO (nunca flutua!)
+                CreateBox($"Haste_Placa_FIFO_O_{f + 1}", fifo.transform, new Vector3(-1.26f, 1.60f, 0f), new Vector3(0.055f, 1.48f, 0.055f), m.SteelColumn, false);
+                CreateBox($"Haste_Placa_FIFO_L_{f + 1}", fifo.transform, new Vector3( 1.26f, 1.60f, 0f), new Vector3(0.055f, 1.48f, 0.055f), m.SteelColumn, false);
                 IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(fifo.transform, $"Placa_FIFO_{f + 1}",
                     new Vector3(0f, 2.38f, 0f), 0f, $"BUFFER FIFO {f + 1}\nROLETES GRAVITACIONAIS (MAX 6)",
                     new Color(0.08f, 0.14f, 0.24f), 2.85f, 0.54f, false, pal);
@@ -1184,13 +1217,14 @@ namespace PraxisVirtual.Editor
             patrol.runner = runner;
             patrol.beaconLight = bLight;
             patrol.cruiseSpeed = 2.4f;
-            // Rota Milk Run REAL integrando os 2 Galpões centrada nos corredores amarelos livres!
+            // Rota Milk Run REAL trafegando EXCLUSIVAMENTE dentro da Pista Ciano dedicada do AGV (separada da faixa verde de pedestres!)
             patrol.waypoints = new[]
             {
-                new Vector3(agvEastX, 0f, -3.25f),
-                new Vector3(-20.2f,   0f, -3.25f),
-                new Vector3(-20.2f,   0f, 11.75f),
-                new Vector3(agvEastX, 0f, 11.75f)
+                new Vector3(agvEastX, 0f, -2.65f),
+                new Vector3(-25.15f,  0f, -2.65f),
+                new Vector3(-25.15f,  0f, 11.15f),
+                new Vector3(  0.50f,  0f, 11.15f),
+                new Vector3(agvEastX, 0f, 11.15f)
             };
             return agvGo.transform;
         }
@@ -1226,8 +1260,8 @@ namespace PraxisVirtual.Editor
 
             IndustrialFactoryDetailsBuilder.BuildEnclosedSmart40Lab(grp.transform, runner, acIdle, pal);
 
-            // --- D) BLOCO 3 — ERGONOMIA NR-17 (Fase 2 · Linha B Submontagem) com ativos PBR reais! ---
-            var stB3Ergo = CreateMissionNode(grp.transform, "Estacao_B3_Ergonomia", new Vector3(0.5f, 0f, 7.2f));
+            // --- D) BLOCO 3 — ERGONOMIA NR-17 (Fase 2 · Linha B Submontagem) — posicionada LIMPA fora do Supermercado Kanban! ---
+            var stB3Ergo = CreateMissionNode(grp.transform, "Estacao_B3_Ergonomia", new Vector3(4.15f, 0f, 5.15f));
             var ergoAntes = new GameObject("Posto_Baixo_Antes_NR17");
             ergoAntes.transform.SetParent(stB3Ergo.transform, false);
             SpawnPrefab($"{WpPref}/EuroPallet.prefab", "Palete_Chao_NR17", ergoAntes.transform, Vector3.zero, Quaternion.identity, Vector3.one);
@@ -1296,19 +1330,21 @@ namespace PraxisVirtual.Editor
 
         private static void BuildObstacles5S(Transform root, ArchMaterials m)
         {
-            var obsParent = new GameObject("Obstaculos_5S_NR23");
+            // FÁBRICA MODELO 5S (Auditoria Positiva dos 5 Sensos — ZERO lixo ou obstáculo espalhado nos corredores!):
+            // O aprendiz percorre a fábrica e registra em [E] os 8 pontos reais onde o 5S está aplicado em excelência!
+            var obsParent = new GameObject("Auditoria_Modelo_5S_NR23");
             obsParent.transform.SetParent(root);
 
             (string id, string lbl, float x, float z)[] obsList =
             {
-                ("Obs_Hidrante_01",          "Abrigo de Hidrante Obstruído (NR-23)", -18.8f,  2.5f),
-                ("Obs_CaixaCorredor_01",     "Caixas na Faixa Amarela (5S Seiton)",   -6.8f, -1.25f),
-                ("Obs_OleoPiso_01",          "Mancha de Óleo sem Contenção (SST)",     0.0f,  9.3f),
-                ("Obs_DescarteIrregular_01", "Descarte Irregular Misturado (CONAMA)", 15.8f,  8.0f),
-                ("Obs_CarrinhoTravado_01",   "Paleteira Travada Corredor Sul (NR-11)",11.5f, 10.2f),
-                ("Obs_FerramentaSolta_01",   "Ferramentas Espalhadas Linha A (5S)",  -15.8f,  7.2f),
-                ("Obs_FioExposto_01",        "Cabo Solto no Corredor (NR-10)",         5.8f, -1.25f),
-                ("Obs_QuadroGestao_01",      "Quadro Gestão à Vista Desatualizado",    3.2f, -5.2f)
+                ("Obs_Hidrante_01",          "5S Seiton + NR-23 · Hidrante & Rota de Fuga Desobstruídos",    -27.8f, -8.2f),
+                ("Obs_CaixaCorredor_01",     "5S Seiton · Faixa Exclusiva AGV & Corredor Pedestres Limpo",    -6.8f, -4.05f),
+                ("Obs_OleoPiso_01",          "5S Seiso · Estação de Limpeza 5S & Piso Sem Vazamentos",       -29.0f, -15.5f),
+                ("Obs_DescarteIrregular_01", "5S Seiri + CONAMA · Central Ambiental de Coleta Seletiva",      49.5f, 14.2f),
+                ("Obs_CarrinhoTravado_01",   "5S Seiton + NR-11 · Supermercado Kanban & Abastecimento",        0.5f,  9.15f),
+                ("Obs_FerramentaSolta_01",   "5S Seiton · Quadro Sombra de Ferramentas & LOTO Manutenção",   -27.8f,  2.2f),
+                ("Obs_FioExposto_01",        "5S Seiketsu + NR-10 · Eletrocalhas Aéreas & Cabos Protegidos",  -16.5f, 12.4f),
+                ("Obs_QuadroGestao_01",      "5S Shitsuke · Lounge DDS & Quadro Gestão à Vista Atualizado",   -6.6f, 13.4f)
             };
 
             foreach (var (oid, olbl, ox, oz) in obsList)
@@ -1319,76 +1355,12 @@ namespace PraxisVirtual.Editor
 
                 var prob = new GameObject("Problema_Antes");
                 prob.transform.SetParent(oGo.transform, false);
+                prob.SetActive(false);
+
                 var fix = new GameObject("Corrigido_Depois");
                 fix.transform.SetParent(oGo.transform, false);
-
-                // Visual realista dedicado por tipo de desvio 5S / NR!
-                switch (oid)
-                {
-                    case "Obs_Hidrante_01":
-                        // Abrigo de Hidrante NR-23 montado em pedestal metálico ancorado no chão (zero bloco suspenso no ar!)
-                        CreateBox("Base_Hidrante_NR23",     oGo.transform, new Vector3(-0.75f, 0.03f, 0f), new Vector3(0.42f, 0.06f, 0.55f), m.SteelColumn, false);
-                        CreateBox("Poste_Hidrante_NR23",    oGo.transform, new Vector3(-0.75f, 0.48f, 0f), new Vector3(0.12f, 0.90f, 0.12f), m.SteelColumn, true);
-                        CreateBox("Gabinete_Hidrante_NR23", oGo.transform, new Vector3(-0.75f, 1.25f, 0f), new Vector3(0.30f, 0.84f, 0.68f), m.SafetyRed, true);
-                        CreateBox("Visor_Hidrante_NR23",    oGo.transform, new Vector3(-0.59f, 1.28f, 0f), new Vector3(0.02f, 0.42f, 0.46f), m.OfficeGlass, false);
-                        SpawnPrefab($"{WpPref}/AssembledCardboardBox.prefab", "Caixa_Bloq1", prob.transform, new Vector3(0.15f, 0f, 0f), Quaternion.Euler(0, 18, 0), Vector3.one);
-                        SpawnPrefab($"{WpPref}/ShippedParcel.prefab", "Caixa_Bloq2", prob.transform, new Vector3(0.15f, 0.46f, 0.02f), Quaternion.Euler(0, -14, 0), Vector3.one);
-                        BuildFloorFrame(fix.transform, "Area_Livre_NR23", new Vector3(0f, 0.015f, 0f), 1.4f, 1.4f, m.SafetyGreen);
-                        break;
-
-                    case "Obs_CaixaCorredor_01":
-                        SpawnPrefab($"{UwBgPref}/Cardboard_A1.prefab", "Caixa_A", prob.transform, new Vector3(-0.25f, 0f, 0.1f), Quaternion.Euler(0, 27, 0), Vector3.one);
-                        SpawnPrefab($"{UwBgPref}/Cardboard_B2.prefab", "Caixa_B", prob.transform, new Vector3(0.35f, 0f, -0.15f), Quaternion.Euler(0, -35, 0), Vector3.one);
-                        SpawnPrefab($"{WpPref}/EuroPallet.prefab", "Palete_Org", fix.transform, new Vector3(0f, 0f, -1.2f), Quaternion.identity, Vector3.one * 0.8f);
-                        SpawnPrefab($"{WpPref}/StackingTote.prefab", "Tote_Org", fix.transform, new Vector3(0f, 0.14f, -1.2f), Quaternion.identity, Vector3.one);
-                        break;
-
-                    case "Obs_OleoPiso_01":
-                        CreateBox("Poca_Oleo", prob.transform, new Vector3(0f, 0.014f, 0f), new Vector3(1.5f, 0.01f, 1.1f), m.OilSpill, false);
-                        SpawnPrefab($"{WpPref}/BlankAFrameSign.prefab", "Cavalete_Contido", fix.transform, Vector3.zero, Quaternion.identity, Vector3.one);
-                        break;
-
-                    case "Obs_DescarteIrregular_01":
-                        // Caixas apoiadas 100% planas sobre o piso (rotação apenas no eixo Y — nunca enterradas!)
-                        SpawnPrefab($"{UwBgPref}/Cardboard_C1.prefab", "Sucata_Papel", prob.transform, new Vector3(-0.35f, 0f, 0f), Quaternion.Euler(0f, 28f, 0f), Vector3.one);
-                        SpawnPrefab($"{UwBgPref}/PlasticBox_A.prefab", "Sucata_Plast", prob.transform, new Vector3(0.55f, 0f, 0.25f), Quaternion.Euler(0f, -40f, 0f), Vector3.one);
-                        CreateBox("Coletor_Azul",  fix.transform, new Vector3(-0.45f, 0.45f, 0f), new Vector3(0.42f, 0.9f, 0.42f), m.SafetyBlue, false);
-                        CreateBox("Coletor_Verm",  fix.transform, new Vector3( 0.0f,  0.45f, 0f), new Vector3(0.42f, 0.9f, 0.42f), m.SafetyRed, false);
-                        CreateBox("Coletor_Amar",  fix.transform, new Vector3( 0.45f, 0.45f, 0f), new Vector3(0.42f, 0.9f, 0.42f), m.SafetyYellow, false);
-                        break;
-
-                    case "Obs_CarrinhoTravado_01":
-                        SpawnPrefab($"{WpPref}/HandPalletJack.prefab", "Paleteira_Travada", prob.transform, Vector3.zero, Quaternion.Euler(0, 52, 0), Vector3.one);
-                        // Baia organizada posicionada em localZ = +3.3m (worldZ = 13.5m, fora da faixa do AGV Z = 11.75m!)
-                        SpawnPrefab($"{WpPref}/HandPalletJack.prefab", "Paleteira_Baia", fix.transform, new Vector3(0f, 0f, 3.3f), Quaternion.identity, Vector3.one);
-                        BuildFloorFrame(fix.transform, "Baia_OK", new Vector3(0f, 0.015f, 3.3f), 1.0f, 1.8f, m.SafetyGreen);
-                        break;
-
-                    case "Obs_FerramentaSolta_01":
-                        // Caixas KLT desalinhadas sobre o piso (apoiadas planas em Y=0 — nunca enterradas pela metade!)
-                        SpawnPrefab($"{WpPref}/StackingTote.prefab", "Caixa_Desorg_1", prob.transform, new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 32f, 0f), Vector3.one);
-                        SpawnPrefab($"{WpPref}/StackingTote.prefab", "Caixa_Desorg_2", prob.transform, new Vector3(0.46f, 0f, 0.24f), Quaternion.Euler(0f, -24f, 0f), Vector3.one);
-                        SpawnPrefab($"{WpPref}/StackingTote.prefab", "Caixa_NoPosto", fix.transform, Vector3.zero, Quaternion.identity, Vector3.one);
-                        break;
-
-                    case "Obs_FioExposto_01":
-                        CreateBox("Cabo_Solto_1", prob.transform, new Vector3(0f, 0.03f, 0f), new Vector3(1.8f, 0.05f, 0.08f), m.OilSpill, false);
-                        CreateBox("Cabo_Solto_2", prob.transform, new Vector3(0.1f, 0.03f, 0.25f), new Vector3(1.4f, 0.05f, 0.08f), m.SafetyRed, false);
-                        CreateBox("Passa_Cabo_NR10", fix.transform, new Vector3(0f, 0.04f, 0.1f), new Vector3(1.9f, 0.07f, 0.38f), m.SafetyYellow, false);
-                        break;
-
-                    default: // Quadro Gestão à Vista
-                        CreateBox("Suporte_Quadro", oGo.transform, new Vector3(0f, 0.9f, 0f), new Vector3(0.08f, 1.8f, 0.08f), m.SteelColumn, false);
-                        CreateBox("Quadro_Vermelho", prob.transform, new Vector3(0f, 1.55f, 0f), new Vector3(1.5f, 1.0f, 0.08f), m.HazardWhiteboard, false);
-                        CreateBox("Quadro_Verde_OK", fix.transform,  new Vector3(0f, 1.55f, 0f), new Vector3(1.5f, 1.0f, 0.08f), m.OkWhiteboard, false);
-                        break;
-                }
-
-                // Cone/baliza visual emissiva de desvio 5S (substitui Point Light extra -> zero estouro do limite URP!)
-                var alertBeacon = CreateBox("Sinalizador_5S_Alerta", prob.transform, new Vector3(0f, 0.16f, 0f), new Vector3(0.24f, 0.32f, 0.24f), m.PartNokMat, false);
-                alertBeacon.transform.localRotation = Quaternion.Euler(0f, 45f, 0f);
-
-                fix.SetActive(false);
+                // Demarcação discreta verde de ponto de auditoria 5S modelo (zero obstáculo ou bloco no caminho!)
+                BuildFloorFrame(fix.transform, "Ponto_Auditoria_5S", new Vector3(0f, 0.015f, 0f), 1.15f, 1.15f, m.SafetyGreen);
 
                 var inter = oGo.AddComponent<MvpInteractable>();
                 inter.kind = InteractableKind.Obstacle5S;
@@ -1472,22 +1444,52 @@ namespace PraxisVirtual.Editor
         // 7. AVATAR DO APRENDIZ ANIMADO (Worker.prefab) + CÂMERA SMAA
         // =========================================================================
 
+        private static void AttachInteractivePushCarts(Transform root)
+        {
+            foreach (var tr in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (tr == null || tr.GetComponent<PushCartInteractable>() != null || tr.GetComponent<MvpInteractable>() != null) continue;
+                string ln = tr.name.ToLowerInvariant();
+                if (ln.Contains("eletrico") || ln.Contains("golf") || ln.Contains("quarentena")
+                    || ln.Contains("area_") || ln.Contains("zona_") || ln.Contains("setor_")
+                    || ln.Contains("molde_antes") || ln.Contains("estante") || ln.Contains("rack")) continue;
+                bool isTrolley = ln.Contains("trolley") || ln.Contains("carrinho_");
+                bool isCage    = (ln.Contains("gaiola") && !ln.Contains("quarentena")) || ln.Contains("ferramentas_loto") || ln == "cart";
+                bool isJack    = ln.Contains("paleteira") || ln.Contains("handpalletjack");
+                if (!isTrolley && !isCage && !isJack) continue;
+                // Evita anexar em sub-malhas internas
+                if (tr.parent != null && tr.parent.GetComponentInParent<PushCartInteractable>() != null) continue;
+
+                var pc = tr.gameObject.AddComponent<PushCartInteractable>();
+                pc.cartLabel = isJack ? "Paleteira Manual Hidráulica"
+                             : (isCage ? "Gaiola / Carrinho de Materiais" : "Carrinho Plataforma");
+                pc.holdDistance = isJack ? 1.20f : (isCage ? 1.32f : 1.08f);
+
+                var inter = tr.gameObject.AddComponent<MvpInteractable>();
+                inter.kind = InteractableKind.PushCart;
+                inter.itemId = $"Cart_{tr.name}";
+                inter.displayLabel = $"Empurrar / Soltar {pc.cartLabel} [E]";
+                inter.interactRadius = 2.6f;
+                inter.pushCart = pc;
+            }
+        }
+
         private static GameObject BuildAnimatedPlayer(Transform root, SimulationRunner runner, MvpIndustrialHud hud,
             RuntimeAnimatorController acPlayer, ArchMaterials m)
         {
             var playerGo = new GameObject("Player_Avatar");
             playerGo.transform.SetParent(root);
-            // Nasce na Sala 1A (Recepção & Integração SST) voltado para o Norte (-Z), de frente para a Eng. Fernanda!
-            playerGo.transform.position = new Vector3(-15.75f, 0.05f, -9.2f);
-            playerGo.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            // Nasce na Área Externa (Praça de Entrada PRAXIS / SENAI) voltado para o Sul (+Z), de frente para a Marquise Principal!
+            playerGo.transform.position = new Vector3(-12.35f, 0.08f, -29.20f);
+            playerGo.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
 
             var cc = playerGo.AddComponent<CharacterController>();
             cc.height = 1.78f;
             cc.radius = 0.35f;
             cc.center = new Vector3(0f, 0.90f, 0f);
             cc.skinWidth = 0.01f;
-            cc.slopeLimit = 65f;
-            cc.stepOffset = 0.28f;
+            cc.slopeLimit = 68f;
+            cc.stepOffset = 0.44f;
 
             // Avatar começa na Recepção SST em ROUPA CIVIL (SEM capacete e SEM EPIs!) até se trocar no Vestiário NR-06!
             var workerVisual = SpawnStyledWorker("Worker_Player_Model", playerGo.transform, Vector3.zero, Quaternion.identity,

@@ -247,33 +247,96 @@ namespace PraxisVirtual.Unity
             IndustrialAudioEngine.PlayUiClick();
         }
 
+        public Vector3 CurrentTrolleyLocalPos => _trolleyPos;
+        public float CurrentHookLocalY => _hookLocalY;
+
         // --- CONTROLES MANUAIS DA TALHA ---
-        public void ManualMoveTrolley(float deltaX, float deltaZ)
+        public bool ManualMoveTrolley(float deltaX, float deltaZ, out string feedback)
         {
+            feedback = null;
             _autoSwapActive = false;
+
             // Se estiver dentro da máquina com o gancho baixo, não deixa raspar lateralmente
-            if (_hookLocalY < 2.35f && _trolleyPos.z < 0.85f && Mathf.Abs(deltaZ) > 0.001f)
+            if (_hookLocalY < 2.28f && _trolleyPos.z < 0.85f && (Mathf.Abs(deltaZ) > 0.0001f || Mathf.Abs(deltaX) > 0.0001f))
             {
-                statusMessage = "Eleve o gancho (▲) antes de puxar o molde para fora da injetora!";
-                return;
+                feedback = "SUBA O GANCHO (▲) antes de puxar a talha para fora do compartimento da injetora!";
+                statusMessage = feedback;
+                return false;
             }
+
+            if (Mathf.Abs(deltaX) > 0.0001f && _trolleyPos.z < 0.70f)
+            {
+                feedback = "Sobre a Injetora o eixo X é centralizado. Clique em '⬇ IR P/ MESA SMED' para mover entre os slots (◄ ►)!";
+                statusMessage = feedback;
+                return false;
+            }
+
+            float prevX = _trolleyPos.x;
+            float prevZ = _trolleyPos.z;
             _trolleyPos.x = Mathf.Clamp(_trolleyPos.x + deltaX, trolleyMinLocalX, trolleyMaxLocalX);
             _trolleyPos.z = Mathf.Clamp(_trolleyPos.z + deltaZ, trolleyMinLocalZ, trolleyMaxLocalZ);
-            // Ao sobrevoar a máquina, centraliza automaticamente em X do molde
-            if (_trolleyPos.z < 0.70f)
-                _trolleyPos.x = Mathf.Lerp(_trolleyPos.x, machineMoldLocalPos.x, 0.35f);
+
+            // Ao retornar sobre a máquina (em Z), alinha suavemente com o centro do compartimento
+            if (deltaZ < -0.0001f && _trolleyPos.z < 0.70f)
+                _trolleyPos.x = Mathf.MoveTowards(_trolleyPos.x, machineMoldLocalPos.x, Mathf.Abs(deltaZ) * 1.4f + 0.08f);
+
+            ApplyHoistVisuals();
+
+            bool moved = Mathf.Abs(_trolleyPos.x - prevX) > 0.0005f || Mathf.Abs(_trolleyPos.z - prevZ) > 0.0005f;
+            if (!moved)
+            {
+                if (deltaZ < 0f && _trolleyPos.z <= trolleyMinLocalZ + 0.01f)
+                    feedback = "Talha já está posicionada sobre o compartimento da Injetora!";
+                else if (deltaZ > 0f && _trolleyPos.z >= trolleyMaxLocalZ - 0.01f)
+                    feedback = "Talha já chegou sobre a Mesa SMED! Use ◄ ► para escolher o slot e ▼ para descer.";
+                else if (deltaX < 0f)
+                    feedback = "Talha no limite esquerdo (Slot PV-400 A).";
+                else if (deltaX > 0f)
+                    feedback = "Talha no limite direito (Slot PV-400 C).";
+                return false;
+            }
+
+            string zone = _trolleyPos.z < 0.75f ? "Injetora" : (_trolleyPos.z > 1.65f ? "Mesa SMED" : "Trilho Monovia");
+            statusMessage = $"Talha Manual: {zone} (X={_trolleyPos.x:0.00}m, Z={_trolleyPos.z:0.00}m)";
+            return true;
+        }
+
+        public void ManualMoveTrolley(float deltaX, float deltaZ)
+        {
+            ManualMoveTrolley(deltaX, deltaZ, out _);
+        }
+
+        public bool ManualMoveHook(float deltaY, out string feedback)
+        {
+            feedback = null;
+            _autoSwapActive = false;
+            if (deltaY < 0f && _trolleyPos.z < 0.85f && !isDoorOpen)
+            {
+                feedback = "BLOQUEIO NR-12: Clique em 'ABRIR / FECHAR PORTA NR-12' antes de descer a talha na injetora!";
+                statusMessage = feedback;
+                return false;
+            }
+            float minY = _trolleyPos.z < 1.0f ? 1.62f : 1.18f;
+            float prevY = _hookLocalY;
+            _hookLocalY = Mathf.Clamp(_hookLocalY + deltaY, minY, hookMaxLocalY);
+            ApplyHoistVisuals();
+
+            bool moved = Mathf.Abs(_hookLocalY - prevY) > 0.0005f;
+            if (!moved)
+            {
+                feedback = deltaY > 0f
+                    ? "Gancho já está na altura máxima de transporte!"
+                    : "Gancho já está na altura de engate! Clique em 'ENGATAR / SOLTAR MOLDE NO GANCHO'.";
+                return false;
+            }
+
+            statusMessage = $"Talha Manual: Altura do gancho {_hookLocalY:0.00}m";
+            return true;
         }
 
         public void ManualMoveHook(float deltaY)
         {
-            _autoSwapActive = false;
-            if (deltaY < 0f && _trolleyPos.z < 0.80f && !isDoorOpen)
-            {
-                statusMessage = "NR-12: Abra a porta amarela do compartimento antes de descer a talha na máquina!";
-                return;
-            }
-            float minY = _trolleyPos.z < 1.0f ? 1.65f : 1.18f;
-            _hookLocalY = Mathf.Clamp(_hookLocalY + deltaY, minY, hookMaxLocalY);
+            ManualMoveHook(deltaY, out _);
         }
 
         public string ToggleLatchMoldManual()
