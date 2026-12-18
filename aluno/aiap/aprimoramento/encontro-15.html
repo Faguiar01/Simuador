@@ -39,7 +39,7 @@
     <section class="grid-2">
       <article class="card cenario">
         <h3>Cenário da Aula (Briefing de Turno)</h3>
-        <p>Bloco 5 (&#39;Fábrica 4.0 sob auditoria&#39;)! A planta precisa sair dos apontamentos manuais tardios para telemetria em tempo real. Hoje o Squad visita o Laboratório Smart 4.0 do SENAI e configura a lógica de sensores, CLP e Painel Andon 4.0 no PraxisVirtual.</p>
+        <p>Bloco 5 (&#39;Fábrica 4.0 sob auditoria&#39;)! A planta precisa sair dos apontamentos manuais tardios para telemetria em tempo real. Hoje o aprendiz visita o Laboratório Smart 4.0 do SENAI e configura a lógica de sensores, CLP e Painel Andon 4.0 no PraxisVirtual.</p>
       </article>
 
       <article class="card desafio">
@@ -54,12 +54,17 @@
           <span class="badge emerald">Simulador 3D • PraxisVirtual</span>
           <span class="badge cyan">Cenário: B5_SMART40</span>
         </div>
-        <h3>PraxisVirtual — Ala Sul (Lab Smart 4.0 S5C: Sensores M18, CLP, Robô &amp; Andon 4.0)</h3>
-        <p>Após a visita ao Lab. Smart 4.0, acesse o Laboratório Smart 4.0 na Ala Sul (S5C), aloque os sensores (indutivo/óptico/capacitivo), programe as 3 regras CLP e rode os 3 ciclos PDCA.</p>
+        <h3>PraxisVirtual 3D — Sala de Instrumentação + Manut. Robótica + CCO 4.0 &amp; Lab. Smart 4.0 (Faixa Norte)</h3>
+        <p>Após a visita ao Lab. Smart 4.0 do SENAI, inspecione a Sala de Instrumentação (4–20 mA) e a Manutenção Robótica, acesse o CCO 4.0 / Lab. Smart 4.0, calibre sensores/CLP/3 ciclos PDCA, consulte o Copiloto IA PraxisOS e documente no PRAXIS ERP (T16).</p>
       </div>
-      <a class="btn-jota" href="../../../simulador/?enc=15&cenario=B5_SMART40" target="_blank" rel="noopener noreferrer" style="background: #10b981; color: #052e16;">
-        Abrir Lab Smart 4.0 (B5_SMART40) &nearr;
-      </a>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <a class="btn-jota" href="../../../erp.html?enc=15" target="_blank" rel="noopener noreferrer" style="background: #0ea5e9; color: #04101f;">
+          Abrir PRAXIS ERP (OS + Biblioteca + PDF) &nearr;
+        </a>
+        <a class="btn-jota" href="../../../simulador/?enc=15&cenario=B5_SMART40" target="_blank" rel="noopener noreferrer" style="background: #10b981; color: #052e16;">
+          Abrir CCO &amp; Lab Smart 4.0 (B5_SMART40) &nearr;
+        </a>
+      </div>
     </section>
     <section class="card">
       <h3>Roteiro do Turno (4h = 220 min líquidos + 20 min intervalo)</h3>
@@ -94,7 +99,7 @@
               <strong>Relatório Lab. Smart 4.0 — Sensores, CLP, Andon e LGPD</strong>
             </div>
             <div class="ava-tpl-btns">
-              <a class="btn-sim-action primary" href="../../../templates-ava/editor.html?t=T16" target="_blank" rel="noopener noreferrer">Preencher Online (PDF) &nearr;</a>
+              <a class="btn-sim-action primary" href="../../../erp.html?enc=15&tab=form" target="_blank" rel="noopener noreferrer">Preencher no PRAXIS ERP (PDF) &nearr;</a>
               <a class="btn-sim-action" href="../../../templates-ava/arquivos/T16_Relatorio_Smart40_Sensores_CLP.docx" download>Baixar .docx</a>
             </div>
           </div>
@@ -118,7 +123,7 @@
           <li class="crit-item crit-critical">
             <label>
               <input type="checkbox" data-item="2" />
-              <span class="crit-text"><em class="crit-tag critical">CRÍTICO</em> C6 (LGPD): Definiu cuidados concretos de segurança digital e proteção de dados pessoais (uso de códigos de Squad).</span>
+              <span class="crit-text"><em class="crit-tag critical">CRÍTICO</em> C6 (LGPD): Definiu cuidados concretos de segurança digital e proteção de dados pessoais (uso de códigos individuais).</span>
             </label>
           </li>
           <li class="crit-item crit-desirable">
@@ -190,7 +195,7 @@
   "perguntasGuia": [
     "Por que instalar um sensor indutivo no Flow Rack para detectar caixas plásticas KLT falharia na prática?",
     "Qual a diferença operacional entre um Andon Amarelo e um Andon Vermelho no tempo de resposta do abastecedor?",
-    "Por que o painel Andon 4.0 e os arquivos .simlab devem usar códigos de Squad em vez de CPF ou nome completo do operador (LGPD)?"
+    "Por que o painel Andon 4.0 e os arquivos .simlab devem usar códigos individuais em vez de CPF ou nome completo do operador (LGPD)?"
   ],
   "chips": [
     {

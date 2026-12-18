@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRAXIS ERP Industrial — Gestão de Operações &amp; Dossiê do Aprendiz | SENAI/SC</title>
+  <link rel="stylesheet" href="css/erp.css" />
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR CORPORATIVA PRAXIS ERP -->
+  <header class="erp-topbar no-print">
+    <div class="erp-topbar-inner">
+      <a class="erp-brand" href="erp.html" title="PRAXIS ERP Industrial">
+        <div class="erp-logo-hex">PRX</div>
+        <div>
+          <h1>PRAXIS ERP INDUSTRIAL · SENAI/SC</h1>
+          <p>Sistema Corporativo de Ordens de Serviço, Biblioteca Técnica &amp; Dossiê PDF (AVA)</p>
+        </div>
+      </a>
+
+      <div class="erp-top-actions">
+        <a class="erp-btn erp-btn-blue" id="btn-top-sim" href="simulador/?enc=01&cenario=B1_DIAG" target="_blank" rel="noopener noreferrer">
+          🚀 Abrir Simulador 3D
+        </a>
+        <button class="erp-btn" id="btn-export-draft" type="button" title="Salvar backup do seu trabalho para continuar em outro PC">
+          💾 Salvar Rascunho
+        </button>
+        <label class="erp-btn" style="cursor:pointer;" title="Carregar um arquivo de rascunho (.json) salvo anteriormente">
+          📂 Abrir Rascunho
+          <input type="file" id="in-import-draft" accept=".json" hidden />
+        </label>
+        <button class="erp-btn erp-btn-danger" id="btn-new-student" type="button" title="Limpa todos os dados deste navegador para o próximo aluno no laboratório">
+          🧹 Novo Aluno
+        </button>
+        <button class="erp-btn erp-btn-emerald" id="btn-top-pdf" type="button">
+          🖨️ Gerar PDF Oficial (AVA)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <div class="erp-shell">
+
+    <!-- SIDEBAR DE MÓDULOS / 20 ENCONTROS -->
+    <aside class="erp-sidebar no-print" aria-label="Módulos e Encontros do ERP">
+      <div class="erp-uc-box">
+        <label for="erp-uc-select">Unidade Curricular (Multi-UC)</label>
+        <select id="erp-uc-select">
+          <option value="aprimoramento-profissional">AIAP · Aprimoramento Profissional (20 Enc.)</option>
+        </select>
+      </div>
+
+      <input type="search" id="erp-nav-filter" class="erp-sidebar-search" placeholder="Filtrar encontro, NR ou ferramenta..." />
+
+      <div id="erp-sidebar-nav"></div>
+
+      <div class="erp-sidebar-footer">
+        <button class="erp-btn erp-btn-light erp-btn-sm" id="btn-open-all-kb" type="button" style="justify-content:center;">
+          📚 Manual Completo PRAXIS
+        </button>
+        <a class="erp-btn erp-btn-light erp-btn-sm" href="index.html" style="justify-content:center;">
+          &larr; Portal Docente SENAI
+        </a>
+      </div>
+    </aside>
+
+    <!-- ÁREA DE TRABALHO DO ENCONTRO -->
+    <main class="erp-workspace">
+
+      <!-- IDENTIFICAÇÃO DO APRENDIZ (VAI NO CABEÇALHO DO PDF) -->
+      <section class="erp-identity-card no-print">
+        <div class="erp-identity-top">
+          <h2>Identificação do Aprendiz no Relatório Oficial (PDF · AVA)</h2>
+          <span class="erp-save-pill" id="erp-save-status">Auto-save local ativo ✓ (LGPD: 100% no seu navegador)</span>
+        </div>
+        <div class="erp-identity-grid">
+          <div class="erp-field">
+            <label>Nome Completo do Aprendiz *
+              <input type="text" id="id-nome" placeholder="Ex.: Maria Clara Silva" />
+            </label>
+          </div>
+          <div class="erp-field">
+            <label>Turma / Oferta *
+              <input type="text" id="id-turma" placeholder="Ex.: AIAP 2027/01" />
+            </label>
+          </div>
+          <div class="erp-field">
+            <label>Data *
+              <input type="date" id="id-data" />
+            </label>
+          </div>
+          <div class="erp-field">
+            <label>Turno
+              <select id="id-turno">
+                <option value="Matutino">Matutino</option>
+                <option value="Vespertino">Vespertino</option>
+                <option value="Noturno">Noturno</option>
+              </select>
+            </label>
+          </div>
+          <div class="erp-field">
+            <label>Código LGPD (Simulador)
+              <input type="text" id="id-codigo" placeholder="Ex.: Aprendiz_01" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- CABEÇALHO DO ENCONTRO ATUAL -->
+      <section class="erp-enc-header no-print" id="erp-enc-header">
+        <div>
+          <div class="erp-badges" id="enc-badges"></div>
+          <h2 id="enc-title">Carregando PRAXIS ERP...</h2>
+          <p id="enc-objective"></p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="erp-btn erp-btn-sm" id="btn-prev-enc" type="button">&larr; Anterior</button>
+          <button class="erp-btn erp-btn-sm" id="btn-next-enc" type="button">Próximo &rarr;</button>
+        </div>
+      </section>
+
+      <!-- NAVEGAÇÃO DAS 4 ABAS DO MÓDULO -->
+      <nav class="erp-tabs no-print" role="tablist">
+        <button class="erp-tab-btn active" data-tab="os" role="tab">📋 1. Ordem de Serviço (Missão)</button>
+        <button class="erp-tab-btn" data-tab="kb" role="tab">📚 2. Biblioteca PRAXIS (Consulta)</button>
+        <button class="erp-tab-btn" data-tab="form" role="tab">📝 3. Lançamentos &amp; Evidências</button>
+        <button class="erp-tab-btn" data-tab="pdf" role="tab">📄 4. Prévia &amp; PDF Oficial (AVA)</button>
+      </nav>
+
+      <!-- ABA 1: ORDEM DE SERVIÇO -->
+      <section id="tab-os" class="erp-workspace" style="gap:14px;"></section>
+
+      <!-- ABA 2: BIBLIOTECA TÉCNICA PRAXIS -->
+      <section id="tab-kb" class="erp-panel" style="display:none;"></section>
+
+      <!-- ABA 3: FORMULÁRIO, CALCULADORAS, SIMLAB & FOTOS -->
+      <section id="tab-form" class="erp-panel" style="display:none;"></section>
+
+      <!-- ABA 4: PRÉVIA & IMPRESSÃO DO PDF OFICIAL -->
+      <section id="tab-pdf" style="display:none;"></section>
+
+    </main>
+  </div>
+
+  <script src="templates-ava/templates-catalog.js"></script>
+  <script src="js/praxis-knowledge.js"></script>
+  <script src="js/praxis-erp.js"></script>
+</body>
+</html>

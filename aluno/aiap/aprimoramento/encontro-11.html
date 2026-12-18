@@ -39,7 +39,7 @@
     <section class="grid-2">
       <article class="card cenario">
         <h3>Cenário da Aula (Briefing de Turno)</h3>
-        <p>Bloco 4 (&#39;Estoque no escuro&#39;)! Na Planta PraxisVirtual, caixas antigas ficam esquecidas no fundo das estantes enquanto lotes novos saem primeiro, provocando superestoque em uma linha e ruptura súbita na outra. Hoje o Squad monta uma linha física em bancada para dominar Kanban/FIFO/Milk Run antes de calibrar o Almoxarifado Central 3D.</p>
+        <p>Bloco 4 (&#39;Estoque no escuro&#39;)! Na Planta PraxisVirtual, caixas antigas ficam esquecidas no fundo das estantes enquanto lotes novos saem primeiro, provocando superestoque em uma linha e ruptura súbita na outra. Hoje o aprendiz monta uma linha física em bancada para dominar Kanban/FIFO/Milk Run antes de calibrar o Almoxarifado Central 3D.</p>
       </article>
 
       <article class="card desafio">
@@ -54,12 +54,17 @@
           <span class="badge emerald">Simulador 3D • PraxisVirtual</span>
           <span class="badge cyan">Cenário: B4_KANBAN</span>
         </div>
-        <h3>PraxisVirtual — Sala B4 (Supermercado FIFO, e-Kanban QR e Simulador de Turno 8h)</h3>
-        <p>Após rodar a Dinâmica Física &#39;Fábrica Puxada&#39; em sala, entre na Sala B4 do PraxisVirtual, calibre o Supermercado FIFO, cartões Kanban e janela Milk Run na simulação de 8h sem rupturas.</p>
+        <h3>PraxisVirtual 3D — Galpão 2 Logística (Kanban/FIFO, Empilhadeiras NR-11, AGV Milk Run) &amp; PCP 2º Andar</h3>
+        <p>Retire Capacete + Colete NR-11, atravesse para o Galpão 2 Logística, calibre o Kanban/FIFO/Milk Run para 0 rupturas em 8h, opere a Empilhadeira NR-11, acompanhe o AGV e importe Kanban_FIFO_B4.csv na Calculadora do PRAXIS ERP (T12).</p>
       </div>
-      <a class="btn-jota" href="../../../simulador/?enc=11&cenario=B4_KANBAN" target="_blank" rel="noopener noreferrer" style="background: #10b981; color: #052e16;">
-        Abrir Supermercado Kanban (B4_KANBAN) &nearr;
-      </a>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <a class="btn-jota" href="../../../erp.html?enc=11" target="_blank" rel="noopener noreferrer" style="background: #0ea5e9; color: #04101f;">
+          Abrir PRAXIS ERP (OS + Biblioteca + PDF) &nearr;
+        </a>
+        <a class="btn-jota" href="../../../simulador/?enc=11&cenario=B4_KANBAN" target="_blank" rel="noopener noreferrer" style="background: #10b981; color: #052e16;">
+          Abrir Galpão 2 Kanban/FIFO (B4_KANBAN) &nearr;
+        </a>
+      </div>
     </section>
     <section class="card">
       <h3>Roteiro do Turno (4h = 220 min líquidos + 20 min intervalo)</h3>
@@ -94,7 +99,7 @@
               <strong>Planilha Dinâmica Fábrica Puxada — Kanban, FIFO, Milk Run e Lei de Little</strong>
             </div>
             <div class="ava-tpl-btns">
-              <a class="btn-sim-action primary" href="../../../templates-ava/editor.html?t=T12" target="_blank" rel="noopener noreferrer">Preencher Online (PDF) &nearr;</a>
+              <a class="btn-sim-action primary" href="../../../erp.html?enc=11&tab=form" target="_blank" rel="noopener noreferrer">Preencher no PRAXIS ERP (PDF) &nearr;</a>
               <a class="btn-sim-action" href="../../../templates-ava/arquivos/T12_Dinamica_Fabrica_Puxada_Kanban_FIFO.xlsx" download>Baixar .xlsx</a>
             </div>
           </div>
@@ -146,7 +151,7 @@
           </ul>
           <h3 style="margin-top:14px;">Capacidades Socioemocionais</h3>
           <ul>
-            <li>Atuar de forma colaborativa, ética e organizada em Squad, praticando comunicação técnica clara, segurança coletiva e LGPD.</li>
+            <li>Atuar com disciplina operacional, autogestão, postura ética, comunicação técnica clara e respeito à LGPD.</li>
           </ul>
         </div>
         <div class="card">
@@ -196,7 +201,7 @@
   "chips": [
     {
       "label": "Lei de Little & WIP",
-      "prompt": "Helena, ajude nosso Squad a calcular WIP e Lead Time comparando a Rodada Empurrada e a Puxada (T12)."
+      "prompt": "Helena, ajude minha análise a calcular WIP e Lead Time comparando a Rodada Empurrada e a Puxada (T12)."
     },
     {
       "label": "Calibrar Kanban 8h",

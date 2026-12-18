@@ -86,12 +86,12 @@ namespace PraxisVirtual.Unity
 
             return new ContextDto
             {
-                persona = !string.IsNullOrWhiteSpace(persona) ? persona : "Supervisor Industrial SENAI",
+                persona = !string.IsNullOrWhiteSpace(persona) ? persona : "Supervisor Industrial PRAXIS",
                 chefia = persona,
                 encCode = meta != null ? meta.EncCode : "ENC 01",
-                titulo = meta != null ? meta.Title : "Operação Industrial",
-                temporada = "AIAP 2027 · UC Aprimoramento Profissional (2 Galpões: Produção + Logística)",
-                nrs = "NR-01, NR-06, NR-10, NR-11, NR-12, NR-17, NR-23, NR-25, NR-26, CONAMA 275",
+                titulo = meta != null ? meta.Title : "Operação Industrial PV-400",
+                temporada = "AIAP 2027 · UC Aprimoramento Profissional · Planta PRAXIS Industrial (Produto: Atuador Eletromecânico 24V PV-400 — 2 Galpões + Mezanino Adm + Subestação Externa)",
+                nrs = "NR-01, NR-06, NR-10, NR-11, NR-12, NR-13, NR-17, NR-23, NR-25, NR-26, CONAMA 275, ABNT NBR 9050",
                 objetivo = meta != null ? meta.ShortHint : "",
                 focoTecnico = GetRoleFocus(npcId),
                 telemetriaResumo = tel
@@ -100,14 +100,17 @@ namespace PraxisVirtual.Unity
 
         private static string GetRoleFocus(string npcId)
         {
-            if (npcId == "NPC_ProfFabio")  return "Docente SENAI do Centro de Treinamento (Sala 4.0): explica o objetivo da UC Aprimoramento Profissional (80h, 20 encontros, AIAP CBO 7842-05), Capacidades Técnicas, Capacidades Socioemocionais (MSEP/BNCC), Conhecimentos dos 5 Blocos (NRs, 5S, OEE, Pareto, Ishikawa, Poka-Yoke, Ergonomia NR-17, LOTO 380V, Kanban/FIFO, SMED, CONAMA 275 e Smart 4.0) e como conduzir a jornada na fábrica.";
-            if (npcId == "NPC_Fernanda")   return "SST, NR-06 (Dispenser EPIs com CA), EPC antes de EPI, LOTO 380V NR-10/12, NR-23 e CONAMA 275.";
-            if (npcId == "NPC_Carlos")     return "Produção nas Linhas A/B/C, 5S, OEE, gargalos, SMED <= 55 s (Lab. Plásticos) e produtividade segura.";
-            if (npcId == "NPC_Helena")     return "Escritório PCP (2º andar), programação de OPs, Kanban puxado, Supermercado FIFO, Lei de Little e qualidade/quarentena.";
-            if (npcId == "NPC_Manutencao") return "Departamento de Manutenção sob o mezanino, bloqueio LOTO 380V (4 passos), manutenção preventiva, MTBF/MTTR e sensores Smart 4.0.";
-            if (npcId == "NPC_Logistica")  return "Centro Logístico (Galpão 2), recebimento e conferência NF/OP, porta-paletes, picking, empilhadeira NR-11, AGV Milk Run e expedição.";
-            if (npcId == "NPC_Conferente") return "Docas 01-02 de Recebimento (Galpão 2), conferência física de cargas x Nota Fiscal x Ordem de Produção, quarentena de lotes não conformes e endereçamento na RUA A.";
-            return "Passagem de turno em CNV, Área DDS/Kaizen, ergonomia NR-17 na Linha B, cultura de segurança e trabalho em equipe.";
+            if (npcId == "NPC_ProfFabio")  return "Docente SENAI do Centro de Treinamento: explica objetivo da UC Aprimoramento Profissional (80h, 20 encontros, AIAP CBO 7842-05), Capacidades Técnicas/Socioemocionais, os 5 Blocos práticos na Planta PRAXIS (PV-400) e o uso integrado do PRAXIS ERP para gerar os PDFs do AVA.";
+            if (npcId == "NPC_Fernanda")   return "Eng. SST & Meio Ambiente: NR-06 (Kit Básico + EPIs específicos por setor no Dispenser), EPC antes de EPI, Mapa de Riscos, LOTO 380V (Subestação Externa), NR-23, CONAMA 275 e perícia imparcial do Júri NR-12.";
+            if (npcId == "NPC_Carlos")     return "Supervisor de Produção das 3 Fases do Atuador PV-400 (Fase 1 Injetora PA66 + Talha SMED, Fase 2 Submontagem NR-17, Fase 3 Célula Robótica NR-12), 5S, OEE, gargalos e Setup SMED <= 55 s.";
+            if (npcId == "NPC_Helena")     return "Supervisora de Qualidade & PCP: conferência documental OP x 6 Lotes do PV-400 (Aço SAE 1020, Alumínio, PA66), Quarentena, Amostra-Padrão, Ishikawa/5 Porquês (CSI), Poka-Yoke e Kanban/FIFO.";
+            if (npcId == "NPC_Manutencao") return "Super Manutenção Industrial (Elétrica/Eletrônica, Mecânica, Robótica + PCM sob o mezanino) e Subestação Externa 380V LOTO & Compressores NR-13 nos fundos Sul.";
+            if (npcId == "NPC_Logistica")  return "Centro Logístico (Galpão 2): 4 Ruas Porta-Paletes, Picking/Kitting, Kanban/FIFO, Empilhadeiras NR-11, AGV Milk Run na faixa exclusiva e expedição.";
+            if (npcId == "NPC_Conferente") return "Docas de Recebimento (Galpão 2): conferência física de resina PA66 e kits PV-400 contra NF/OP e bloqueio de lotes divergentes na Quarentena.";
+            if (npcId == "NPC_Financeiro") return "Gerente Financeiro & Contabilidade (2º Andar Mezanino): custos industriais do PV-400, margem EBITDA, teto orçamentário de R$ 5.000 (ENC 14) e payback/viabilidade do Hackathon Inova+ (ENC 18-19).";
+            if (npcId == "NPC_RH")         return "Coordenadora de RH & Gestão de Pessoas (2º Andar Mezanino): capacitação SENAI, integração de novatos, clima organizacional, CNV, NR-01 e código de ética profissional.";
+            if (npcId == "NPC_Marketing")  return "Gerente de Marketing & Comercial (2º Andar Mezanino): posicionamento do Atuador PV-400, atendimento ao cliente (Customer do SIPOC), OTIF, NPS e argumentação executiva na Sabatina/Banca.";
+            return "Líder do 2º Turno (Sala DDS/Kaizen): passagem de turno em CNV, ergonomia NR-17 na Fase 2, testemunha CSI (gabarito simétrico / iluminação), POP Visual Acessível NBR 9050 e gestão à vista.";
         }
 
         private IEnumerator SendCoroutine(string npcId, string persona, string userMsg, Action<string> onReply)
@@ -192,20 +195,26 @@ namespace PraxisVirtual.Unity
         private static string BuildNpcIdentityReply(string npcId)
         {
             if (npcId == "NPC_ProfFabio")
-                return "Olá! Eu sou o Professor Fabio, docente do SENAI Joinville Norte I aqui no nosso Centro de Treinamento. Conduzo você na Unidade Curricular Aprimoramento Profissional (80h · 20 encontros), apresentando objetivos, capacidades técnicas e socioemocionais e todos os conhecimentos que vamos praticar nos 2 galpões da planta!";
+                return "Olá! Eu sou o Professor Fabio, docente do SENAI Joinville Norte I aqui no nosso Centro de Treinamento. Conduzo você na UC Aprimoramento Profissional (80h · 20 encontros), unindo a prática nos 2 galpões da PRAXIS (fabricação do Atuador PV-400) com os registros e PDFs oficiais no PRAXIS ERP!";
             if (npcId == "NPC_Fernanda")
-                return "Olá! Eu sou a Eng. Fernanda, Engenheira de Segurança do Trabalho (SST) e Meio Ambiente aqui da fábrica. Minha função é fazer sua integração NR-06 na recepção, validar o uso correto de EPCs e EPIs e garantir operação segura com zero acidentes. Você chegou com o uniforme de estudante do SENAI — entre no Vestiário ao lado para vestir o uniforme operacional da empresa e retirar seu Kit Básico no Dispenser!";
+                return "Olá! Eu sou a Eng. Fernanda, Engenheira de Segurança do Trabalho (SST) e Meio Ambiente da PRAXIS. Faço sua integração NR-06 na recepção, valido EPCs e EPIs (Kit Básico + específicos por setor) e atuo na prevenção de acidentes. Entre no Vestiário ao lado para vestir o uniforme PRAXIS e retirar seu Kit Básico no Dispenser!";
             if (npcId == "NPC_Carlos")
-                return "Olá! Sou o Carlos, Supervisor de Produção das Linhas A, B e C. Acompanho o OEE, gargalos, 5S e o Setup Rápido SMED do turno. Qual linha você está analisando agora?";
+                return "Olá! Sou o Carlos, Supervisor de Produção das 3 Fases do Atuador PV-400 (Fase 1 Injetora PA66 + SMED, Fase 2 Submontagem NR-17 e Fase 3 Célula Robótica NR-12). Acompanho OEE, gargalos e setup rápido. Qual fase você está analisando?";
             if (npcId == "NPC_Helena")
-                return "Olá! Sou a Helena, Supervisora de PCP e Qualidade aqui no 2º andar. Cuido da programação das OPs 408–410, Kanban puxado, estoque FIFO e liberação de lotes.";
+                return "Olá! Sou a Helena, Analista de PCP e Qualidade da PRAXIS. Cuido da programação das OPs do PV-400, conferência de materiais (PA66/Aço SAE 1020), Quarentena, Poka-Yoke, Kanban e Lei de Little!";
             if (npcId == "NPC_Manutencao")
-                return "Olá! Sou o Marcos, Líder de Manutenção Industrial. Cuido da Subestação 380V (bloqueio LOTO NR-10), confiabilidade das máquinas e diagnóstico de sensores Smart 4.0.";
+                return "Olá! Sou o Marcos, Líder de Manutenção Industrial (Elétrica, Mecânica e Robótica sob o mezanino). Cuido do Terminal PCM e do bloqueio LOTO 380V lá fora na Subestação Externa (fundos Sul, acesso pela Porta de Serviço Oeste)!";
             if (npcId == "NPC_Logistica")
-                return "Olá! Sou a Juliana, Supervisora de Logística do Galpão 2. Coordeno recebimento, porta-paletes, picking, expedição, empilhadeiras NR-11 e o AGV Milk Run.";
+                return "Olá! Sou a Juliana, Supervisora de Logística do Galpão 2 e PCP. Coordeno as 4 ruas de porta-paletes, picking/kitting, empilhadeiras NR-11, AGV Milk Run e expedição do PV-400.";
             if (npcId == "NPC_Conferente")
-                return "Olá! Sou o Paulo, Conferente de Recebimento das Docas 01 e 02. Faço a conferência física de carga contra NF/OP e separo lotes não conformes na Quarentena.";
-            return "Olá! Sou o Roberto, Líder do 2º Turno. Conduzo a passagem de turno (CNV), DDS, 5S e ergonomia NR-17 na planta.";
+                return "Olá! Sou o Paulo, Conferente de Recebimento nas Docas do Galpão 2. Confiro entregas de resina PA66 e fixadores contra NF/OP e bloqueio qualquer divergência na Quarentena.";
+            if (npcId == "NPC_Financeiro")
+                return "Olá! Sou a Patrícia, Gerente Financeiro e Contabilidade aqui no 2º andar. Acompanho os custos do PV-400, aprovo investimentos dentro do teto de R$ 5.000 (ENC 14) e avalio o retorno (payback) dos projetos do Hackathon Inova+!";
+            if (npcId == "NPC_RH")
+                return "Olá! Sou a Camila, Coordenadora de RH e Gestão de Pessoas aqui no 2º andar. Cuido da matriz de competências SENAI, integração de novatos, clima organizacional, CNV e código de ética da PRAXIS!";
+            if (npcId == "NPC_Marketing")
+                return "Olá! Sou o Lucas, Gerente de Marketing e Comercial aqui no 2º andar. Acompanho o posicionamento do Atuador PV-400, a satisfação dos clientes (NPS/OTIF — letra C do SIPOC) e participo da Sabatina e Banca Final!";
+            return "Olá! Sou o Roberto, Líder do 2º Turno aqui na Sala DDS/Kaizen. Conduzo a passagem de turno (CNV), ergonomia NR-17 na Fase 2, relatos do caso CSI e validação do POP Visual Acessível (NBR 9050).";
         }
 
         private string BuildSmartOfflineFallback(string npcId, string userMsg)
@@ -251,32 +260,46 @@ namespace PraxisVirtual.Unity
                 return "CA significa Certificado de Aprovação, emitido pelo Ministério do Trabalho para atestar que o EPI passou em ensaios de segurança. Antes de usar qualquer EPI na fábrica, confira sempre o número do CA e se a validade está vigente!";
             if (low.Contains("epi") || low.Contains("capacete") || low.Contains("bot") || low.Contains("oculos") || low.Contains("óculos") || low.Contains("protetor") || low.Contains("nr-06") || low.Contains("nr06"))
                 return "No Dispenser Automático do Vestiário (NR-06), retire os 3 itens com CA válido: Botina com Biqueira Composite (CA 42108), Óculos Policarbonato Antirrisco (CA 11268) e Protetor Auricular 19 dB (CA 14235). Não esqueça de marcar o checklist de segurança!";
-            if (low.Contains("loto") || low.Contains("eletric") || low.Contains("380") || low.Contains("nr-10"))
-                return "No bloqueio LOTO (NR-10/NR-12) da Manutenção sob o mezanino, siga a ordem rigorosa: 1) Seccionar disjuntor 380V, 2) Cadeado pessoal, 3) Etiqueta Tagout e 4) Testar energia zero (0 V) antes de intervir!";
+            if (low.Contains("loto") || low.Contains("eletric") || low.Contains("380") || low.Contains("nr-10") || low.Contains("subestac"))
+                return "No bloqueio LOTO (NR-10/NR-12): primeiro retire Luvas Isolantes Classe 0 (CA 28910) no Dispenser, saia pela Porta de Serviço Oeste até a Subestação Externa 380V (fundos Sul) e siga os 4 passos: 1) Desligar carga, 2) Seccionar disjuntor 380V, 3) Cadeado + Etiqueta pessoal e 4) Testar Energia Zero (0 V)!";
             if (low.Contains("empilhadeira") || low.Contains("nr-11") || low.Contains("palete") || low.Contains("doca"))
-                return "Para operar a Empilhadeira NR-11 no Galpão 2 (Logística), você precisa estar com os EPIs NR-06 equipados, trafegar até 5 km/h, buzinar nos cruzamentos [B] e engatar os paletes com [G] elevando pouco os garfos [R/F].";
-            if (low.Contains("smed") || low.Contains("setup") || low.Contains("molde") || low.Contains("troca"))
-                return $"Na Linha B (setup atual {snap?.SmedLinhaBSeg ?? 150} s), separe o que é Interno (máquina parada NR-12) do que pode ir para Externo (ferramentas, pré-aquecimento e etiquetas) e aplique engate rápido + batente fixo para bater <= 55 s!";
+                return "Para operar a Empilhadeira NR-11 no Galpão 2 (Logística), retire Capacete + Colete NR-11 (CA 31469) no Dispenser, trafegue com cautela, buzine nos cruzamentos [B] e engate os paletes com [G] regulando a altura dos garfos com [R/F].";
+            if (low.Contains("smed") || low.Contains("setup") || low.Contains("molde") || low.Contains("troca") || low.Contains("injetora"))
+                return $"Na Fase 1 · Injetora PA66 (setup atual {snap?.SmedLinhaBSeg ?? 150} s), visite a Ferramentaria (pré-aquecimento 80 °C) e separe o que é Interno (máquina parada com Porta NR-12 aberta e Talha SMED) do que vai para Externo, aplicando engate rápido para bater <= 55 s!";
+            if (low.Contains("csi") || low.Contains("ishikawa") || low.Contains("porque") || low.Contains("porquê") || low.Contains("invertid"))
+                return "Pista CSI (ENC 07): na Fase 2 (Submontagem do PV-400), o gabarito antigo era simétrico (permitia encaixe invertido), caixas de M6 e M8 tinham mesma cor sem gestão visual e houve pressa na troca de turno. Jamais pare os 5 Porquês em 'culpa do operador' — ataque a causa raiz sistêmica com Poka-Yoke!";
+            if (low.Contains("orcamento") || low.Contains("orçamento") || low.Contains("5000") || low.Contains("5.000") || low.Contains("payback") || low.Contains("sipoc") || low.Contains("5w2h"))
+                return "No Encontro 14 (e no Hackathon Inova+), o teto orçamentário aprovado pela Diretoria é R$ 5.000,00. Priorize ações de Alto Impacto e Baixo Esforço (5S/NR-26, Poka-Yoke, Ergonomia) na Matriz Impacto × Esforço do PRAXIS ERP e comprove o retorno operacional no 5W2H!";
+            if (low.Contains("erp") || low.Contains("pdf") || low.Contains("ava") || low.Contains("relatorio") || low.Contains("relatório"))
+                return "Use o botão 'Abrir PRAXIS ERP' aqui no HUD para consultar a Biblioteca Técnica PRAXIS, importar seu .simlab/CSV, preencher os dados coletados na fábrica/oficina e gerar o PDF oficial pronto para subir no AVA!";
             if (low.Contains("kanban") || low.Contains("fifo") || low.Contains("estoque") || low.Contains("wip") || low.Contains("pcp"))
-                return $"No fluxo puxado (WIP atual: {snap?.Little.Wip ?? 16} pçs), ative FIFO (primeiro que entra, primeiro que sai), ajuste o ponto de pedido em 2–3 caixas e limite o WIP entre 6–12 peças para derrubar o Lead Time pela Lei de Little!";
+                return $"No fluxo puxado do PV-400 (WIP atual: {snap?.Little.Wip ?? 16} pçs), ative FIFO (abastece por trás dos roletes, consome pela frente), ajuste 2–3 cartões Kanban e limite o WIP entre 6–12 peças para derrubar o Lead Time pela Lei de Little!";
             if (low.Contains("oee") || low.Contains("gargalo") || low.Contains("parada") || low.Contains("5s"))
-                return $"Nosso OEE está em {oee} com gargalo na {garg}. Corrija os 8 desvios 5S na Rodada 'Depois' (botão no topo), implante Poka-Yoke na Qualidade e reduza o setup SMED na Linha B — observe o impacto direto no painel Analytics [O]!";
+                return $"Nosso OEE está em {oee} com gargalo na {garg}. Audite os 8 pontos 5S, implante Poka-Yoke na Qualidade e reduza o setup SMED na Injetora PA66 — acompanhe o ganho real no Analytics [O] e exporte o CSV para o PRAXIS ERP!";
             if (low.Contains("ergo") || low.Contains("nr-17") || low.Contains("fadiga") || low.Contains("cnv"))
-                return "Na Linha B (NR-17), eleve a bancada para 90–102 cm, limite carga <= 20 kg, combine Mesa Pantográfica + Paleteira + Micropausas dentro do teto de R$ 3.500. Na passagem de turno, use CNV: fato, impacto, necessidade e pedido claro!";
+                return "Na Fase 2 (NR-17), eleve a bancada para 90–102 cm, limite carga <= 20 kg e combine Mesa Pantográfica + Paleteira dentro do teto de R$ 3.500. Na passagem de turno, use CNV: Observação sem julgamento, Sentimento, Necessidade e Pedido claro!";
             if (low.Contains("residuo") || low.Contains("resíduo") || low.Contains("lixo") || low.Contains("conama") || low.Contains("meio ambiente"))
-                return "Na Central Ambiental CONAMA 275 do Galpão 2: Azul=Papel, Vermelho=Plástico limpo, Amarelo=Metal, Verde=Vidro e Laranja=Resíduos Perigosos (atenção: embalagem plástica suja com óleo vai no Laranja NR-25, nunca no reciclável!).";
+                return "Na Central Ambiental CONAMA 275 do Galpão 2 (exige Respirador PFF2 + Luva Química CA 38944): Azul=Papel, Vermelho=Plástico limpo, Amarelo=Metal, Verde=Vidro e Laranja=Perigosos NR-25 (atenção: plástico/estopa com óleo vai no Laranja Classe I, nunca no reciclável!).";
 
+            if (npcId == "NPC_Financeiro")
+                return $"Aqui no Financeiro (2º Andar), acompanhamos custos do PV-400 e o teto de R$ 5.000 para melhorias (OEE atual {oee}). Qual orçamento, payback ou plano 5W2H você quer validar?";
+            if (npcId == "NPC_RH")
+                return "Aqui no RH (2º Andar) apoiamos treinamento SENAI, integração de novatos, comunicação CNV na troca de turno e postura ética (NR-01). Como posso ajudar na sua análise?";
+            if (npcId == "NPC_Marketing")
+                return $"Aqui no Marketing & Comercial (2º Andar), cuidamos dos clientes do Atuador PV-400 (OTIF e NPS — letra C do SIPOC). Com OEE em {oee}, qual impacto no cliente ou argumento para a Banca Final você quer testar?";
             if (npcId == "NPC_Helena")
-                return $"Aqui no PCP (2º andar), estamos acompanhando OEE em {oee} e gargalo na {garg}. Qual indicador do Painel Kanban 4K ou qual OP (408/409/410) você quer analisar agora?";
+                return $"Aqui na Qualidade & PCP, acompanhamos OEE em {oee} e gargalo na {garg}. Qual lote da OP do PV-400, pista do CSI ou indicador Kanban você quer analisar?";
             if (npcId == "NPC_Manutencao")
-                return "Aqui na Manutenção Industrial cuidamos do bloqueio LOTO 380V, preventiva e confiabilidade (MTBF/MTTR). Em qual equipamento ou etapa do LOTO você precisa de orientação técnica?";
+                return "Aqui na Super Manutenção (Elétrica, Mecânica e Robótica) cuidamos do PCM e do acesso à Subestação Externa 380V (LOTO) pela Porta de Serviço Oeste. Qual equipamento ou passo LOTO quer revisar?";
             if (npcId == "NPC_Logistica")
-                return "Bem-vindo ao Galpão 2 (Centro Logístico)! Aqui controlamos Recebimento, Porta-Paletes, Picking Kanban, Expedição e Empilhadeiras NR-11. O que você deseja verificar na operação logística?";
+                return "Bem-vindo ao Galpão 2 (Centro Logístico)! Aqui controlamos 4 Ruas Porta-Paletes, Picking Kanban, Expedição, Empilhadeiras NR-11 e AGV Milk Run. O que deseja verificar?";
             if (npcId == "NPC_Conferente")
-                return "Aqui nas Docas 01–02 (Recebimento) conferimos cada caminhão contra Nota Fiscal, OP e certificado de lote. Divergência de quantidade, validade ou código vai direto para Quarentena (etiqueta vermelha)!";
+                return "Aqui nas Docas do Galpão 2 conferimos entregas de PA66 e componentes do PV-400 contra NF e OP. Divergência de revisão, etiqueta ou material vai direto para Quarentena!";
             if (npcId == "NPC_Carlos")
-                return $"No chão de produção estamos com OEE em {oee} e gargalo na {garg}. Qual problema de linha, 5S ou setup SMED você está investigando agora?";
-            return $"Aqui na Engenharia de SST (OEE {oee}), meu foco é garantir 0 acidentes. Pode perguntar sobre EPIs NR-06, validade do CA, EPC, Dispenser do Vestiário, LOTO ou Mapa de Riscos!";
+                return $"No chão de produção do PV-400 estamos com OEE em {oee} e gargalo na {garg}. Qual fase (Injetora PA66, Submontagem NR-17 ou Robô NR-12) você está investigando?";
+            if (npcId == "NPC_Roberto")
+                return "Aqui na Sala DDS/Kaizen fechamos a passagem de turno (CNV), ergonomia NR-17, pistas do CSI da Fase 2 e validação do POP Visual Acessível (NBR 9050). Como posso te ajudar?";
+            return $"Aqui na Engenharia de SST (OEE {oee}), meu foco é garantir 0 acidentes. Pode perguntar sobre EPIs NR-06, validade do CA, EPC, Dispenser, LOTO na Subestação 380V ou Mapa de Riscos!";
         }
     }
 }

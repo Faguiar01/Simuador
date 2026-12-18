@@ -425,7 +425,7 @@ namespace PraxisVirtual.Unity
         private void BuildMissionTracker(Transform root)
         {
             _trackerRoot = MakePanel("MissionTracker", root, ColBgDark);
-            SetRect(_trackerRoot, new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-16, -78), new Vector2(360, 260));
+            SetRect(_trackerRoot, new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-16, -78), new Vector2(360, 296));
 
             var hdr = MakePanel("Header", _trackerRoot.transform, ColCardAlt);
             SetRect(hdr, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), Vector2.zero, new Vector2(0, 38));
@@ -436,22 +436,58 @@ namespace PraxisVirtual.Unity
             {
                 _trackerCollapsed = !_trackerCollapsed;
                 if (_trackerBody != null) _trackerBody.SetActive(!_trackerCollapsed);
-                _trackerRoot.GetComponent<RectTransform>().sizeDelta = new Vector2(360, _trackerCollapsed ? 38 : 260);
+                _trackerRoot.GetComponent<RectTransform>().sizeDelta = new Vector2(360, _trackerCollapsed ? 38 : 296);
             });
             SetRect(btnCol, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-6, 0), new Vector2(28, 26));
 
             _trackerBody = MakePanel("Body", _trackerRoot.transform, new Color(0, 0, 0, 0));
             SetRect(_trackerBody, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -19), new Vector2(0, -38));
 
-            _txtTrackerList = MakeText("List", _trackerBody.transform, "", 14, FontStyle.Normal, Color.white, TextAnchor.UpperLeft);
-            _txtTrackerList.lineSpacing = 1.25f;
-            SetRect(_txtTrackerList.gameObject, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(0, 22), new Vector2(-24, -56));
+            _txtTrackerList = MakeText("List", _trackerBody.transform, "", 13, FontStyle.Normal, Color.white, TextAnchor.UpperLeft);
+            _txtTrackerList.lineSpacing = 1.22f;
+            SetRect(_txtTrackerList.gameObject, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(-24, -92));
+
+            var bErp = MakeButton("Btn_OpenPraxisErp", _trackerBody.transform, "Abrir PRAXIS ERP (Biblioteca & PDF AVA) ↗", new Color(0.06f, 0.44f, 0.74f, 1f), Color.white, 12, OpenPraxisErpForCurrentEncounter);
+            SetRect(bErp, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 48), new Vector2(-20, 32));
 
             var bSim = MakeButton("Btn_ExportSimlab", _trackerBody.transform, "Exportar .simlab v3", new Color(0.06f, 0.52f, 0.36f, 1f), Color.white, 13, ExportSimlabQuick);
-            SetRect(bSim, new Vector2(0, 0), new Vector2(0.54f, 0), new Vector2(0, 0), new Vector2(10, 10), new Vector2(-14, 34));
+            SetRect(bSim, new Vector2(0, 0), new Vector2(0.54f, 0), new Vector2(0, 0), new Vector2(10, 10), new Vector2(-14, 32));
 
             var bLogin = MakeButton("Btn_ChangeEnc", _trackerBody.transform, "Trocar Encontro", ColCardAlt, ColCyan, 13, () => ShowLoginOverlay(true));
-            SetRect(bLogin, new Vector2(0.54f, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-10, 10), new Vector2(-14, 34));
+            SetRect(bLogin, new Vector2(0.54f, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-10, 10), new Vector2(-14, 32));
+        }
+
+        private void OpenPraxisErpForCurrentEncounter()
+        {
+            int encNum = 1;
+            if (runner != null && runner.Session != null)
+            {
+                for (int i = 0; i < SimulationRunner.OfficialScenarios.Length; i++)
+                {
+                    if (SimulationRunner.OfficialScenarios[i].Key == runner.Session.cenarioAtivo)
+                    {
+                        encNum = i + 1;
+                        break;
+                    }
+                }
+            }
+            string baseOrigin = "https://portal-ensino.vercel.app";
+#if UNITY_WEBGL && !UNITY_EDITOR
+            try
+            {
+                if (!string.IsNullOrEmpty(Application.absoluteURL))
+                {
+                    var uri = new Uri(Application.absoluteURL);
+                    baseOrigin = $"{uri.Scheme}://{uri.Authority}";
+                }
+            }
+            catch { }
+#endif
+            string url = $"{baseOrigin}/erp.html?enc={encNum:00}";
+            Application.OpenURL(url);
+            IndustrialAudioEngine.PlayUiClick();
+            if (player != null)
+                player.ShowToast($"Abrindo PRAXIS ERP — Encontro {encNum:00} no navegador!", 4.5f);
         }
 
         private void BuildMinimapPanel(Transform root)

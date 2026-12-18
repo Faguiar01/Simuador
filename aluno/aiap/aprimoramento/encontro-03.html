@@ -54,12 +54,17 @@
           <span class="badge emerald">Simulador 3D • PraxisVirtual</span>
           <span class="badge cyan">Cenário: B1_ANTES</span>
         </div>
-        <h3>PraxisVirtual — Cronômetro de Turno, Modo 2D e Telemetria CSV</h3>
-        <p>Execute a Rodada &#39;Antes&#39; cronometrada, acompanhe os alertas de parada e gargalos nas Linhas A, B e C, salve o Diagrama Espaguete (PNG) e exporte o CSV (Antes).</p>
+        <h3>PraxisVirtual 3D — Rodada Antes (Fases 1, 2 e 3 do PV-400), Linha Espaguete [T] e Analytics [O]</h3>
+        <p>Ative a Linha Espaguete [T], execute a Rodada &#39;Antes&#39; cronometrada acompanhando OEE e gargalos nas 3 fases produtivas do PV-400, exporte Paradas_Antes.csv e Espaguete_Antes.png e lance os dados no PRAXIS ERP.</p>
       </div>
-      <a class="btn-jota" href="../../../simulador/?enc=03&cenario=B1_ANTES" target="_blank" rel="noopener noreferrer" style="background: #10b981; color: #052e16;">
-        Executar Rodada Antes (B1_ANTES) &nearr;
-      </a>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <a class="btn-jota" href="../../../erp.html?enc=03" target="_blank" rel="noopener noreferrer" style="background: #0ea5e9; color: #04101f;">
+          Abrir PRAXIS ERP (OS + Biblioteca + PDF) &nearr;
+        </a>
+        <a class="btn-jota" href="../../../simulador/?enc=03&cenario=B1_ANTES" target="_blank" rel="noopener noreferrer" style="background: #10b981; color: #052e16;">
+          Executar Rodada Antes (B1_ANTES) &nearr;
+        </a>
+      </div>
     </section>
     <section class="card">
       <h3>Roteiro do Turno (4h = 220 min líquidos + 20 min intervalo)</h3>
@@ -78,7 +83,7 @@
         </div>
         <div class="step-item">
           <span class="step-time">Etapa 4 (50 min)</span>
-          <div><strong>Comparação entre Squads e Protocolo AVA:</strong> Comparar metros caminhados entre Squads e subir no AVA a Folha T03, o PNG do Espaguete (Antes) e o CSV (Antes).</div>
+          <div><strong>Comparação em pares com a turma e Protocolo AVA:</strong> Comparar metros caminhados em pares com a turma e subir no AVA a Folha T03, o PNG do Espaguete (Antes) e o CSV (Antes).</div>
         </div>
       </div>
     </section>
@@ -94,7 +99,7 @@
               <strong>Folha de Verificação de Paradas (Planilha com Somas)</strong>
             </div>
             <div class="ava-tpl-btns">
-              <a class="btn-sim-action primary" href="../../../templates-ava/editor.html?t=T03" target="_blank" rel="noopener noreferrer">Preencher Online (PDF) &nearr;</a>
+              <a class="btn-sim-action primary" href="../../../erp.html?enc=03&tab=form" target="_blank" rel="noopener noreferrer">Preencher no PRAXIS ERP (PDF) &nearr;</a>
               <a class="btn-sim-action" href="../../../templates-ava/arquivos/T03_Folha_Verificacao_Paradas.xlsx" download>Baixar .xlsx</a>
             </div>
           </div>
@@ -146,7 +151,7 @@
           </ul>
           <h3 style="margin-top:14px;">Capacidades Socioemocionais</h3>
           <ul>
-            <li>Atuar de forma colaborativa, ética e organizada em Squad, praticando comunicação técnica clara, segurança coletiva e LGPD.</li>
+            <li>Atuar com disciplina operacional, autogestão, postura ética, comunicação técnica clara e respeito à LGPD.</li>
           </ul>
         </div>
         <div class="card">
@@ -200,7 +205,7 @@
     },
     {
       "label": "7+1 Desperdícios",
-      "prompt": "Ajude nosso Squad a validar quais desperdícios Lean aparecem nas paradas das Linhas A, B e C."
+      "prompt": "Ajude minha análise a validar quais desperdícios Lean aparecem nas paradas das Linhas A, B e C."
     },
     {
       "label": "Conferir T03 e CSV",

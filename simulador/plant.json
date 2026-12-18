@@ -38,37 +38,67 @@
       "id": "S1_Gestao_Vestiario",
       "nome": "S1 · Escritório & Vestiário NR-6",
       "cor": "#38bdf8",
-      "bounds": { "minX": -20, "maxX": -6, "minZ": -21.5, "maxZ": -5.5 }
+      "bounds": {
+        "minX": -20,
+        "maxX": -6,
+        "minZ": -21.5,
+        "maxZ": -5.5
+      }
     },
     {
       "id": "S2_Recebimento_Qualidade",
       "nome": "S2 · Recebimento OP, Poka-Yoke & Quarentena",
       "cor": "#818cf8",
-      "bounds": { "minX": -8, "maxX": 6, "minZ": -12.5, "maxZ": -5.5 }
+      "bounds": {
+        "minX": -8,
+        "maxX": 6,
+        "minZ": -12.5,
+        "maxZ": -5.5
+      }
     },
     {
       "id": "S3_Almoxarifado_Kanban",
       "nome": "S3 · Almoxarifado FIFO, e-Kanban & Milk Run",
       "cor": "#4ade80",
-      "bounds": { "minX": 6, "maxX": 20, "minZ": -12.5, "maxZ": -5.5 }
+      "bounds": {
+        "minX": 6,
+        "maxX": 20,
+        "minZ": -12.5,
+        "maxZ": -5.5
+      }
     },
     {
       "id": "S4_Producao_SMED",
       "nome": "S4 · Linhas A/B/C & Célula SMED/Ergonomia",
       "cor": "#facc15",
-      "bounds": { "minX": -20, "maxX": 20, "minZ": -5.5, "maxZ": 22.5 }
+      "bounds": {
+        "minX": -20,
+        "maxX": 20,
+        "minZ": -5.5,
+        "maxZ": 22.5
+      }
     },
     {
       "id": "S5_Manutencao_LOTO_Oficina",
       "nome": "S5 · Manutenção LOTO (NR-10/12) & Oficina Poka-Yoke",
       "cor": "#f97316",
-      "bounds": { "minX": -34, "maxX": -20, "minZ": -12.5, "maxZ": 22.5 }
+      "bounds": {
+        "minX": -34,
+        "maxX": -20,
+        "minZ": -12.5,
+        "maxZ": 22.5
+      }
     },
     {
       "id": "S6_Docas_Ambiental",
       "nome": "S6 · Docas Logísticas & Central CONAMA 275 / NR-25",
       "cor": "#10b981",
-      "bounds": { "minX": 20, "maxX": 34, "minZ": -12.5, "maxZ": 22.5 }
+      "bounds": {
+        "minX": 20,
+        "maxX": 34,
+        "minZ": -12.5,
+        "maxZ": 22.5
+      }
     }
   ],
   "npcs": [
@@ -85,7 +115,7 @@
       "rotY": 0.45,
       "corUniforme": "#047857",
       "corCapacete": "#ffffff",
-      "saudacao": "Olá Squad! Sou Fernanda, Engenheira de SST e Meio Ambiente. Antes de qualquer operação, valide EPIs com CA válido (NR-06), APR e segregação CONAMA 275 / NR-25."
+      "saudacao": "Olá! Sou Fernanda, Engenheira de SST e Meio Ambiente. Antes de qualquer operação, valide EPIs com CA válido (NR-06), APR e segregação CONAMA 275 / NR-25."
     },
     {
       "id": "NPC_Carlos",
@@ -110,7 +140,7 @@
       "alturaM": 1.65,
       "x": -3.4,
       "z": -7.9,
-      "rotY": 0.0,
+      "rotY": 0,
       "corUniforme": "#6d28d9",
       "corCapacete": "#38bdf8",
       "saudacao": "Bem-vindos! Sou Helena, Analista de PCP e Qualidade. Conferência OP × Lote × Desenho sem achismo, Poka-Yoke com 0% de escape e decisões baseadas em Pareto e orçamento!"
@@ -123,7 +153,7 @@
       "setor": "S4B / Célula SMED & Ergonomia",
       "x": -11.5,
       "z": 13.6,
-      "rotY": 3.0,
+      "rotY": 3,
       "corUniforme": "#b45309",
       "corCapacete": "#f97316",
       "saudacao": "Sou Roberto, Líder do 2º Turno. Herdo o estado da planta quando vocês saem! Preciso de ergonomia NR-17 resolvida, passagem de turno clara em CNV e POP fácil de ler."
@@ -131,74 +161,104 @@
   ],
   "objetivosCenario": {
     "B1_DIAG": [
-      "Validar os 3 EPIs com CA válido no Vestiário (NR-06)",
-      "Percorrer as alas da fábrica e baixar a Planta 2D Limpa",
-      "Conversar com Fernanda (SST) no Vestiário ou Rádio JOTA"
+      "Concluir slides + avaliação 5 questões no Centro de Treinamento SENAI (Prof. Fabio)",
+      "Trocar para Uniforme PRAXIS no Vestiário e equipar os 3 EPIs com CA válido no Dispenser",
+      "Percorrer Galpão 1 e 2 e baixar Planta 2D Limpa no Minimapa [M] para o PRAXIS ERP (T01)"
     ],
     "B1_5S": [
-      "Equipar EPIs NR-06 e abrir o Portão B1",
-      "Inspecionar os 8 pontos críticos 5S / NR-23 na planta (Rodada Antes)",
-      "Registrar evidências para o Relatório Fotográfico T02 (AVA)"
+      "Equipar Kit Básico NR-06 e percorrer a Fábrica Modelo 5S (G1 e G2)",
+      "Auditar os 8 pontos exemplares de 5S, NR-23 e NR-26 na Rodada Antes",
+      "Registrar comparativo com fotos da Oficina SENAI no PRAXIS ERP (T02)"
     ],
     "B1_ANTES": [
-      "Rodar cronômetro do turno na Rodada Antes",
-      "Inspecionar pontos críticos e mapear deslocamento no Espaguete",
-      "Exportar CSV (Antes) e Espaguete PNG para o Template T03"
+      "Ativar Trilha Espaguete [T] e executar turno DES na Rodada Antes",
+      "Acompanhar OEE e gargalo das 3 fases do PV-400 no Analytics [O]",
+      "Exportar Paradas_Antes.csv e Espaguete_Antes.png para o PRAXIS ERP (T03)"
     ],
     "B1_DEPOIS": [
-      "Alternar para Rodada Depois após aprovar APR (T05)",
-      "Corrigir obstruções 5S/NR-23 atingindo redução >= 30%",
-      "Exportar CSV (Depois) + .simlab B1 para Pareto (T04)"
+      "Alternar para Rodada Depois após montar Pareto (T04) e APR (T05) no PRAXIS ERP",
+      "Retirar EPIs específicos (NR-10 / CONAMA) e concluir 8 melhorias atingindo redução >= 30%",
+      "Exportar CSV Depois + .simlab v3 e importar no PRAXIS ERP (T04/T05)"
     ],
     "B2_CONF": [
-      "Entrar na Sala B2 (Portão B2 liberado após EPIs)",
-      "Auditar os 6 lotes reais (OP-2026-408 × Etiqueta × Desenho)",
-      "Segregar divergentes na Quarentena e exportar Espelho RNC (T06)"
+      "Retirar Capacete + Colete NR-11 e visitar Lab. de Materiais (PA66 / Metais)",
+      "Auditar os 6 lotes do PV-400 na Sala de Qualidade e segregar divergentes na Quarentena",
+      "Exportar Espelho_RNC_B2.csv e preencher RNC no PRAXIS ERP (T06)"
+    ],
+    "B2_INSP": [
+      "Inspecionar Sala de Qualidade, Bancada de Metrologia, Quarentena e Área de Retrabalho",
+      "Validar critérios visuais objetivos (Amostra-Padrão OK x NOK) com Helena [E]",
+      "Registrar Folha de Inspeção por Atributos e Etiqueta Vermelha no PRAXIS ERP (T07)"
+    ],
+    "B2_CSI": [
+      "Consultar refugos no Analytics [O] e visitar Fase 2 (Submontagem & Kanban)",
+      "Entrevistar presencialmente Roberto (DDS), Helena (Qualidade) e Carlos (Produção)",
+      "Montar Ishikawa 6M e cadeia 5 Porquês no PRAXIS ERP (T08)"
     ],
     "B2_POKAYOKE": [
-      "Acessar a Bancada Poka-Yoke na Sala B2",
-      "Configurar as 3 camadas de proteção (Controle + Gestão Visual)",
-      "Rodar Lote-Teste de 10 peças atingindo 0% de escape"
+      "Retirar Luvas Anticorte NR-12 (CA 35412) no Dispenser de EPIs",
+      "Configurar 3 camadas na Bancada Poka-Yoke atingindo 0% de escape em 10 peças",
+      "Observar o desviador NOK nas esteiras e documentar protótipo físico no PRAXIS ERP (T09)"
     ],
     "B3_ERGO": [
-      "Ir à Célula Ergonômica Sul / Linha B",
-      "Ajustar sliders NR-11/NR-17 (meta >= 30% dentro de R$ 3.500)",
-      "Validar passagem de turno em CNV com Roberto (2º Turno)"
+      "Adequar a Estação NR-17 na Fase 2 dentro de R$ 3.500 (redução >= 30%) e testar carrinho [E]",
+      "Sentar na Sala DDS/Kaizen e treinar Passagem de Turno em CNV com Roberto [E]",
+      "Consolidar Relatório Ergonômico e Checklist de Turno no PRAXIS ERP (T10)"
     ],
     "S5A_LOTO": [
-      "Ir à Ala Oeste (Setor 5A — Painel Elétrico 380V)",
-      "Executar os 4 passos LOTO na ordem segura (Energia Zero NR-10/NR-12)",
-      "Fundamentar o Júri Simulado e protocolar Ata/SP3 (T11) no AVA"
+      "Retirar Luvas Isolantes NR-10 (CA 28910) e registrar parada no Terminal PCM (Manutenção)",
+      "Sair pela Porta de Serviço Oeste até a Subestação Externa 380V e executar 4 passos LOTO",
+      "Consultar Perita Fernanda e lavrar Ata do Júri / Protocolo Anti-Burla no PRAXIS ERP (T11)"
     ],
     "B4_KANBAN": [
-      "Entrar no Almoxarifado S3 (Portão B4 liberado)",
-      "Simular ciclo de 8h Kanban/FIFO/Milk Run sem ruptura",
-      "Conferir WIP e Lei de Little no painel 📊 OEE (T12)"
+      "Retirar Capacete + Colete NR-11 e calibrar Kanban/FIFO/Milk Run no Galpão 2 (0 rupturas)",
+      "Exportar Kanban_FIFO_B4.csv, checar Lei de Little [O] e operar Empilhadeira NR-11",
+      "Consolidar Dinâmica Fábrica Puxada na Calculadora do PRAXIS ERP (T12)"
     ],
     "B4_SMED": [
-      "Entrar na Sala B4 / Linha B após visita ao Lab. Plásticos",
-      "Converter etapas de Setup Interno → Externo (150s → ≤ 55s) com trava NR-12",
-      "Conferir ganho de Disponibilidade no 📊 OEE e exportar CSV B4 (T13)"
+      "Retirar Luvas Anticorte NR-12 e visitar Ferramentaria + Central de Polímeros PA66",
+      "Operar Injetora PA66 + Talha SMED 3D (moldes PV-400) e reduzir setup para <= 55 s (NR-12)",
+      "Exportar SMED_Fluxo_B4.csv e lançar cronoanálise do Lab. Plásticos no PRAXIS ERP (T13)"
     ],
     "B4_RESIDUOS": [
-      "Ir à Central Ambiental CONAMA 275 / NR-25 (Ala Leste S6)",
-      "Triar os 6 resíduos sem contaminação cruzada + Logística Reversa",
-      "Revisar roteiro da Rádio da Fábrica com Fernanda (JOTA)"
+      "Retirar Respirador PFF2 + Luva Química (CA 38944) no Dispenser",
+      "Validar 6/6 coletores + Dique Classe I + Logística Reversa KLT na Central CONAMA (G2)",
+      "Validar roteiro da Rádio da Fábrica com Fernanda e emitir PDF no PRAXIS ERP (T14)"
+    ],
+    "B4_FECHAMENTO": [
+      "Subir ao Mezanino 2º Andar e consultar PCP (Juliana), Financeiro (Patrícia) e Marketing (Lucas)",
+      "Exportar Telemetria_Consolidada.csv e .simlab v3 do Bloco 4",
+      "Preencher SIPOC, Matriz Orçamentária (teto R$ 5.000) e Plano 5W2H no PRAXIS ERP (T15)"
     ],
     "B5_SMART40": [
-      "Ir ao Laboratório Smart 4.0 (Ala Sul S5C)",
-      "Instalar sensores (indutivo/óptico/capacitivo) + variáveis CLP/SCADA",
-      "Estabilizar 3 ciclos PDCA animando Robô 6-eixos e OEE 3D real"
+      "Visitar Sala de Instrumentação (4–20 mA) e Manutenção Robótica/Elétrica",
+      "Calibrar 3 sensores (Indutivo/Óptico/Capacitivo) + CLP + 3 ciclos PDCA no CCO/Lab Smart 4.0",
+      "Consultar Copiloto IA PraxisOS e registrar análise LGPD no PRAXIS ERP (T16)"
     ],
     "B5_CRISE": [
-      "Acionar o Terminal CCO no Corredor Principal (ou aguardar injeção docente)",
-      "Resolver as 3 falhas simultâneas: Smart 4.0 (S5C), Kanban (S3) e LOTO (S5A)",
-      "Homologar resposta no CCO e consolidar POP Acessível NBR 9050 (T17)"
+      "Acionar Simulado de Crise no CCO 4.0 (ou aguardar Ctrl+Shift+P do docente)",
+      "Resolver 3 falhas com EPIs certos: LOTO Subestação 380V, Lab Smart 4.0 e Kanban G2",
+      "Validar Diário da Crise + POP Visual Acessível (NBR 9050) no PRAXIS ERP (T17)"
     ],
     "B5_AUDIT": [
-      "Iniciar sessão limpa individual (código LGPD)",
-      "Concluir todas as estações C1–C6 + Bloqueio LOTO (Ala Oeste S5)",
-      "Exportar .simlab individual SHA-256 sem edição manual"
+      "Iniciar sessão limpa individual (seed exclusiva anti-cola)",
+      "Concluir todas as estações C1–C6 com EPIs por setor + encerramento de turno NR-06",
+      "Exportar .simlab v3 SHA-256 e importar no PRAXIS ERP para o Relatório T18"
+    ],
+    "B5_HACKATHON": [
+      "Explorar a planta em Modo Livre coletando evidências e medidas da dor do Hackathon",
+      "Validar payback no Financeiro (Patrícia), NRs com Fernanda e chão de fábrica com Carlos",
+      "Preencher Canvas Hackathon Inova+ e anexar fotos do protótipo no PRAXIS ERP (T19)"
+    ],
+    "B5_SABATINA": [
+      "Capturar cenas 3D e gráficos do Analytics [O] para o vídeo Pitch (2–3 min)",
+      "Realizar Sabatina dos Tubarões com Diretoria no Mezanino (Patrícia, Lucas, Carlos, Fernanda)",
+      "Registrar roteiro e respostas blindadas no PRAXIS ERP (T19 Final)"
+    ],
+    "B5_BANCA": [
+      "Apresentar tour 3D executivo da planta PV-400 na Banca Final (Shark Tank)",
+      "Comprovar ganhos Antes x Depois e integridade SHA-256 do .simlab v3",
+      "Emitir Dossiê Consolidado + Autoavaliação CS1–CS8 + Portfólio em PDF no PRAXIS ERP (T20)"
     ]
   }
 }

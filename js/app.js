@@ -635,6 +635,10 @@ async function initEncontro() {
   if (openAlunoBtn) {
     openAlunoBtn.href = `${base}${pastaAluno}/encontro-${encNum}.html`;
   }
+  const openErpBtn = document.getElementById("btn-open-erp");
+  if (openErpBtn) {
+    openErpBtn.href = `${base}erp.html?enc=${encNum}`;
+  }
 
   const copyPromptBtn = document.getElementById("btn-copy-prompt");
   if (copyPromptBtn) {

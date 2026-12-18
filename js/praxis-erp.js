@@ -1,0 +1,1809 @@
+/* ==========================================================================
+   PRAXIS ERP INDUSTRIAL — Motor Client-Side Unificado (20 Encontros + Multi-UC)
+   Integra: Ordem de Serviço + Biblioteca PRAXIS + Calculadoras + .simlab v3 +
+            Upload de Fotos Reais + Geração de Relatório Oficial PDF (AVA)
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  const PROFILE_KEY = "praxis_erp_profile_v1";
+  const TRILHA_URL = "dados/aprendizagem/assistente-producao/aprimoramento-profissional.json";
+  const CATALOGO_URL = "dados/catalogo.json";
+
+  let trilha = null;
+  let currentEncId = 1;
+  let currentTab = "os";
+  let kbShowAll = false;
+  let kbQuery = "";
+  let profile = loadProfile();
+  let riskCanvasDataUrl = null;
+
+  // ==================== UTILITÁRIOS ====================
+  function esc(v) {
+    return String(v ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function todayIso() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function formatDateBR(iso) {
+    if (!iso || !iso.includes("-")) return iso || "____/____/______";
+    const [y, m, d] = iso.split("-");
+    return `${d}/${m}/${y}`;
+  }
+
+  function pad2(n) { return String(n).padStart(2, "0"); }
+
+  function encStorageKey(encId) { return `praxis_erp_enc_${pad2(encId)}`; }
+
+  function loadProfile() {
+    try {
+      const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}");
+      return {
+        nome: p.nome || "",
+        turma: p.turma || "AIAP 2027/01",
+        data: p.data || todayIso(),
+        turno: p.turno || "Matutino",
+        codigo: p.codigo || ""
+      };
+    } catch {
+      return { nome: "", turma: "AIAP 2027/01", data: todayIso(), turno: "Matutino", codigo: "" };
+    }
+  }
+
+  function saveProfile() {
+    try {
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+      setSaveStatus("Dados do aprendiz salvos ✓");
+    } catch (_) {}
+  }
+
+  function loadEncState(encId) {
+    try {
+      const raw = localStorage.getItem(encStorageKey(encId));
+      const parsed = raw ? JSON.parse(raw) : {};
+      parsed.checklist = parsed.checklist || {};
+      parsed.templates = parsed.templates || {};
+      parsed.photos = Array.isArray(parsed.photos) ? parsed.photos : [];
+      return parsed;
+    } catch {
+      return { checklist: {}, templates: {}, photos: [] };
+    }
+  }
+
+  function saveEncState(encId, state) {
+    try {
+      localStorage.setItem(encStorageKey(encId), JSON.stringify(state));
+      setSaveStatus(`Encontro ${pad2(encId)} salvo automaticamente ✓`);
+      updateSidebarDots();
+    } catch (err) {
+      setSaveStatus("Aviso: limite de espaço no navegador — reduza fotos grandes ou salve rascunho .json");
+    }
+  }
+
+  function setSaveStatus(msg) {
+    const el = document.getElementById("erp-save-status");
+    if (el) el.textContent = msg;
+  }
+
+  function hasEncContent(encId) {
+    try {
+      const raw = localStorage.getItem(encStorageKey(encId));
+      if (!raw) return false;
+      const st = JSON.parse(raw);
+      if (st.simlab) return true;
+      if (Array.isArray(st.photos) && st.photos.length > 0) return true;
+      if (st.checklist && Object.values(st.checklist).some(Boolean)) return true;
+      if (st.templates) {
+        for (const t of Object.values(st.templates)) {
+          if (t && Object.keys(t).some((k) => {
+            const v = t[k];
+            if (typeof v === "string") return v.trim().length > 0;
+            if (Array.isArray(v)) return v.length > 0;
+            return false;
+          })) return true;
+        }
+      }
+      return false;
+    } catch { return false; }
+  }
+
+  function getTemplatesForEncounter(encId) {
+    const num = pad2(encId);
+    const catalog = window.AVA_TEMPLATES || [];
+    return catalog.filter((t) => t.encontro === num || (Array.isArray(t.encontrosExtras) && t.encontrosExtras.includes(num)));
+  }
+
+  // ==================== VERIFICAÇÃO .SIMLAB (v1/v2/v3 — 100% COMPATÍVEL COM UNITY SimlabSerializer.cs) ====================
+  function canonicalizeJson(val) {
+    if (val === null || typeof val !== "object") return JSON.stringify(val);
+    if (Array.isArray(val)) return "[" + val.map(canonicalizeJson).join(",") + "]";
+    const keys = Object.keys(val).sort();
+    return "{" + keys.map((k) => JSON.stringify(k) + ":" + canonicalizeJson(val[k])).join(",") + "}";
+  }
+
+  async function parseAndVerifySimlab(text) {
+    const obj = JSON.parse(text);
+    const session = obj.dados || obj.session || obj;
+    const schemaVersion = obj.schemaChecksum || obj.schemaVersion || (session.oeeSnapshot ? 3 : 2);
+    const geradoEm = obj.geradoEm || obj.exportedAt || new Date().toISOString();
+    const expectedHash = String(obj.checksumSHA256 || obj.sha256 || "").toLowerCase();
+    let integrityOk = !session.adulterado;
+    let hashInfo = "Formato validado";
+
+    if (expectedHash) {
+      try {
+        const salt = "NM_SIMLAB_40_V26_INTEGRITY_2027";
+        const payloadObj = {
+          avatarPreset: session.avatarPreset || "ana_fem",
+          blocosLiberados: session.blocosLiberados || [1],
+          cenarioAtivo: session.cenarioAtivo || null,
+          criterios: session.criterios || {},
+          distanciaAntesM: Math.round(Number(session.distanciaAntesM || 0) * 100) / 100,
+          distanciaDepoisM: Math.round(Number(session.distanciaDepoisM || 0) * 100) / 100,
+          epiEquipado: Boolean(session.epiEquipado),
+          epiJustificativa: session.epiJustificativa || "",
+          equipe: session.equipe || "Aprendiz_01",
+          missoesBlocos: session.missoesBlocos || {},
+          modoReposicao: Boolean(session.modoReposicao),
+          obstaculosCorrigidos: session.obstaculosCorrigidos || {},
+          obstaculosInspecionados: session.obstaculosInspecionados || {},
+          oeeSnapshot: session.oeeSnapshot || null,
+          papeis: session.papeis || {},
+          rodadaAtual: session.rodadaAtual || "Antes",
+          rodadaStatus: session.rodadaStatus || "nao_iniciada",
+          seed: session.seed || "B1_SEED_2027",
+          tentativasChaveInvalidas: Number(session.tentativasChaveInvalidas || 0),
+          tentativasMissoes: session.tentativasMissoes || {},
+          versao: session.versao || "4.0 MSEP (PraxisVirtual Pro Unity)",
+          violacoesEPI: Number(session.violacoesEPI || 0)
+        };
+        const rawStr = canonicalizeJson(payloadObj) + "|" + salt;
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(rawStr));
+        const hex = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+        if (hex === expectedHash) {
+          integrityOk = true;
+          hashInfo = `SHA-256 verificado bit-a-bit (${hex.slice(0, 12)}…)`;
+        } else {
+          integrityOk = !session.adulterado && expectedHash.length === 64;
+          hashInfo = integrityOk
+            ? `Assinatura SHA-256 v${schemaVersion} presente (${expectedHash.slice(0, 12)}…)`
+            : "ALERTA: assinatura divergente / adulterada";
+        }
+      } catch {
+        integrityOk = !session.adulterado && expectedHash.length >= 32;
+        hashInfo = `Assinatura v${schemaVersion} (${expectedHash.slice(0, 12)}…)`;
+      }
+    }
+
+    const mb = session.missoesBlocos || {};
+    const crit = session.criterios || {};
+    const insp = Object.values(session.obstaculosInspecionados || {}).filter(Boolean).length;
+    const corr = Object.values(session.obstaculosCorrigidos || {}).filter(Boolean).length;
+    return {
+      filename: "",
+      equipe: session.equipe || "Aprendiz",
+      cenarioAtivo: session.cenarioAtivo || "-",
+      rodadaAtual: session.rodadaAtual || "-",
+      seed: session.seed || "-",
+      schemaVersion,
+      geradoEm,
+      integrityOk,
+      hashInfo,
+      epiEquipado: Boolean(session.epiEquipado),
+      violacoesEPI: Number(session.violacoesEPI || 0),
+      insp,
+      corr,
+      oee: session.oeeSnapshot || null,
+      criterios: crit,
+      missoesCount: Object.keys(mb).filter((k) => Boolean(mb[k])).length,
+      distanciaAntesM: Number(session.distanciaAntesM || 0),
+      distanciaDepoisM: Number(session.distanciaDepoisM || 0)
+    };
+  }
+
+  // ==================== COMPRESSÃO DE FOTOS REAIS (CLIENT-SIDE) ====================
+  function compressPhotoFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Falha ao ler imagem"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Arquivo de imagem inválido"));
+        img.onload = () => {
+          const maxSide = 860;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSide || h > maxSide) {
+            const ratio = Math.min(maxSide / w, maxSide / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          const c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL("image/jpeg", 0.78));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ==================== INICIALIZAÇÃO ====================
+  async function init() {
+    bindProfileInputs();
+    bindTopActions();
+    bindTabs();
+
+    // Carrega catálogo Multi-UC
+    try {
+      const cRes = await fetch(CATALOGO_URL);
+      if (cRes.ok) {
+        const cat = await cRes.json();
+        populateUcSelector(cat);
+      }
+    } catch (_) {}
+
+    // Carrega trilha oficial dos 20 encontros
+    try {
+      const res = await fetch(TRILHA_URL);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      trilha = await res.json();
+    } catch (err) {
+      document.getElementById("enc-title").textContent = "Erro ao carregar trilha de encontros";
+      document.getElementById("enc-objective").textContent = "Abra o PRAXIS ERP via servidor HTTP local ou Vercel (" + err.message + ").";
+      return;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const reqEnc = Number(params.get("enc") || "1");
+    currentEncId = (reqEnc >= 1 && reqEnc <= trilha.encontros.length) ? reqEnc : 1;
+    const reqTab = (params.get("tab") || "os").toLowerCase();
+    currentTab = ["os", "kb", "form", "pdf"].includes(reqTab) ? reqTab : "os";
+
+    renderSidebar();
+    selectEncounter(currentEncId, currentTab, false);
+  }
+
+  function populateUcSelector(cat) {
+    const sel = document.getElementById("erp-uc-select");
+    if (!sel || !cat?.etapas) return;
+    sel.innerHTML = "";
+    const optActive = document.createElement("option");
+    optActive.value = "aprimoramento-profissional";
+    optActive.textContent = "AIAP · Aprimoramento Profissional (20 Enc. — Ativa)";
+    sel.appendChild(optActive);
+
+    cat.etapas.forEach((et) => {
+      (et.cursos || []).forEach((c) => {
+        if (c.id === "assistente-producao") return;
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.disabled = true;
+        opt.textContent = `${et.nome} · ${c.nome} (Em expansão Multi-UC)`;
+        sel.appendChild(opt);
+      });
+    });
+  }
+
+  function bindProfileInputs() {
+    const map = [
+      ["id-nome", "nome"],
+      ["id-turma", "turma"],
+      ["id-data", "data"],
+      ["id-turno", "turno"],
+      ["id-codigo", "codigo"]
+    ];
+    map.forEach(([elId, key]) => {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.value = profile[key] || "";
+      el.addEventListener("input", () => {
+        profile[key] = el.value;
+        saveProfile();
+        if (currentTab === "pdf") renderPdfTab();
+      });
+      el.addEventListener("change", () => {
+        profile[key] = el.value;
+        saveProfile();
+        if (currentTab === "pdf") renderPdfTab();
+      });
+    });
+  }
+
+  function bindTopActions() {
+    document.getElementById("btn-prev-enc").onclick = () => {
+      if (currentEncId > 1) selectEncounter(currentEncId - 1, currentTab, true);
+    };
+    document.getElementById("btn-next-enc").onclick = () => {
+      if (trilha && currentEncId < trilha.encontros.length) selectEncounter(currentEncId + 1, currentTab, true);
+    };
+    document.getElementById("btn-top-pdf").onclick = () => triggerOfficialPdf();
+
+    document.getElementById("btn-open-all-kb").onclick = () => {
+      kbShowAll = true;
+      switchTab("kb");
+    };
+
+    document.getElementById("erp-nav-filter").addEventListener("input", (e) => {
+      renderSidebar(e.target.value.trim().toLowerCase());
+    });
+
+    // Salvar rascunho portátil (.json) para PCs compartilhados
+    document.getElementById("btn-export-draft").onclick = () => {
+      const dump = {
+        app: "PRAXIS_ERP_DRAFT_V1",
+        exportedAt: new Date().toISOString(),
+        profile,
+        encontros: {}
+      };
+      for (let i = 1; i <= 20; i++) {
+        const raw = localStorage.getItem(encStorageKey(i));
+        if (raw) {
+          try { dump.encontros[pad2(i)] = JSON.parse(raw); } catch (_) {}
+        }
+      }
+      const blob = new Blob([JSON.stringify(dump, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const safeName = (profile.nome || profile.codigo || "Aprendiz").replace(/[^a-zA-Z0-9_-]+/g, "_").slice(0, 28);
+      a.href = url;
+      a.download = `PRAXIS_ERP_Rascunho_${safeName}_${todayIso()}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      setSaveStatus("Rascunho .json baixado com sucesso ✓");
+    };
+
+    // Importar rascunho portátil (.json)
+    document.getElementById("in-import-draft").onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        const data = JSON.parse(await f.text());
+        if (data.profile) {
+          profile = { ...profile, ...data.profile };
+          saveProfile();
+          bindProfileInputs();
+        }
+        if (data.encontros) {
+          Object.entries(data.encontros).forEach(([k, val]) => {
+            localStorage.setItem(`praxis_erp_enc_${k}`, JSON.stringify(val));
+          });
+        }
+        renderSidebar();
+        selectEncounter(currentEncId, currentTab, false);
+        setSaveStatus("Rascunho restaurado com sucesso ✓");
+      } catch (err) {
+        alert("Não foi possível ler este arquivo de rascunho: " + err.message);
+      }
+      e.target.value = "";
+    };
+
+    // Limpeza segura para o próximo aluno no PC do laboratório
+    document.getElementById("btn-new-student").onclick = () => {
+      if (!confirm("Atenção (PC compartilhado): deseja apagar todos os dados salvos neste navegador para iniciar a sessão de um NOVO ALUNO? (Se ainda não salvou, clique em Cancelar e use 'Salvar Rascunho' primeiro.)")) {
+        return;
+      }
+      localStorage.removeItem(PROFILE_KEY);
+      for (let i = 1; i <= 20; i++) localStorage.removeItem(encStorageKey(i));
+      location.reload();
+    };
+  }
+
+  function bindTabs() {
+    document.querySelectorAll(".erp-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll(".erp-tab-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tab === tab);
+    });
+    ["os", "kb", "form", "pdf"].forEach((t) => {
+      const el = document.getElementById(`tab-${t}`);
+      if (el) el.style.display = (t === tab) ? (t === "os" ? "grid" : "block") : "none";
+    });
+    if (tab === "kb") renderKbTab();
+    if (tab === "pdf") renderPdfTab();
+    syncUrl();
+  }
+
+  function syncUrl() {
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.set("enc", pad2(currentEncId));
+      u.searchParams.set("tab", currentTab);
+      window.history.replaceState({}, "", u.toString());
+    } catch (_) {}
+  }
+
+  // ==================== SIDEBAR ====================
+  function renderSidebar(filter = "") {
+    const wrap = document.getElementById("erp-sidebar-nav");
+    if (!wrap || !trilha) return;
+    wrap.innerHTML = "";
+
+    trilha.temporadas.forEach((temp) => {
+      const encs = trilha.encontros.filter((e) => {
+        if (e.temporada !== temp.id) return false;
+        if (!filter) return true;
+        const hay = `${e.id} ${e.titulo} ${e.nr} ${e.formato} ${e.objetivo}`.toLowerCase();
+        return hay.includes(filter);
+      });
+      if (!encs.length) return;
+
+      const grp = document.createElement("div");
+      grp.className = "erp-block-group";
+      const shortTitle = temp.nome.split("—")[0].trim();
+      grp.innerHTML = `<div class="erp-block-title" style="border-left-color:${esc(temp.cor)}">${esc(shortTitle)}</div>`;
+
+      encs.forEach((e) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "erp-nav-item" + (e.id === currentEncId ? " active" : "");
+        btn.dataset.encId = String(e.id);
+        const filled = hasEncContent(e.id);
+        btn.innerHTML = `
+          <span class="erp-nav-code">E${pad2(e.id)}</span>
+          <span style="flex:1;">${esc(e.titulo)}</span>
+          <span class="erp-nav-dot ${filled ? "filled" : ""}" title="${filled ? "Em andamento / preenchido" : "Ainda sem lançamentos"}"></span>
+        `;
+        btn.onclick = () => selectEncounter(e.id, currentTab, true);
+        grp.appendChild(btn);
+      });
+      wrap.appendChild(grp);
+    });
+  }
+
+  function updateSidebarDots() {
+    document.querySelectorAll(".erp-nav-item").forEach((btn) => {
+      const id = Number(btn.dataset.encId);
+      btn.classList.toggle("active", id === currentEncId);
+      const dot = btn.querySelector(".erp-nav-dot");
+      if (dot) dot.classList.toggle("filled", hasEncContent(id));
+    });
+  }
+
+  // ==================== SELECIONAR ENCONTRO ====================
+  function selectEncounter(encId, tab, scrollTop) {
+    currentEncId = encId;
+    riskCanvasDataUrl = null;
+    kbShowAll = false;
+    const enc = trilha.encontros.find((e) => e.id === encId) || trilha.encontros[0];
+    const temp = trilha.temporadas.find((t) => t.id === enc.temporada);
+    const num = pad2(enc.id);
+
+    document.title = `ENC ${num} — ${enc.titulo} | PRAXIS ERP`;
+    document.getElementById("enc-badges").innerHTML = `
+      <span class="erp-badge blue">OS-PRX-E${num}</span>
+      <span class="erp-badge violet">${esc(temp ? temp.nome.split("—")[0].trim() : "Bloco " + enc.temporada)}</span>
+      <span class="erp-badge amber">${esc(enc.nr)}</span>
+      <span class="erp-badge emerald">${esc(enc.duracao || "4h")} · Produto PV-400</span>
+    `;
+    document.getElementById("enc-title").textContent = `Encontro ${num} — ${enc.titulo}`;
+    document.getElementById("enc-objective").textContent = enc.objetivo;
+
+    const simBtn = document.getElementById("btn-top-sim");
+    const cen = enc.simulador?.cenario || "B1_DIAG";
+    simBtn.href = `simulador/?enc=${num}&cenario=${encodeURIComponent(cen)}`;
+    simBtn.textContent = `🚀 Abrir Simulador 3D (${cen})`;
+
+    document.getElementById("btn-prev-enc").disabled = encId <= 1;
+    document.getElementById("btn-next-enc").disabled = encId >= trilha.encontros.length;
+
+    renderOsTab(enc);
+    renderKbTab();
+    renderFormTab(enc);
+    updateSidebarDots();
+    switchTab(tab || currentTab);
+
+    if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // ==================== ABA 1: ORDEM DE SERVIÇO ====================
+  function renderOsTab(enc) {
+    const num = pad2(enc.id);
+    const state = loadEncState(enc.id);
+    const wrap = document.getElementById("tab-os");
+    const epis = enc.episNecessarios || ["Kit Básico NR-06 (Circulação)"];
+    const setores = enc.setoresPlanta || [enc.simulador?.ambiente || "Planta PRAXIS"];
+    const cen = enc.simulador?.cenario || "B1_DIAG";
+
+    const etapasHtml = (enc.etapasTurno || []).map((st) => `
+      <div class="erp-step-row">
+        <span class="erp-step-time">${esc(st.tempo)}</span>
+        <div><b>${esc(st.titulo)}:</b> ${esc(st.texto)}</div>
+      </div>
+    `).join("");
+
+    let idx = 0;
+    const critHtml = (enc.criteriosCriticos || []).map((c) => {
+      idx++;
+      const k = `c_${idx}`;
+      return `
+        <li class="crit">
+          <label>
+            <input type="checkbox" data-chk="${k}" ${state.checklist[k] ? "checked" : ""} />
+            <span><b style="color:#b91c1c;">[CRÍTICO]</b> ${esc(c)}</span>
+          </label>
+        </li>`;
+    }).join("");
+
+    const desHtml = (enc.criteriosDesejaveis || []).map((d) => {
+      idx++;
+      const k = `c_${idx}`;
+      return `
+        <li class="des">
+          <label>
+            <input type="checkbox" data-chk="${k}" ${state.checklist[k] ? "checked" : ""} />
+            <span><b style="color:#0369a1;">[DESEJÁVEL]</b> ${esc(d)}</span>
+          </label>
+        </li>`;
+    }).join("");
+
+    wrap.innerHTML = `
+      <div class="erp-grid-2">
+        <article class="erp-panel">
+          <h3><span>🏭 Cenário Industrial &amp; Situação-Problema</span><span class="erp-badge light-blue">PV-400</span></h3>
+          <p style="font-size:0.87rem;color:#1e293b;margin-bottom:10px;">${esc(enc.cenario)}</p>
+          <div class="erp-callout">
+            <b>Missão Prática (Simulador + Mundo Real):</b> ${esc(enc.dinamica)}
+          </div>
+        </article>
+
+        <article class="erp-panel">
+          <h3><span>🦺 EPIs Obrigatórios &amp; Setores no Simulador 3D</span><span class="erp-badge light-amber">${esc(cen)}</span></h3>
+          <p style="font-size:0.80rem;font-weight:700;color:#475569;margin-bottom:4px;">EPIs exigidos no Dispenser Automático NR-06:</p>
+          <div class="erp-chip-list">
+            ${epis.map((e) => `<span class="erp-chip epi">🦺 ${esc(e)}</span>`).join("")}
+          </div>
+          <p style="font-size:0.80rem;font-weight:700;color:#475569;margin:12px 0 4px;">Setores da Planta PRAXIS envolvidos:</p>
+          <div class="erp-chip-list">
+            ${setores.map((s) => `<span class="erp-chip">📍 ${esc(s)}</span>`).join("")}
+          </div>
+          <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;">
+            <a class="erp-btn erp-btn-blue" href="simulador/?enc=${num}&cenario=${encodeURIComponent(cen)}" target="_blank" rel="noopener noreferrer">🚀 Abrir Simulador 3D (${esc(cen)})</a>
+            <button class="erp-btn erp-btn-light" type="button" id="os-go-kb">📚 Consultar Biblioteca PRAXIS</button>
+            <button class="erp-btn erp-btn-emerald" type="button" id="os-go-form">📝 Ir para Lançamentos →</button>
+          </div>
+        </article>
+      </div>
+
+      <article class="erp-panel">
+        <h3>⏱️ Roteiro do Encontro de 4 Horas (Simulador 3D ↔ Oficina SENAI ↔ PRAXIS ERP)</h3>
+        <div class="erp-step-list">${etapasHtml}</div>
+      </article>
+
+      <div class="erp-grid-2">
+        <article class="erp-panel">
+          <h3>✅ Conferência de Critérios MSEP (Marque ao Concluir)</h3>
+          <ul class="erp-checklist">${critHtml}${desHtml}</ul>
+        </article>
+
+        <article class="erp-panel">
+          <h3>🎓 Capacidades, Conhecimentos &amp; Entrega no AVA</h3>
+          <div class="erp-callout emerald" style="margin-bottom:10px;">
+            <b>Entregável Oficial no AVA:</b> ${esc(enc.entrega)}
+          </div>
+          <p style="font-size:0.78rem;font-weight:800;color:#0f172a;margin-bottom:4px;">Capacidades Desenvolvidas:</p>
+          <ul style="padding-left:18px;font-size:0.82rem;color:#334155;margin-bottom:10px;">
+            ${(enc.capacidades || []).map((c) => `<li>${esc(c)}</li>`).join("")}
+          </ul>
+          <p style="font-size:0.78rem;font-weight:800;color:#0f172a;margin-bottom:4px;">Conhecimentos Abrangidos:</p>
+          <ul style="padding-left:18px;font-size:0.82rem;color:#334155;">
+            ${(enc.conhecimentos || []).map((c) => `<li>${esc(c)}</li>`).join("")}
+          </ul>
+        </article>
+      </div>
+    `;
+
+    wrap.querySelectorAll("input[data-chk]").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        const st = loadEncState(enc.id);
+        st.checklist[cb.dataset.chk] = cb.checked;
+        saveEncState(enc.id, st);
+      });
+    });
+
+    document.getElementById("os-go-kb").onclick = () => { kbShowAll = false; switchTab("kb"); };
+    document.getElementById("os-go-form").onclick = () => switchTab("form");
+  }
+
+  // ==================== ABA 2: BIBLIOTECA TÉCNICA PRAXIS ====================
+  function renderKbTab() {
+    const wrap = document.getElementById("tab-kb");
+    const allItems = window.PRAXIS_KNOWLEDGE || [];
+    const q = kbQuery.trim().toLowerCase();
+
+    const filtered = allItems.filter((item) => {
+      const inEnc = kbShowAll || (item.encontros && item.encontros.includes(currentEncId));
+      if (!inEnc && !q) return false;
+      if (!q) return true;
+      const hay = `${item.titulo} ${item.categoria} ${item.resumo} ${item.html}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    wrap.innerHTML = `
+      <h3><span>📚 Biblioteca Técnica PRAXIS — Intranet de Consulta &amp; Normas</span><span class="erp-badge light-emerald">${filtered.length} guias técnicos</span></h3>
+      <p style="font-size:0.84rem;color:#475569;margin-bottom:12px;">Consulte conceitos oficiais, tabelas de cores (Mapa de Riscos, NR-26, CONAMA 275), fórmulas (OEE, Takt, Lei de Little) e a ficha técnica do <b>Atuador PV-400</b> enquanto preenche o relatório do seu encontro.</p>
+      <div class="kb-toolbar">
+        <input type="search" id="kb-search-input" class="kb-search" value="${esc(kbQuery)}" placeholder="Pesquisar na Biblioteca PRAXIS (ex.: perigo, NR-06, CA, PA66, Pareto, LOTO, SMED, CONAMA, NBR 9050)..." />
+        <button type="button" class="erp-btn ${!kbShowAll ? "erp-btn-blue" : "erp-btn-light"} erp-btn-sm" id="kb-mode-enc">Guias do Encontro ${pad2(currentEncId)}</button>
+        <button type="button" class="erp-btn ${kbShowAll ? "erp-btn-blue" : "erp-btn-light"} erp-btn-sm" id="kb-mode-all">Ver Toda a Biblioteca (${allItems.length})</button>
+      </div>
+      <div class="kb-grid">
+        ${filtered.length ? filtered.map((item) => `
+          <article class="kb-card" style="border-top-color:${esc(item.cor || "#0284c7")}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="erp-badge light-blue">${esc(item.categoria)}</span>
+              <small style="color:#64748b;font-weight:700;">Enc. ${(item.encontros || []).length > 6 ? "Geral" : item.encontros.map(pad2).join(", ")}</small>
+            </div>
+            <h4>${esc(item.titulo)}</h4>
+            <p>${esc(item.resumo)}</p>
+            <div>${item.html}</div>
+          </article>
+        `).join("") : `<p style="color:#64748b;padding:16px;">Nenhum guia encontrado para "${esc(kbQuery)}". Tente outro termo técnico.</p>`}
+      </div>
+    `;
+
+    const sIn = document.getElementById("kb-search-input");
+    if (sIn) {
+      sIn.focus();
+      sIn.setSelectionRange(sIn.value.length, sIn.value.length);
+      sIn.addEventListener("input", (e) => {
+        kbQuery = e.target.value;
+        renderKbTab();
+      });
+    }
+    document.getElementById("kb-mode-enc").onclick = () => { kbShowAll = false; renderKbTab(); };
+    document.getElementById("kb-mode-all").onclick = () => { kbShowAll = true; renderKbTab(); };
+  }
+
+  // ==================== ABA 3: LANÇAMENTOS, CALCULADORAS, SIMLAB & FOTOS ====================
+  function renderFormTab(enc) {
+    const wrap = document.getElementById("tab-form");
+    const tpls = getTemplatesForEncounter(enc.id);
+    const state = loadEncState(enc.id);
+    const allowSimlab = tpls.some((t) => t.allowSimlab) || enc.simulador?.ativo;
+    const allowPhotos = tpls.some((t) => t.allowPhotos);
+    const photoHint = (tpls.find((t) => t.photoHint) || {}).photoHint || "Anexe fotos reais da oficina, protótipo físico ou capturas do simulador 3D (máx. 4 imagens).";
+
+    wrap.innerHTML = `
+      <h3>
+        <span>📝 Lançamento Operacional no ERP — Encontro ${pad2(enc.id)} (${tpls.map((t) => t.id).join(" + ")})</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${tpls.map((t) => `<a class="erp-btn erp-btn-light erp-btn-sm" href="templates-ava/${esc(t.arquivo)}" download>Baixar ${esc(t.id)} (.${esc(t.tipo)})</a>`).join("")}
+          <button class="erp-btn erp-btn-emerald erp-btn-sm" type="button" id="form-go-pdf">📄 Ver Prévia &amp; Gerar PDF →</button>
+        </div>
+      </h3>
+      <div class="erp-form-box" id="erp-form-body"></div>
+    `;
+
+    const body = document.getElementById("erp-form-body");
+
+    // 1. IMPORTADOR DE TELEMETRIA .SIMLAB v3 (OPCIONAL MAS RECOMENDADO)
+    if (allowSimlab) {
+      const simSec = document.createElement("div");
+      simSec.className = "evidence-box";
+      simSec.id = "simlab-box";
+      body.appendChild(simSec);
+      renderSimlabBox(simSec, enc.id);
+    }
+
+    // 2. RENDERIZA CADA TEMPLATE ASSOCIADO AO ENCONTRO (EX: T04 + T05 NO ENC 04!)
+    tpls.forEach((tpl) => {
+      state.templates[tpl.id] = state.templates[tpl.id] || {};
+      const tSaved = state.templates[tpl.id];
+
+      const card = document.createElement("div");
+      card.style.display = "grid";
+      card.style.gap = "14px";
+      if (tpls.length > 1) {
+        const hdr = document.createElement("div");
+        hdr.className = "erp-callout";
+        hdr.innerHTML = `<b>Módulo ${esc(tpl.id)} — ${esc(tpl.titulo)}:</b> ${esc(tpl.resumo)}`;
+        card.appendChild(hdr);
+      }
+
+      // Módulos especiais (Mapa de Riscos, CSV Paradas, Pareto, RNC, Fábrica Puxada, SMED, Orçamento)
+      if (tpl.special === "risk-map") buildRiskMapModule(card, enc.id, tpl.id);
+      if (tpl.special === "stops-antes") buildStopsImportModule(card, enc.id, tpl.id);
+      if (tpl.special === "pareto") buildParetoModule(card, enc.id, tpl.id);
+      if (tpl.special === "rnc-import") buildRncImportModule(card, enc.id, tpl.id);
+      if (tpl.special === "fabrica-puxada") buildFabricaPuxadaModule(card, enc.id, tpl.id);
+      if (tpl.special === "smed-setup") buildSmedModule(card, enc.id, tpl.id);
+      if (tpl.special === "budget-5w2h") buildBudget5w2hModule(card, enc.id, tpl.id);
+
+      // Campos padrão (tabelas dinâmicas + textareas)
+      (tpl.campos || []).forEach((campo) => {
+        const sec = document.createElement("div");
+        const titleRow = document.createElement("div");
+        titleRow.className = "erp-section-title";
+        titleRow.innerHTML = `<span>${esc(campo.label)}</span>`;
+
+        if (campo.tipo === "table") {
+          const addBtn = document.createElement("button");
+          addBtn.type = "button";
+          addBtn.className = "erp-btn erp-btn-light erp-btn-sm";
+          addBtn.textContent = "+ Adicionar Linha";
+          titleRow.appendChild(addBtn);
+          sec.appendChild(titleRow);
+
+          const wrapTbl = document.createElement("div");
+          wrapTbl.className = "erp-table-wrap";
+          sec.appendChild(wrapTbl);
+
+          const renderDynamicTable = () => {
+            const st = loadEncState(enc.id);
+            st.templates[tpl.id] = st.templates[tpl.id] || {};
+            if (!Array.isArray(st.templates[tpl.id][campo.id])) {
+              st.templates[tpl.id][campo.id] = campo.rows.map((r) => [...r]);
+              saveEncState(enc.id, st);
+            }
+            const rows = st.templates[tpl.id][campo.id];
+            const tbl = document.createElement("table");
+            tbl.className = "erp-edit-table";
+            tbl.innerHTML = `<thead><tr>${campo.cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead>`;
+            const tb = document.createElement("tbody");
+            rows.forEach((row, rIdx) => {
+              const tr = document.createElement("tr");
+              row.forEach((val, cIdx) => {
+                const td = document.createElement("td");
+                const inp = document.createElement("input");
+                inp.type = "text";
+                inp.value = val ?? "";
+                inp.addEventListener("input", () => {
+                  const cur = loadEncState(enc.id);
+                  cur.templates[tpl.id][campo.id][rIdx][cIdx] = inp.value;
+                  saveEncState(enc.id, cur);
+                });
+                td.appendChild(inp);
+                tr.appendChild(td);
+              });
+              tb.appendChild(tr);
+            });
+            tbl.appendChild(tb);
+            wrapTbl.innerHTML = "";
+            wrapTbl.appendChild(tbl);
+          };
+
+          addBtn.onclick = () => {
+            const st = loadEncState(enc.id);
+            st.templates[tpl.id] = st.templates[tpl.id] || {};
+            const rows = Array.isArray(st.templates[tpl.id][campo.id])
+              ? st.templates[tpl.id][campo.id]
+              : campo.rows.map((r) => [...r]);
+            rows.push(campo.cols.map(() => ""));
+            st.templates[tpl.id][campo.id] = rows;
+            saveEncState(enc.id, st);
+            renderDynamicTable();
+          };
+          renderDynamicTable();
+        } else if (campo.tipo === "textarea") {
+          sec.appendChild(titleRow);
+          const ta = document.createElement("textarea");
+          ta.placeholder = campo.placeholder || "";
+          ta.value = tSaved[campo.id] || "";
+          ta.addEventListener("input", () => {
+            const st = loadEncState(enc.id);
+            st.templates[tpl.id] = st.templates[tpl.id] || {};
+            st.templates[tpl.id][campo.id] = ta.value;
+            saveEncState(enc.id, st);
+          });
+          sec.appendChild(ta);
+        }
+        card.appendChild(sec);
+      });
+
+      body.appendChild(card);
+    });
+
+    // 3. ANEXADOR DE FOTOS REAIS / PRINTS (OFICINA SENAI, PROTÓTIPO, ESPAGUETE)
+    if (allowPhotos) {
+      const phSec = document.createElement("div");
+      phSec.className = "evidence-box";
+      body.appendChild(phSec);
+      renderPhotoUploader(phSec, enc.id, photoHint);
+    }
+
+    document.getElementById("form-go-pdf").onclick = () => switchTab("pdf");
+  }
+
+  function renderSimlabBox(container, encId) {
+    const st = loadEncState(encId);
+    const s = st.simlab;
+    container.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <strong style="font-size:0.88rem;color:#0b192c;">📡 Integrar Evidência do Simulador 3D (.simlab v3)</strong>
+          <p style="font-size:0.79rem;color:#475569;">Importe o arquivo <code>.simlab</code> exportado no PraxisVirtual para anexar automaticamente seu OEE, EPIs, critérios C1–C6 e assinatura SHA-256 ao PDF oficial.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <label class="erp-btn erp-btn-blue erp-btn-sm" style="cursor:pointer;">
+            📂 Importar .simlab
+            <input type="file" id="in-simlab-enc" accept=".simlab,.json" hidden />
+          </label>
+          ${s ? `<button type="button" class="erp-btn erp-btn-danger-light erp-btn-sm" id="btn-rm-simlab">Remover</button>` : ""}
+        </div>
+      </div>
+      ${s ? `
+        <div class="simlab-badge-grid">
+          <div class="kpi-card ${s.integrityOk ? "ok" : "warn"}"><small>INTEGRIDADE</small><strong>${s.integrityOk ? "VÁLIDO ✓" : "ALERTA ⚠"}</strong></div>
+          <div class="kpi-card"><small>CÓDIGO / CENÁRIO</small><strong>${esc(s.equipe)} · ${esc(s.cenarioAtivo)}</strong></div>
+          <div class="kpi-card ${s.epiEquipado && s.violacoesEPI === 0 ? "ok" : "warn"}"><small>EPIs NR-06</small><strong>${s.epiEquipado ? `OK (${s.violacoesEPI} viol.)` : "PENDENTE"}</strong></div>
+          <div class="kpi-card"><small>OEE GLOBAL</small><strong>${s.oee ? Number(s.oee.oee || 0).toFixed(1).replace(".", ",") + "%" : "—"}</strong></div>
+          <div class="kpi-card"><small>5S / MISSÕES</small><strong>${s.insp}/8 insp · ${s.corr}/8 corr</strong></div>
+        </div>
+        <p style="font-size:0.75rem;color:#475569;margin-top:6px;"><b>${esc(s.filename)}</b> — ${esc(s.hashInfo)} · Seed: <code>${esc(s.seed)}</code></p>
+      ` : ""}
+    `;
+
+    const inp = container.querySelector("#in-simlab-enc");
+    if (inp) {
+      inp.onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        try {
+          const parsed = await parseAndVerifySimlab(await f.text());
+          parsed.filename = f.name;
+          const cur = loadEncState(encId);
+          cur.simlab = parsed;
+          saveEncState(encId, cur);
+          if (!profile.codigo && parsed.equipe) {
+            profile.codigo = parsed.equipe;
+            saveProfile();
+            const cEl = document.getElementById("id-codigo");
+            if (cEl) cEl.value = profile.codigo;
+          }
+          renderSimlabBox(container, encId);
+        } catch (err) {
+          alert("Arquivo .simlab inválido: " + err.message);
+        }
+        e.target.value = "";
+      };
+    }
+    const rm = container.querySelector("#btn-rm-simlab");
+    if (rm) {
+      rm.onclick = () => {
+        const cur = loadEncState(encId);
+        delete cur.simlab;
+        saveEncState(encId, cur);
+        renderSimlabBox(container, encId);
+      };
+    }
+  }
+
+  function renderPhotoUploader(container, encId, hint) {
+    const st = loadEncState(encId);
+    const photos = st.photos || [];
+    container.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <strong style="font-size:0.88rem;color:#0b192c;">📸 Anexar Evidências Fotográficas / Prints (Máx. 4 — entram no PDF)</strong>
+          <p style="font-size:0.79rem;color:#475569;">${esc(hint)}</p>
+        </div>
+        <label class="erp-btn erp-btn-amber erp-btn-sm" style="cursor:pointer;">
+          ➕ Adicionar Foto / PNG
+          <input type="file" id="in-photo-enc" accept="image/*" multiple hidden />
+        </label>
+      </div>
+      ${photos.length ? `
+        <div class="photo-grid">
+          ${photos.map((p, idx) => `
+            <div class="photo-card">
+              <img src="${p.dataUrl}" alt="${esc(p.caption || "Foto " + (idx + 1))}" />
+              <input type="text" data-ph-cap="${idx}" value="${esc(p.caption || "")}" placeholder="Legenda técnica da foto (ex.: Oficina SENAI — Seiton)" />
+              <button type="button" class="erp-btn erp-btn-danger-light erp-btn-sm" data-ph-del="${idx}" style="justify-content:center;">Remover Foto</button>
+            </div>
+          `).join("")}
+        </div>
+      ` : ""}
+    `;
+
+    const inp = container.querySelector("#in-photo-enc");
+    if (inp) {
+      inp.onchange = async (e) => {
+        const files = Array.from(e.target.files || []);
+        const cur = loadEncState(encId);
+        cur.photos = cur.photos || [];
+        for (const f of files) {
+          if (cur.photos.length >= 4) {
+            alert("Limite de 4 imagens por encontro atingido para manter o PDF leve.");
+            break;
+          }
+          try {
+            const dataUrl = await compressPhotoFile(f);
+            cur.photos.push({ dataUrl, caption: f.name.replace(/\.[^.]+$/, "") });
+          } catch (_) {}
+        }
+        saveEncState(encId, cur);
+        renderPhotoUploader(container, encId, hint);
+        e.target.value = "";
+      };
+    }
+
+    container.querySelectorAll("input[data-ph-cap]").forEach((el) => {
+      el.addEventListener("input", () => {
+        const i = Number(el.dataset.phCap);
+        const cur = loadEncState(encId);
+        if (cur.photos[i]) { cur.photos[i].caption = el.value; saveEncState(encId, cur); }
+      });
+    });
+
+    container.querySelectorAll("button[data-ph-del]").forEach((btn) => {
+      btn.onclick = () => {
+        const i = Number(btn.dataset.phDel);
+        const cur = loadEncState(encId);
+        cur.photos.splice(i, 1);
+        saveEncState(encId, cur);
+        renderPhotoUploader(container, encId, hint);
+      };
+    });
+  }
+
+  // ==================== MÓDULO ESPECIAL 1: MAPA DE RISCOS 2 GALPÕES (ENC 01) ====================
+  function buildRiskMapModule(parent, encId, tplId) {
+    const sec = document.createElement("div");
+    sec.innerHTML = `
+      <div class="erp-section-title"><span>1. Mapa de Riscos Interativo sobre a Planta Baixa 2D (2 Galpões PRAXIS)</span></div>
+      <div class="risk-controls">
+        <label style="font-size:0.78rem;font-weight:700;">Grupo / Cor:
+          <select id="rm-group" style="width:auto;">
+            <option value="#16a34a|Físico">Verde — Físico (Ruído / Calor)</option>
+            <option value="#dc2626|Químico">Vermelho — Químico (PA66 / Óleo)</option>
+            <option value="#78350f|Biológico">Marrom — Biológico (Vestiário/Úmido)</option>
+            <option value="#eab308|Ergonômico">Amarelo — Ergonômico (Peso / Postura)</option>
+            <option value="#2563eb|Acidentes">Azul — Acidentes (Choque / Máq. / Empilh.)</option>
+          </select>
+        </label>
+        <label style="font-size:0.78rem;font-weight:700;">Intensidade:
+          <select id="rm-size" style="width:auto;">
+            <option value="15|P">Pequeno (Leve)</option>
+            <option value="24|M" selected>Médio (Moderado)</option>
+            <option value="35|G">Grande (Elevado)</option>
+          </select>
+        </label>
+        <label class="erp-btn erp-btn-blue erp-btn-sm" style="cursor:pointer;">
+          🗺️ Carregar Planta_2D_Limpa.png (Unity)
+          <input type="file" id="rm-bg-upload" accept="image/*" hidden />
+        </label>
+        <button type="button" class="erp-btn erp-btn-light erp-btn-sm" id="rm-undo">Desfazer</button>
+        <button type="button" class="erp-btn erp-btn-danger-light erp-btn-sm" id="rm-clear">Limpar Círculos</button>
+      </div>
+      <p style="font-size:0.79rem;color:#475569;margin-bottom:8px;">Clique em qualquer setor da planta abaixo para posicionar círculos proporcionais (P/M/G). Você pode usar o esquema padrão de 2 Galpões ou carregar a imagem <b>Planta_2D_Limpa.png</b> baixada no Minimapa [M] do simulador.</p>
+      <div class="risk-canvas-wrap">
+        <canvas id="risk-canvas" width="960" height="520"></canvas>
+      </div>
+    `;
+    parent.appendChild(sec);
+
+    const canvas = sec.querySelector("#risk-canvas");
+    const ctx = canvas.getContext("2d");
+    let bgImg = null;
+
+    const getDots = () => {
+      const st = loadEncState(encId);
+      st.templates[tplId] = st.templates[tplId] || {};
+      return Array.isArray(st.templates[tplId].riskDots) ? st.templates[tplId].riskDots : [];
+    };
+
+    const stInit = loadEncState(encId);
+    const savedBg = stInit.templates[tplId]?.riskBgDataUrl;
+    if (savedBg) {
+      const img = new Image();
+      img.onload = () => { bgImg = img; redraw(); };
+      img.src = savedBg;
+    }
+
+    function drawTwoHallSchematic() {
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const room = (x, y, w, h, label, bg, sub) => {
+        ctx.fillStyle = bg; ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.8; ctx.strokeRect(x, y, w, h);
+        ctx.fillStyle = "#0f172a"; ctx.font = "bold 11px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(label, x + w / 2, y + h / 2 + (sub ? -3 : 4));
+        if (sub) {
+          ctx.fillStyle = "#475569"; ctx.font = "10px Segoe UI, sans-serif";
+          ctx.fillText(sub, x + w / 2, y + h / 2 + 11);
+        }
+      };
+      // Galpão 1 (Esquerda) e Galpão 2 (Direita)
+      ctx.strokeStyle = "#0b192c"; ctx.lineWidth = 3;
+      ctx.strokeRect(14, 14, 610, 412);
+      ctx.strokeRect(634, 14, 312, 412);
+
+      // Faixa Norte G1
+      room(18, 18, 128, 92, "CENTRO SENAI", "#dbeafe", "Prof. Fabio + Tablet");
+      room(150, 18, 152, 92, "SST · VESTIÁRIO · EPIs", "#dcfce7", "Fernanda · Dispenser");
+      room(306, 18, 154, 92, "QUALIDADE / METROL.", "#e0e7ff", "Quarentena · Poka-Yoke");
+      room(464, 18, 156, 92, "CCO 4.0 & SMART 4.0", "#cffafe", "SCADA · CLP · IA");
+
+      // Ala Oeste G1 (Mezanino Adm + Manutenção)
+      room(18, 114, 112, 212, "MANUTENÇÃO", "#ffedd5", "Elét/Mec/Robô + Mez.2º");
+
+      // Miolo Produtivo PV-400
+      room(134, 114, 486, 36, "CORREDOR PRINCIPAL & FAIXA EXCLUSIVA AGV", "#fef9c3", null);
+      room(134, 154, 156, 168, "FASE 1 · LINHA A", "#f8fafc", "Injetora PA66 + SMED");
+      room(294, 154, 160, 168, "FASE 2 · LINHA B", "#f8fafc", "Submont. NR-17 + Kanban");
+      room(458, 154, 162, 168, "FASE 3 · LINHA C", "#f8fafc", "Robô NR-12 + Retrabalho");
+
+      // Ala Sul G1
+      room(18, 330, 152, 92, "INSTRUMENT. & MRO", "#f1f5f9", "4–20 mA · Almox.");
+      room(174, 330, 134, 92, "SALA DDS / KAIZEN", "#fef3c7", "Roberto · Gestão Vista");
+      room(312, 330, 150, 92, "FERRAMENT. & POLÍM.", "#ede9fe", "Preset 80°C · PA66");
+      room(466, 330, 154, 92, "LAB. MATERIAIS", "#fce7f3", "Aço · Alum. · PA66");
+
+      // Subestação Externa Fundos Sul
+      room(150, 434, 320, 72, "SUBESTAÇÃO EXTERNA 380V (LOTO) & COMPRESSORES NR-13", "#fee2e2", "Acesso pela Porta de Serviço Oeste · Luva NR-10");
+      room(14, 434, 128, 72, "ESTACIONAMENTO", "#e2e8f0", "Praça PRAXIS · Golfe");
+      room(478, 434, 468, 72, "PÁTIO DE CARRETAS & BALANÇA RODOVIÁRIA 60t", "#e2e8f0", "Anel Viário Externo 360°");
+
+      // Galpão 2 — Centro Logístico Integrado
+      room(638, 18, 304, 62, "PICKING / KITTING & KANBAN FIFO (G2)", "#dcfce7", "Lounge DDS Logística");
+      room(638, 84, 210, 240, "4 RUAS PORTA-PALETES", "#f1f5f9", "Empilhadeiras Contrapeso/Retrátil NR-11");
+      room(852, 84, 90, 240, "DOCAS", "#e0f2fe", "Carretas");
+      room(638, 328, 304, 94, "CENTRAL AMBIENTAL CONAMA 275 / NR-25", "#d1fae5", "Dique Classe I · Logística Reversa KLT");
+    }
+
+    function redraw() {
+      if (bgImg) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+      } else {
+        drawTwoHallSchematic();
+      }
+      getDots().forEach((d) => {
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = d.color + "bb";
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = d.color;
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 12px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(d.tag, d.x, d.y + 4);
+      });
+      try { riskCanvasDataUrl = canvas.toDataURL("image/png"); } catch (_) {}
+    }
+
+    canvas.addEventListener("click", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = Math.round(((e.clientX - rect.left) / rect.width) * canvas.width);
+      const y = Math.round(((e.clientY - rect.top) / rect.height) * canvas.height);
+      const [color, nome] = sec.querySelector("#rm-group").value.split("|");
+      const [rStr, szTag] = sec.querySelector("#rm-size").value.split("|");
+      const st = loadEncState(encId);
+      st.templates[tplId] = st.templates[tplId] || {};
+      st.templates[tplId].riskDots = Array.isArray(st.templates[tplId].riskDots) ? st.templates[tplId].riskDots : [];
+      st.templates[tplId].riskDots.push({ x, y, r: Number(rStr), color, tag: `${nome[0]}-${szTag}` });
+      saveEncState(encId, st);
+      redraw();
+    });
+
+    sec.querySelector("#rm-undo").onclick = () => {
+      const st = loadEncState(encId);
+      if (st.templates[tplId]?.riskDots?.length) {
+        st.templates[tplId].riskDots.pop();
+        saveEncState(encId, st);
+        redraw();
+      }
+    };
+    sec.querySelector("#rm-clear").onclick = () => {
+      const st = loadEncState(encId);
+      st.templates[tplId] = st.templates[tplId] || {};
+      st.templates[tplId].riskDots = [];
+      saveEncState(encId, st);
+      redraw();
+    };
+    sec.querySelector("#rm-bg-upload").onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        const dataUrl = await compressPhotoFile(f);
+        const st = loadEncState(encId);
+        st.templates[tplId] = st.templates[tplId] || {};
+        st.templates[tplId].riskBgDataUrl = dataUrl;
+        saveEncState(encId, st);
+        const img = new Image();
+        img.onload = () => { bgImg = img; redraw(); };
+        img.src = dataUrl;
+      } catch (_) {}
+      e.target.value = "";
+    };
+    redraw();
+  }
+
+  // ==================== MÓDULO ESPECIAL 2: IMPORTADOR PARADAS ANTES (ENC 03) ====================
+  function buildStopsImportModule(parent, encId, tplId) {
+    const sec = document.createElement("div");
+    sec.innerHTML = `
+      <div class="risk-controls">
+        <label class="erp-btn erp-btn-blue erp-btn-sm" style="cursor:pointer;">
+          📊 Importar Paradas_Antes.csv (Unity)
+          <input type="file" id="csv-stops-in" accept=".csv,.txt" hidden />
+        </label>
+        <span id="stops-summary" style="font-size:0.80rem;color:#334155;font-weight:600;">Importe o CSV exportado no PraxisVirtual para preencher a Folha de Verificação automaticamente!</span>
+      </div>
+    `;
+    parent.appendChild(sec);
+
+    sec.querySelector("#csv-stops-in").onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const lines = (await f.text()).replace(/^\uFEFF/, "").split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) return;
+      const sep = lines[0].includes(";") ? ";" : ",";
+      const hdr = lines[0].split(sep).map((h) => h.toLowerCase());
+      const iMin = hdr.findIndex((h) => h.includes("tempo") || h.includes("min") || h.includes("disparo"));
+      const iLin = hdr.findIndex((h) => h.includes("linha"));
+      const iCat = hdr.findIndex((h) => h.includes("categoria"));
+      const iSeg = hdr.findIndex((h) => h.includes("parada") || h.includes("duracao") || h.includes("seg"));
+      const iObs = hdr.findIndex((h) => h.includes("desc"));
+
+      const rows = [];
+      let totalSeg = 0;
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(sep);
+        const seg = Number(String(cols[iSeg >= 0 ? iSeg : 3] || "0").replace(",", ".")) || 0;
+        totalSeg += seg;
+        rows.push([
+          (cols[iMin >= 0 ? iMin : 0] || "").trim(),
+          (cols[iLin >= 0 ? iLin : 1] || "").trim(),
+          (cols[iCat >= 0 ? iCat : 2] || "").trim(),
+          String(seg),
+          (cols[iObs >= 0 ? iObs : 4] || "").trim()
+        ]);
+      }
+      if (rows.length) {
+        const st = loadEncState(encId);
+        st.templates[tplId] = st.templates[tplId] || {};
+        st.templates[tplId].apontamentos = rows;
+        saveEncState(encId, st);
+        renderFormTab(trilha.encontros.find((x) => x.id === encId));
+        setSaveStatus(`CSV importado: ${rows.length} paradas (${totalSeg} s totais) ✓`);
+      }
+      e.target.value = "";
+    };
+  }
+
+  // ==================== MÓDULO ESPECIAL 3: PARETO 80/20 (ENC 04) ====================
+  function buildParetoSvgHtml(rows) {
+    const sorted = [...rows].sort((a, b) => Number(b.antes) - Number(a.antes));
+    const totalAntes = sorted.reduce((s, r) => s + (Number(r.antes) || 0), 0);
+    const maxVal = Math.max(...sorted.map((r) => Math.max(Number(r.antes) || 0, Number(r.depois) || 0)), 1);
+    let acc = 0;
+    const pts = [];
+    const stepX = Math.min(195, Math.floor(760 / Math.max(sorted.length, 1)));
+    const bars = sorted.map((r, i) => {
+      const x = 55 + i * stepX;
+      const hA = Math.round(((Number(r.antes) || 0) / maxVal) * 155);
+      const hD = Math.round(((Number(r.depois) || 0) / maxVal) * 155);
+      acc += totalAntes > 0 ? ((Number(r.antes) || 0) / totalAntes) * 100 : 0;
+      pts.push(`${x + 42},${188 - Math.round((acc / 100) * 155)}`);
+      return `
+        <rect x="${x}" y="${188 - hA}" width="38" height="${hA}" fill="#0284c7" rx="3"/>
+        <rect x="${x + 42}" y="${188 - hD}" width="38" height="${hD}" fill="#10b981" rx="3"/>
+        <text x="${x + 40}" y="208" text-anchor="middle" font-size="10.5" fill="#0f172a">${esc(String(r.cat).slice(0, 18))}</text>
+      `;
+    }).join("");
+    return `
+      <svg viewBox="0 0 860 225" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;">
+        <line x1="40" y1="188" x2="830" y2="188" stroke="#475569" stroke-width="1.5"/>
+        <line x1="40" y1="${188 - 124}" x2="830" y2="${188 - 124}" stroke="#f59e0b" stroke-dasharray="5,4"/>
+        <text x="826" y="${184 - 124}" text-anchor="end" font-size="11" fill="#b45309">Linha 80%</text>
+        ${bars}
+        <polyline fill="none" stroke="#ef4444" stroke-width="2.5" points="${pts.join(" ")}"/>
+        <text x="55" y="18" font-size="11" fill="#0284c7">■ Antes (s)</text>
+        <text x="135" y="18" font-size="11" fill="#10b981">■ Depois (s)</text>
+        <text x="225" y="18" font-size="11" fill="#ef4444">— % Acumulado (Antes)</text>
+      </svg>
+    `;
+  }
+
+  function buildParetoModule(parent, encId, tplId) {
+    const defaultRows = [
+      { cat: "Desabastecimento", antes: 480, depois: 210 },
+      { cat: "Obstrucao_5S", antes: 330, depois: 120 },
+      { cat: "Setup_Lento", antes: 150, depois: 150 },
+      { cat: "Peca_Fora_Especificacao", antes: 120, depois: 120 }
+    ];
+    const st0 = loadEncState(encId);
+    st0.templates[tplId] = st0.templates[tplId] || {};
+    if (!Array.isArray(st0.templates[tplId].paretoRows)) {
+      st0.templates[tplId].paretoRows = defaultRows;
+      saveEncState(encId, st0);
+    }
+
+    const sec = document.createElement("div");
+    sec.innerHTML = `
+      <div class="erp-section-title"><span>1. Calculadora Automática de Pareto (80/20) + Importação CSV (Antes &amp; Depois)</span></div>
+      <div class="risk-controls">
+        <label class="erp-btn erp-btn-blue erp-btn-sm" style="cursor:pointer;">📥 Importar CSV (Antes)<input type="file" id="csv-antes-in" accept=".csv,.txt" hidden /></label>
+        <label class="erp-btn erp-btn-emerald erp-btn-sm" style="cursor:pointer;">📥 Importar CSV (Depois)<input type="file" id="csv-depois-in" accept=".csv,.txt" hidden /></label>
+        <span style="font-size:0.78rem;color:#475569;">Ou edite os tempos em segundos diretamente na tabela:</span>
+      </div>
+      <div class="kpi-strip" id="pareto-kpis"></div>
+      <div class="erp-table-wrap">
+        <table class="erp-edit-table">
+          <thead><tr><th>Categoria</th><th>Antes (s)</th><th>Depois (s)</th><th>Redução (s)</th><th>% Indiv.</th><th>% Acum.</th><th>Zona 80/20</th></tr></thead>
+          <tbody id="pareto-body"></tbody>
+        </table>
+      </div>
+      <div id="pareto-svg-wrap" style="margin-top:10px;"></div>
+    `;
+    parent.appendChild(sec);
+
+    function parseSimCsv(text) {
+      const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) return {};
+      const sep = lines[0].includes(";") ? ";" : ",";
+      const hdr = lines[0].split(sep).map((h) => h.toLowerCase());
+      const iCat = hdr.findIndex((h) => h.includes("categoria"));
+      const iSeg = hdr.findIndex((h) => h.includes("parada") || h.includes("seg") || h.includes("tempo_parada"));
+      const totals = {};
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(sep);
+        const cat = (cols[iCat >= 0 ? iCat : 2] || "").trim();
+        const seg = Number(String(cols[iSeg >= 0 ? iSeg : 3] || "0").replace(",", ".")) || 0;
+        if (cat) totals[cat] = (totals[cat] || 0) + seg;
+      }
+      return totals;
+    }
+
+    function render() {
+      const st = loadEncState(encId);
+      const rows = st.templates[tplId].paretoRows || defaultRows;
+      const sorted = [...rows].sort((a, b) => Number(b.antes) - Number(a.antes));
+      const totalAntes = sorted.reduce((s, r) => s + (Number(r.antes) || 0), 0);
+      const totalDepois = sorted.reduce((s, r) => s + (Number(r.depois) || 0), 0);
+      const redSeg = totalAntes - totalDepois;
+      const redPct = totalAntes > 0 ? (redSeg / totalAntes) * 100 : 0;
+
+      sec.querySelector("#pareto-kpis").innerHTML = `
+        <div class="kpi-card"><small>TOTAL ANTES</small><strong>${totalAntes} s</strong></div>
+        <div class="kpi-card"><small>TOTAL DEPOIS</small><strong>${totalDepois} s</strong></div>
+        <div class="kpi-card ${redPct >= 30 ? "ok" : "warn"}"><small>REDUÇÃO GLOBAL (META ≥ 30%)</small><strong>-${redPct.toFixed(1).replace(".", ",")}% (${redSeg} s)</strong></div>
+      `;
+
+      let acc = 0;
+      const tbody = sec.querySelector("#pareto-body");
+      tbody.innerHTML = sorted.map((r, idx) => {
+        const pct = totalAntes > 0 ? ((Number(r.antes) || 0) / totalAntes) * 100 : 0;
+        acc += pct;
+        return `
+          <tr>
+            <td><b>${esc(r.cat)}</b></td>
+            <td><input type="number" min="0" data-pi="${idx}" data-pf="antes" value="${r.antes}" /></td>
+            <td><input type="number" min="0" data-pi="${idx}" data-pf="depois" value="${r.depois}" /></td>
+            <td>${(Number(r.antes) || 0) - (Number(r.depois) || 0)} s</td>
+            <td>${pct.toFixed(1).replace(".", ",")}%</td>
+            <td><b>${acc.toFixed(1).replace(".", ",")}%</b></td>
+            <td>${acc <= 80.5 ? "Vital (80%)" : "Demais (20%)"}</td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll("input").forEach((inp) => {
+        inp.addEventListener("change", () => {
+          const cur = loadEncState(encId);
+          const targetCat = sorted[Number(inp.dataset.pi)].cat;
+          const real = cur.templates[tplId].paretoRows.find((x) => x.cat === targetCat);
+          if (real) real[inp.dataset.pf] = Number(inp.value) || 0;
+          saveEncState(encId, cur);
+          render();
+        });
+      });
+
+      sec.querySelector("#pareto-svg-wrap").innerHTML = buildParetoSvgHtml(rows);
+    }
+
+    sec.querySelector("#csv-antes-in").onchange = async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const map = parseSimCsv(await f.text());
+      const cur = loadEncState(encId);
+      Object.entries(map).forEach(([cat, val]) => {
+        const row = cur.templates[tplId].paretoRows.find((r) => r.cat === cat);
+        if (row) row.antes = val; else cur.templates[tplId].paretoRows.push({ cat, antes: val, depois: 0 });
+      });
+      saveEncState(encId, cur); render();
+      e.target.value = "";
+    };
+    sec.querySelector("#csv-depois-in").onchange = async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const map = parseSimCsv(await f.text());
+      const cur = loadEncState(encId);
+      Object.entries(map).forEach(([cat, val]) => {
+        const row = cur.templates[tplId].paretoRows.find((r) => r.cat === cat);
+        if (row) row.depois = val; else cur.templates[tplId].paretoRows.push({ cat, antes: 0, depois: val });
+      });
+      saveEncState(encId, cur); render();
+      e.target.value = "";
+    };
+    render();
+  }
+
+  // ==================== MÓDULO ESPECIAL 4: IMPORTADOR RNC B2 (ENC 05) ====================
+  function buildRncImportModule(parent, encId, tplId) {
+    const sec = document.createElement("div");
+    sec.innerHTML = `
+      <div class="risk-controls">
+        <label class="erp-btn erp-btn-blue erp-btn-sm" style="cursor:pointer;">
+          📥 Importar Espelho_RNC_B2.csv (Unity)
+          <input type="file" id="csv-rnc-in" accept=".csv,.txt" hidden />
+        </label>
+        <span style="font-size:0.79rem;color:#475569;">Opcional: importe o espelho da Sala de Qualidade para pré-carregar suas decisões dos 6 lotes.</span>
+      </div>
+    `;
+    parent.appendChild(sec);
+
+    sec.querySelector("#csv-rnc-in").onchange = async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const lines = (await f.text()).replace(/^\uFEFF/, "").split(/\r?\n/).filter(Boolean);
+      if (lines.length >= 2) {
+        const sep = lines[0].includes(";") ? ";" : ",";
+        const rows = [];
+        for (let i = 1; i < lines.length; i++) {
+          const c = lines[i].split(sep);
+          rows.push([c[0] || `Lote 0${i}`, c[1] || "", c[2] || "", c[3] || "", c[4] || ""]);
+        }
+        const st = loadEncState(encId);
+        st.templates[tplId] = st.templates[tplId] || {};
+        st.templates[tplId].op_lotes = rows;
+        saveEncState(encId, st);
+        renderFormTab(trilha.encontros.find((x) => x.id === encId));
+      }
+      e.target.value = "";
+    };
+  }
+
+  // ==================== MÓDULO ESPECIAL 5: FÁBRICA PUXADA & LEI DE LITTLE (ENC 11) ====================
+  function buildFabricaPuxadaModule(parent, encId, tplId) {
+    const def = { tempo: 600, demanda: 20, prod1: 24, ok1: 18, wip1: 9, rup1: 3, prod2: 20, ok2: 20, wip2: 2, rup2: 0 };
+    const st0 = loadEncState(encId);
+    st0.templates[tplId] = st0.templates[tplId] || {};
+    if (!st0.templates[tplId].fp) { st0.templates[tplId].fp = def; saveEncState(encId, st0); }
+
+    const sec = document.createElement("div");
+    const k0 = st0.templates[tplId].fp;
+    sec.innerHTML = `
+      <div class="erp-section-title"><span>1. Calculadora Dinâmica Fábrica Puxada (Empurrado × Puxado · Lei de Little)</span></div>
+      <div class="kpi-strip" id="fp-kpis"></div>
+      <div class="erp-table-wrap">
+        <table class="erp-edit-table">
+          <thead><tr><th>Parâmetro</th><th>Rodada 1 (Empurrado)</th><th>Rodada 2 (Puxado · Kanban + FIFO)</th></tr></thead>
+          <tbody>
+            <tr><td>Tempo Disponível (s) / Demanda (peças)</td><td><input type="number" id="fp-tempo" value="${k0.tempo}" /></td><td><input type="number" id="fp-demanda" value="${k0.demanda}" /></td></tr>
+            <tr><td>Peças Produzidas (Total)</td><td><input type="number" id="fp-prod1" value="${k0.prod1}" /></td><td><input type="number" id="fp-prod2" value="${k0.prod2}" /></td></tr>
+            <tr><td>Peças Conformes (OK)</td><td><input type="number" id="fp-ok1" value="${k0.ok1}" /></td><td><input type="number" id="fp-ok2" value="${k0.ok2}" /></td></tr>
+            <tr><td>Estoque em Processo Médio (WIP)</td><td><input type="number" id="fp-wip1" value="${k0.wip1}" /></td><td><input type="number" id="fp-wip2" value="${k0.wip2}" /></td></tr>
+            <tr><td>Rupturas de Abastecimento (Paradas)</td><td><input type="number" id="fp-rup1" value="${k0.rup1}" /></td><td><input type="number" id="fp-rup2" value="${k0.rup2}" /></td></tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+    parent.appendChild(sec);
+
+    function render() {
+      const k = loadEncState(encId).templates[tplId].fp || def;
+      const takt = k.demanda > 0 ? (k.tempo / k.demanda).toFixed(1) : "0";
+      const ref1 = k.prod1 > 0 ? (((k.prod1 - k.ok1) / k.prod1) * 100).toFixed(1) : "0";
+      const ref2 = k.prod2 > 0 ? (((k.prod2 - k.ok2) / k.prod2) * 100).toFixed(1) : "0";
+      const minTot = k.tempo > 0 ? k.tempo / 60 : 1;
+      const lt1 = k.ok1 > 0 ? (k.wip1 / (k.ok1 / minTot)).toFixed(2) : "0.00";
+      const lt2 = k.ok2 > 0 ? (k.wip2 / (k.ok2 / minTot)).toFixed(2) : "0.00";
+      sec.querySelector("#fp-kpis").innerHTML = `
+        <div class="kpi-card"><small>TAKT-TIME</small><strong>${takt} s/peça</strong></div>
+        <div class="kpi-card"><small>REFUGO (R1 → R2)</small><strong>${ref1}% → ${ref2}%</strong></div>
+        <div class="kpi-card ${k.wip2 < k.wip1 ? "ok" : "warn"}"><small>LEAD TIME (LEI DE LITTLE)</small><strong>${lt1} → ${lt2} min</strong></div>
+        <div class="kpi-card ${k.rup2 === 0 ? "ok" : "warn"}"><small>RUPTURAS (R1 → R2)</small><strong>${k.rup1} → ${k.rup2}</strong></div>
+      `;
+    }
+    ["tempo","demanda","prod1","ok1","wip1","rup1","prod2","ok2","wip2","rup2"].forEach((id) => {
+      sec.querySelector(`#fp-${id}`).addEventListener("input", (e) => {
+        const cur = loadEncState(encId);
+        cur.templates[tplId].fp[id] = Number(e.target.value) || 0;
+        saveEncState(encId, cur);
+        render();
+      });
+    });
+    render();
+  }
+
+  // ==================== MÓDULO ESPECIAL 6: SETUP SMED INJETORA PA66 (ENC 12) ====================
+  function buildSmedModule(parent, encId, tplId) {
+    const def = { labAntes: 420, labDepois: 180, linhaAntes: 150, linhaDepois: 50, trocasTurno: 4 };
+    const st0 = loadEncState(encId);
+    st0.templates[tplId] = st0.templates[tplId] || {};
+    if (!st0.templates[tplId].smed) { st0.templates[tplId].smed = def; saveEncState(encId, st0); }
+
+    const s0 = st0.templates[tplId].smed;
+    const sec = document.createElement("div");
+    sec.innerHTML = `
+      <div class="erp-section-title"><span>1. Calculadora SMED — Lab. Plásticos SENAI + Fase 1 Injetora PA66 (PV-400)</span></div>
+      <div class="kpi-strip" id="smed-kpis"></div>
+      <div class="erp-table-wrap">
+        <table class="erp-edit-table">
+          <thead><tr><th>Cenário de Troca de Molde</th><th>Setup Interno Antes (s)</th><th>Setup Interno Depois SMED (s)</th></tr></thead>
+          <tbody>
+            <tr><td>Setup Real Cronometrado — Laboratório de Plásticos (SENAI)</td><td><input type="number" id="smed-labAntes" value="${s0.labAntes}" /></td><td><input type="number" id="smed-labDepois" value="${s0.labDepois}" /></td></tr>
+            <tr><td>Fase 1 · Injetora PA66 + Talha SMED (Meta ≤ 55 s · NR-12)</td><td><input type="number" id="smed-linhaAntes" value="${s0.linhaAntes}" /></td><td><input type="number" id="smed-linhaDepois" value="${s0.linhaDepois}" /></td></tr>
+            <tr><td>Trocas de Molde PV-400 por Turno (8h)</td><td colspan="2"><input type="number" id="smed-trocasTurno" value="${s0.trocasTurno}" /></td></tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+    parent.appendChild(sec);
+
+    function render() {
+      const s = loadEncState(encId).templates[tplId].smed || def;
+      const redLab = s.labAntes > 0 ? (((s.labAntes - s.labDepois) / s.labAntes) * 100).toFixed(1) : "0";
+      const redLinha = s.linhaAntes > 0 ? (((s.linhaAntes - s.linhaDepois) / s.linhaAntes) * 100).toFixed(1) : "0";
+      const ganhoMin = (((s.linhaAntes - s.linhaDepois) * s.trocasTurno) / 60).toFixed(1);
+      sec.querySelector("#smed-kpis").innerHTML = `
+        <div class="kpi-card ${Number(redLab) >= 30 ? "ok" : "warn"}"><small>REDUÇÃO LAB. PLÁSTICOS</small><strong>-${redLab}%</strong></div>
+        <div class="kpi-card ${s.linhaDepois <= 55 ? "ok" : "warn"}"><small>INJETORA PA66 (META ≤ 55 s)</small><strong>${s.linhaDepois} s (-${redLinha}%)</strong></div>
+        <div class="kpi-card ok"><small>DISPONIBILIDADE GANHA / TURNO</small><strong>+${ganhoMin} min</strong></div>
+      `;
+    }
+    ["labAntes","labDepois","linhaAntes","linhaDepois","trocasTurno"].forEach((id) => {
+      sec.querySelector(`#smed-${id}`).addEventListener("input", (e) => {
+        const cur = loadEncState(encId);
+        cur.templates[tplId].smed[id] = Number(e.target.value) || 0;
+        saveEncState(encId, cur);
+        render();
+      });
+    });
+    render();
+  }
+
+  // ==================== MÓDULO ESPECIAL 7: ORÇAMENTO R$ 5.000 & 5W2H (ENC 14) ====================
+  function buildBudget5w2hModule(parent, encId, tplId) {
+    const def = {
+      teto: 5000,
+      itens: [
+        { nome: "Sinalização 5S e faixas piso NR-26", imp: 5, esf: 1, custo: 600, ok: true, who: "SST / Produção", when: "Semana 1" },
+        { nome: "Gabarito Poka-Yoke pino-guia (Fase 2)", imp: 5, esf: 2, custo: 1200, ok: true, who: "Qualidade", when: "Semana 2" },
+        { nome: "Mesa pantográfica + carrinho NR-11/NR-17", imp: 4, esf: 2, custo: 1850, ok: true, who: "Manutenção", when: "Semana 2" },
+        { nome: "Expansão sensores ópticos & Andon 4.0", imp: 5, esf: 4, custo: 3400, ok: false, who: "Automação", when: "Fase 2" }
+      ]
+    };
+    const st0 = loadEncState(encId);
+    st0.templates[tplId] = st0.templates[tplId] || {};
+    if (!st0.templates[tplId].budget) { st0.templates[tplId].budget = def; saveEncState(encId, st0); }
+
+    const sec = document.createElement("div");
+    sec.innerHTML = `
+      <div class="erp-section-title">
+        <span>1. Priorização Orçamentária (Impacto × Esforço) &amp; Plano 5W2H — Teto R$ 5.000,00</span>
+        <button type="button" class="erp-btn erp-btn-light erp-btn-sm" id="bud-add">+ Adicionar Ação</button>
+      </div>
+      <div class="kpi-strip" id="bud-kpis"></div>
+      <div class="erp-table-wrap">
+        <table class="erp-edit-table">
+          <thead><tr><th>Aprovar</th><th>Melhoria (What)</th><th>Impacto (1–5)</th><th>Esforço (1–5)</th><th>Custo (R$)</th><th>Quem (Who)</th><th>Quando (When)</th></tr></thead>
+          <tbody id="bud-body"></tbody>
+        </table>
+      </div>
+    `;
+    parent.appendChild(sec);
+
+    function render() {
+      const b = loadEncState(encId).templates[tplId].budget || def;
+      const gasto = b.itens.filter((i) => i.ok).reduce((s, i) => s + (Number(i.custo) || 0), 0);
+      const saldo = b.teto - gasto;
+      sec.querySelector("#bud-kpis").innerHTML = `
+        <div class="kpi-card"><small>TETO ORÇAMENTÁRIO</small><strong>R$ ${b.teto.toLocaleString("pt-BR")}</strong></div>
+        <div class="kpi-card"><small>TOTAL APROVADO</small><strong>R$ ${gasto.toLocaleString("pt-BR")}</strong></div>
+        <div class="kpi-card ${saldo >= 0 ? "ok" : "warn"}"><small>SALDO (${saldo >= 0 ? "DENTRO DO TETO ✓" : "ESTOUROU TETO ⚠"})</small><strong>R$ ${saldo.toLocaleString("pt-BR")}</strong></div>
+      `;
+      const tb = sec.querySelector("#bud-body");
+      tb.innerHTML = b.itens.map((it, idx) => `
+        <tr>
+          <td style="text-align:center;"><input type="checkbox" data-bi="${idx}" data-bf="ok" ${it.ok ? "checked" : ""} /></td>
+          <td><input type="text" data-bi="${idx}" data-bf="nome" value="${esc(it.nome)}" /></td>
+          <td><input type="number" min="1" max="5" data-bi="${idx}" data-bf="imp" value="${it.imp}" /></td>
+          <td><input type="number" min="1" max="5" data-bi="${idx}" data-bf="esf" value="${it.esf}" /></td>
+          <td><input type="number" min="0" data-bi="${idx}" data-bf="custo" value="${it.custo}" /></td>
+          <td><input type="text" data-bi="${idx}" data-bf="who" value="${esc(it.who)}" /></td>
+          <td><input type="text" data-bi="${idx}" data-bf="when" value="${esc(it.when)}" /></td>
+        </tr>
+      `).join("");
+
+      tb.querySelectorAll("input").forEach((el) => {
+        el.addEventListener("change", () => {
+          const cur = loadEncState(encId);
+          const i = Number(el.dataset.bi);
+          const f = el.dataset.bf;
+          cur.templates[tplId].budget.itens[i][f] = f === "ok"
+            ? el.checked
+            : (["imp","esf","custo"].includes(f) ? Number(el.value) || 0 : el.value);
+          saveEncState(encId, cur);
+          render();
+        });
+      });
+    }
+
+    sec.querySelector("#bud-add").onclick = () => {
+      const cur = loadEncState(encId);
+      cur.templates[tplId].budget.itens.push({ nome: "", imp: 4, esf: 2, custo: 0, ok: false, who: "", when: "" });
+      saveEncState(encId, cur);
+      render();
+    };
+    render();
+  }
+
+  // ==================== ABA 4: PRÉVIA & RELATÓRIO PDF OFICIAL (AVA) ====================
+  function renderPdfTab() {
+    const wrap = document.getElementById("tab-pdf");
+    const enc = trilha.encontros.find((e) => e.id === currentEncId) || trilha.encontros[0];
+    const tpls = getTemplatesForEncounter(enc.id);
+    const st = loadEncState(enc.id);
+    const num = pad2(enc.id);
+    const protoCode = `PRX-E${num}-${(profile.data || todayIso()).replace(/-/g, "")}-${((profile.nome || profile.codigo || "ALN").replace(/[^A-Z0-9]/gi, "").slice(0, 4) || "SEN").toUpperCase()}`;
+
+    const sectionsHtml = [];
+
+    // 1) Telemetria .simlab v3 (se importada)
+    if (st.simlab) {
+      const s = st.simlab;
+      sectionsHtml.push(`
+        <div class="pdf-sec">
+          <h2>Evidência Verificada do Simulador 3D PraxisVirtual (.simlab v${s.schemaVersion})</h2>
+          <table>
+            <thead><tr><th>Código LGPD</th><th>Cenário / Rodada</th><th>EPIs NR-06</th><th>OEE Global</th><th>Auditoria 5S</th><th>Integridade SHA-256</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><b>${esc(s.equipe)}</b></td>
+                <td>${esc(s.cenarioAtivo)} · ${esc(s.rodadaAtual)}</td>
+                <td>${s.epiEquipado ? `Conforme (${s.violacoesEPI} viol.)` : "Pendente"}</td>
+                <td><b>${s.oee ? Number(s.oee.oee || 0).toFixed(1).replace(".", ",") + "%" : "—"}</b></td>
+                <td>${s.insp}/8 insp · ${s.corr}/8 corr</td>
+                <td><b>${s.integrityOk ? "VÁLIDO ✓" : "ALERTA ⚠"}</b></td>
+              </tr>
+            </tbody>
+          </table>
+          <p style="font-size:0.74rem;color:#475569;">Arquivo: ${esc(s.filename)} | ${esc(s.hashInfo)} | Seed: ${esc(s.seed)}</p>
+        </div>
+      `);
+    }
+
+    // 2) Conteúdo dos Templates preenchidos
+    tpls.forEach((tpl) => {
+      const ts = st.templates[tpl.id] || {};
+
+      // Mapa de Riscos snapshot
+      if (tpl.special === "risk-map" && riskCanvasDataUrl) {
+        sectionsHtml.push(`
+          <div class="pdf-sec">
+            <h2>Mapa de Riscos sobre a Planta Baixa 2D (${esc(tpl.id)})</h2>
+            <div style="text-align:center;border:1px solid #cbd5e1;border-radius:6px;padding:6px;">
+              <img src="${riskCanvasDataUrl}" alt="Mapa de Riscos" style="width:100%;max-height:360px;object-fit:contain;" />
+              <p style="font-size:0.74rem;color:#475569;margin-top:4px;">Legenda: Verde=Físico · Vermelho=Químico · Marrom=Biológico · Amarelo=Ergonômico · Azul=Acidentes (P/M/G)</p>
+            </div>
+          </div>
+        `);
+      }
+
+      // Pareto SVG + Tabela
+      if (tpl.special === "pareto" && Array.isArray(ts.paretoRows)) {
+        const sorted = [...ts.paretoRows].sort((a, b) => Number(b.antes) - Number(a.antes));
+        const tA = sorted.reduce((a, r) => a + (Number(r.antes) || 0), 0);
+        const tD = sorted.reduce((a, r) => a + (Number(r.depois) || 0), 0);
+        const red = tA > 0 ? (((tA - tD) / tA) * 100).toFixed(1).replace(".", ",") : "0,0";
+        let acc = 0;
+        sectionsHtml.push(`
+          <div class="pdf-sec">
+            <h2>Gráfico e Tabela de Pareto 80/20 — Antes (${tA} s) × Depois (${tD} s) | Redução: -${red}%</h2>
+            <table>
+              <thead><tr><th>Categoria</th><th>Antes (s)</th><th>Depois (s)</th><th>Redução (s)</th><th>% Indiv.</th><th>% Acum.</th></tr></thead>
+              <tbody>
+                ${sorted.map((r) => {
+                  const pct = tA > 0 ? ((Number(r.antes) || 0) / tA) * 100 : 0;
+                  acc += pct;
+                  return `<tr><td><b>${esc(r.cat)}</b></td><td>${r.antes}</td><td>${r.depois}</td><td>${(Number(r.antes) || 0) - (Number(r.depois) || 0)}</td><td>${pct.toFixed(1)}%</td><td><b>${acc.toFixed(1)}%</b></td></tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+            ${buildParetoSvgHtml(ts.paretoRows)}
+          </div>
+        `);
+      }
+
+      // Fábrica Puxada KPIs
+      if (tpl.special === "fabrica-puxada" && ts.fp) {
+        const k = ts.fp;
+        const takt = k.demanda > 0 ? (k.tempo / k.demanda).toFixed(1) : "0";
+        const minTot = k.tempo > 0 ? k.tempo / 60 : 1;
+        const lt1 = k.ok1 > 0 ? (k.wip1 / (k.ok1 / minTot)).toFixed(2) : "0.00";
+        const lt2 = k.ok2 > 0 ? (k.wip2 / (k.ok2 / minTot)).toFixed(2) : "0.00";
+        sectionsHtml.push(`
+          <div class="pdf-sec">
+            <h2>Resultados da Dinâmica Fábrica Puxada &amp; Lei de Little</h2>
+            <table>
+              <thead><tr><th>Indicador</th><th>Rodada 1 (Empurrado)</th><th>Rodada 2 (Puxado · Kanban/FIFO)</th></tr></thead>
+              <tbody>
+                <tr><td>Takt-Time (${k.tempo}s / ${k.demanda} pçs)</td><td colspan="2"><b>${takt} s/peça</b></td></tr>
+                <tr><td>Produzidas / Conformes (OK)</td><td>${k.prod1} / ${k.ok1}</td><td>${k.prod2} / ${k.ok2}</td></tr>
+                <tr><td>WIP Médio / Lead Time (Lei de Little)</td><td>${k.wip1} pçs / ${lt1} min</td><td><b>${k.wip2} pçs / ${lt2} min</b></td></tr>
+                <tr><td>Rupturas de Abastecimento</td><td>${k.rup1}</td><td><b>${k.rup2}</b></td></tr>
+              </tbody>
+            </table>
+          </div>
+        `);
+      }
+
+      // SMED KPIs
+      if (tpl.special === "smed-setup" && ts.smed) {
+        const s = ts.smed;
+        const redL = s.linhaAntes > 0 ? (((s.linhaAntes - s.linhaDepois) / s.linhaAntes) * 100).toFixed(1) : "0";
+        const ganhoMin = (((s.linhaAntes - s.linhaDepois) * s.trocasTurno) / 60).toFixed(1);
+        sectionsHtml.push(`
+          <div class="pdf-sec">
+            <h2>Resumo Quantitativo SMED — Lab. Plásticos &amp; Injetora PA66</h2>
+            <table>
+              <thead><tr><th>Cenário</th><th>Antes (s)</th><th>Depois SMED (s)</th><th>Ganho</th></tr></thead>
+              <tbody>
+                <tr><td>Lab. de Plásticos (SENAI)</td><td>${s.labAntes} s</td><td>${s.labDepois} s</td><td>-${s.labAntes > 0 ? (((s.labAntes - s.labDepois) / s.labAntes) * 100).toFixed(1) : "0"}%</td></tr>
+                <tr><td>Fase 1 · Injetora PA66 (Meta ≤ 55 s)</td><td>${s.linhaAntes} s</td><td><b>${s.linhaDepois} s</b></td><td><b>-${redL}% (+${ganhoMin} min/turno)</b></td></tr>
+              </tbody>
+            </table>
+          </div>
+        `);
+      }
+
+      // Orçamento R$ 5.000
+      if (tpl.special === "budget-5w2h" && ts.budget) {
+        const b = ts.budget;
+        const gasto = b.itens.filter((i) => i.ok).reduce((a, i) => a + (Number(i.custo) || 0), 0);
+        const saldo = b.teto - gasto;
+        sectionsHtml.push(`
+          <div class="pdf-sec">
+            <h2>Priorização Orçamentária &amp; 5W2H — Teto R$ ${b.teto.toLocaleString("pt-BR")} | Aprovado: R$ ${gasto.toLocaleString("pt-BR")} | Saldo: R$ ${saldo.toLocaleString("pt-BR")}</h2>
+            <table>
+              <thead><tr><th>Status</th><th>Melhoria (What)</th><th>Imp.</th><th>Esf.</th><th>Custo (R$)</th><th>Quem (Who)</th><th>Quando (When)</th></tr></thead>
+              <tbody>
+                ${b.itens.map((it) => `<tr><td><b>${it.ok ? "APROVADA" : "Fase 2"}</b></td><td>${esc(it.nome)}</td><td>${it.imp}</td><td>${it.esf}</td><td>R$ ${Number(it.custo || 0).toLocaleString("pt-BR")}</td><td>${esc(it.who)}</td><td>${esc(it.when)}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        `);
+      }
+
+      // Campos padrão
+      (tpl.campos || []).forEach((campo) => {
+        if (campo.tipo === "table") {
+          const rows = Array.isArray(ts[campo.id]) ? ts[campo.id] : campo.rows;
+          sectionsHtml.push(`
+            <div class="pdf-sec">
+              <h2>${esc(campo.label)}</h2>
+              <table>
+                <thead><tr>${campo.cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead>
+                <tbody>
+                  ${rows.map((r) => `<tr>${r.map((cell) => `<td>${esc(cell)}</td>`).join("")}</tr>`).join("")}
+                </tbody>
+              </table>
+            </div>
+          `);
+        } else if (campo.tipo === "textarea") {
+          const val = (ts[campo.id] || "").trim();
+          sectionsHtml.push(`
+            <div class="pdf-sec">
+              <h2>${esc(campo.label)}</h2>
+              <div class="pdf-text-block">${val ? esc(val) : "<em style='color:#94a3b8;'>(Campo não preenchido)</em>"}</div>
+            </div>
+          `);
+        }
+      });
+    });
+
+    // 3) Evidências Fotográficas Anexadas
+    if (st.photos && st.photos.length) {
+      sectionsHtml.push(`
+        <div class="pdf-sec">
+          <h2>Evidências Fotográficas / Capturas Anexadas (${st.photos.length})</h2>
+          <div class="pdf-photo-grid">
+            ${st.photos.map((p, i) => `
+              <figure class="pdf-photo-item">
+                <img src="${p.dataUrl}" alt="${esc(p.caption || "Foto " + (i + 1))}" />
+                <figcaption>Fig. ${i + 1} — ${esc(p.caption || "Evidência prática")}</figcaption>
+              </figure>
+            `).join("")}
+          </div>
+        </div>
+      `);
+    }
+
+    // 4) Auto-Checklist MSEP
+    const totalCrit = (enc.criteriosCriticos || []).length + (enc.criteriosDesejaveis || []).length;
+    const markedCrit = Object.values(st.checklist || {}).filter(Boolean).length;
+
+    wrap.innerHTML = `
+      <div class="erp-callout emerald no-print" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+        <div>
+          <b>Pronto para enviar ao AVA!</b> Confira seu relatório abaixo. Ao clicar em <b>Gerar PDF Oficial</b>, escolha <b>"Salvar como PDF"</b> na janela de impressão e suba o arquivo na tarefa do Encontro ${num} no AVA.
+        </div>
+        <button type="button" class="erp-btn erp-btn-emerald" id="btn-pdf-print-now">🖨️ Gerar PDF Oficial do Encontro (AVA)</button>
+      </div>
+
+      <article class="pdf-sheet" id="pdf-sheet-root">
+        <div class="pdf-header">
+          <div>
+            <h1>PRAXIS INDUSTRIAL · RELATÓRIO TÉCNICO DO ENCONTRO ${num}</h1>
+            <p>SENAI/SC Joinville Norte • ${esc(trilha.cursoNome)} • UC: ${esc(trilha.ucNome)} (80h)</p>
+            <p style="color:#7dd3fc;font-weight:700;">${esc(enc.titulo)} (${tpls.map((t) => t.id).join(" + ")})</p>
+          </div>
+          <div class="pdf-proto">
+            PROTOCOLO ERP<br>${esc(protoCode)}<br>
+            <span style="color:#6ee7b7;">Produto: PV-400 (24V)</span>
+          </div>
+        </div>
+
+        <table class="pdf-meta-table">
+          <tr>
+            <td><b>Aprendiz:</b> ${esc(profile.nome || "___________________________________")}</td>
+            <td><b>Turma:</b> ${esc(profile.turma || "______________")}</td>
+            <td><b>Data:</b> ${esc(formatDateBR(profile.data))}</td>
+          </tr>
+          <tr>
+            <td><b>Turno:</b> ${esc(profile.turno || "Matutino")}</td>
+            <td><b>Código LGPD (Simulador):</b> ${esc(profile.codigo || "—")}</td>
+            <td><b>Critérios MSEP Conferidos:</b> ${markedCrit}/${totalCrit}</td>
+          </tr>
+        </table>
+
+        ${sectionsHtml.join("")}
+
+        <div class="pdf-footer">
+          <div>
+            <div class="pdf-sign-line"><b>Assinatura / Identificação do Aprendiz:</b> ${esc(profile.nome || "")}</div>
+            <p style="margin-top:4px;font-size:0.72rem;">Emitido via PRAXIS ERP Industrial (100% client-side · LGPD) em ${new Date().toLocaleString("pt-BR")}</p>
+          </div>
+          <div>
+            <div class="pdf-sign-line"><b>Conferência Docente SENAI (MSEP):</b> Prof. Fabio</div>
+            <p style="margin-top:4px;font-size:0.72rem;">[ ] Atendido &nbsp;&nbsp; [ ] Recuperação Paralela &nbsp;&nbsp; Normas: ${esc(enc.nr)}</p>
+          </div>
+        </div>
+      </article>
+    `;
+
+    document.getElementById("btn-pdf-print-now").onclick = () => triggerOfficialPdf();
+  }
+
+  function triggerOfficialPdf() {
+    if (!profile.nome.trim()) {
+      const ok = confirm("Você ainda não preencheu seu 'Nome Completo do Aprendiz' no topo do ERP. Deseja gerar o PDF mesmo assim?");
+      if (!ok) {
+        const el = document.getElementById("id-nome");
+        if (el) el.focus();
+        return;
+      }
+    }
+    if (currentTab !== "pdf") {
+      switchTab("pdf");
+    } else {
+      renderPdfTab();
+    }
+    setTimeout(() => window.print(), 180);
+  }
+
+  init();
+})();

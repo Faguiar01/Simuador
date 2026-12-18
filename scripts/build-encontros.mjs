@@ -37,11 +37,16 @@ function renderEncontroHTML(trilha, enc) {
           <span class="badge cyan">Cenário: ${escapeHtml(enc.simulador.cenario)}</span>
         </div>
         <h3>${escapeHtml(enc.simulador.ambiente)}</h3>
-        <p>${escapeHtml(enc.simulador.chamadaBanner || "Abra o ambiente 3D em nova aba, entre com o código LGPD do Squad e execute a missão prática deste encontro.")}</p>
+        <p>${escapeHtml(enc.simulador.chamadaBanner || "Abra o ambiente 3D em nova aba, entre com seu código individual LGPD e execute a missão prática deste encontro.")}</p>
       </div>
-      <a class="btn-jota" href="../../../simulador/?enc=${encNum}&cenario=${encodeURIComponent(enc.simulador.cenario)}" target="_blank" rel="noopener noreferrer" style="background: ${isAudit ? "#f59e0b; color: #1c1917;" : "#10b981; color: #052e16;"}">
-        ${escapeHtml(enc.simulador.textoBotao || "Abrir Planta PraxisVirtual")} &nearr;
-      </a>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <a class="btn-jota" href="../../../erp.html?enc=${encNum}" target="_blank" rel="noopener noreferrer" style="background: #0ea5e9; color: #04101f;">
+          Abrir PRAXIS ERP (OS + Biblioteca + PDF) &nearr;
+        </a>
+        <a class="btn-jota" href="../../../simulador/?enc=${encNum}&cenario=${encodeURIComponent(enc.simulador.cenario)}" target="_blank" rel="noopener noreferrer" style="background: ${isAudit ? "#f59e0b; color: #1c1917;" : "#10b981; color: #052e16;"}">
+          ${escapeHtml(enc.simulador.textoBotao || "Abrir Planta PraxisVirtual")} &nearr;
+        </a>
+      </div>
     </section>`
     : "";
 
@@ -58,7 +63,7 @@ function renderEncontroHTML(trilha, enc) {
               <strong>${escapeHtml(t.titulo)}</strong>
             </div>
             <div class="ava-tpl-btns">
-              <a class="btn-sim-action primary" href="../../../templates-ava/editor.html?t=${encodeURIComponent(t.id)}" target="_blank" rel="noopener noreferrer">Preencher Online (PDF) &nearr;</a>
+              <a class="btn-sim-action primary" href="../../../erp.html?enc=${encNum}&tab=form" target="_blank" rel="noopener noreferrer">Preencher no PRAXIS ERP (PDF) &nearr;</a>
               <a class="btn-sim-action" href="../../../templates-ava/arquivos/${encodeURIComponent(t.arquivo)}" download>Baixar .${escapeHtml(t.tipo)}</a>
             </div>
           </div>`).join("")}
@@ -103,7 +108,7 @@ function renderEncontroHTML(trilha, enc) {
     else capTecnicas.push(c);
   }
   if (!capSocio.length) {
-    capSocio.push("Atuar de forma colaborativa, ética e organizada em Squad, praticando comunicação técnica clara, segurança coletiva e LGPD.");
+    capSocio.push("Atuar com disciplina operacional, autogestão, postura ética, comunicação técnica clara e respeito à LGPD.");
   }
 
   const jotaCfg = {

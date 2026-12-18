@@ -51,23 +51,39 @@
       "simulador": {
         "ativo": true,
         "cenario": "B1_DIAG",
-        "ambiente": "PraxisVirtual — Vestiário NR-06, Planta 2D e Linhas A, B e C",
-        "chamadaBanner": "Acesse o ambiente 3D com o código LGPD do Squad, valide os 3 EPIs com CA válido no Vestiário, percorra a planta e baixe a Planta Baixa 2D Limpa para construir o Mapa de Riscos.",
+        "ambiente": "PraxisVirtual 3D — Centro de Treinamento SENAI, SST/Vestiário NR-06, Galpão 1 e Galpão 2",
+        "chamadaBanner": "Entre pela Praça Externa PRAXIS/SENAI, faça o onboarding com o Prof. Fabio no Centro de Treinamento (slides + avaliação de 5 questões), valide os EPIs com CA válido no Vestiário, percorra os 2 galpões e exporte a Planta 2D Limpa para montar o Mapa de Riscos no PRAXIS ERP.",
         "textoBotao": "Abrir Planta PraxisVirtual (B1_DIAG)"
       },
       "objetivo": "Diferenciar Perigo × Risco em contexto industrial real, validar EPIs e EPCs conforme a NR-06 no Vestiário do PraxisVirtual e construir o Mapa de Riscos sobre a Planta Baixa 2D da fábrica.",
-      "cenario": "Você integra o Squad de Assistentes de Produção da Planta Industrial PraxisVirtual (Joinville Norte). Na última semana, a troca do 1º para o 2º turno apresentou paradas severas nas Linhas A, B e C. Antes de liberar acesso ao galpão, a Engenharia de SST (Fernanda) exige validação dos EPIs (NR-06) e o Mapa de Riscos completo da célula.",
-      "dinamica": "Briefing de turno e definição dos 5 papéis rotativos do Squad (LGPD). Operação no PraxisVirtual (B1_DIAG) para validação dos 3 EPIs com CA válido, caminhada diagnóstica e exportação da Planta 2D Limpa. Construção do Mapa de Riscos proporcional (Template T01) e defesa técnica EPC antes de EPI perante a Engenheira Fernanda (JOTA).",
+      "cenario": "Você inicia sua jornada na Planta Industrial PRAXIS (SENAI/SC Joinville Norte), fabricante do Atuador Eletromecânico Industrial 24V (PV-400). Antes de acessar o chão de fábrica, passará pelo Centro de Treinamento SENAI com o Prof. Fabio (avaliação de integração da UC), pela Recepção de SST com a Eng. Fernanda, pela troca de uniforme no Vestiário e pela validação dos EPIs com CA válido (NR-06), para então mapear os riscos dos 2 galpões e emitir seu primeiro relatório no PRAXIS ERP.",
+      "dinamica": "Onboarding no Centro de Treinamento SENAI (slides da UC + avaliação de 5 questões no tablet) → Recepção SST (Fernanda) → Vestiário (uniforme) → Dispenser Automático NR-06 (Kit Básico com CA válido) → Ronda diagnóstica nos 2 galpões + exportação da Planta 2D Limpa → Retorno ao PRAXIS ERP para consultar a Biblioteca Técnica, construir o Mapa de Riscos interativo (T01) e emitir o PDF oficial para o AVA.",
       "etapasTurno": [
-        { "tempo": "Etapa 1 (25 min)", "titulo": "DDS, Papéis do Squad e Perigo × Risco", "texto": "Definir os 5 papéis rotativos (LT, RT, SST, F4, PV), revisar hierarquia EPC antes de EPI (NR-06) e regras de identificação LGPD." },
-        { "tempo": "Etapa 2 (50 min)", "titulo": "Chão de Fábrica — PraxisVirtual (B1_DIAG)", "texto": "Validar apenas os 3 EPIs com CA válido no Vestiário, percorrer as Linhas A/B/C anotando perigos reais e baixar a 'Planta 2D Limpa' no Painel de Turno." },
-        { "tempo": "Etapa 3 (95 min)", "titulo": "Engenharia — Mapa de Riscos (T01) + Chefia SST", "texto": "Posicionar círculos proporcionais (P/M/G) nas 5 cores sobre a Planta 2D usando o Template T01 e validar justificativas de EPC/EPI com a Eng. Fernanda no Mentor JOTA." },
-        { "tempo": "Etapa 4 (50 min)", "titulo": "Defesa Rápida e Protocolo AVA", "texto": "Apresentar o Mapa de Riscos (3 min por Squad), realizar conferência dos critérios críticos e postar o PDF/Word T01 no AVA." }
+        {
+          "tempo": "Etapa 1 (25 min)",
+          "titulo": "Briefing no PRAXIS ERP — Perigo × Risco e NR-06",
+          "texto": "Acessar a Ordem de Serviço OS-01 no PRAXIS ERP, consultar a Biblioteca Técnica PRAXIS (5 grupos de riscos, EPC antes de EPI e validade de CA) e alinhar a identificação LGPD."
+        },
+        {
+          "tempo": "Etapa 2 (55 min)",
+          "titulo": "Chão de Fábrica 3D — Centro SENAI, Vestiário e Planta 2D (B1_DIAG)",
+          "texto": "Nascer na Praça Externa, assistir à integração com o Prof. Fabio e concluir a avaliação de 5 questões no tablet; destravar a SST (Fernanda), trocar de roupa no Vestiário, equipar o Kit Básico NR-06 no Dispenser, percorrer Galpão 1 e 2 e baixar a Planta 2D Limpa no Minimapa [M]. Encerrar devolvendo EPI."
+        },
+        {
+          "tempo": "Etapa 3 (90 min)",
+          "titulo": "PRAXIS ERP — Mapa de Riscos Interativo (T01) & Justificativa",
+          "texto": "No PRAXIS ERP, carregar a Planta 2D Limpa (PNG), posicionar círculos proporcionais (P/M/G) nas 5 cores, preencher a matriz Setor × EPC × EPI e validar argumentos com a Eng. Fernanda."
+        },
+        {
+          "tempo": "Etapa 4 (50 min)",
+          "titulo": "Emissão do PDF Oficial PRAXIS ERP e Protocolo AVA",
+          "texto": "Revisar os Critérios Críticos C1 no checklist do ERP, gerar o PDF oficial do Encontro 01 com 1 clique e protocolar na tarefa do AVA."
+        }
       ],
       "capacidades": [
         "Reconhecer e classificar riscos ocupacionais inerentes às operações de abastecimento industrial.",
         "Selecionar e justificar EPCs e EPIs com CA válido conforme a NR-06.",
-        "Atuar de forma colaborativa, organizada e ética em Squad (LGPD)."
+        "Atuar de forma colaborativa, organizada e ética com disciplina, organização e ética (LGPD)."
       ],
       "conhecimentos": [
         "Rotina do Assistente de Produção (CBO 7842-05) e gestão por papéis rotativos.",
@@ -75,9 +91,14 @@
         "NR-01 (GRO), NR-06 (CA, EPI/EPC) e construção de Mapa de Riscos."
       ],
       "jota": "Fernanda (Eng. SST) conduz o onboarding socrático, cobrando diferenciação rigorosa entre Perigo × Risco, validade do CA na NR-06 e prioridade de EPC antes de EPI.",
-      "entrega": "Portão B1 liberado no PraxisVirtual + Mapa de Riscos sobre a Planta 2D com justificativa EPC/EPI (Template T01) postado no AVA.",
+      "entrega": "Centro SENAI aprovado + EPIs NR-06 validados no PraxisVirtual + PDF Oficial PRAXIS ERP (Mapa de Riscos na Planta 2D + Matriz EPC/EPI — T01) postado no AVA.",
       "templatesAva": [
-        { "id": "T01", "titulo": "Mapa de Riscos Interativo (Planta 2D) e Justificativa NR-06", "tipo": "docx", "arquivo": "T01_Mapa_de_Riscos_e_EPIs.docx" }
+        {
+          "id": "T01",
+          "titulo": "Mapa de Riscos Interativo (Planta 2D) e Justificativa NR-06",
+          "tipo": "docx",
+          "arquivo": "T01_Mapa_de_Riscos_e_EPIs.docx"
+        }
       ],
       "criteriosCriticos": [
         "C1 (SST): Selecionou apenas os 3 EPIs com CA válido no Vestiário e fundamentou segundo a NR-06.",
@@ -85,7 +106,7 @@
       ],
       "criteriosDesejaveis": [
         "Priorizou medidas de proteção coletiva (EPC) antes de indicar EPIs no Mapa de Riscos.",
-        "Respeitou a identificação por código de Squad (LGPD) e o rodízio de papéis."
+        "Respeitou a identificação por código individual (LGPD) e o disciplina operacional e autogestão."
       ],
       "criterios": [
         "[CRÍTICO] Selecionou apenas os 3 EPIs com CA válido no Vestiário e fundamentou segundo a NR-06.",
@@ -97,16 +118,36 @@
         "persona": "Engenheira de Segurança do Trabalho Sênior — Planta PraxisVirtual",
         "focoTecnico": "Diferenciação Perigo × Risco, 5 grupos de riscos (Verde=Físico, Vermelho=Químico, Marrom=Biológico, Amarelo=Ergonômico, Azul=Acidentes), CA válido NR-06 e hierarquia EPC antes de EPI.",
         "perguntasGuia": [
-          "Olhando para as Linhas A, B e C, qual é a diferença concreta entre o perigo (fonte) e o risco (exposição) encontrado pelo seu Squad?",
+          "Olhando para as Linhas A, B e C, qual é a diferença concreta entre o perigo (fonte) e o risco (exposição) encontrado pelo aprendiz?",
           "No Vestiário do PraxisVirtual, por que óculos riscado sem CA ou boné comum violam a NR-06?",
           "Antes de prescrever um EPI no Mapa de Riscos, qual medida coletiva (EPC) poderia eliminar ou reduzir o risco na fonte?"
         ],
         "chips": [
-          { "label": "Perigo × Risco", "prompt": "Fernanda, queremos validar se diferenciamos bem perigo e risco na Planta PraxisVirtual." },
-          { "label": "EPC antes de EPI", "prompt": "Quais EPCs devemos priorizar antes de indicar EPIs no Mapa de Riscos?" },
-          { "label": "Validar NR-06", "prompt": "Queremos testar nossa justificativa técnica dos 3 EPIs com CA válido do Vestiário." }
+          {
+            "label": "Perigo × Risco",
+            "prompt": "Fernanda, queremos validar se diferenciamos bem perigo e risco na Planta PraxisVirtual."
+          },
+          {
+            "label": "EPC antes de EPI",
+            "prompt": "Quais EPCs devemos priorizar antes de indicar EPIs no Mapa de Riscos?"
+          },
+          {
+            "label": "Validar NR-06",
+            "prompt": "Queremos testar nossa justificativa técnica dos 3 EPIs com CA válido do Vestiário."
+          }
         ]
-      }
+      },
+      "episNecessarios": [
+        "Uniforme Azul PRAXIS (Vestiário)",
+        "Kit Básico NR-06: Óculos + Protetor Auricular + Botina (CA válido)"
+      ],
+      "setoresPlanta": [
+        "Praça Externa PRAXIS/SENAI",
+        "Centro de Treinamento SENAI (Prof. Fabio)",
+        "Recepção SST (Fernanda)",
+        "Vestiário & Dispenser NR-06",
+        "Galpão 1 & Galpão 2"
+      ]
     },
     {
       "id": 2,
@@ -120,18 +161,34 @@
       "simulador": {
         "ativo": true,
         "cenario": "B1_5S",
-        "ambiente": "PraxisVirtual — 8 Pontos Críticos 5S / NR-23 + Oficina SENAI",
-        "chamadaBanner": "Inspecione todos os 8 marcadores [E] no galpão (mantendo a Rodada 'Antes' para diagnóstico fiel) e registre desvios de 5S, NR-23 e NR-26.",
-        "textoBotao": "Abrir Auditoria 5S (B1_5S)"
+        "ambiente": "PraxisVirtual 3D — Fábrica Modelo 5S (8 Pontos Exemplares 5S / NR-23 / NR-26) + Oficina SENAI",
+        "chamadaBanner": "Com o Kit Básico NR-06 equipado, percorra a Fábrica Modelo PRAXIS (Galpão 1 e Galpão 2) auditando os 8 pontos exemplares de 5S, NR-23 e NR-26 para contrastar no PRAXIS ERP com a auditoria fotográfica da Oficina SENAI.",
+        "textoBotao": "Abrir Auditoria Modelo 5S (B1_5S)"
       },
       "objetivo": "Executar auditoria técnica combinada na oficina real do SENAI e nos 8 pontos críticos do PraxisVirtual, associando cada desvio ao senso do 5S e às exigências da NR-23 e NR-26.",
-      "cenario": "As paradas da Planta PraxisVirtual vêm sendo agravadas por corredores obstruídos, hidrante bloqueado e ferramentas sem padronização. A Engenharia de SST autorizou uma auditoria diagnóstica dupla: primeiro na oficina real do SENAI e em seguida nos 8 pontos críticos da planta simulada.",
-      "dinamica": "Auditoria fotográfica cronometrada na oficina/laboratório real do SENAI (coletando 3 conformidades e 3 desvios) seguida de inspeção diagnóstica dos 8 pontos do PraxisVirtual (B1_5S), estruturando o Relatório Fotográfico 5S (Template T02) validado com a Engenheira Fernanda (JOTA).",
+      "cenario": "A Planta PRAXIS opera como referência de Fábrica Modelo 5S, com faixas exclusivas para pedestres e AGVs, hidrantes desobstruídos (NR-23), quadro sombra na Manutenção e Central Ambiental organizada. Hoje você audita os 8 pontos modelo no simulador para dominar o padrão ouro de 5S/NR-23/NR-26 e aplicá-lo em uma auditoria fotográfica real na oficina do SENAI, documentando tudo no PRAXIS ERP.",
+      "dinamica": "Auditoria fotográfica cronometrada na oficina real do SENAI (3 conformidades + 3 oportunidades de melhoria) + inspeção dos 8 pontos da Fábrica Modelo 5S no PraxisVirtual (B1_5S) + lançamento das fotos reais e tabela comparativa no PRAXIS ERP (OS-02 / T02) gerando PDF para o AVA.",
       "etapasTurno": [
-        { "tempo": "Etapa 1 (25 min)", "titulo": "Briefing de Auditoria 5S, NR-23 e NR-26", "texto": "Alinhar critérios dos 5 sensos (Seiri a Shitsuke), zonas livres de combate a incêndio (NR-23) e cores de segurança (NR-26)." },
-        { "tempo": "Etapa 2 (55 min)", "titulo": "Auditoria Fotográfica Real na Oficina SENAI", "texto": "Percorrer a oficina/laboratório registrando 3 boas práticas (conformidades) e 3 oportunidades reais de melhoria 5S/NR-26." },
-        { "tempo": "Etapa 3 (90 min)", "titulo": "Diagnóstico PraxisVirtual (B1_5S) + Relatório T02", "texto": "Inspecionar os 8 pontos [E] no simulador (sem corrigir ainda — fase diagnóstico), montar o Relatório Fotográfico T02 e auditar critérios com Fernanda (JOTA)." },
-        { "tempo": "Etapa 4 (50 min)", "titulo": "Auditoria Cruzada e Postagem no AVA", "texto": "Trocar o relatório com outro Squad para conferência dos sensos 5S e protocolar o Template T02 no AVA." }
+        {
+          "tempo": "Etapa 1 (25 min)",
+          "titulo": "Briefing de Auditoria 5S, NR-23 e NR-26",
+          "texto": "Alinhar critérios dos 5 sensos (Seiri a Shitsuke), zonas livres de combate a incêndio (NR-23) e cores de segurança (NR-26)."
+        },
+        {
+          "tempo": "Etapa 2 (55 min)",
+          "titulo": "Auditoria Fotográfica Real na Oficina SENAI",
+          "texto": "Percorrer a oficina/laboratório registrando 3 boas práticas (conformidades) e 3 oportunidades reais de melhoria 5S/NR-26."
+        },
+        {
+          "tempo": "Etapa 3 (90 min)",
+          "titulo": "Diagnóstico PraxisVirtual (B1_5S) + Relatório T02",
+          "texto": "Inspecionar os 8 pontos [E] no simulador (sem corrigir ainda — fase diagnóstico), montar o Relatório Fotográfico T02 e auditar critérios com Fernanda (JOTA)."
+        },
+        {
+          "tempo": "Etapa 4 (50 min)",
+          "titulo": "Auditoria Cruzada e Postagem no AVA",
+          "texto": "Trocar o relatório com outro aprendiz para conferência dos sensos 5S e protocolar o Template T02 no AVA."
+        }
       ],
       "capacidades": [
         "Auditar áreas produtivas seguindo procedimentos de 5S, NR-23 e NR-26.",
@@ -143,10 +200,15 @@
         "NR-23 (Proteção Contra Incêndios) e NR-26 (Sinalização de Segurança e cores padrão).",
         "Registro fotográfico técnico de conformidades e não conformidades."
       ],
-      "jota": "Fernanda atua como Auditora Líder 5S/NR-23, provocando o Squad a não confundir Seiri com Seiton nem Seiso com Seiketsu, e cobrando impacto real na segurança.",
+      "jota": "Fernanda atua como Auditora Líder 5S/NR-23, provocando o aprendiz a não confundir Seiri com Seiton nem Seiso com Seiketsu, e cobrando impacto real na segurança.",
       "entrega": "8/8 pontos inspecionados no PraxisVirtual + Relatório Fotográfico 5S (Template T02: 3 conformidades + propostas práticas) postado no AVA.",
       "templatesAva": [
-        { "id": "T02", "titulo": "Relatório Fotográfico de Auditoria 5S, NR-23 e NR-26", "tipo": "docx", "arquivo": "T02_Relatorio_Fotografico_5S.docx" }
+        {
+          "id": "T02",
+          "titulo": "Relatório Fotográfico de Auditoria 5S, NR-23 e NR-26",
+          "tipo": "docx",
+          "arquivo": "T02_Relatorio_Fotografico_5S.docx"
+        }
       ],
       "criteriosCriticos": [
         "C1 (SST): Identificou corretamente obstruções NR-23 (hidrante/rotas) e desvios de sinalização NR-26 na inspeção.",
@@ -170,11 +232,29 @@
           "Como garantir o 5º senso (Shitsuke) para que o desvio encontrado na oficina não volte na semana seguinte?"
         ],
         "chips": [
-          { "label": "Diferenciar 5 Sensos", "prompt": "Queremos validar se classificamos corretamente cada desvio entre Seiri, Seiton, Seiso e Seiketsu." },
-          { "label": "NR-23 e NR-26", "prompt": "Quais evidências da planta caracterizam violação direta da NR-23 e da NR-26?" },
-          { "label": "Validar Relatório 5S", "prompt": "Avalie se nossas 3 propostas de melhoria para a oficina são viáveis e sustentáveis." }
+          {
+            "label": "Diferenciar 5 Sensos",
+            "prompt": "Queremos validar se classificamos corretamente cada desvio entre Seiri, Seiton, Seiso e Seiketsu."
+          },
+          {
+            "label": "NR-23 e NR-26",
+            "prompt": "Quais evidências da planta caracterizam violação direta da NR-23 e da NR-26?"
+          },
+          {
+            "label": "Validar Relatório 5S",
+            "prompt": "Avalie se nossas 3 propostas de melhoria para a oficina são viáveis e sustentáveis."
+          }
         ]
-      }
+      },
+      "episNecessarios": [
+        "Kit Básico NR-06 (Circulação)"
+      ],
+      "setoresPlanta": [
+        "8 Pontos Modelo 5S/NR-23/NR-26 (G1 & G2)",
+        "Estação de Limpeza 5S",
+        "Sala DDS & Kaizen",
+        "Oficina Física SENAI"
+      ]
     },
     {
       "id": 3,
@@ -188,18 +268,34 @@
       "simulador": {
         "ativo": true,
         "cenario": "B1_ANTES",
-        "ambiente": "PraxisVirtual — Cronômetro de Turno, Modo 2D e Telemetria CSV",
-        "chamadaBanner": "Execute a Rodada 'Antes' cronometrada, acompanhe os alertas de parada e gargalos nas Linhas A, B e C, salve o Diagrama Espaguete (PNG) e exporte o CSV (Antes).",
+        "ambiente": "PraxisVirtual 3D — Rodada Antes (Fases 1, 2 e 3 do PV-400), Linha Espaguete [T] e Analytics [O]",
+        "chamadaBanner": "Ative a Linha Espaguete [T], execute a Rodada 'Antes' cronometrada acompanhando OEE e gargalos nas 3 fases produtivas do PV-400, exporte Paradas_Antes.csv e Espaguete_Antes.png e lance os dados no PRAXIS ERP.",
         "textoBotao": "Executar Rodada Antes (B1_ANTES)"
       },
       "objetivo": "Operar o turno diagnóstico ('Antes') no PraxisVirtual registrando tempos e motivos de parada na Folha de Verificação, quantificando desperdícios no Diagrama Espaguete e analisando o impacto das paradas na Disponibilidade/OEE inicial.",
       "cenario": "Carlos (Supervisor de Produção) cobra explicações: as Linhas A, B e C acumularam mais de 18 minutos de paradas só na troca de turno, mas ninguém tem dados confiáveis. Sem medição real do estado 'Antes', nenhuma melhoria será aprovada pela gerência.",
       "dinamica": "Execução cronometrada da Rodada 'Antes' no PraxisVirtual (B1_ANTES), preenchimento simultâneo da Folha de Verificação (Template T03), análise da distância percorrida no Diagrama Espaguete (PNG) e classificação dos 7+1 desperdícios do Lean com Carlos (JOTA).",
       "etapasTurno": [
-        { "tempo": "Etapa 1 (25 min)", "titulo": "Briefing de Cronoanálise e 7+1 Desperdícios", "texto": "Definir funções no turno (quem opera o 3D, quem cronometra/aponta no T03, quem monitora distância) e revisar os 7+1 desperdícios do Lean." },
-        { "tempo": "Etapa 2 (50 min)", "titulo": "Operação Cronometrada — Rodada Antes (B1_ANTES)", "texto": "Rodar o turno completo no PraxisVirtual registrando cada evento de parada das Linhas A/B/C e exportar o CSV (Antes) + Diagrama Espaguete (PNG)." },
-        { "tempo": "Etapa 3 (95 min)", "titulo": "Tabulação T03 e Análise de Desperdícios", "texto": "Consolidar tempos por categoria na planilha T03, cruzar com o traçado do Espaguete e defender o diagnóstico preliminar diante do Supervisor Carlos (JOTA)." },
-        { "tempo": "Etapa 4 (50 min)", "titulo": "Comparação entre Squads e Protocolo AVA", "texto": "Comparar metros caminhados entre Squads e subir no AVA a Folha T03, o PNG do Espaguete (Antes) e o CSV (Antes)." }
+        {
+          "tempo": "Etapa 1 (25 min)",
+          "titulo": "Briefing de Cronoanálise e 7+1 Desperdícios",
+          "texto": "Definir funções no turno (quem opera o 3D, quem cronometra/aponta no T03, quem monitora distância) e revisar os 7+1 desperdícios do Lean."
+        },
+        {
+          "tempo": "Etapa 2 (50 min)",
+          "titulo": "Operação Cronometrada — Rodada Antes (B1_ANTES)",
+          "texto": "Rodar o turno completo no PraxisVirtual registrando cada evento de parada das Linhas A/B/C e exportar o CSV (Antes) + Diagrama Espaguete (PNG)."
+        },
+        {
+          "tempo": "Etapa 3 (95 min)",
+          "titulo": "Tabulação T03 e Análise de Desperdícios",
+          "texto": "Consolidar tempos por categoria na planilha T03, cruzar com o traçado do Espaguete e defender o diagnóstico preliminar diante do Supervisor Carlos (JOTA)."
+        },
+        {
+          "tempo": "Etapa 4 (50 min)",
+          "titulo": "Comparação em pares com a turma e Protocolo AVA",
+          "texto": "Comparar metros caminhados em pares com a turma e subir no AVA a Folha T03, o PNG do Espaguete (Antes) e o CSV (Antes)."
+        }
       ],
       "capacidades": [
         "Registrar com precisão tempos e motivos de parada em Folha de Verificação.",
@@ -214,7 +310,12 @@
       "jota": "Carlos (Supervisor de Produção) pressiona por números reais, questionando excesso de metros caminhados e paradas sem causa apontada.",
       "entrega": "Folha de Verificação preenchida (Template T03) + PNG do Diagrama Espaguete (Antes) + CSV Paradas (Antes) postados no AVA.",
       "templatesAva": [
-        { "id": "T03", "titulo": "Folha de Verificação de Paradas (Planilha com Somas)", "tipo": "xlsx", "arquivo": "T03_Folha_Verificacao_Paradas.xlsx" }
+        {
+          "id": "T03",
+          "titulo": "Folha de Verificação de Paradas (Planilha com Somas)",
+          "tipo": "xlsx",
+          "arquivo": "T03_Folha_Verificacao_Paradas.xlsx"
+        }
       ],
       "criteriosCriticos": [
         "C5 (Dados): Registrou fielmente os tempos e categorias de parada na Folha de Verificação (T03) sem omissões.",
@@ -238,11 +339,30 @@
           "Por que registrar corretamente o estado 'Antes' é indispensável antes de corrigir qualquer ponto na planta?"
         ],
         "chips": [
-          { "label": "Analisar Espaguete", "prompt": "Carlos, como interpretar o excesso de cruzamentos e metros no nosso Diagrama Espaguete?" },
-          { "label": "7+1 Desperdícios", "prompt": "Ajude nosso Squad a validar quais desperdícios Lean aparecem nas paradas das Linhas A, B e C." },
-          { "label": "Conferir T03 e CSV", "prompt": "Quais dados precisamos conferir na Folha de Verificação T03 antes de fechar o turno?" }
+          {
+            "label": "Analisar Espaguete",
+            "prompt": "Carlos, como interpretar o excesso de cruzamentos e metros no nosso Diagrama Espaguete?"
+          },
+          {
+            "label": "7+1 Desperdícios",
+            "prompt": "Ajude minha análise a validar quais desperdícios Lean aparecem nas paradas das Linhas A, B e C."
+          },
+          {
+            "label": "Conferir T03 e CSV",
+            "prompt": "Quais dados precisamos conferir na Folha de Verificação T03 antes de fechar o turno?"
+          }
         ]
-      }
+      },
+      "episNecessarios": [
+        "Kit Básico NR-06 (Circulação)"
+      ],
+      "setoresPlanta": [
+        "Fase 1 Injetora PA66",
+        "Fase 2 Submontagem",
+        "Fase 3 Robótica",
+        "Painel Analytics [O]",
+        "Trilha Espaguete [T]"
+      ]
     },
     {
       "id": 4,
@@ -256,18 +376,34 @@
       "simulador": {
         "ativo": true,
         "cenario": "B1_DEPOIS",
-        "ambiente": "PraxisVirtual — Rodada Depois, CSV Comparativo e .simlab B1",
-        "chamadaBanner": "Após montar o Pareto (T04) e aprovar a APR (T05), avance para a Rodada 'Depois', aplique as correções 5S/NR-23 e exporte o CSV Depois + .simlab B1.",
+        "ambiente": "PraxisVirtual 3D — Rodada Depois (EPIs Específicos NR-10/CONAMA + Melhoria ≥ 30% + .simlab v3)",
+        "chamadaBanner": "No PRAXIS ERP monte o Pareto 80/20 (T04) e a APR (T05); depois volte ao simulador na Rodada 'Depois', retire os EPIs específicos exigidos no Dispenser, aplique as 8 melhorias alcançando redução ≥ 30% e importe o CSV Depois + .simlab v3 no ERP.",
         "textoBotao": "Executar Rodada Depois (B1_DEPOIS)"
       },
       "objetivo": "Tabulando o CSV real do simulador, construir o Gráfico de Pareto (80/20), elaborar a APR antes de intervir no layout e comprovar redução >= 30% nas paradas na Rodada 'Depois'.",
       "cenario": "Com os dados do Encontro 03 em mãos, Helena (Analista de PCP/Qualidade) exige priorização estatística pelo Princípio de Pareto (80/20) e Fernanda (SST) só libera as correções físicas na planta após aprovação da Análise Preliminar de Risco (APR). Meta do Bloco 1: cortar ao menos 30% das paradas.",
       "dinamica": "Importação do CSV (Antes) no Template T04 para construir o Gráfico de Pareto (80/20); preenchimento da APR de intervenção (Template T05); execução da Rodada 'Depois' no PraxisVirtual (B1_DEPOIS) aplicando correções 5S/NR-23; validação do ganho real Antes × Depois com Helena (JOTA).",
       "etapasTurno": [
-        { "tempo": "Etapa 1 (20 min)", "titulo": "Briefing — Regra 80/20 e Gatilho de Segurança APR", "texto": "Revisar cálculo de % acumulado no Pareto e a obrigatoriedade da APR antes de qualquer intervenção física." },
-        { "tempo": "Etapa 2 (70 min)", "titulo": "Oficina de Dados (T04 Pareto) + APR (T05)", "texto": "Tabular o CSV Antes no Template T04, identificar as causas vitais (80%) e elaborar a APR (T05) cobrindo óleo, hidrante, carrinho e cabos." },
-        { "tempo": "Etapa 3 (70 min)", "titulo": "Rodada Depois no PraxisVirtual (B1_DEPOIS)", "texto": "Aplicar as ações corretivas 5S/NR-23 na planta 3D, rodar o turno Depois, exportar CSV Depois, Espaguete Depois e .simlab B1, atualizando o comparativo T04/T05." },
-        { "tempo": "Etapa 4 (60 min)", "titulo": "Defesa de Resultados (Helena JOTA) e Entrega AVA", "texto": "Validar se a meta >= 30% foi comprovada com dados e protocolar T04 + T05 + CSVs + .simlab B1 no AVA." }
+        {
+          "tempo": "Etapa 1 (20 min)",
+          "titulo": "Briefing — Regra 80/20 e Gatilho de Segurança APR",
+          "texto": "Revisar cálculo de % acumulado no Pareto e a obrigatoriedade da APR antes de qualquer intervenção física."
+        },
+        {
+          "tempo": "Etapa 2 (70 min)",
+          "titulo": "Oficina de Dados (T04 Pareto) + APR (T05)",
+          "texto": "Tabular o CSV Antes no Template T04, identificar as causas vitais (80%) e elaborar a APR (T05) cobrindo óleo, hidrante, carrinho e cabos."
+        },
+        {
+          "tempo": "Etapa 3 (70 min)",
+          "titulo": "Rodada Depois no PraxisVirtual (B1_DEPOIS)",
+          "texto": "Aplicar as ações corretivas 5S/NR-23 na planta 3D, rodar o turno Depois, exportar CSV Depois, Espaguete Depois e .simlab B1, atualizando o comparativo T04/T05."
+        },
+        {
+          "tempo": "Etapa 4 (60 min)",
+          "titulo": "Defesa de Resultados (Helena JOTA) e Entrega AVA",
+          "texto": "Validar se a meta >= 30% foi comprovada com dados e protocolar T04 + T05 + CSVs + .simlab B1 no AVA."
+        }
       ],
       "capacidades": [
         "Estratificar dados de parada em planilha e construir Gráfico de Pareto (80/20).",
@@ -282,8 +418,18 @@
       "jota": "Helena (Analista de PCP/Dados) questiona prioridades sem base numérica no Pareto e valida se a APR cobriu todos os riscos antes da intervenção.",
       "entrega": "Planilha Pareto (T04) + APR e Ficha SP1 (T05) + CSVs Antes/Depois + Espaguete PNG + arquivo .simlab B1 no AVA.",
       "templatesAva": [
-        { "id": "T04", "titulo": "Planilha e Gráfico de Pareto (80/20) com Importador CSV", "tipo": "xlsx", "arquivo": "T04_Planilha_Pareto_80_20.xlsx" },
-        { "id": "T05", "titulo": "APR de Abastecimento e Ficha Técnica SP1", "tipo": "docx", "arquivo": "T05_APR_Abastecimento.docx" }
+        {
+          "id": "T04",
+          "titulo": "Planilha e Gráfico de Pareto (80/20) com Importador CSV",
+          "tipo": "xlsx",
+          "arquivo": "T04_Planilha_Pareto_80_20.xlsx"
+        },
+        {
+          "id": "T05",
+          "titulo": "APR de Abastecimento e Ficha Técnica SP1",
+          "tipo": "docx",
+          "arquivo": "T05_APR_Abastecimento.docx"
+        }
       ],
       "criteriosCriticos": [
         "C5 (Causa Raiz): Construiu corretamente o Gráfico de Pareto identificando as causas vitais (80/20) a partir do CSV.",
@@ -304,16 +450,36 @@
         "persona": "Analista de Dados, PCP e Melhoria Contínua — Planta PraxisVirtual",
         "focoTecnico": "Gráfico de Pareto (ordenação decrescente e % acumulado 80/20), APR pré-intervenção e comprovação quantitativa da meta >= 30% no fechamento do Bloco 1.",
         "perguntasGuia": [
-          "No Pareto do seu Squad, quais duas categorias somam os ~75–80% críticos das paradas e por que Setup Lento ficou para blocos futuros?",
+          "No Pareto do aprendiz, quais duas categorias somam os ~75–80% críticos das paradas e por que Setup Lento ficou para blocos futuros?",
           "Quais perigos da Rodada Depois vocês controlaram na APR antes de mexer no óleo no piso e no cabo exposto?",
           "Os números do CSV Depois comprovam a meta >= 30% com integridade?"
         ],
         "chips": [
-          { "label": "Validar Pareto 80/20", "prompt": "Helena, queremos conferir se nossa leitura dos 80% vitais no Gráfico de Pareto está correta." },
-          { "label": "Revisar APR", "prompt": "Verifique se falta algum risco crítico ou controle preventivo na nossa APR (T05)." },
-          { "label": "Fechar Bloco 1 (AVA)", "prompt": "Quais evidências exatas fecham a entrega do Bloco 1 no AVA?" }
+          {
+            "label": "Validar Pareto 80/20",
+            "prompt": "Helena, queremos conferir se nossa leitura dos 80% vitais no Gráfico de Pareto está correta."
+          },
+          {
+            "label": "Revisar APR",
+            "prompt": "Verifique se falta algum risco crítico ou controle preventivo na nossa APR (T05)."
+          },
+          {
+            "label": "Fechar Bloco 1 (AVA)",
+            "prompt": "Quais evidências exatas fecham a entrega do Bloco 1 no AVA?"
+          }
         ]
-      }
+      },
+      "episNecessarios": [
+        "Kit Básico NR-06",
+        "Luvas Isolantes NR-10 (CA 28910 — ponto elétrico)",
+        "Respirador PFF2 + Luva Química (CA 38944 — óleo/resíduos)"
+      ],
+      "setoresPlanta": [
+        "Dispenser EPIs (Aba Setores)",
+        "8 Estações de Melhoria (G1 & G2)",
+        "Analytics Pareto [O]",
+        "Qualidade (Helena)"
+      ]
     },
     {
       "id": 5,
@@ -327,18 +493,34 @@
       "simulador": {
         "ativo": true,
         "cenario": "B2_CONF",
-        "ambiente": "PraxisVirtual — Sala B2 (Doca de Recebimento & Quarentena)",
-        "chamadaBanner": "Entre na Sala B2 (Portão B2 liberado), confronte OP × Etiqueta nos contêineres recebidos e realize o bloqueio na Baia de Quarentena.",
-        "textoBotao": "Abrir Recebimento B2 (B2_CONF)"
+        "ambiente": "PraxisVirtual 3D — Lab. de Materiais (PA66/Metais) + Sala de Qualidade & Quarentena (PV-400)",
+        "chamadaBanner": "Retire Capacete + Colete NR-11 no Dispenser, visite o Lab. de Materiais (PA66 / Aço SAE 1020 / Alumínio), audite os 6 lotes do PV-400 na Sala de Qualidade, segregue divergentes na Quarentena e importe o Espelho_RNC_B2.csv no PRAXIS ERP.",
+        "textoBotao": "Abrir Conferência B2 (B2_CONF)"
       },
       "objetivo": "Conferir lotes recebidos confrontando Ordem de Produção (OP), especificação de material/cota simplificada e etiquetas de rastreabilidade, bloqueando divergências e emitindo RNC mesmo sob pressão de produção.",
       "cenario": "Bloco 2 aberto! A Linha B voltou a parar por 'Peça Fora de Especificação' (120 s no Pareto do Bloco 1). Seis contêineres acabaram de chegar na doca da Sala B2. Carlos (Supervisor) está com pressa para rodar a linha, mas Helena (Qualidade) suspeita de revisão obsoleta, parafuso M8 misturado em lote M6 e material trocado.",
       "dinamica": "Validação da estação B2_CONF e Quarentena no PraxisVirtual + auditoria prática do Pacote de 6 OPs/Etiquetas (Template T06) com classificação de materiais (ferroso, não-ferroso, polímero), abertura de RNC e negociação sob pressão com Carlos e Helena (JOTA).",
       "etapasTurno": [
-        { "tempo": "Etapa 1 (25 min)", "titulo": "Briefing OP × Desenho Simplificado × Materiais", "texto": "Revisar leitura de OP, revisão de engenharia, tolerâncias/cotas básicas (M6×20 vs M8×20) e classificação de materiais." },
-        { "tempo": "Etapa 2 (45 min)", "titulo": "Recebimento e Quarentena no PraxisVirtual (B2_CONF)", "texto": "Percorrer a Sala B2, auditar os contêineres da OP-2026-408 e segregar os não conformes na Baia de Quarentena com Etiqueta Vermelha." },
-        { "tempo": "Etapa 3 (95 min)", "titulo": "Auditoria dos 6 Lotes e RNC (Template T06)", "texto": "Analisar os 6 lotes do pacote T06 (revisão, sem etiqueta, M8×20, alumínio vs PA66), redigir as RNCs e responder à pressão de liberação no Mentor JOTA." },
-        { "tempo": "Etapa 4 (55 min)", "titulo": "Plenária de Decisão e Protocolo AVA", "texto": "Confrontar os vereditos entre Squads (quais lotes passaram e quais travaram) e postar o Template T06 no AVA." }
+        {
+          "tempo": "Etapa 1 (25 min)",
+          "titulo": "Briefing OP × Desenho Simplificado × Materiais",
+          "texto": "Revisar leitura de OP, revisão de engenharia, tolerâncias/cotas básicas (M6×20 vs M8×20) e classificação de materiais."
+        },
+        {
+          "tempo": "Etapa 2 (45 min)",
+          "titulo": "Recebimento e Quarentena no PraxisVirtual (B2_CONF)",
+          "texto": "Percorrer a Sala B2, auditar os contêineres da OP-2026-408 e segregar os não conformes na Baia de Quarentena com Etiqueta Vermelha."
+        },
+        {
+          "tempo": "Etapa 3 (95 min)",
+          "titulo": "Auditoria dos 6 Lotes e RNC (Template T06)",
+          "texto": "Analisar os 6 lotes do pacote T06 (revisão, sem etiqueta, M8×20, alumínio vs PA66), redigir as RNCs e responder à pressão de liberação no Mentor JOTA."
+        },
+        {
+          "tempo": "Etapa 4 (55 min)",
+          "titulo": "Plenária de Decisão e Protocolo AVA",
+          "texto": "Confrontar os vereditos em pares com a turma (quais lotes passaram e quais travaram) e postar o Template T06 no AVA."
+        }
       ],
       "capacidades": [
         "Conferir conformidade de insumos confrontando OP, desenho simplificado e etiqueta de lote.",
@@ -353,7 +535,12 @@
       "jota": "Alterna entre Helena (Qualidade, exigindo rastreabilidade) e Carlos (Supervisor pressionando para 'liberar logo' o lote divergente), testando firmeza técnica e ética.",
       "entrega": "Sala B2 validada (B2_CONF) + Pacote de 6 Lotes auditado com RNCs preenchidas (Template T06) postado no AVA.",
       "templatesAva": [
-        { "id": "T06", "titulo": "Pacote de 6 OPs, Conferência de Materiais e RNC", "tipo": "docx", "arquivo": "T06_Pacote_OPs_e_RNC.docx" }
+        {
+          "id": "T06",
+          "titulo": "Pacote de 6 OPs, Conferência de Materiais e RNC",
+          "tipo": "docx",
+          "arquivo": "T06_Pacote_OPs_e_RNC.docx"
+        }
       ],
       "criteriosCriticos": [
         "C2 (Qualidade): Identificou e bloqueou todos os lotes divergentes (revisão, sem etiqueta, M8 e material trocado) antes da linha.",
@@ -378,11 +565,30 @@
           "Qual a diferença prática entre material ferroso (aço carbono), não-ferroso (alumínio) e polímero (PA66) nessa montagem?"
         ],
         "chips": [
-          { "label": "Carlos pressionando!", "prompt": "O Supervisor Carlos quer que a gente libere o Lote 02 (Rev. 02) para não parar a Linha B. Como argumentar tecnicamente?" },
-          { "label": "Classificar Materiais", "prompt": "Queremos validar nossa classificação entre ferrosos, não-ferrosos e polímeros nos 6 lotes." },
-          { "label": "Revisar RNC", "prompt": "Helena, quais informações não podem faltar na nossa RNC (Template T06)?" }
+          {
+            "label": "Carlos pressionando!",
+            "prompt": "O Supervisor Carlos quer que a gente libere o Lote 02 (Rev. 02) para não parar a Linha B. Como argumentar tecnicamente?"
+          },
+          {
+            "label": "Classificar Materiais",
+            "prompt": "Queremos validar nossa classificação entre ferrosos, não-ferrosos e polímeros nos 6 lotes."
+          },
+          {
+            "label": "Revisar RNC",
+            "prompt": "Helena, quais informações não podem faltar na nossa RNC (Template T06)?"
+          }
         ]
-      }
+      },
+      "episNecessarios": [
+        "Kit Básico NR-06",
+        "Capacete + Colete NR-11 (CA 31469)"
+      ],
+      "setoresPlanta": [
+        "Lab. Ensaios de Materiais (PA66/Metais)",
+        "Sala de Qualidade & Metrologia",
+        "Gaiola de Quarentena",
+        "Supervisor Carlos & Helena"
+      ]
     },
     {
       "id": 6,
@@ -394,18 +600,36 @@
       "formato": "Oficina Prática SENAI — Bancada de Triagem",
       "tagTurno": "Turno: 4h • Oficina & Triagem",
       "simulador": {
-        "ativo": false,
-        "cenario": null,
-        "ambiente": "Oficina / Bancada Didática SENAI — Triagem Visual e Quarentena"
+        "ativo": true,
+        "cenario": "B2_INSP",
+        "ambiente": "PraxisVirtual 3D — Sala de Qualidade, Bancada de Metrologia, Quarentena e Área de Retrabalho + Oficina SENAI",
+        "chamadaBanner": "Consulte a Sala de Qualidade, a Gaiola de Quarentena e a Área de Retrabalho do PV-400 no simulador, valide critérios objetivos com Helena [E] e registre sua triagem da Oficina SENAI no PRAXIS ERP (OS-06 / T07).",
+        "textoBotao": "Abrir Qualidade & Retrabalho (B2_INSP)"
       },
       "objetivo": "Executar inspeção visual por atributos comparando lotes reais com amostra-padrão (Golden Sample), formalizando a segregação em quarentena sob regras de NR-11 e NR-12.",
-      "cenario": "Na última auditoria, dois operadores de turnos diferentes aprovaram e reprovaram peças idênticas por falta de critério visual único. Hoje o Squad assume a bancada física de triagem para padronizar a inspeção por atributos e a segregação em Quarentena.",
+      "cenario": "Na última auditoria, dois operadores de turnos diferentes aprovaram e reprovaram peças idênticas por falta de critério visual único. Hoje o aprendiz assume a bancada física de triagem para padronizar a inspeção por atributos e a segregação em Quarentena.",
       "dinamica": "Ensaio prático em oficina/bancada do SENAI com lotes misturados e amostras-padrão (critérios objetivos OK × NOK), preenchimento da Folha de Inspeção e Etiqueta Vermelha de Quarentena (Template T07), com validação de critérios pela Helena (JOTA).",
       "etapasTurno": [
-        { "tempo": "Etapa 1 (25 min)", "titulo": "Inspeção por Atributos × Variáveis e NR-11/NR-12", "texto": "Diferenciar inspeção visual por atributos de medição dimensional e revisar cuidados NR-11 (movimentação) e NR-12 (proteções de bancada/máquina)." },
-        { "tempo": "Etapa 2 (80 min)", "titulo": "Prática em Oficina — Triagem com Amostra-Padrão", "texto": "Comparar lotes reais/didáticos contra a amostra-padrão, separar peças OK × NOK e evitar contaminação de caixas." },
-        { "tempo": "Etapa 3 (65 min)", "titulo": "Folha de Inspeção & Etiqueta Vermelha (T07)", "texto": "Consolidar quantidades, descrever defeitos de forma objetiva (sem 'eu acho') e testar critérios de repetibilidade com Helena (JOTA)." },
-        { "tempo": "Etapa 4 (50 min)", "titulo": "Teste Inter-Turnos e Entrega no AVA", "texto": "Um segundo Squad reinspeciona 5 peças usando apenas os critérios escritos no T07 para provar objetividade; postagem no AVA." }
+        {
+          "tempo": "Etapa 1 (25 min)",
+          "titulo": "Inspeção por Atributos × Variáveis e NR-11/NR-12",
+          "texto": "Diferenciar inspeção visual por atributos de medição dimensional e revisar cuidados NR-11 (movimentação) e NR-12 (proteções de bancada/máquina)."
+        },
+        {
+          "tempo": "Etapa 2 (80 min)",
+          "titulo": "Prática em Oficina — Triagem com Amostra-Padrão",
+          "texto": "Comparar lotes reais/didáticos contra a amostra-padrão, separar peças OK × NOK e evitar contaminação de caixas."
+        },
+        {
+          "tempo": "Etapa 3 (65 min)",
+          "titulo": "Folha de Inspeção & Etiqueta Vermelha (T07)",
+          "texto": "Consolidar quantidades, descrever defeitos de forma objetiva (sem 'eu acho') e testar critérios de repetibilidade com Helena (JOTA)."
+        },
+        {
+          "tempo": "Etapa 4 (50 min)",
+          "titulo": "Teste Inter-Turnos e Entrega no AVA",
+          "texto": "Um segundo aprendiz reinspeciona 5 peças usando apenas os critérios escritos no T07 para provar objetividade; postagem no AVA."
+        }
       ],
       "capacidades": [
         "Realizar inspeção visual por atributos utilizando amostra-padrão e critérios objetivos.",
@@ -420,7 +644,12 @@
       "jota": "Helena (Garantia da Qualidade) desafia critérios vagos e testa se dois turnos diferentes chegariam exatamente ao mesmo veredito de aprovação/reprovação.",
       "entrega": "Folha de Inspeção por Atributos + Etiqueta Vermelha de Quarentena (Template T07) validada no teste cruzado e postada no AVA.",
       "templatesAva": [
-        { "id": "T07", "titulo": "Folha de Inspeção Visual por Atributos e Quarentena", "tipo": "docx", "arquivo": "T07_Folha_Inspecao_Atributos_Quarentena.docx" }
+        {
+          "id": "T07",
+          "titulo": "Folha de Inspeção Visual por Atributos e Quarentena",
+          "tipo": "docx",
+          "arquivo": "T07_Folha_Inspecao_Atributos_Quarentena.docx"
+        }
       ],
       "criteriosCriticos": [
         "C2 (Qualidade): Aplicou critérios objetivos da amostra-padrão na triagem do lote sem subjetividade.",
@@ -444,11 +673,30 @@
           "Quais cuidados de NR-11 e NR-12 precisam estar garantidos na bancada de triagem?"
         ],
         "chips": [
-          { "label": "Amostra-Padrão", "prompt": "Helena, como definir critérios visuais objetivos sem depender da opinião de cada operador?" },
-          { "label": "Protocolo Quarentena", "prompt": "Quais dados obrigatórios garantem que um lote em Quarentena nunca volte por engano para a linha?" },
-          { "label": "NR-11 e NR-12", "prompt": "Quais riscos de NR-11 e NR-12 devemos checar na oficina durante a triagem?" }
+          {
+            "label": "Amostra-Padrão",
+            "prompt": "Helena, como definir critérios visuais objetivos sem depender da opinião de cada operador?"
+          },
+          {
+            "label": "Protocolo Quarentena",
+            "prompt": "Quais dados obrigatórios garantem que um lote em Quarentena nunca volte por engano para a linha?"
+          },
+          {
+            "label": "NR-11 e NR-12",
+            "prompt": "Quais riscos de NR-11 e NR-12 devemos checar na oficina durante a triagem?"
+          }
         ]
-      }
+      },
+      "episNecessarios": [
+        "Kit Básico NR-06",
+        "Capacete + Colete NR-11 (CA 31469)"
+      ],
+      "setoresPlanta": [
+        "Bancada de Metrologia & Qualidade",
+        "Gaiola de Quarentena",
+        "Área de Retrabalho & Recuperação",
+        "Oficina Física SENAI"
+      ]
     },
     {
       "id": 7,
@@ -460,18 +708,36 @@
       "formato": "Estudo de Caso Investigativo (CSI + Entrevistas JOTA)",
       "tagTurno": "Turno: 4h • Investigação CSI",
       "simulador": {
-        "ativo": false,
-        "cenario": null,
-        "ambiente": "Sala de Metodologias Ativas — Estudo de Caso CSI Chão de Fábrica"
+        "ativo": true,
+        "cenario": "B2_CSI",
+        "ambiente": "PraxisVirtual 3D — Investigação CSI em Campo (Entrevistas 3D com Roberto, Helena e Carlos + Fase 2)",
+        "chamadaBanner": "Percorra a fábrica como perito CSI: analise os índices de refugo no Analytics [O], visite a Fase 2 (Submontagem/Kanban) e entreviste presencialmente Roberto (Sala DDS), Helena (Qualidade) e Carlos (Produção) para montar o Ishikawa 6M + 5 Porquês no PRAXIS ERP.",
+        "textoBotao": "Iniciar Investigação CSI 3D (B2_CSI)"
       },
       "objetivo": "Conduzir investigação investigativa ('CSI Chão de Fábrica') entrevistando testemunhas no Mentor JOTA, estruturando o Diagrama de Ishikawa (6M) e os 5 Porquês até provar a causa raiz sistêmica.",
       "cenario": "BOLETIM CSI CHÃO DE FÁBRICA: Três lotes montados na Linha B foram devolvidos pelo cliente com peças montadas invertidas e fixadores misturados. Se a resposta da fábrica for apenas 'pedir mais atenção ao operador', a falha vai se repetir no próximo turno.",
-      "dinamica": "Investigação investigativa em Squad: análise do boletim CSI, interrogatório às 3 testemunhas da fábrica no Mentor JOTA (Roberto do 2º turno, Helena do Recebimento e Carlos da Supervisão), montagem do Ishikawa (6M) e cadeia dos 5 Porquês no Template T08.",
+      "dinamica": "Investigação investigativa em aprendiz: análise do boletim CSI, interrogatório às 3 testemunhas da fábrica no Mentor JOTA (Roberto do 2º turno, Helena do Recebimento e Carlos da Supervisão), montagem do Ishikawa (6M) e cadeia dos 5 Porquês no Template T08.",
       "etapasTurno": [
-        { "tempo": "Etapa 1 (25 min)", "titulo": "Abertura do Dossiê CSI — Sintoma × Causa Raiz", "texto": "Ler o boletim de devolução do cliente e revisar por que 'erro humano' é sintoma e não causa raiz." },
-        { "tempo": "Etapa 2 (55 min)", "titulo": "Interrogatório das Testemunhas no Mentor JOTA", "texto": "Formular perguntas investigativas objetivas para Roberto (Turno 2), Helena (Recebimento) e Carlos (Produção) no JOTA para destravar pistas ocultas." },
-        { "tempo": "Etapa 3 (90 min)", "titulo": "Ishikawa (6M) + 5 Porquês (Template T08)", "texto": "Organizar todas as pistas nos 6Ms, escolher a causa crítica baseada em evidência, aprofundar os 5 Porquês e definir a contramedida para o Poka-Yoke." },
-        { "tempo": "Etapa 4 (50 min)", "titulo": "Banca de Peritos CSI e Protocolo AVA", "texto": "Cada Squad defende sua causa raiz em 3 min respondendo questionamentos da turma; entrega do Dossiê T08 no AVA." }
+        {
+          "tempo": "Etapa 1 (25 min)",
+          "titulo": "Abertura do Dossiê CSI — Sintoma × Causa Raiz",
+          "texto": "Ler o boletim de devolução do cliente e revisar por que 'erro humano' é sintoma e não causa raiz."
+        },
+        {
+          "tempo": "Etapa 2 (55 min)",
+          "titulo": "Interrogatório das Testemunhas no Mentor JOTA",
+          "texto": "Formular perguntas investigativas objetivas para Roberto (Turno 2), Helena (Recebimento) e Carlos (Produção) no JOTA para destravar pistas ocultas."
+        },
+        {
+          "tempo": "Etapa 3 (90 min)",
+          "titulo": "Ishikawa (6M) + 5 Porquês (Template T08)",
+          "texto": "Organizar todas as pistas nos 6Ms, escolher a causa crítica baseada em evidência, aprofundar os 5 Porquês e definir a contramedida para o Poka-Yoke."
+        },
+        {
+          "tempo": "Etapa 4 (50 min)",
+          "titulo": "Banca de Peritos CSI e Protocolo AVA",
+          "texto": "cada aprendiz defende sua causa raiz em 3 min respondendo questionamentos da turma; entrega do Dossiê T08 no AVA."
+        }
       ],
       "capacidades": [
         "Aplicar MASP, Brainstorming, Ishikawa (6M) e 5 Porquês na análise de problemas reais.",
@@ -486,7 +752,12 @@
       "jota": "Interpreta alternadamente Roberto (2º Turno), Helena (Recebimento) e Carlos (Supervisão), liberando pistas técnicas apenas diante de boas perguntas investigativas.",
       "entrega": "Dossiê CSI completo (Ishikawa 6M + 5 Porquês + Contramedida bloqueadora — Template T08) postado no AVA.",
       "templatesAva": [
-        { "id": "T08", "titulo": "Dossiê CSI — Diagrama de Ishikawa (6M) e 5 Porquês", "tipo": "docx", "arquivo": "T08_Dossie_CSI_Ishikawa_5Porques.docx" }
+        {
+          "id": "T08",
+          "titulo": "Dossiê CSI — Diagrama de Ishikawa (6M) e 5 Porquês",
+          "tipo": "docx",
+          "arquivo": "T08_Dossie_CSI_Ishikawa_5Porques.docx"
+        }
       ],
       "criteriosCriticos": [
         "C5 (Causa Raiz): Estruturou causas coerentes e factuais nos 6Ms do Ishikawa sem achismos.",
@@ -510,11 +781,30 @@
           "Cada 'Por quê?' da árvore de vocês está apoiado em um fato do caso ou em suposição?"
         ],
         "chips": [
-          { "label": "Ouvir Roberto (2º Turno)", "prompt": "Roberto, o que aconteceu na bancada da Linha B quando o lote foi montado no seu turno?" },
-          { "label": "Ouvir Helena (Recebimento)", "prompt": "Helena, como as caixas de componentes chegaram do recebimento para a Linha B?" },
-          { "label": "Validar 5 Porquês", "prompt": "Queremos testar se nossos 5 Porquês chegaram à causa raiz sistêmica sem culpar o operador." }
+          {
+            "label": "Ouvir Roberto (2º Turno)",
+            "prompt": "Roberto, o que aconteceu na bancada da Linha B quando o lote foi montado no seu turno?"
+          },
+          {
+            "label": "Ouvir Helena (Recebimento)",
+            "prompt": "Helena, como as caixas de componentes chegaram do recebimento para a Linha B?"
+          },
+          {
+            "label": "Validar 5 Porquês",
+            "prompt": "Queremos testar se nossos 5 Porquês chegaram à causa raiz sistêmica sem culpar o operador."
+          }
         ]
-      }
+      },
+      "episNecessarios": [
+        "Kit Básico NR-06 (Circulação)"
+      ],
+      "setoresPlanta": [
+        "Fase 2 Submontagem & Supermercado Kanban",
+        "Sala DDS/Kaizen (Roberto)",
+        "Sala de Qualidade (Helena)",
+        "Chão de Fábrica (Carlos)",
+        "Analytics [O]"
+      ]
     },
     {
       "id": 8,
@@ -528,18 +818,34 @@
       "simulador": {
         "ativo": true,
         "cenario": "B2_POKAYOKE",
-        "ambiente": "PraxisVirtual — Sala B2 (Bancada de Inspeção & Poka-Yoke)",
-        "chamadaBanner": "Valide a combinação de Poka-Yoke de Controle e Gestão Visual na Bancada B2 do simulador após projetar o protótipo físico da equipe.",
+        "ambiente": "PraxisVirtual 3D — Estação Poka-Yoke (Sala de Qualidade) & Desviador Automático nas Esteiras",
+        "chamadaBanner": "Retire Luvas Anticorte NR-12 (CA 35412), configure as 3 camadas de Poka-Yoke na Sala de Qualidade atingindo 0% de escape, observe o desviador NOK nas esteiras e anexe a foto do seu protótipo físico no PRAXIS ERP (T09).",
         "textoBotao": "Validar Poka-Yoke (B2_POKAYOKE)"
       },
       "objetivo": "Conceber e prototipar fisicamente um dispositivo Poka-Yoke de baixo custo aliado à Gestão Visual, submetendo-o a teste de estresse cruzado e validação no PraxisVirtual (B2_POKAYOKE).",
-      "cenario": "A investigação CSI (ENC 07) provou que o gabarito simétrico e caixas idênticas permitem erro humano na Linha B. Hoje o Squad precisa criar um Poka-Yoke real que torne fisicamente impossível montar invertido ou misturar lotes, validando no protótipo físico e no simulador.",
-      "dinamica": "Prototipagem rápida em bancada (papelão, EVA, etiquetas de cor, divisórias/pinos assimétricos) + Teste de Estresse Cruzado (outro Squad tenta errar de propósito no seu dispositivo!) + validação na bancada B2_POKAYOKE do PraxisVirtual + Ficha SP2 (Template T09).",
+      "cenario": "A investigação CSI (ENC 07) provou que o gabarito simétrico e caixas idênticas permitem erro humano na Linha B. Hoje o aprendiz precisa criar um Poka-Yoke real que torne fisicamente impossível montar invertido ou misturar lotes, validando no protótipo físico e no simulador.",
+      "dinamica": "Prototipagem rápida em bancada (papelão, EVA, etiquetas de cor, divisórias/pinos assimétricos) + Teste de Estresse Cruzado (outro aprendiz tenta errar de propósito no seu dispositivo!) + validação na bancada B2_POKAYOKE do PraxisVirtual + Ficha SP2 (Template T09).",
       "etapasTurno": [
-        { "tempo": "Etapa 1 (25 min)", "titulo": "Tipos de Poka-Yoke (Controle × Advertência)", "texto": "Diferenciar bloqueio físico (controle) de aviso sonoro/visual (advertência) e conectar à causa raiz do ENC 07." },
-        { "tempo": "Etapa 2 (85 min)", "titulo": "Mão na Massa — Protótipo Físico Poka-Yoke", "texto": "Construir protótipo tangível de baixo custo (gabarito assimétrico + gestão visual OK/NOK) e preparar o roteiro de teste." },
-        { "tempo": "Etapa 3 (60 min)", "titulo": "Teste de Estresse Cruzado + PraxisVirtual (B2_POKAYOKE)", "texto": "Trocar dispositivos entre Squads para tentar forçar erro sob pressa; validar configuração na Sala B2 do simulador e consultar Helena (JOTA)." },
-        { "tempo": "Etapa 4 (50 min)", "titulo": "Ficha Técnica SP2 (T09) + Fechamento Bloco 2 no AVA", "texto": "Registrar os resultados do teste na Ficha T09 (com foto do protótipo), responder mini-avaliação individual e postar no AVA." }
+        {
+          "tempo": "Etapa 1 (25 min)",
+          "titulo": "Tipos de Poka-Yoke (Controle × Advertência)",
+          "texto": "Diferenciar bloqueio físico (controle) de aviso sonoro/visual (advertência) e conectar à causa raiz do ENC 07."
+        },
+        {
+          "tempo": "Etapa 2 (85 min)",
+          "titulo": "Mão na Massa — Protótipo Físico Poka-Yoke",
+          "texto": "Construir protótipo tangível de baixo custo (gabarito assimétrico + gestão visual OK/NOK) e preparar o roteiro de teste."
+        },
+        {
+          "tempo": "Etapa 3 (60 min)",
+          "titulo": "Teste de Estresse Cruzado + PraxisVirtual (B2_POKAYOKE)",
+          "texto": "Trocar dispositivos em pares com a turma para tentar forçar erro sob pressa; validar configuração na Sala B2 do simulador e consultar Helena (JOTA)."
+        },
+        {
+          "tempo": "Etapa 4 (50 min)",
+          "titulo": "Ficha Técnica SP2 (T09) + Fechamento Bloco 2 no AVA",
+          "texto": "Registrar os resultados do teste na Ficha T09 (com foto do protótipo), responder mini-avaliação individual e postar no AVA."
+        }
       ],
       "capacidades": [
         "Projetar e prototipar dispositivos Poka-Yoke simples, eficazes e de baixo custo.",
@@ -554,7 +860,12 @@
       "jota": "Helena (Engenharia de Qualidade/Lean) simula falhas sob pressa para testar se o Poka-Yoke realmente impede o erro ou se depende apenas de 'atenção do operador'.",
       "entrega": "Poka-Yoke validado (B2_POKAYOKE) + Foto do protótipo físico + Ficha Técnica SP2 (Template T09) no AVA.",
       "templatesAva": [
-        { "id": "T09", "titulo": "Ficha Técnica SP2 — Dispositivo Poka-Yoke e Gestão Visual", "tipo": "docx", "arquivo": "T09_Ficha_Tecnica_PokaYoke.docx" }
+        {
+          "id": "T09",
+          "titulo": "Ficha Técnica SP2 — Dispositivo Poka-Yoke e Gestão Visual",
+          "tipo": "docx",
+          "arquivo": "T09_Ficha_Tecnica_PokaYoke.docx"
+        }
       ],
       "criteriosCriticos": [
         "C2 (Qualidade): Projetou bloqueio real (Poka-Yoke de Controle) aliado à Gestão Visual, descartando ações ineficazes como meros cartazes.",
@@ -575,14 +886,32 @@
         "perguntasGuia": [
           "Se um aprendiz novato estiver no fim do 2º turno cansado e com pressa, o dispositivo de vocês bloqueia fisicamente o encaixe errado?",
           "Por que colar um aviso escrito 'Atenção ao montar!' NÃO é considerado um Poka-Yoke eficaz?",
-          "Qual falha apareceu durante o teste de estresse com o outro Squad e como vocês corrigiram?"
+          "Qual falha apareceu durante o teste de estresse com o outro aprendiz e como vocês corrigiram?"
         ],
         "chips": [
-          { "label": "Testar nosso Poka-Yoke", "prompt": "Helena, queremos testar nossa ideia de Poka-Yoke contra cenários de erro sob pressa." },
-          { "label": "Controle × Advertência", "prompt": "Qual a diferença prática entre Poka-Yoke de controle e de advertência na Linha B?" },
-          { "label": "Fechar Ficha SP2", "prompt": "Ajude a conferir se nossa Ficha T09 prova a eliminação da causa raiz do Bloco 2." }
+          {
+            "label": "Testar nosso Poka-Yoke",
+            "prompt": "Helena, queremos testar nossa ideia de Poka-Yoke contra cenários de erro sob pressa."
+          },
+          {
+            "label": "Controle × Advertência",
+            "prompt": "Qual a diferença prática entre Poka-Yoke de controle e de advertência na Linha B?"
+          },
+          {
+            "label": "Fechar Ficha SP2",
+            "prompt": "Ajude a conferir se nossa Ficha T09 prova a eliminação da causa raiz do Bloco 2."
+          }
         ]
-      }
+      },
+      "episNecessarios": [
+        "Kit Básico NR-06",
+        "Luvas Anticorte Nível 5 NR-12 (CA 35412)"
+      ],
+      "setoresPlanta": [
+        "Sala de Qualidade (Bancada Poka-Yoke)",
+        "Esteiras Fases 2 e 3 (Desviador NOK)",
+        "Analytics OEE [O]"
+      ]
     },
     {
       "id": 9,
@@ -596,18 +925,34 @@
       "simulador": {
         "ativo": true,
         "cenario": "B3_ERGO",
-        "ambiente": "PraxisVirtual — Linha B (Readequação Ergonômica NR-11/NR-17)",
-        "chamadaBanner": "Vá até o posto de abastecimento da Linha B e combine melhorias técnicas de NR-11 e NR-17 para atingir redução >= 30% de esforço e distância.",
-        "textoBotao": "Abrir Ergonomia Linha B (B3_ERGO)"
+        "ambiente": "PraxisVirtual 3D — Fase 2 Submontagem (NR-17), Carrinhos Empurráveis [E], Sala DDS/Kaizen e RH (2º Andar)",
+        "chamadaBanner": "Readeque a estação NR-17 na Fase 2 (dentro de R$ 3.500), teste a movimentação com carrinhos empurráveis [E], sente-se na Sala DDS/Kaizen para praticar CNV com Roberto (e consulte Camila no RH 2º andar) e emita seu PDF no PRAXIS ERP (T10).",
+        "textoBotao": "Abrir Ergonomia & DDS CNV (B3_ERGO)"
       },
       "objetivo": "Aplicar adequações ergonômicas conforme NR-11 e NR-17 atingindo redução >= 30% no esforço/distância e conduzir passagem de turno sem ruídos utilizando Comunicação Não-Violenta (CNV).",
       "cenario": "Bloco 3! O abastecedor da Linha B está no limite físico por pegar caixas no chão e percorrer longas rotas carregando peso manual. Além disso, a passagem do 1º para o 2º turno terminou em discussão acalorada com Roberto (Líder do Turno 2), gerando pendências não comunicadas.",
       "dinamica": "Readequação ergonômica no PraxisVirtual (B3_ERGO — meta >= 30%) + Dinâmica 'Telefone sem Fio Industrial' (evidenciando ruídos de comunicação) + Roleplay de Passagem de Turno Cruzada com CNV validada pelo Roberto no Mentor JOTA + Template T10.",
       "etapasTurno": [
-        { "tempo": "Etapa 1 (25 min)", "titulo": "NR-11, NR-17 (Zona Neutra) e Ruídos de Turno", "texto": "Revisar limites de movimentação manual (NR-11), postura/zona neutra (NR-17) e os 4 pilares da CNV." },
-        { "tempo": "Etapa 2 (45 min)", "titulo": "Adequação Ergonômica no PraxisVirtual (B3_ERGO)", "texto": "Validar combinações técnicas na Linha B (zona neutra, carrinho com rodízios, proximidade do suprimento) atingindo meta >= 30%." },
-        { "tempo": "Etapa 3 (85 min)", "titulo": "Telefone sem Fio Industrial + Roleplay CNV (Roberto JOTA)", "texto": "Executar a dinâmica de ruído de turno, treinar passagem de turno sob estresse com Roberto no JOTA e encenar a troca cruzada entre Squads (incluindo imprevisto de operador novato)." },
-        { "tempo": "Etapa 4 (65 min)", "titulo": "Relatório Ergonômico + Checklist de Turno (T10) no AVA", "texto": "Consolidar o comparativo ergonômico e o Checklist Padrão de Passagem de Turno (T10) e postar no AVA." }
+        {
+          "tempo": "Etapa 1 (25 min)",
+          "titulo": "NR-11, NR-17 (Zona Neutra) e Ruídos de Turno",
+          "texto": "Revisar limites de movimentação manual (NR-11), postura/zona neutra (NR-17) e os 4 pilares da CNV."
+        },
+        {
+          "tempo": "Etapa 2 (45 min)",
+          "titulo": "Adequação Ergonômica no PraxisVirtual (B3_ERGO)",
+          "texto": "Validar combinações técnicas na Linha B (zona neutra, carrinho com rodízios, proximidade do suprimento) atingindo meta >= 30%."
+        },
+        {
+          "tempo": "Etapa 3 (85 min)",
+          "titulo": "Telefone sem Fio Industrial + Roleplay CNV (Roberto JOTA)",
+          "texto": "Executar a dinâmica de ruído de turno, treinar passagem de turno sob estresse com Roberto no JOTA e encenar a troca cruzada em pares com a turma (incluindo imprevisto de operador novato)."
+        },
+        {
+          "tempo": "Etapa 4 (65 min)",
+          "titulo": "Relatório Ergonômico + Checklist de Turno (T10) no AVA",
+          "texto": "Consolidar o comparativo ergonômico e o Checklist Padrão de Passagem de Turno (T10) e postar no AVA."
+        }
       ],
       "capacidades": [
         "Identificar sobrecargas físicas e propor adequações conforme NR-11 e NR-17.",
@@ -622,7 +967,12 @@
       "jota": "Roberto (Líder do 2º Turno) recebe a passagem de turno de forma exigente/estressada, testando escuta ativa, objetividade técnica e uso de CNV sem retrucar agressivamente.",
       "entrega": "Estação B3_ERGO validada (>= 30%) + Relatório Ergonômico e Checklist de Passagem de Turno CNV (Template T10) no AVA.",
       "templatesAva": [
-        { "id": "T10", "titulo": "Relatório Ergonômico (NR-11/17) e Checklist de Turno (CNV)", "tipo": "docx", "arquivo": "T10_Relatorio_Ergonomia_e_Checklist_Turno_CNV.docx" }
+        {
+          "id": "T10",
+          "titulo": "Relatório Ergonômico (NR-11/17) e Checklist de Turno (CNV)",
+          "tipo": "docx",
+          "arquivo": "T10_Relatorio_Ergonomia_e_Checklist_Turno_CNV.docx"
+        }
       ],
       "criteriosCriticos": [
         "C1 (SST/Ergonomia): Atingiu redução >= 30% no esforço/distância aplicando medidas válidas de NR-11 e NR-17.",
@@ -646,11 +996,29 @@
           "Qual informação crítica de segurança ou qualidade não pode faltar no Checklist de Turno quando há um novato chegando?"
         ],
         "chips": [
-          { "label": "Treinar CNV c/ Roberto", "prompt": "Roberto, queremos treinar nossa passagem de turno com você aplicando CNV diante de um conflito." },
-          { "label": "Validar NR-11/NR-17", "prompt": "Nossas melhorias ergonômicas na Linha B atendem à NR-11 e NR-17 com >= 30% de redução?" },
-          { "label": "Checklist de Turno", "prompt": "O que não pode faltar no Checklist Padrão de Passagem de Turno (T10)?" }
+          {
+            "label": "Treinar CNV c/ Roberto",
+            "prompt": "Roberto, queremos treinar nossa passagem de turno com você aplicando CNV diante de um conflito."
+          },
+          {
+            "label": "Validar NR-11/NR-17",
+            "prompt": "Nossas melhorias ergonômicas na Linha B atendem à NR-11 e NR-17 com >= 30% de redução?"
+          },
+          {
+            "label": "Checklist de Turno",
+            "prompt": "O que não pode faltar no Checklist Padrão de Passagem de Turno (T10)?"
+          }
         ]
-      }
+      },
+      "episNecessarios": [
+        "Kit Básico NR-06 (Circulação)"
+      ],
+      "setoresPlanta": [
+        "Estação NR-17 (Fase 2 · Linha B)",
+        "Carrinhos Auxiliares [E]",
+        "Sala DDS & Kaizen (Roberto)",
+        "Sala de RH 2º Andar (Camila)"
+      ]
     },
     {
       "id": 10,
@@ -664,18 +1032,34 @@
       "simulador": {
         "ativo": true,
         "cenario": "S5A_LOTO",
-        "ambiente": "PraxisVirtual — Ala Oeste (S5A: Painel Elétrico 380V LOTO NR-10/NR-12)",
-        "chamadaBanner": "Antes do Júri Simulado, vá até a Ala Oeste (Setor 5A) e execute na ordem segura os 4 passos do bloqueio LOTO (Energia Zero) no Painel Elétrico 380V.",
-        "textoBotao": "Abrir Painel LOTO (Ala Oeste S5A)"
+        "ambiente": "PraxisVirtual 3D — Super Manutenção PCM (Térreo) → Porta de Serviço Oeste → Subestação Externa 380V (LOTO)",
+        "chamadaBanner": "Retire Luvas Isolantes Classe 0 NR-10 (CA 28910), passe pelo Terminal PCM na Manutenção, saia pela Porta de Serviço Oeste até a Subestação Externa 380V (Fundos Sul), execute os 4 passos LOTO e consulte a Perita Fernanda antes do Júri (PRAXIS ERP T11).",
+        "textoBotao": "Abrir Subestação 380V LOTO (S5A_LOTO)"
       },
       "objetivo": "Executar o bloqueio e etiquetagem de energias perigosas (LOTO — NR-10/NR-12) no painel elétrico do simulador e julgar técnica e eticamente um acidente por burla de segurança sob pressão de meta, diferenciando imprudência, imperícia e negligência.",
-      "cenario": "CASO DE TRIBUNAL + LOTO: No turno noturno, sob cobrança para bater a meta, uma cortina de luz NR-12 foi burlada e um ajuste mecânico ocorreu sem bloqueio LOTO (NR-10), resultando em acidente grave. Primeiro os Squads validam a sequência segura de Energia Zero na Ala Oeste; em seguida conduzem o Júri Simulado.",
+      "cenario": "CASO DE TRIBUNAL + LOTO: No turno noturno, sob cobrança para bater a meta, uma cortina de luz NR-12 foi burlada e um ajuste mecânico ocorreu sem bloqueio LOTO (NR-10), resultando em acidente grave. Primeiro os aprendizes validam a sequência segura de Energia Zero na Ala Oeste; em seguida conduzem o Júri Simulado.",
       "dinamica": "Parte 1 (40 min): Execução do procedimento LOTO (4 passos de Energia Zero) no Painel Elétrico 380V da Ala Oeste do PraxisVirtual. Parte 2 (3h): Júri Simulado formal com bancadas (Acusação, Defesa, Testemunhas e Conselho de Sentença) consultando a Perita Imparcial (Fernanda no JOTA) e protocolando a Ata + Protocolo Anti-Burla (Template T11 / SP3).",
       "etapasTurno": [
-        { "tempo": "Etapa 1 (40 min)", "titulo": "Prática LOTO NR-10/NR-12 na Ala Oeste (PraxisVirtual)", "texto": "Acessar o Setor 5A (Manutenção), executar os 4 passos de Energia Zero (desligar carga → seccionar → cadeado/etiqueta → testar ausência de tensão) e revisar os autos do acidente." },
-        { "tempo": "Etapa 2 (45 min)", "titulo": "Preparação das Teses com a Perita Técnica (JOTA)", "texto": "Dividir Acusação, Defesa, Testemunhas e Conselho de Sentença; consultar Fernanda (Perita Imparcial) sobre NR-10, NR-12, CAT e imprudência/imperícia/negligência." },
-        { "tempo": "Etapa 3 (85 min)", "titulo": "Sessão do Júri Simulado e Deliberação", "texto": "Sustentação oral, réplica/tréplica, oitiva de testemunhas e votação fundamentada do Conselho de Sentença." },
-        { "tempo": "Etapa 4 (50 min)", "titulo": "Ata / Veredito e Ficha SP3 (Template T11) no AVA", "texto": "Redigir a Ata do Júri, o protocolo de recusa segura e bloqueio LOTO (SP3) e protocolar T11 no AVA." }
+        {
+          "tempo": "Etapa 1 (40 min)",
+          "titulo": "Prática LOTO NR-10/NR-12 na Ala Oeste (PraxisVirtual)",
+          "texto": "Acessar o Setor 5A (Manutenção), executar os 4 passos de Energia Zero (desligar carga → seccionar → cadeado/etiqueta → testar ausência de tensão) e revisar os autos do acidente."
+        },
+        {
+          "tempo": "Etapa 2 (45 min)",
+          "titulo": "Preparação das Teses com a Perita Técnica (JOTA)",
+          "texto": "Dividir Acusação, Defesa, Testemunhas e Conselho de Sentença; consultar Fernanda (Perita Imparcial) sobre NR-10, NR-12, CAT e imprudência/imperícia/negligência."
+        },
+        {
+          "tempo": "Etapa 3 (85 min)",
+          "titulo": "Sessão do Júri Simulado e Deliberação",
+          "texto": "Sustentação oral, réplica/tréplica, oitiva de testemunhas e votação fundamentada do Conselho de Sentença."
+        },
+        {
+          "tempo": "Etapa 4 (50 min)",
+          "titulo": "Ata / Veredito e Ficha SP3 (Template T11) no AVA",
+          "texto": "Redigir a Ata do Júri, o protocolo de recusa segura e bloqueio LOTO (SP3) e protocolar T11 no AVA."
+        }
       ],
       "capacidades": [
         "Executar procedimento seguro de bloqueio e etiquetagem LOTO conforme NR-10 e NR-12.",
@@ -690,7 +1074,12 @@
       "jota": "Fernanda atua como Perita Técnica rigorosamente imparcial do tribunal, fornecendo dados normativos (NR-12, NR-01, CAT) sem dar o veredito pronto.",
       "entrega": "Ata / Veredito fundamentado do Júri Simulado + Plano Preventivo Anti-Burla (Template T11 / SP3) no AVA.",
       "templatesAva": [
-        { "id": "T11", "titulo": "Ata e Veredito do Júri Simulado (Ética, NR-12 e SP3)", "tipo": "docx", "arquivo": "T11_Ata_Veredito_Juri_e_SP3.docx" }
+        {
+          "id": "T11",
+          "titulo": "Ata e Veredito do Júri Simulado (Ética, NR-12 e SP3)",
+          "tipo": "docx",
+          "arquivo": "T11_Ata_Veredito_Juri_e_SP3.docx"
+        }
       ],
       "criteriosCriticos": [
         "C6 (Ética): Diferenciou corretamente imprudência, imperícia e negligência com base técnica nas NRs e Código de Ética.",
@@ -714,11 +1103,30 @@
           "Quais barreiras técnicas (NR-12) e culturais impedem que a pressão por meta gere nova burla?"
         ],
         "chips": [
-          { "label": "Imprud./Imper./Neglig.", "prompt": "Perita, ajude nossa bancada a diferenciar imprudência, imperícia e negligência com exemplos técnicos." },
-          { "label": "Laudo NR-12 e CAT", "prompt": "Quais pontos da NR-12 e da emissão de CAT são relevantes neste laudo pericial?" },
-          { "label": "Protocolo de Recusa", "prompt": "Como estruturar um protocolo ético de recusa segura sem conflito pessoal?" }
+          {
+            "label": "Imprud./Imper./Neglig.",
+            "prompt": "Perita, ajude nossa bancada a diferenciar imprudência, imperícia e negligência com exemplos técnicos."
+          },
+          {
+            "label": "Laudo NR-12 e CAT",
+            "prompt": "Quais pontos da NR-12 e da emissão de CAT são relevantes neste laudo pericial?"
+          },
+          {
+            "label": "Protocolo de Recusa",
+            "prompt": "Como estruturar um protocolo ético de recusa segura sem conflito pessoal?"
+          }
         ]
-      }
+      },
+      "episNecessarios": [
+        "Kit Básico NR-06",
+        "Luvas Isolantes Classe 0 NR-10 (CA 28910)"
+      ],
+      "setoresPlanta": [
+        "Super Manutenção (Elétrica/Mecânica/Robótica + PCM)",
+        "Porta de Serviço Oeste",
+        "Subestação Externa 380V & Compressores NR-13 (Fundos Sul)",
+        "Recepção SST (Perita Fernanda)"
+      ]
     },
     {
       "id": 11,
@@ -732,18 +1140,34 @@
       "simulador": {
         "ativo": true,
         "cenario": "B4_KANBAN",
-        "ambiente": "PraxisVirtual — Sala B4 (Supermercado FIFO, e-Kanban QR e Simulador de Turno 8h)",
-        "chamadaBanner": "Após rodar a Dinâmica Física 'Fábrica Puxada' em sala, entre na Sala B4 do PraxisVirtual, calibre o Supermercado FIFO, cartões Kanban e janela Milk Run na simulação de 8h sem rupturas.",
-        "textoBotao": "Abrir Supermercado Kanban (B4_KANBAN)"
+        "ambiente": "PraxisVirtual 3D — Galpão 2 Logística (Kanban/FIFO, Empilhadeiras NR-11, AGV Milk Run) & PCP 2º Andar",
+        "chamadaBanner": "Retire Capacete + Colete NR-11, atravesse para o Galpão 2 Logística, calibre o Kanban/FIFO/Milk Run para 0 rupturas em 8h, opere a Empilhadeira NR-11, acompanhe o AGV e importe Kanban_FIFO_B4.csv na Calculadora do PRAXIS ERP (T12).",
+        "textoBotao": "Abrir Galpão 2 Kanban/FIFO (B4_KANBAN)"
       },
       "objetivo": "Vivenciar na prática, pela Dinâmica Física 'Fábrica Puxada' em sala (Kit Massinha + Cartões Kanban/QR + Mini-Supermercado FIFO + Bandeja Milk Run), a transição de produção empurrada para fluxo puxado, medindo Takt-Time, WIP, Lead Time (Lei de Little) e calibrando o circuito e-Kanban no PraxisVirtual.",
-      "cenario": "Bloco 4 ('Estoque no escuro')! Na Planta PraxisVirtual, caixas antigas ficam esquecidas no fundo das estantes enquanto lotes novos saem primeiro, provocando superestoque em uma linha e ruptura súbita na outra. Hoje o Squad monta uma linha física em bancada para dominar Kanban/FIFO/Milk Run antes de calibrar o Almoxarifado Central 3D.",
+      "cenario": "Bloco 4 ('Estoque no escuro')! Na Planta PraxisVirtual, caixas antigas ficam esquecidas no fundo das estantes enquanto lotes novos saem primeiro, provocando superestoque em uma linha e ruptura súbita na outra. Hoje o aprendiz monta uma linha física em bancada para dominar Kanban/FIFO/Milk Run antes de calibrar o Almoxarifado Central 3D.",
       "dinamica": "Parte 1 (95 min — Dinâmica Física em Sala): 3 estações em linha (E1 Moldagem Massinha → E2 Conferência/Peso na Balança → E3 Inspeção/Embalagem) + Mini-Supermercado FIFO + Operador Milk Run com bandeja em janela fixa de 2 min. Rodada 1 (Empurrado: sem limite de WIP) × Rodada 2 (Puxado: cartões Kanban Verde/Amarelo/Vermelho + QR + FIFO + Milk Run). Parte 2 (55 min — PraxisVirtual B4_KANBAN): calibrar o Simulador 8h de Kanban/FIFO/Milk Run na Sala B4 e validar com Carlos/Helena no JOTA.",
       "etapasTurno": [
-        { "tempo": "Etapa 1 (20 min)", "titulo": "Regras da 'Fábrica Puxada', Takt-Time e Lei de Little", "texto": "Calcular o Takt-Time do pedido, organizar as 3 bancadas em linha, o Mini-Supermercado FIFO (entrada por trás / saída pela frente) e os cartões Kanban Verde/Amarelo/Vermelho." },
-        { "tempo": "Etapa 2 (45 min)", "titulo": "Rodada 1 (Empurrado) + Apontamento T12", "texto": "Operar sem limite de estoque (cada posto produz no ritmo máximo), registrando pilhas de WIP, Lead Time alto, rupturas e refugo na balança na Planilha T12." },
-        { "tempo": "Etapa 3 (55 min)", "titulo": "Rodada 2 (Puxado com Cartões Kanban + Milk Run) + JOTA", "texto": "Implantar produção somente por cartão Kanban vazio + rota cíclica de bandeja Milk Run (entrega cheios + recolhe vazios), comparando WIP e Lead Time (Lei de Little) com Helena (JOTA)." },
-        { "tempo": "Etapa 4 (100 min)", "titulo": "Simulador 8h no PraxisVirtual (B4_KANBAN) & Entrega T12", "texto": "Calibrar Flow Rack FIFO, cartões Kanban, ponto de pedido e ciclo Milk Run na Sala B4 até zerar rupturas em 8h, consolidar a Planilha T12 e protocolar no AVA." }
+        {
+          "tempo": "Etapa 1 (20 min)",
+          "titulo": "Regras da 'Fábrica Puxada', Takt-Time e Lei de Little",
+          "texto": "Calcular o Takt-Time do pedido, organizar as 3 bancadas em linha, o Mini-Supermercado FIFO (entrada por trás / saída pela frente) e os cartões Kanban Verde/Amarelo/Vermelho."
+        },
+        {
+          "tempo": "Etapa 2 (45 min)",
+          "titulo": "Rodada 1 (Empurrado) + Apontamento T12",
+          "texto": "Operar sem limite de estoque (cada posto produz no ritmo máximo), registrando pilhas de WIP, Lead Time alto, rupturas e refugo na balança na Planilha T12."
+        },
+        {
+          "tempo": "Etapa 3 (55 min)",
+          "titulo": "Rodada 2 (Puxado com Cartões Kanban + Milk Run) + JOTA",
+          "texto": "Implantar produção somente por cartão Kanban vazio + rota cíclica de bandeja Milk Run (entrega cheios + recolhe vazios), comparando WIP e Lead Time (Lei de Little) com Helena (JOTA)."
+        },
+        {
+          "tempo": "Etapa 4 (100 min)",
+          "titulo": "Simulador 8h no PraxisVirtual (B4_KANBAN) & Entrega T12",
+          "texto": "Calibrar Flow Rack FIFO, cartões Kanban, ponto de pedido e ciclo Milk Run na Sala B4 até zerar rupturas em 8h, consolidar a Planilha T12 e protocolar no AVA."
+        }
       ],
       "capacidades": [
         "Comparar empiricamente fluxo empurrado e fluxo puxado por indicadores reais (Takt-Time, WIP, Lead Time e rupturas).",
@@ -758,7 +1182,12 @@
       "jota": "Helena (Especialista Lean) e Carlos (Produção) provocam a calibração entre rupturas (poucos cartões / Milk Run lento) e superestoque (cartões excessivos / WIP alto).",
       "entrega": "Estação B4_KANBAN validada (0 rupturas em 8h) + Planilha Dinâmica Fábrica Puxada (Empurrado × Puxado, Kanban, FIFO e Lei de Little — Template T12) no AVA.",
       "templatesAva": [
-        { "id": "T12", "titulo": "Planilha Dinâmica Fábrica Puxada — Kanban, FIFO, Milk Run e Lei de Little", "tipo": "xlsx", "arquivo": "T12_Dinamica_Fabrica_Puxada_Kanban_FIFO.xlsx" }
+        {
+          "id": "T12",
+          "titulo": "Planilha Dinâmica Fábrica Puxada — Kanban, FIFO, Milk Run e Lei de Little",
+          "tipo": "xlsx",
+          "arquivo": "T12_Dinamica_Fabrica_Puxada_Kanban_FIFO.xlsx"
+        }
       ],
       "criteriosCriticos": [
         "C3 (Fluxo): Comprovou na Dinâmica Fábrica Puxada (T12) a queda de WIP, refugo e Lead Time (Lei de Little) do fluxo empurrado para o puxado.",
@@ -782,11 +1211,31 @@
           "Se reduzirmos os cartões Kanban sem encurtar a janela do Milk Run, por que o Andon Vermelho dispara na Linha B?"
         ],
         "chips": [
-          { "label": "Lei de Little & WIP", "prompt": "Helena, ajude nosso Squad a calcular WIP e Lead Time comparando a Rodada Empurrada e a Puxada (T12)." },
-          { "label": "Calibrar Kanban 8h", "prompt": "Como equilibrar cartões Kanban, faixa amarela e janela Milk Run sem ruptura nem superestoque?" },
-          { "label": "Regra FIFO e QR Code", "prompt": "Por que o e-Kanban QR Code precisa ser bipado no início do consumo da caixa?" }
+          {
+            "label": "Lei de Little & WIP",
+            "prompt": "Helena, ajude minha análise a calcular WIP e Lead Time comparando a Rodada Empurrada e a Puxada (T12)."
+          },
+          {
+            "label": "Calibrar Kanban 8h",
+            "prompt": "Como equilibrar cartões Kanban, faixa amarela e janela Milk Run sem ruptura nem superestoque?"
+          },
+          {
+            "label": "Regra FIFO e QR Code",
+            "prompt": "Por que o e-Kanban QR Code precisa ser bipado no início do consumo da caixa?"
+          }
         ]
-      }
+      },
+      "episNecessarios": [
+        "Kit Básico NR-06",
+        "Capacete + Colete NR-11 (CA 31469)"
+      ],
+      "setoresPlanta": [
+        "Galpão 2 Logística (4 Ruas Porta-Paletes & Picking)",
+        "Estação Kanban/FIFO & Lei de Little",
+        "Empilhadeira Contrapeso/Retrátil NR-11",
+        "Faixa Exclusiva AGV Milk Run",
+        "Escritório PCP 2º Andar (Juliana)"
+      ]
     },
     {
       "id": 12,
@@ -800,18 +1249,34 @@
       "simulador": {
         "ativo": true,
         "cenario": "B4_SMED",
-        "ambiente": "PraxisVirtual — Sala B4 & Linha B (Otimizador SMED: 150s → ≤55s + OEE + CSV B4)",
-        "chamadaBanner": "Após cronometrar o setup real de máquina no Laboratório de Plásticos, abra o cenário B4_SMED, reclassifique as 6 etapas da Linha B (150s → ≤55s) respeitando NR-12, confira o ganho de OEE e exporte o CSV Fluxo & SMED.",
-        "textoBotao": "Abrir Otimizador SMED (B4_SMED)"
+        "ambiente": "PraxisVirtual 3D — Fase 1 Injetora PA66 (Linha A) + Talha SMED 3D + Ferramentaria + Central de Polímeros",
+        "chamadaBanner": "Retire Luvas Anticorte NR-12, visite a Ferramentaria e Central de Polímeros PA66, opere a Injetora PA66 + Talha SMED 3D (troca de moldes PV-400 A/B/C), otimize o setup de 150s para ≤ 55s sem violar NR-12 e importe SMED_Fluxo_B4.csv no PRAXIS ERP (T13).",
+        "textoBotao": "Abrir Injetora PA66 & SMED (B4_SMED)"
       },
-      "objetivo": "Observar e cronometrar um setup real de máquina no Laboratório de Plásticos do SENAI separando atividades de Setup Interno (máquina parada) e Setup Externo (preparação antecipada) segundo a metodologia SMED, aplicando a mesma redução ao setup de 150 s da Linha B no PraxisVirtual.",
-      "cenario": "No Bloco 1, o Pareto revelou uma parada crítica recorrente de 150 segundos de 'Setup Lento' na Linha B, derrubando a Disponibilidade do OEE. Hoje o Squad visita o Laboratório de Plásticos do SENAI especificamente para analisar e cronometrar um setup real de máquina (troca/preparação de molde e periféricos) e transferir o método SMED para a Planta PraxisVirtual.",
+      "objetivo": "Observar e cronometrar um setup real de injetora no Laboratório de Plásticos do SENAI separando Setup Interno e Setup Externo (SMED), transferindo o método diretamente para a Fase 1 · Injetora PA66 (Linha A) + Talha SMED 3D do PraxisVirtual (150 s → ≤ 55 s) com respeito integral à NR-12.",
+      "cenario": "No Bloco 1, o Pareto revelou uma parada crítica de 150 s de 'Setup Lento' derrubando a Disponibilidade do OEE. Hoje você visita o Laboratório de Plásticos do SENAI para cronometrar uma troca de molde real e aplica o método SMED diretamente na Injetora Termoplástica PA66 (Fase 1 · Linha A) com Talha Monovia, Ferramentaria de Preset Externo e Central de Polímeros da Planta PRAXIS.",
       "dinamica": "Visita técnica ao Laboratório de Plásticos do SENAI (90 min, foco exclusivo em Análise de Setup de Máquina sob NR-12) com cronoanálise de cada micro-etapa no roteiro T13 + operação no Otimizador SMED da Sala B4 do PraxisVirtual (150 s → ≤ 55 s sem violar NR-12 + exportação do CSV Fluxo & SMED B4) + defesa com Carlos (JOTA).",
       "etapasTurno": [
-        { "tempo": "Etapa 1 (20 min)", "titulo": "Briefing NR-12, EPIs e Roteiro de Cronoanálise SMED", "texto": "Alinhar regras rígidas de segurança do Lab. de Plásticos (zonas aquecidas, proteções NR-12, EPIs) e dividir funções no Squad (cronometrista, anotador de etapas, analista de deslocamentos/ferramentas)." },
-        { "tempo": "Etapa 2 (85 min)", "titulo": "Visita Lab. Plásticos — Análise Real de Setup de Máquina", "texto": "Acompanhar e cronometrar cada etapa da preparação/troca de molde na máquina, registrando tempos reais, ferramentas utilizadas, deslocamentos e classificando Setup Interno × Externo no T13." },
-        { "tempo": "Etapa 3 (65 min)", "titulo": "Otimizador SMED no PraxisVirtual (Linha B: 150s → ≤55s)", "texto": "Aplicar o método SMED na Sala B4 convertendo preparações para Externo e usando engate rápido nos apertos internos (sem violar NR-12), exportar o CSV Fluxo & SMED (B4) e validar com Carlos (JOTA)." },
-        { "tempo": "Etapa 4 (50 min)", "titulo": "Relatório Técnico de Setup & Plano SMED (T13) no AVA", "texto": "Consolidar o comparativo Antes × Depois do Lab. de Plásticos + Linha B no Template T13 e protocolar T13 + CSV B4 no AVA." }
+        {
+          "tempo": "Etapa 1 (20 min)",
+          "titulo": "Briefing NR-12, EPIs e Roteiro de Cronoanálise SMED",
+          "texto": "Alinhar regras rígidas de segurança do Lab. de Plásticos (zonas aquecidas, proteções NR-12, EPIs) e dividir funções no aprendiz (cronometrista, anotador de etapas, analista de deslocamentos/ferramentas)."
+        },
+        {
+          "tempo": "Etapa 2 (85 min)",
+          "titulo": "Visita Lab. Plásticos — Análise Real de Setup de Máquina",
+          "texto": "Acompanhar e cronometrar cada etapa da preparação/troca de molde na máquina, registrando tempos reais, ferramentas utilizadas, deslocamentos e classificando Setup Interno × Externo no T13."
+        },
+        {
+          "tempo": "Etapa 3 (65 min)",
+          "titulo": "Otimizador SMED no PraxisVirtual (Linha B: 150s → ≤55s)",
+          "texto": "Aplicar o método SMED na Sala B4 convertendo preparações para Externo e usando engate rápido nos apertos internos (sem violar NR-12), exportar o CSV Fluxo & SMED (B4) e validar com Carlos (JOTA)."
+        },
+        {
+          "tempo": "Etapa 4 (50 min)",
+          "titulo": "Relatório Técnico de Setup & Plano SMED (T13) no AVA",
+          "texto": "Consolidar o comparativo Antes × Depois do Lab. de Plásticos + Linha B no Template T13 e protocolar T13 + CSV B4 no AVA."
+        }
       ],
       "capacidades": [
         "Analisar e cronometrar etapas reais de setup de máquinas industriais em ambiente produtivo.",
@@ -826,7 +1291,12 @@
       "jota": "Carlos (Supervisor de Produção) cobra rigor técnico na separação Interno × Externo, bloqueando qualquer tentativa insegura de executar aperto/troca com máquina em movimento (NR-12).",
       "entrega": "Estação SMED validada no PraxisVirtual (≤ 55 s) + CSV Fluxo & SMED (B4) + Relatório Lab. Plásticos: Cronoanálise de Setup & Plano SMED (Template T13) no AVA.",
       "templatesAva": [
-        { "id": "T13", "titulo": "Relatório Lab. Plásticos — Análise Real de Setup de Máquina e Plano SMED", "tipo": "docx", "arquivo": "T13_Relatorio_Lab_Plasticos_Setup_SMED.docx" }
+        {
+          "id": "T13",
+          "titulo": "Relatório Lab. Plásticos — Análise Real de Setup de Máquina e Plano SMED",
+          "tipo": "docx",
+          "arquivo": "T13_Relatorio_Lab_Plasticos_Setup_SMED.docx"
+        }
       ],
       "criteriosCriticos": [
         "C3 (SMED): Cronometrou e classificou corretamente as etapas de setup do Lab. de Plásticos em Interno × Externo propondo reduções viáveis no T13.",
@@ -850,11 +1320,30 @@
           "Se cortarmos o setup da Linha B de 150 s para menos de 55 s, qual é o ganho direto na Disponibilidade da máquina ao longo de um turno com várias trocas?"
         ],
         "chips": [
-          { "label": "Setup Lab. Plásticos", "prompt": "Carlos, ajude a classificar quais etapas do setup observado no Lab. de Plásticos são Internas ou Externas." },
-          { "label": "SMED Linha B & NR-12", "prompt": "Como baixar o setup de 150 s para <= 55 s na Linha B sem violar a segurança NR-12?" },
-          { "label": "Impacto no OEE", "prompt": "Como calcular no Relatório T13 o ganho de disponibilidade trazido pela troca rápida SMED?" }
+          {
+            "label": "Setup Lab. Plásticos",
+            "prompt": "Carlos, ajude a classificar quais etapas do setup observado no Lab. de Plásticos são Internas ou Externas."
+          },
+          {
+            "label": "SMED Linha B & NR-12",
+            "prompt": "Como baixar o setup de 150 s para <= 55 s na Linha B sem violar a segurança NR-12?"
+          },
+          {
+            "label": "Impacto no OEE",
+            "prompt": "Como calcular no Relatório T13 o ganho de disponibilidade trazido pela troca rápida SMED?"
+          }
         ]
-      }
+      },
+      "episNecessarios": [
+        "Kit Básico NR-06",
+        "Luvas Anticorte Nível 5 NR-12 (CA 35412)"
+      ],
+      "setoresPlanta": [
+        "Fase 1 · Injetora Termoplástica PA66 (Linha A)",
+        "Talha Monovia SMED & Moldes PV-400 A/B/C",
+        "Ferramentaria (Preset Externo 80 °C)",
+        "Central de Polímeros PA66"
+      ]
     },
     {
       "id": 13,
@@ -868,18 +1357,34 @@
       "simulador": {
         "ativo": true,
         "cenario": "B4_RESIDUOS",
-        "ambiente": "PraxisVirtual — Parede Leste (Ecoponto CONAMA 275 & NR-25)",
-        "chamadaBanner": "Vá até o Ecoponto na Parede Leste da planta, elimine contaminação cruzada aplicando CONAMA 275 / NR-25 e confirme a Logística Reversa de retornáveis.",
-        "textoBotao": "Abrir Ecoponto CONAMA (B4_RESIDUOS)"
+        "ambiente": "PraxisVirtual 3D — Central Ambiental CONAMA 275 / NR-25 (Galpão 2 · Logística)",
+        "chamadaBanner": "Retire Respirador PFF2 + Luva Química (CA 38944), vá à Central Ambiental CONAMA 275 no Galpão 2, elimine a contaminação cruzada (Classe I NR-25), valide a Logística Reversa de KLT/paletes e elabore seu Roteiro da Rádio da Fábrica no PRAXIS ERP (T14).",
+        "textoBotao": "Abrir Central CONAMA 275 (B4_RESIDUOS)"
       },
       "objetivo": "Aplicar segregação rigorosa de resíduos industriais (CONAMA 275 e NR-25) combatendo contaminação cruzada, implantar logística reversa de retornáveis e produzir um boletim de áudio/vídeo 'Rádio da Fábrica' (até 2 min).",
-      "cenario": "A área ambiental autuou a planta por descarte misturado e por jogar embalagens contaminadas com óleo no coletor plástico comum (contaminação cruzada). Além de corrigir o Ecoponto no PraxisVirtual, o Squad vai lançar um episódio da 'Rádio da Fábrica' para engajar os três turnos.",
+      "cenario": "A área ambiental autuou a planta por descarte misturado e por jogar embalagens contaminadas com óleo no coletor plástico comum (contaminação cruzada). Além de corrigir o Ecoponto no PraxisVirtual, o aprendiz vai lançar um episódio da 'Rádio da Fábrica' para engajar os três turnos.",
       "dinamica": "Validação do Ecoponto no PraxisVirtual (`B4_RESIDUOS`) + análise de casos de contaminação cruzada (Template T14) + criação e gravação de áudio/vídeo educativo de 1m30s–2m00s revisado pela Engenheira Fernanda (JOTA).",
       "etapasTurno": [
-        { "tempo": "Etapa 1 (25 min)", "titulo": "CONAMA 275, NR-25 e Contaminação Cruzada", "texto": "Analisar exceções reais de chão de fábrica (ex.: plástico sujo de óleo vai no Laranja Classe I, não no Vermelho) e Política dos 5Rs / Logística Reversa." },
-        { "tempo": "Etapa 2 (45 min)", "titulo": "Ecoponto no PraxisVirtual (B4_RESIDUOS)", "texto": "Validar a segregação correta e o retorno de caixas KLT e paletes no Ecoponto da Parede Leste." },
-        { "tempo": "Etapa 3 (95 min)", "titulo": "Roteiro (T14) + Gravação 'Rádio da Fábrica' (2 min)", "texto": "Validar o roteiro com Fernanda (Analista Ambiental no JOTA) e gravar o podcast ou vídeo curto educativo para os turnos." },
-        { "tempo": "Etapa 4 (55 min)", "titulo": "Mostra 'Rádio da Fábrica' e Protocolo AVA", "texto": "Exibir/ouvir os episódios da turma com avaliação entre pares e postar o roteiro T14 + mídia no AVA." }
+        {
+          "tempo": "Etapa 1 (25 min)",
+          "titulo": "CONAMA 275, NR-25 e Contaminação Cruzada",
+          "texto": "Analisar exceções reais de chão de fábrica (ex.: plástico sujo de óleo vai no Laranja Classe I, não no Vermelho) e Política dos 5Rs / Logística Reversa."
+        },
+        {
+          "tempo": "Etapa 2 (45 min)",
+          "titulo": "Ecoponto no PraxisVirtual (B4_RESIDUOS)",
+          "texto": "Validar a segregação correta e o retorno de caixas KLT e paletes no Ecoponto da Parede Leste."
+        },
+        {
+          "tempo": "Etapa 3 (95 min)",
+          "titulo": "Roteiro (T14) + Gravação 'Rádio da Fábrica' (2 min)",
+          "texto": "Validar o roteiro com Fernanda (Analista Ambiental no JOTA) e gravar o podcast ou vídeo curto educativo para os turnos."
+        },
+        {
+          "tempo": "Etapa 4 (55 min)",
+          "titulo": "Mostra 'Rádio da Fábrica' e Protocolo AVA",
+          "texto": "Exibir/ouvir os episódios da turma com avaliação entre pares e postar o roteiro T14 + mídia no AVA."
+        }
       ],
       "capacidades": [
         "Segregar resíduos comuns e perigosos conforme Resolução CONAMA 275 e NR-25 evitando contaminação cruzada.",
@@ -894,7 +1399,12 @@
       "jota": "Fernanda (Eng. Ambiental/SST) testa pegadinhas de contaminação cruzada e revisa o roteiro da Rádio da Fábrica garantindo precisão técnica sem escrevê-lo pronto.",
       "entrega": "Ecoponto validado (B4_RESIDUOS) + Registro CONAMA/Roteiro (Template T14) + Áudio/Vídeo 'Rádio da Fábrica' (até 2 min) no AVA.",
       "templatesAva": [
-        { "id": "T14", "titulo": "Registro CONAMA 275 / NR-25 e Roteiro Rádio da Fábrica", "tipo": "docx", "arquivo": "T14_Roteiro_Radio_Fabrica_e_CONAMA275.docx" }
+        {
+          "id": "T14",
+          "titulo": "Registro CONAMA 275 / NR-25 e Roteiro Rádio da Fábrica",
+          "tipo": "docx",
+          "arquivo": "T14_Roteiro_Radio_Fabrica_e_CONAMA275.docx"
+        }
       ],
       "criteriosCriticos": [
         "C4 (CONAMA): Segregou 100% dos resíduos conforme CONAMA 275 e destinou contaminados com óleo ao Laranja (NR-25 Classe I).",
@@ -918,11 +1428,29 @@
           "No roteiro de 2 minutos da Rádio da Fábrica, qual chamada à ação prática o operador vai lembrar já no próximo turno?"
         ],
         "chips": [
-          { "label": "Contaminação Cruzada", "prompt": "Fernanda, como explicar para os operadores quando um plástico ou papelão passa a ser resíduo perigoso (NR-25)?" },
-          { "label": "Revisar Rádio da Fábrica", "prompt": "Avalie se o roteiro de 2 minutos do nosso Squad está claro e tecnicamente correto." },
-          { "label": "Logística Reversa", "prompt": "Quais argumentos provam o valor da logística reversa de KLT e paletes na planta?" }
+          {
+            "label": "Contaminação Cruzada",
+            "prompt": "Fernanda, como explicar para os operadores quando um plástico ou papelão passa a ser resíduo perigoso (NR-25)?"
+          },
+          {
+            "label": "Revisar Rádio da Fábrica",
+            "prompt": "Avalie se o roteiro de 2 minutos do minha análise está claro e tecnicamente correto."
+          },
+          {
+            "label": "Logística Reversa",
+            "prompt": "Quais argumentos provam o valor da logística reversa de KLT e paletes na planta?"
+          }
         ]
-      }
+      },
+      "episNecessarios": [
+        "Kit Básico NR-06",
+        "Respirador PFF2 + Luva Nitrílica Química (CA 38944)"
+      ],
+      "setoresPlanta": [
+        "Central Ambiental CONAMA 275 / NR-25 (Galpão 2)",
+        "Dique Classe I & Retorno KLT",
+        "Recepção SST (Fernanda)"
+      ]
     },
     {
       "id": 14,
@@ -934,18 +1462,36 @@
       "formato": "Oficina de Gestão & Viabilidade (Planilha T15)",
       "tagTurno": "Turno: 4h • Gestão & Planejamento",
       "simulador": {
-        "ativo": false,
-        "cenario": null,
-        "ambiente": "Sala de Metodologias Ativas / Lab. Informática — Gestão & 5W2H"
+        "ativo": true,
+        "cenario": "B4_FECHAMENTO",
+        "ambiente": "PraxisVirtual 3D — Mezanino Administrativo 2º Andar (PCP · Financeiro · Marketing) + Analytics [O]",
+        "chamadaBanner": "Suba ao Mezanino 2º Andar: colete indicadores no PCP (Juliana), valide o teto orçamentário de R$ 5.000 no Financeiro (Patrícia) e o impacto no cliente PV-400 no Marketing (Lucas); depois preencha SIPOC, Matriz Orçamentária e 5W2H no PRAXIS ERP (T15).",
+        "textoBotao": "Abrir Mezanino Adm & PCP (B4_FECHAMENTO)"
       },
       "objetivo": "Mapear o fluxo de abastecimento com Matriz SIPOC, priorizar melhorias sob teto orçamentário real (R$ 5.000,00) usando Matriz Impacto × Esforço e estruturar o Plano de Ação 5W2H.",
-      "cenario": "A Diretoria aprovou um teto orçamentário estrito de R$ 5.000,00 para implantar as melhorias propostas pelos Squads nos Blocos 1 a 4. Helena (Controller/PCP) cortará automaticamente qualquer plano que estoure o orçamento ou não justifique retorno operacional.",
+      "cenario": "A Diretoria aprovou um teto orçamentário estrito de R$ 5.000,00 para implantar as melhorias propostas pelos aprendizes nos Blocos 1 a 4. Helena (Controller/PCP) cortará automaticamente qualquer plano que estoure o orçamento ou não justifique retorno operacional.",
       "dinamica": "Mapeamento SIPOC do abastecimento crítico + seleção de projetos na Matriz Impacto × Esforço respeitando o teto de R$ 5.000,00 + preenchimento do Plano 5W2H na Planilha T15 + defesa orçamentária com Helena (JOTA).",
       "etapasTurno": [
-        { "tempo": "Etapa 1 (25 min)", "titulo": "SIPOC, Impacto × Esforço e Restrição Orçamentária", "texto": "Revisar a leitura do SIPOC e os 4 quadrantes da Matriz Impacto × Esforço com teto de R$ 5.000,00." },
-        { "tempo": "Etapa 2 (90 min)", "titulo": "Construção da Planilha T15 (SIPOC + Matriz + 5W2H)", "texto": "Preencher as 3 abas do Template T15 priorizando as melhorias de maior retorno (Q1/Q2) dentro do teto financeiro." },
-        { "tempo": "Etapa 3 (55 min)", "titulo": "Banca de Orçamento com Helena (Controller no JOTA)", "texto": "Submeter o plano à análise crítica da Helena no Mentor JOTA, ajustando custos, prazos e responsáveis (papéis do Squad)." },
-        { "tempo": "Etapa 4 (50 min)", "titulo": "Fechamento do Bloco 4 e Protocolo AVA", "texto": "Revisar se o saldo orçamentário está positivo e postar a Planilha T15 (SP4) no AVA." }
+        {
+          "tempo": "Etapa 1 (25 min)",
+          "titulo": "SIPOC, Impacto × Esforço e Restrição Orçamentária",
+          "texto": "Revisar a leitura do SIPOC e os 4 quadrantes da Matriz Impacto × Esforço com teto de R$ 5.000,00."
+        },
+        {
+          "tempo": "Etapa 2 (90 min)",
+          "titulo": "Construção da Planilha T15 (SIPOC + Matriz + 5W2H)",
+          "texto": "Preencher as 3 abas do Template T15 priorizando as melhorias de maior retorno (Q1/Q2) dentro do teto financeiro."
+        },
+        {
+          "tempo": "Etapa 3 (55 min)",
+          "titulo": "Banca de Orçamento com Helena (Controller no JOTA)",
+          "texto": "Submeter o plano à análise crítica da Helena no Mentor JOTA, ajustando custos, prazos e responsáveis (funções operacionais do turno)."
+        },
+        {
+          "tempo": "Etapa 4 (50 min)",
+          "titulo": "Fechamento do Bloco 4 e Protocolo AVA",
+          "texto": "Revisar se o saldo orçamentário está positivo e postar a Planilha T15 (SP4) no AVA."
+        }
       ],
       "capacidades": [
         "Mapear processos ponta a ponta com a ferramenta SIPOC.",
@@ -960,7 +1506,12 @@
       "jota": "Helena (Controller e PCP) contesta investimentos caros sem retorno comprovado e exige coerência entre o SIPOC, o teto de R$ 5.000 e os prazos do 5W2H.",
       "entrega": "Planilha T15 preenchida (SIPOC + Matriz Impacto × Esforço dentro do teto + Plano 5W2H / Ficha SP4) no AVA.",
       "templatesAva": [
-        { "id": "T15", "titulo": "SIPOC, Matriz Impacto × Esforço (Orçamento) e Plano 5W2H", "tipo": "xlsx", "arquivo": "T15_SIPOC_ImpactoEsforco_5W2H.xlsx" }
+        {
+          "id": "T15",
+          "titulo": "SIPOC, Matriz Impacto × Esforço (Orçamento) e Plano 5W2H",
+          "tipo": "xlsx",
+          "arquivo": "T15_SIPOC_ImpactoEsforco_5W2H.xlsx"
+        }
       ],
       "criteriosCriticos": [
         "D1/C3 (Priorização): Respeitou o teto orçamentário (R$ 5.000) priorizando ações de alto impacto e menor esforço na Matriz.",
@@ -979,16 +1530,34 @@
         "persona": "Controller Financeira e Gestora de Operações — Planta PraxisVirtual",
         "focoTecnico": "Mapeamento SIPOC, priorização em Matriz Impacto × Esforço respeitando teto de R$ 5.000,00 e preenchimento técnico completo do 5W2H.",
         "perguntasGuia": [
-          "Se o Squad tem apenas R$ 5.000,00, por que escolheram investir nessa melhoria e deixaram outra para a Fase 2?",
+          "Se o aprendiz tem apenas R$ 5.000,00, por que escolheram investir nessa melhoria e deixaram outra para a Fase 2?",
           "No 5W2H, a coluna 'How (Como)' está detalhada o suficiente para qualquer pessoa executar sem dúvidas?",
           "Quem é o cliente interno (Customer) impactado positivamente no SIPOC de vocês?"
         ],
         "chips": [
-          { "label": "Validar Orçamento", "prompt": "Helena, nosso plano ficou dentro de R$ 5.000. Avalie se nossa priorização faz sentido." },
-          { "label": "Revisar SIPOC", "prompt": "Ajude a conferir se entradas, etapas e clientes do nosso SIPOC estão consistentes." },
-          { "label": "Checar 5W2H", "prompt": "Quais falhas comuns devemos evitar ao preencher o Plano de Ação 5W2H?" }
+          {
+            "label": "Validar Orçamento",
+            "prompt": "Helena, nosso plano ficou dentro de R$ 5.000. Avalie se nossa priorização faz sentido."
+          },
+          {
+            "label": "Revisar SIPOC",
+            "prompt": "Ajude a conferir se entradas, etapas e clientes do nosso SIPOC estão consistentes."
+          },
+          {
+            "label": "Checar 5W2H",
+            "prompt": "Quais falhas comuns devemos evitar ao preencher o Plano de Ação 5W2H?"
+          }
         ]
-      }
+      },
+      "episNecessarios": [
+        "Kit Básico NR-06 (Circulação)"
+      ],
+      "setoresPlanta": [
+        "Escritório PCP 2º Andar (Juliana)",
+        "Financeiro & Contabilidade 2º Andar (Patrícia)",
+        "Marketing & Comercial 2º Andar (Lucas)",
+        "Painel Analytics [O]"
+      ]
     },
     {
       "id": 15,
@@ -1002,18 +1571,34 @@
       "simulador": {
         "ativo": true,
         "cenario": "B5_SMART40",
-        "ambiente": "PraxisVirtual — Ala Sul (Lab Smart 4.0 S5C: Sensores M18, CLP, Robô & Andon 4.0)",
-        "chamadaBanner": "Após a visita ao Lab. Smart 4.0, acesse o Laboratório Smart 4.0 na Ala Sul (S5C), aloque os sensores (indutivo/óptico/capacitivo), programe as 3 regras CLP e rode os 3 ciclos PDCA.",
-        "textoBotao": "Abrir Lab Smart 4.0 (B5_SMART40)"
+        "ambiente": "PraxisVirtual 3D — Sala de Instrumentação + Manut. Robótica + CCO 4.0 & Lab. Smart 4.0 (Faixa Norte)",
+        "chamadaBanner": "Após a visita ao Lab. Smart 4.0 do SENAI, inspecione a Sala de Instrumentação (4–20 mA) e a Manutenção Robótica, acesse o CCO 4.0 / Lab. Smart 4.0, calibre sensores/CLP/3 ciclos PDCA, consulte o Copiloto IA PraxisOS e documente no PRAXIS ERP (T16).",
+        "textoBotao": "Abrir CCO & Lab Smart 4.0 (B5_SMART40)"
       },
       "objetivo": "Identificar variáveis de instrumentação (pressão, temperatura, nível), sensores industriais (indutivo, óptico, capacitivo), CLP, Andon e rastreabilidade no Laboratório Smart 4.0, aplicando esses conceitos no Lab S5C do PraxisVirtual com segurança digital (LGPD).",
-      "cenario": "Bloco 5 ('Fábrica 4.0 sob auditoria')! A planta precisa sair dos apontamentos manuais tardios para telemetria em tempo real. Hoje o Squad visita o Laboratório Smart 4.0 do SENAI e configura a lógica de sensores, CLP e Painel Andon 4.0 no PraxisVirtual.",
+      "cenario": "Bloco 5 ('Fábrica 4.0 sob auditoria')! A planta precisa sair dos apontamentos manuais tardios para telemetria em tempo real. Hoje o aprendiz visita o Laboratório Smart 4.0 do SENAI e configura a lógica de sensores, CLP e Painel Andon 4.0 no PraxisVirtual.",
       "dinamica": "Visita guiada ao Laboratório Smart 4.0 do SENAI (90 min) observando sensores, CLP, IHM e rastreabilidade + validação da estação `B5_SMART40` no PraxisVirtual + Relatório Técnico e análise LGPD (Template T16) com Helena (JOTA).",
       "etapasTurno": [
-        { "tempo": "Etapa 1 (20 min)", "titulo": "Briefing Smart 4.0, Segurança e LGPD", "texto": "Revisar o papel de sensores, CLP e Andon na prevenção de paradas e entregar o roteiro de visita T16." },
-        { "tempo": "Etapa 2 (85 min)", "titulo": "Visita Técnica ao Laboratório Smart 4.0 (SENAI)", "texto": "Observar sensores indutivo/óptico/capacitivo em operação, leitura no CLP, torres Andon e rastreabilidade digital." },
-        { "tempo": "Etapa 3 (65 min)", "titulo": "Painel Andon 4.0 no PraxisVirtual (B5_SMART40) + PDCA", "texto": "Validar a escolha de sensores (metal × caixa plástica KLT), lógica CLP → Andon e debater segurança digital/LGPD com Helena (JOTA)." },
-        { "tempo": "Etapa 4 (50 min)", "titulo": "Relatório Smart 4.0 (Template T16) no AVA", "texto": "Consolidar o mapeamento tecnológico e a política de uso ético de dados (LGPD) no T16 e postar no AVA." }
+        {
+          "tempo": "Etapa 1 (20 min)",
+          "titulo": "Briefing Smart 4.0, Segurança e LGPD",
+          "texto": "Revisar o papel de sensores, CLP e Andon na prevenção de paradas e entregar o roteiro de visita T16."
+        },
+        {
+          "tempo": "Etapa 2 (85 min)",
+          "titulo": "Visita Técnica ao Laboratório Smart 4.0 (SENAI)",
+          "texto": "Observar sensores indutivo/óptico/capacitivo em operação, leitura no CLP, torres Andon e rastreabilidade digital."
+        },
+        {
+          "tempo": "Etapa 3 (65 min)",
+          "titulo": "Painel Andon 4.0 no PraxisVirtual (B5_SMART40) + PDCA",
+          "texto": "Validar a escolha de sensores (metal × caixa plástica KLT), lógica CLP → Andon e debater segurança digital/LGPD com Helena (JOTA)."
+        },
+        {
+          "tempo": "Etapa 4 (50 min)",
+          "titulo": "Relatório Smart 4.0 (Template T16) no AVA",
+          "texto": "Consolidar o mapeamento tecnológico e a política de uso ético de dados (LGPD) no T16 e postar no AVA."
+        }
       ],
       "capacidades": [
         "Identificar aplicações reais de sensores indutivo, óptico e capacitivo, CLP e Andon.",
@@ -1028,11 +1613,16 @@
       "jota": "Helena (Especialista em Automação/4.0) provoca a seleção exata de cada sensor por tipo de material e questiona riscos de expor dados pessoais em painéis públicos (LGPD).",
       "entrega": "Estação B5_SMART40 validada no PraxisVirtual + Relatório Lab. Smart 4.0 & LGPD (Template T16) postado no AVA.",
       "templatesAva": [
-        { "id": "T16", "titulo": "Relatório Lab. Smart 4.0 — Sensores, CLP, Andon e LGPD", "tipo": "docx", "arquivo": "T16_Relatorio_Smart40_Sensores_CLP.docx" }
+        {
+          "id": "T16",
+          "titulo": "Relatório Lab. Smart 4.0 — Sensores, CLP, Andon e LGPD",
+          "tipo": "docx",
+          "arquivo": "T16_Relatorio_Smart40_Sensores_CLP.docx"
+        }
       ],
       "criteriosCriticos": [
         "C5/CT5 (Smart 4.0): Aplicou corretamente sensor indutivo (peça metálica), óptico/capacitivo (caixa plástica KLT) e lógica CLP → Andon (B5_SMART40).",
-        "C6 (LGPD): Definiu cuidados concretos de segurança digital e proteção de dados pessoais (uso de códigos de Squad)."
+        "C6 (LGPD): Definiu cuidados concretos de segurança digital e proteção de dados pessoais (uso de códigos individuais)."
       ],
       "criteriosDesejaveis": [
         "Relacionou evidências observadas no Lab. Smart 4.0 a melhorias práticas na Planta PraxisVirtual."
@@ -1049,14 +1639,33 @@
         "perguntasGuia": [
           "Por que instalar um sensor indutivo no Flow Rack para detectar caixas plásticas KLT falharia na prática?",
           "Qual a diferença operacional entre um Andon Amarelo e um Andon Vermelho no tempo de resposta do abastecedor?",
-          "Por que o painel Andon 4.0 e os arquivos .simlab devem usar códigos de Squad em vez de CPF ou nome completo do operador (LGPD)?"
+          "Por que o painel Andon 4.0 e os arquivos .simlab devem usar códigos individuais em vez de CPF ou nome completo do operador (LGPD)?"
         ],
         "chips": [
-          { "label": "Indutivo × Óptico", "prompt": "Helena, valide nossa escolha de sensores para peças metálicas e caixas plásticas na linha." },
-          { "label": "Lógica CLP + Andon", "prompt": "Como conectar o sinal do sensor no CLP ao acionamento correto do Andon 4.0?" },
-          { "label": "LGPD na Fábrica", "prompt": "Quais cuidados de LGPD e segurança digital devemos registrar no Relatório T16?" }
+          {
+            "label": "Indutivo × Óptico",
+            "prompt": "Helena, valide nossa escolha de sensores para peças metálicas e caixas plásticas na linha."
+          },
+          {
+            "label": "Lógica CLP + Andon",
+            "prompt": "Como conectar o sinal do sensor no CLP ao acionamento correto do Andon 4.0?"
+          },
+          {
+            "label": "LGPD na Fábrica",
+            "prompt": "Quais cuidados de LGPD e segurança digital devemos registrar no Relatório T16?"
+          }
         ]
-      }
+      },
+      "episNecessarios": [
+        "Kit Básico NR-06",
+        "Luvas Anticorte NR-12 (se inspecionar Robô Fase 3)"
+      ],
+      "setoresPlanta": [
+        "Sala de Instrumentação & Calibração (4–20 mA)",
+        "Manutenção Elétrica & Robótica (Térreo Oeste)",
+        "Lab. Smart 4.0 & CCO 4.0 (Faixa Norte)",
+        "Fase 3 Célula Robótica 6-Eixos"
+      ]
     },
     {
       "id": 16,
@@ -1070,18 +1679,34 @@
       "simulador": {
         "ativo": true,
         "cenario": "B5_CRISE",
-        "ambiente": "PraxisVirtual — Terminal CCO (Simulado de Crise Total 3D + Failure Injection Docente)",
-        "chamadaBanner": "Acesse o Terminal CCO no Corredor Principal para disparar as 3 falhas simultâneas (ou aguarde a injeção ao vivo do docente em Ctrl+Shift+P), contenha a crise nos setores S5C, S3 e S5A e gere seu POP Visual Acessível (NBR 9050).",
-        "textoBotao": "Abrir Simulado de Crise CCO (B5_CRISE)"
+        "ambiente": "PraxisVirtual 3D — Simulado de Crise Total CCO (Subestação 380V + Smart 4.0 + Kanban Galpão 2)",
+        "chamadaBanner": "Acione o Simulado de Crise no CCO 4.0 (ou aguarde Ctrl+Shift+P do docente), contenha as 3 falhas simultâneas com os EPIs corretos sem burlar NRs e construa seu Diário da Crise + POP Visual Acessível (NBR 9050) no PRAXIS ERP (T17).",
+        "textoBotao": "Abrir Crise Total CCO (B5_CRISE)"
       },
       "objetivo": "Gerenciar alertas simultâneos em um Simulado de Crise Total (Efeito Dominó) sem violar NRs ou qualidade e transformar o aprendizado em um POP Visual Acessível (1 página) alinhado à ABNT NBR 9050 e Lei 13.146/2015.",
-      "cenario": "Parte 1 (Crise Total): A Central de Controle (CCO) dispara três alertas simultâneos na planta — ruptura na Linha A, alerta Andon/superaquecimento na Linha B e risco ergonômico no corredor. Parte 2 (Padronização Inclusiva): Para evitar recorrência e integrar novos colaboradores (incluindo PcD), o Squad precisa criar um POP Visual Acessível de 1 página.",
-      "dinamica": "1ª metade (1h45): Simulado de Crise Total em Squad negociando prioridades em tempo real com a CCO no Mentor JOTA e registrando o Diário de Bordo (T17). 2ª metade (2h): Construção do POP Visual Acessível (NBR 9050 / Lei 13.146) + Teste de Usabilidade Cruzado (< 2 min) entre Squads.",
+      "cenario": "Parte 1 (Crise Total): A Central de Controle (CCO) dispara três alertas simultâneos na planta — ruptura na Linha A, alerta Andon/superaquecimento na Linha B e risco ergonômico no corredor. Parte 2 (Padronização Inclusiva): Para evitar recorrência e integrar novos colaboradores (incluindo PcD), o aprendiz precisa criar um POP Visual Acessível de 1 página.",
+      "dinamica": "1ª metade (1h45): Simulado de Crise Total em aprendiz negociando prioridades em tempo real com a CCO no Mentor JOTA e registrando o Diário de Bordo (T17). 2ª metade (2h): Construção do POP Visual Acessível (NBR 9050 / Lei 13.146) + Teste de Usabilidade Cruzado (< 2 min) em pares com a turma.",
       "etapasTurno": [
-        { "tempo": "Etapa 1 (20 min)", "titulo": "Regras do Simulado de Crise Total (Efeito Dominó)", "texto": "Distribuir papéis setoriais (Produção, Logística, SST, Qualidade) e apresentar os 3 alertas simultâneos da CCO." },
-        { "tempo": "Etapa 2 (75 min)", "titulo": "Negociação em Tempo Real com a CCO (JOTA)", "texto": "Tomar decisões coordenadas sob cronômetro no Mentor JOTA (CCO) sem burlar NRs/qualidade e registrar o Diário da Crise (T17)." },
-        { "tempo": "Etapa 3 (75 min)", "titulo": "Criação do POP Visual Acessível (NBR 9050 / LBI)", "texto": "Transformar a rotina crítica em um POP visual de 1 página (alto contraste, pictogramas universais, passos curtos no infinitivo, altura de fixação e QR de áudio/Libras)." },
-        { "tempo": "Etapa 4 (50 min)", "titulo": "Teste de Usabilidade Cruzado (Roberto) + Entrega AVA", "texto": "Outro Squad testa se consegue executar a tarefa em < 2 min apenas pelo POP; ajustes finais e postagem do Template T17 no AVA." }
+        {
+          "tempo": "Etapa 1 (20 min)",
+          "titulo": "Regras do Simulado de Crise Total (Efeito Dominó)",
+          "texto": "Distribuir papéis setoriais (Produção, Logística, SST, Qualidade) e apresentar os 3 alertas simultâneos da CCO."
+        },
+        {
+          "tempo": "Etapa 2 (75 min)",
+          "titulo": "Negociação em Tempo Real com a CCO (JOTA)",
+          "texto": "Tomar decisões coordenadas sob cronômetro no Mentor JOTA (CCO) sem burlar NRs/qualidade e registrar o Diário da Crise (T17)."
+        },
+        {
+          "tempo": "Etapa 3 (75 min)",
+          "titulo": "Criação do POP Visual Acessível (NBR 9050 / LBI)",
+          "texto": "Transformar a rotina crítica em um POP visual de 1 página (alto contraste, pictogramas universais, passos curtos no infinitivo, altura de fixação e QR de áudio/Libras)."
+        },
+        {
+          "tempo": "Etapa 4 (50 min)",
+          "titulo": "Teste de Usabilidade Cruzado (Roberto) + Entrega AVA",
+          "texto": "Outro aprendiz testa se consegue executar a tarefa em < 2 min apenas pelo POP; ajustes finais e postagem do Template T17 no AVA."
+        }
       ],
       "capacidades": [
         "Gerenciar crises operacionais integradas priorizando vida, segurança e qualidade.",
@@ -1096,14 +1721,19 @@
       "jota": "Atua como CCO durante a crise lançando desdobramentos realistas e, na segunda parte, como Roberto/Auditor de Inclusão validando clareza e acessibilidade do POP.",
       "entrega": "Diário de Bordo da Crise (SP5) + POP Visual Acessível (NBR 9050) validado no teste cruzado (Template T17) no AVA.",
       "templatesAva": [
-        { "id": "T17", "titulo": "Diário de Bordo da Crise (CCO) e POP Visual Acessível (NBR 9050)", "tipo": "docx", "arquivo": "T17_Diario_Crise_e_POP_Acessivel_NBR9050.docx" }
+        {
+          "id": "T17",
+          "titulo": "Diário de Bordo da Crise (CCO) e POP Visual Acessível (NBR 9050)",
+          "tipo": "docx",
+          "arquivo": "T17_Diario_Crise_e_POP_Acessivel_NBR9050.docx"
+        }
       ],
       "criteriosCriticos": [
         "C1/C6 (Crise): Priorizou segurança (NRs) e qualidade durante os alertas simultâneos sem aceitar atalhos inseguros.",
         "D4/CT2 (POP): Elaborou POP visual claro, com alto contraste, pictogramas e linguagem acessível conforme NBR 9050 e Lei 13.146/2015."
       ],
       "criteriosDesejaveis": [
-        "Validou a clareza do POP no teste cruzado (< 2 min) incorporando feedbacks reais do Squad avaliador."
+        "Validou a clareza do POP no teste cruzado (< 2 min) incorporando feedbacks reais do aprendiz avaliador."
       ],
       "criterios": [
         "[CRÍTICO] Resolveu a crise simultânea preservando integralmente segurança (NRs) e qualidade (C1/C6).",
@@ -1120,11 +1750,32 @@
           "Os passos do POP começam com verbos curtos no infinitivo ou ainda têm parágrafos longos difíceis de ler de pé?"
         ],
         "chips": [
-          { "label": "Acionar CCO (Crise)", "prompt": "CCO, estamos recebendo os 3 alertas simultâneos! Queremos validar nossa ordem de priorização." },
-          { "label": "Validar NBR 9050", "prompt": "Quais requisitos da ABNT NBR 9050 e da Lei 13.146/2015 precisamos garantir no nosso POP visual?" },
-          { "label": "Testar Clareza do POP", "prompt": "Roberto, leia nossos passos do POP e teste se existe alguma ambiguidade para um novato." }
+          {
+            "label": "Acionar CCO (Crise)",
+            "prompt": "CCO, estamos recebendo os 3 alertas simultâneos! Queremos validar nossa ordem de priorização."
+          },
+          {
+            "label": "Validar NBR 9050",
+            "prompt": "Quais requisitos da ABNT NBR 9050 e da Lei 13.146/2015 precisamos garantir no nosso POP visual?"
+          },
+          {
+            "label": "Testar Clareza do POP",
+            "prompt": "Roberto, leia nossos passos do POP e teste se existe alguma ambiguidade para um novato."
+          }
         ]
-      }
+      },
+      "episNecessarios": [
+        "Kit Básico NR-06",
+        "Luvas Isolantes NR-10 (Subestação 380V)",
+        "Capacete + Colete NR-11 (Galpão 2)"
+      ],
+      "setoresPlanta": [
+        "CCO 4.0 (Central de Crise)",
+        "Subestação Externa 380V LOTO",
+        "Lab. Smart 4.0",
+        "Galpão 2 Kanban/Milk Run",
+        "Sala DDS (Roberto — POP NBR 9050)"
+      ]
     },
     {
       "id": 17,
@@ -1138,18 +1789,34 @@
       "simulador": {
         "ativo": true,
         "cenario": "B5_AUDIT",
-        "ambiente": "PraxisVirtual — Modo Auditoria Individual (9 Estações + LOTO + SHA-256)",
-        "chamadaBanner": "Inicie uma SESSÃO LIMPA com seu código individual LGPD (ex.: Ind_A01), conclua as 9 estações de auditoria (C1–C6 + LOTO na Ala Oeste) e exporte seu arquivo .simlab sem editar manualmente.",
-        "textoBotao": "Iniciar Auditoria Individual (B5_AUDIT)"
+        "ambiente": "PraxisVirtual 3D — Prova Prática Individual (Auditoria C1–C6 + EPIs por Setor + SHA-256)",
+        "chamadaBanner": "Inicie sessão limpa com seu código individual LGPD, conclua todas as estações C1–C6 trocando para os EPIs certos em cada setor, devolva o EPI no fim do turno, exporte o .simlab v3 SHA-256 e importe-o no PRAXIS ERP para gerar seu Relatório Individual (T18).",
+        "textoBotao": "Iniciar Prova Prática (B5_AUDIT)"
       },
       "objetivo": "Demonstrar autonomia técnica individual integrando todos os Blocos 1 a 5 (incluindo LOTO NR-10/12) sob cronômetro no PraxisVirtual (B5_AUDIT), justificando tecnicamente os critérios críticos C1 a C6 com integridade SHA-256.",
       "cenario": "AUDITORIA INDIVIDUAL: Hoje você assume sozinho o posto de Assistente de Produção Auditor nos 6 setores da Planta PraxisVirtual (EPIs NR-06, conferência 6 lotes OP, Poka-Yoke, ergonomia S4B, Kanban/FIFO, SMED, CONAMA 275 S6B, LOTO S5A e Smart 4.0 S5C), gerando prova digital auditável.",
       "dinamica": "Fase 1 (60 min): Operação individual no PraxisVirtual (`B5_AUDIT`) com código LGPD individual (9/9 estações) e exportação do `.simlab` SHA-256. Fase 2 (90 min): Relatório Técnico Individual justificando cada Critério Crítico C1–C6 (Template T18) no AVA. Fase 3 (60 min): Consolidação docente em lote (`docente-auditoria.html`) + Recuperação Paralela MSEP imediata para eventuais pendências em Critério Crítico.",
       "etapasTurno": [
-        { "tempo": "Etapa 1 (15 min)", "titulo": "Setup LGPD e Regras da Avaliação Individual", "texto": "Receber código individual anônimo, zerar sessão anterior ('Iniciar Novo Squad') e conferir as 9 estações obrigatórias no Minimapa." },
-        { "tempo": "Etapa 2 (65 min)", "titulo": "Execução Individual no PraxisVirtual (B5_AUDIT — 9/9)", "texto": "Concluir as 9 estações (incluindo LOTO na Ala Oeste e Smart 4.0 na Ala Sul), validar no Terminal de Fechamento e baixar o arquivo .simlab individual com assinatura SHA-256 íntegra." },
-        { "tempo": "Etapa 3 (80 min)", "titulo": "Relatório Técnico Individual C1–C6 (Template T18)", "texto": "Redigir justificativa técnica para cada decisão tomada no turno e postar T18 + .simlab no AVA." },
-        { "tempo": "Etapa 4 (60 min)", "titulo": "Auditoria Docente em Lote & Recuperação Paralela MSEP", "texto": "Validação dos .simlab no Consolidador Docente, devolutiva imediata e ação de recuperação paralela para eventuais Critérios Críticos pendentes." }
+        {
+          "tempo": "Etapa 1 (15 min)",
+          "titulo": "Setup LGPD e Regras da Avaliação Individual",
+          "texto": "Receber código individual anônimo, zerar sessão anterior ('Iniciar Novo aprendiz') e conferir as 9 estações obrigatórias no Minimapa."
+        },
+        {
+          "tempo": "Etapa 2 (65 min)",
+          "titulo": "Execução Individual no PraxisVirtual (B5_AUDIT — 9/9)",
+          "texto": "Concluir as 9 estações (incluindo LOTO na Ala Oeste e Smart 4.0 na Ala Sul), validar no Terminal de Fechamento e baixar o arquivo .simlab individual com assinatura SHA-256 íntegra."
+        },
+        {
+          "tempo": "Etapa 3 (80 min)",
+          "titulo": "Relatório Técnico Individual C1–C6 (Template T18)",
+          "texto": "Redigir justificativa técnica para cada decisão tomada no turno e postar T18 + .simlab no AVA."
+        },
+        {
+          "tempo": "Etapa 4 (60 min)",
+          "titulo": "Auditoria Docente em Lote & Recuperação Paralela MSEP",
+          "texto": "Validação dos .simlab no Consolidador Docente, devolutiva imediata e ação de recuperação paralela para eventuais Critérios Críticos pendentes."
+        }
       ],
       "capacidades": [
         "Operar rotinas integradas de abastecimento, SST, qualidade, logística e 4.0 com autonomia.",
@@ -1164,7 +1831,12 @@
       "jota": "Atua como Central de Controle (CCO) apenas para registro reflexivo após a entrega da prova ou na recuperação paralela, sem interferir durante o exame individual.",
       "entrega": "Arquivo individual PraxisVirtual_[Codigo]_B5.simlab (SHA-256 VÁLIDO) + Relatório Individual C1–C6 (Template T18) postados no AVA.",
       "templatesAva": [
-        { "id": "T18", "titulo": "Relatório Individual — Auditoria PraxisVirtual (C1 a C6)", "tipo": "docx", "arquivo": "T18_Relatorio_Individual_Auditoria_C1_C6.docx" }
+        {
+          "id": "T18",
+          "titulo": "Relatório Individual — Auditoria PraxisVirtual (C1 a C6)",
+          "tipo": "docx",
+          "arquivo": "T18_Relatorio_Individual_Auditoria_C1_C6.docx"
+        }
       ],
       "criteriosCriticos": [
         "C1 a C5: Concluiu com conformidade as estações críticas (SST/NR-6/11/17, Qualidade B2, Fluxo/Kanban/SMED, CONAMA 275 e Smart 4.0).",
@@ -1188,11 +1860,30 @@
           "Por que editar manualmente o arquivo .simlab invalida o hash SHA-256 e compromete o critério C6 (Ética)?"
         ],
         "chips": [
-          { "label": "Revisar C1–C6", "prompt": "CCO, concluí a prova e quero revisar o raciocínio técnico dos critérios C1 a C6." },
-          { "label": "Justificar no T18", "prompt": "Como estruturar justificativas técnicas objetivas no meu Relatório Individual T18?" },
-          { "label": "Recuperação Paralela", "prompt": "Preciso revisar um ponto crítico da auditoria para recuperação paralela — por onde começar?" }
+          {
+            "label": "Revisar C1–C6",
+            "prompt": "CCO, concluí a prova e quero revisar o raciocínio técnico dos critérios C1 a C6."
+          },
+          {
+            "label": "Justificar no T18",
+            "prompt": "Como estruturar justificativas técnicas objetivas no meu Relatório Individual T18?"
+          },
+          {
+            "label": "Recuperação Paralela",
+            "prompt": "Preciso revisar um ponto crítico da auditoria para recuperação paralela — por onde começar?"
+          }
         ]
-      }
+      },
+      "episNecessarios": [
+        "Kit Básico NR-06",
+        "NR-11 (Capacete+Colete)",
+        "NR-12 (Luva Anticorte)",
+        "NR-10 (Luva Isolante)",
+        "CONAMA (PFF2+Luva Química)"
+      ],
+      "setoresPlanta": [
+        "Circuito Completo C1–C6 (Galpão 1 + Subestação Externa + Galpão 2 + CCO 4.0 + Encerramento NR-06)"
+      ]
     },
     {
       "id": 18,
@@ -1204,18 +1895,36 @@
       "formato": "Hackathon Mão na Massa (SENAI LAB / Sala)",
       "tagTurno": "Turno: 4h • Hackathon & Protótipo",
       "simulador": {
-        "ativo": false,
-        "cenario": null,
-        "ambiente": "SENAI LAB / Sala de Projetos — Sprints de Prototipagem"
+        "ativo": true,
+        "cenario": "B5_HACKATHON",
+        "ambiente": "PraxisVirtual 3D — Modo Livre Hackathon Inova+ (Coleta de Evidências, Viabilidade & Revisão MSEP)",
+        "chamadaBanner": "Explore livremente a planta (incluindo Área Externa e Mezanino 2º Andar) para capturar prints da dor escolhida, validar payback com Patrícia (Financeiro), NRs com Fernanda e montar o Canvas Hackathon Inova+ + fotos do protótipo no PRAXIS ERP (T19).",
+        "textoBotao": "Abrir Planta Livre Hackathon (B5_HACKATHON)"
       },
       "objetivo": "Desenvolver em sprints cronometrados uma solução tangível (protótipo físico ou digital) para uma dor real da Planta PraxisVirtual ou da indústria local de Joinville, validando viabilidade técnica, custos e NRs.",
-      "cenario": "ABERTURA DO HACKATHON INOVA+: Seu Squad agora é uma consultoria de melhoria contínua convocada para apresentar na Banca Shark Tank uma solução inovadora, viável e prototipada que resolva uma dor real observada na planta simulada ou na empresa da Fase Empresa.",
+      "cenario": "ABERTURA DO HACKATHON INOVA+: você agora é uma consultoria de melhoria contínua convocada para apresentar na Banca Shark Tank uma solução inovadora, viável e prototipada que resolva uma dor real observada na planta simulada ou na empresa da Fase Empresa.",
       "dinamica": "Sprints intensivos de ideação, preenchimento do Canvas Hackathon (Template T19), checagem de custos/NRs com Carlos (Consultor de Viabilidade no Mentor JOTA) e construção da 1ª versão funcional do protótipo físico ou digital.",
       "etapasTurno": [
-        { "tempo": "Etapa 1 (25 min)", "titulo": "Sprint 1 — Escolha da Dor Real & Meta Quantitativa", "texto": "Selecionar o problema prioritário (apoiado em dados reais dos Blocos 1–5 ou da empresa parceira) e definir a meta mensurável." },
-        { "tempo": "Etapa 2 (55 min)", "titulo": "Sprint 2 — Canvas da Solução (T19) + Viabilidade (JOTA)", "texto": "Preencher o Canvas T19 e submeter estimativas de custo, prazo e conformidade com NRs ao Consultor de Viabilidade (Carlos no JOTA)." },
-        { "tempo": "Etapa 3 (100 min)", "titulo": "Sprint 3 — Construção do Protótipo Tangível", "texto": "Prototipar fisicamente no SENAI LAB/sala (maquete, gabarito, painel visual, dispositivo) ou digitalmente (dashboard, app, fluxo QR)." },
-        { "tempo": "Etapa 4 (40 min)", "titulo": "Checkpoint de Bancada e Registro AVA", "texto": "Validação rápida com o docente (1 min/Squad) e postagem do Canvas T19 + fotos do protótipo em construção no AVA." }
+        {
+          "tempo": "Etapa 1 (25 min)",
+          "titulo": "Sprint 1 — Escolha da Dor Real & Meta Quantitativa",
+          "texto": "Selecionar o problema prioritário (apoiado em dados reais dos Blocos 1–5 ou da empresa parceira) e definir a meta mensurável."
+        },
+        {
+          "tempo": "Etapa 2 (55 min)",
+          "titulo": "Sprint 2 — Canvas da Solução (T19) + Viabilidade (JOTA)",
+          "texto": "Preencher o Canvas T19 e submeter estimativas de custo, prazo e conformidade com NRs ao Consultor de Viabilidade (Carlos no JOTA)."
+        },
+        {
+          "tempo": "Etapa 3 (100 min)",
+          "titulo": "Sprint 3 — Construção do Protótipo Tangível",
+          "texto": "Prototipar fisicamente no SENAI LAB/sala (maquete, gabarito, painel visual, dispositivo) ou digitalmente (dashboard, app, fluxo QR)."
+        },
+        {
+          "tempo": "Etapa 4 (40 min)",
+          "titulo": "Checkpoint de Bancada e Registro AVA",
+          "texto": "Validação rápida com o docente (1 min/aprendiz) e postagem do Canvas T19 + fotos do protótipo em construção no AVA."
+        }
       ],
       "capacidades": [
         "Transformar problemas industriais reais em projeto estruturado com protótipo tangível.",
@@ -1230,7 +1939,12 @@
       "jota": "Carlos atua como Consultor de Viabilidade Industrial, cobrando números realistas de custo, tempo de retorno, adesão dos operadores e cumprimento das NRs.",
       "entrega": "Canvas Hackathon preenchido (Template T19) + 1ª versão tangível do protótipo registrada no AVA.",
       "templatesAva": [
-        { "id": "T19", "titulo": "Canvas Hackathon Inova+ e Análise de Viabilidade", "tipo": "docx", "arquivo": "T19_Canvas_Hackathon_e_Viabilidade.docx" }
+        {
+          "id": "T19",
+          "titulo": "Canvas Hackathon Inova+ e Análise de Viabilidade",
+          "tipo": "docx",
+          "arquivo": "T19_Canvas_Hackathon_e_Viabilidade.docx"
+        }
       ],
       "criteriosCriticos": [
         "C1/C4 (Requisitos): Validou que a solução respeita integralmente as NRs aplicáveis e a sustentabilidade ambiental.",
@@ -1254,11 +1968,29 @@
           "Quanto custa implantar em escala real e em quantos meses o ganho paga esse investimento?"
         ],
         "chips": [
-          { "label": "Validar Viabilidade", "prompt": "Carlos, avalie se nossa ideia do Hackathon é viável em custo, prazo e chão de fábrica." },
-          { "label": "Checar NRs do Projeto", "prompt": "Existe algum risco de NR-12, NR-17 ou NR-25 escondido no nosso protótipo?" },
-          { "label": "Melhorar Protótipo", "prompt": "Como tornar nosso protótipo mais tangível para impressionar na demonstração ao vivo?" }
+          {
+            "label": "Validar Viabilidade",
+            "prompt": "Carlos, avalie se nossa ideia do Hackathon é viável em custo, prazo e chão de fábrica."
+          },
+          {
+            "label": "Checar NRs do Projeto",
+            "prompt": "Existe algum risco de NR-12, NR-17 ou NR-25 escondido no nosso protótipo?"
+          },
+          {
+            "label": "Melhorar Protótipo",
+            "prompt": "Como tornar nosso protótipo mais tangível para impressionar na demonstração ao vivo?"
+          }
         ]
-      }
+      },
+      "episNecessarios": [
+        "Kit Básico NR-06 (ou Modo Livre Externa/Mezanino)"
+      ],
+      "setoresPlanta": [
+        "Planta Completa (Modo Livre)",
+        "Mezanino 2º Andar (Financeiro/Marketing/PCP)",
+        "Área Externa & Carrinho Elétrico",
+        "CCO 4.0 (Recuperação Paralela se pendente)"
+      ]
     },
     {
       "id": 19,
@@ -1270,18 +2002,36 @@
       "formato": "Oficina de Mídia + Sabatina Sob Pressão (JOTA)",
       "tagTurno": "Turno: 4h • Mídia & Sabatina",
       "simulador": {
-        "ativo": false,
-        "cenario": null,
-        "ambiente": "SENAI LAB / Sala de Mídia — Produção de Vídeo & Ensaio de Banca"
+        "ativo": true,
+        "cenario": "B5_SABATINA",
+        "ambiente": "PraxisVirtual 3D — Gravação de Mídia Pitch (2–3 min) & Sabatina dos Tubarões no Mezanino",
+        "chamadaBanner": "Use a Câmera 1ª/3ª Pessoa e o Painel Analytics [O] para gravar cenas curtas de evidência para seu vídeo Pitch (2–3 min), passe pela Sabatina dos Tubarões (Patrícia, Lucas, Carlos e Fernanda) e finalize o roteiro blindado no PRAXIS ERP (T19).",
+        "textoBotao": "Abrir Modo Pitch & Sabatina (B5_SABATINA)"
       },
       "objetivo": "Finalizar o protótipo, gravar vídeo/podcast demonstrativo (2 a 3 min) comunicando dor, solução e ganho industrial e blindar a apresentação na Sabatina dos Tubarões no Mentor JOTA.",
-      "cenario": "Falta 1 encontro para a Banca Final (Shark Tank Industrial)! Investidores e gerentes de fábrica não compram ideias vagas: hoje o Squad finaliza o protótipo, grava o vídeo demonstrativo (2–3 min) e passa por uma sabatina intensa de perguntas difíceis para ajustar o roteiro.",
+      "cenario": "Falta 1 encontro para a Banca Final (Shark Tank Industrial)! Investidores e gerentes de fábrica não compram ideias vagas: hoje o aprendiz finaliza o protótipo, grava o vídeo demonstrativo (2–3 min) e passa por uma sabatina intensa de perguntas difíceis para ajustar o roteiro.",
       "dinamica": "Acabamento final do protótipo + gravação e edição rápida do vídeo/podcast Pitch (2–3 min) + Sabatina cronometrada com a Banca dos Tubarões no Mentor JOTA (3 perguntas difíceis em sequência) + atualização da Seção 2 do Template T19.",
       "etapasTurno": [
-        { "tempo": "Etapa 1 (20 min)", "titulo": "Estrutura de Pitch Executivo (Dor → Solução → Ganho)", "texto": "Alinhar o roteiro de 2–3 minutos e critérios da Banca Final (clareza, dados Antes × Depois, demonstração real e tempo)." },
-        { "tempo": "Etapa 2 (95 min)", "titulo": "Acabamento do Protótipo & Gravação da Mídia (2–3 min)", "texto": "Finalizar o protótipo, gravar a demonstração em vídeo ou podcast curto com áudio limpo e legenda/dados visuais." },
-        { "tempo": "Etapa 3 (65 min)", "titulo": "Sabatina Sob Pressão — Banca dos Tubarões (JOTA)", "texto": "Enfrentar 3 perguntas exigentes de custo, adesão e segurança no Mentor JOTA e registrar as respostas blindadas na Seção 2 do T19." },
-        { "tempo": "Etapa 4 (40 min)", "titulo": "Ensaio Cronometrado & Postagem no AVA", "texto": "Testar o tempo de apresentação (5–10 min) dividindo falas entre o Squad e postar o vídeo + roteiro revisado no AVA." }
+        {
+          "tempo": "Etapa 1 (20 min)",
+          "titulo": "Estrutura de Pitch Executivo (Dor → Solução → Ganho)",
+          "texto": "Alinhar o roteiro de 2–3 minutos e critérios da Banca Final (clareza, dados Antes × Depois, demonstração real e tempo)."
+        },
+        {
+          "tempo": "Etapa 2 (95 min)",
+          "titulo": "Acabamento do Protótipo & Gravação da Mídia (2–3 min)",
+          "texto": "Finalizar o protótipo, gravar a demonstração em vídeo ou podcast curto com áudio limpo e legenda/dados visuais."
+        },
+        {
+          "tempo": "Etapa 3 (65 min)",
+          "titulo": "Sabatina Sob Pressão — Banca dos Tubarões (JOTA)",
+          "texto": "Enfrentar 3 perguntas exigentes de custo, adesão e segurança no Mentor JOTA e registrar as respostas blindadas na Seção 2 do T19."
+        },
+        {
+          "tempo": "Etapa 4 (40 min)",
+          "titulo": "Ensaio Cronometrado & Postagem no AVA",
+          "texto": "Testar o tempo de apresentação (5–10 min) dividindo falas entre o aprendiz e postar o vídeo + roteiro revisado no AVA."
+        }
       ],
       "capacidades": [
         "Produzir mídia curta (vídeo/podcast) comunicando proposta de valor industrial.",
@@ -1296,7 +2046,12 @@
       "jota": "Simula a 'Banca dos Tubarões' disparando 3 objeções difíceis em sequência sobre custo, resistência dos operadores e riscos de segurança.",
       "entrega": "Vídeo/Podcast demonstrativo (2–3 min) + Roteiro de Pitch blindado (Seção 2 do T19) postados no AVA.",
       "templatesAva": [
-        { "id": "T19", "titulo": "Canvas Hackathon e Blindagem para Sabatina dos Tubarões", "tipo": "docx", "arquivo": "T19_Canvas_Hackathon_e_Viabilidade.docx" }
+        {
+          "id": "T19",
+          "titulo": "Canvas Hackathon e Blindagem para Sabatina dos Tubarões",
+          "tipo": "docx",
+          "arquivo": "T19_Canvas_Hackathon_e_Viabilidade.docx"
+        }
       ],
       "criteriosCriticos": [
         "D6 (Argumentação): Comunicou dor, solução prototipada e ganho quantitativo com clareza na mídia de 2–3 minutos.",
@@ -1308,7 +2063,7 @@
       "criterios": [
         "[CRÍTICO] Produziu vídeo/podcast (2–3 min) apresentando dor, protótipo e ganho com clareza (D6).",
         "[CRÍTICO] Respondeu às objeções da Sabatina dos Tubarões com base técnica e autocontrole (D8).",
-        "[DESEJÁVEL] Refinou o roteiro do Pitch ajustando tempo e participação equilibrada do Squad."
+        "[DESEJÁVEL] Refinou o roteiro do Pitch ajustando tempo e participação equilibrada do aprendiz."
       ],
       "jotaConfig": {
         "chefia": "Banca dos Tubarões (Diretoria Industrial)",
@@ -1320,11 +2075,28 @@
           "Qual é o maior ponto fraco do protótipo de vocês — e como pretendem mitigá-lo?"
         ],
         "chips": [
-          { "label": "Iniciar Sabatina (3 Perguntas)", "prompt": "Banca dos Tubarões, estamos prontos! Façam a primeira pergunta difícil sobre nossa solução." },
-          { "label": "Revisar Roteiro Vídeo", "prompt": "Avalie se nosso roteiro de 2 a 3 minutos entrega dor, protótipo e resultado sem enrolação." },
-          { "label": "Blindar Objeções", "prompt": "Quais objeções de custo e segurança nossa equipe precisa treinar antes da final?" }
+          {
+            "label": "Iniciar Sabatina (3 Perguntas)",
+            "prompt": "Banca dos Tubarões, estamos prontos! Façam a primeira pergunta difícil sobre nossa solução."
+          },
+          {
+            "label": "Revisar Roteiro Vídeo",
+            "prompt": "Avalie se nosso roteiro de 2 a 3 minutos entrega dor, protótipo e resultado sem enrolação."
+          },
+          {
+            "label": "Blindar Objeções",
+            "prompt": "Quais objeções de custo e segurança nossa equipe precisa treinar antes da final?"
+          }
         ]
-      }
+      },
+      "episNecessarios": [
+        "Kit Básico NR-06 (Modo Apresentação)"
+      ],
+      "setoresPlanta": [
+        "Painel Analytics [O]",
+        "Mezanino Diretoria 2º Andar",
+        "Setor-Alvo do Protótipo Hackathon"
+      ]
     },
     {
       "id": 20,
@@ -1336,18 +2108,36 @@
       "formato": "Banca Final (Auditoria ao Vivo) + Encerramento da UC",
       "tagTurno": "Turno: 4h • Banca Final & Portfólio",
       "simulador": {
-        "ativo": false,
-        "cenario": null,
-        "ambiente": "Auditório / Sala — Banca Avaliadora (Shark Tank) e Portfólio"
+        "ativo": true,
+        "cenario": "B5_BANCA",
+        "ambiente": "PraxisVirtual 3D — Vitrine Executiva da Banca Final (Shark Tank) & Portfólio AIAP 2027",
+        "chamadaBanner": "Apresente ao vivo o tour 3D dos 2 galpões (PV-400) comprovando seus indicadores Antes × Depois e assinatura SHA-256 do .simlab v3, e emita seu Dossiê Consolidado + Autoavaliação CS1–CS8 + Portfólio Profissional em PDF no PRAXIS ERP (T20).",
+        "textoBotao": "Abrir Vitrine Banca Final (B5_BANCA)"
       },
       "objetivo": "Defender ao vivo o Pitch Final e o protótipo perante a banca avaliadora, protocolar o Dossiê Operacional Consolidado dos 5 Blocos, realizar autoavaliação/coavaliação e atualizar o Portfólio/Currículo individual.",
-      "cenario": "GRANDE FINAL DA UC (80h)! Ao longo de 20 encontros, seu Squad transformou a Planta Industrial PraxisVirtual — de paradas constantes, falhas de rastreabilidade e sobrecarga ergonômica para uma operação segura, enxuta, inclusiva e conectada. Hoje é dia de defender seus resultados ao vivo e converter essa conquista em diferencial de carreira.",
+      "cenario": "GRANDE FINAL DA UC (80h)! Ao longo de 20 encontros, você transformou a Planta Industrial PraxisVirtual — de paradas constantes, falhas de rastreabilidade e sobrecarga ergonômica para uma operação segura, enxuta, inclusiva e conectada. Hoje é dia de defender seus resultados ao vivo e converter essa conquista em diferencial de carreira.",
       "dinamica": "Auditoria ao Vivo / Shark Tank (exibição do vídeo 2–3 min + demonstração do protótipo + arguição da banca) + protocolo final do Dossiê Operacional (Blocos 1–5) + Autoavaliação/Coavaliação e síntese de Currículo/Portfólio com o Mentor de Carreira (JOTA) no Template T20.",
       "etapasTurno": [
-        { "tempo": "Etapa 1 (110 min)", "titulo": "Auditoria ao Vivo — Pitch Final & Shark Tank", "texto": "Apresentação dos Squads (vídeo 2–3 min + demonstração do protótipo + arguição técnica pela banca avaliadora)." },
-        { "tempo": "Etapa 2 (35 min)", "titulo": "Protocolo do Dossiê Operacional Consolidado (T20)", "texto": "Conferir no AVA o pacote completo dos 5 Blocos (T01 a T19, CSVs e arquivos .simlab)." },
-        { "tempo": "Etapa 3 (50 min)", "titulo": "Autoavaliação, Coavaliação & Portfólio (Mentor de Carreira JOTA)", "texto": "Preencher a avaliação socioemocional CS1–CS8 e redigir o resumo profissional orientado a resultados no Template T20 com apoio do JOTA." },
-        { "tempo": "Etapa 4 (25 min)", "titulo": "Devolutiva Formativa e Encerramento da UC", "texto": "Feedback final do docente sobre a trajetória da turma e entrega oficial do Template T20 no AVA." }
+        {
+          "tempo": "Etapa 1 (110 min)",
+          "titulo": "Auditoria ao Vivo — Pitch Final & Shark Tank",
+          "texto": "Apresentação dos aprendizes (vídeo 2–3 min + demonstração do protótipo + arguição técnica pela banca avaliadora)."
+        },
+        {
+          "tempo": "Etapa 2 (35 min)",
+          "titulo": "Protocolo do Dossiê Operacional Consolidado (T20)",
+          "texto": "Conferir no AVA o pacote completo dos 5 Blocos (T01 a T19, CSVs e arquivos .simlab)."
+        },
+        {
+          "tempo": "Etapa 3 (50 min)",
+          "titulo": "Autoavaliação, Coavaliação & Portfólio (Mentor de Carreira JOTA)",
+          "texto": "Preencher a avaliação socioemocional CS1–CS8 e redigir o resumo profissional orientado a resultados no Template T20 com apoio do JOTA."
+        },
+        {
+          "tempo": "Etapa 4 (25 min)",
+          "titulo": "Devolutiva Formativa e Encerramento da UC",
+          "texto": "Feedback final do docente sobre a trajetória da turma e entrega oficial do Template T20 no AVA."
+        }
       ],
       "capacidades": [
         "Apresentar e defender projetos de melhoria operacional perante bancas técnicas e gerenciais.",
@@ -1362,7 +2152,12 @@
       "jota": "Atua como Presidente da Banca & Mentor de Carreira Industrial, ajudando cada aprendiz a transformar os resultados da UC em tópicos concretos para entrevistas e LinkedIn.",
       "entrega": "Pitch Final defendido + Dossiê Operacional Consolidado (Blocos 1–5) + Autoavaliação e Portfólio Individual (Template T20) no AVA.",
       "templatesAva": [
-        { "id": "T20", "titulo": "Dossiê Consolidado, Autoavaliação (CS1–CS8) e Portfólio", "tipo": "docx", "arquivo": "T20_Dossie_Consolidado_Autoavaliacao_Portfolio.docx" }
+        {
+          "id": "T20",
+          "titulo": "Dossiê Consolidado, Autoavaliação (CS1–CS8) e Portfólio",
+          "tipo": "docx",
+          "arquivo": "T20_Dossie_Consolidado_Autoavaliacao_Portfolio.docx"
+        }
       ],
       "criteriosCriticos": [
         "D6/D7 (Banca & Dossiê): Defendeu o Pitch Final e protótipo com domínio técnico e entregou o Dossiê Operacional completo dos 5 Blocos.",
@@ -1381,16 +2176,35 @@
         "persona": "Presidente da Banca de Auditoria Final e Mentor de Carreira Industrial — SENAI/SC",
         "focoTecnico": "Fechamento do Dossiê Operacional dos 5 Blocos, postura executiva na defesa do Shark Tank, autoavaliação socioemocional e redação de currículo/portfólio orientado a resultados.",
         "perguntasGuia": [
-          "Olhando do Encontro 01 ao 20, qual resultado numérico comprovado seu Squad tem mais orgulho de apresentar?",
+          "Olhando do Encontro 01 ao 20, qual resultado numérico comprovado aprendiz tem mais orgulho de apresentar?",
           "Como você descreveria em 3 linhas no seu currículo ou LinkedIn a experiência prática com Pareto, Poka-Yoke, Kanban, SMED e Indústria 4.0?",
-          "Qual competência socioemocional (CS1–CS8) mais evoluiu em você ao longo do rodízio de papéis?"
+          "Qual competência socioemocional (CS1–CS8) mais evoluiu em você ao longo do disciplina operacional e autogestão?"
         ],
         "chips": [
-          { "label": "Conferir Dossiê Final", "prompt": "Ajude nosso Squad a revisar o checklist completo de entregas dos Blocos 1 a 5 (T20)." },
-          { "label": "Montar Portfólio/CV", "prompt": "Como traduzir nossas entregas do PraxisVirtual e Hackathon Inova+ em um texto forte para meu currículo e LinkedIn?" },
-          { "label": "Checklist Pré-Pitch", "prompt": "Quais 3 pontos finais devemos checar minutos antes de subir para o Shark Tank?" }
+          {
+            "label": "Conferir Dossiê Final",
+            "prompt": "Ajude minha análise a revisar o checklist completo de entregas dos Blocos 1 a 5 (T20)."
+          },
+          {
+            "label": "Montar Portfólio/CV",
+            "prompt": "Como traduzir nossas entregas do PraxisVirtual e Hackathon Inova+ em um texto forte para meu currículo e LinkedIn?"
+          },
+          {
+            "label": "Checklist Pré-Pitch",
+            "prompt": "Quais 3 pontos finais devemos checar minutos antes de subir para o Shark Tank?"
+          }
         ]
-      }
+      },
+      "episNecessarios": [
+        "Modo Apresentação / Tour Livre (Todas as Portas Abertas)"
+      ],
+      "setoresPlanta": [
+        "Fachada PRAXIS/SENAI/FIESC",
+        "Centro de Treinamento SENAI",
+        "Galpão 1 + Mezanino + Galpão 2 (Tour Executivo)"
+      ]
     }
-  ]
+  ],
+  "produtoOficial": "Atuador Eletromecânico Industrial 24V (PV-400)",
+  "erpUrl": "erp.html"
 }

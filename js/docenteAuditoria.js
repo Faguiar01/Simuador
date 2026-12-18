@@ -50,11 +50,18 @@ function countB2B5Missions(session) {
 }
 
 function formatMissionValue(key, val) {
+  if (key === "VESTIARIO_UNIFORME_VESTIDO") return val ? "Uniforme PRAXIS vestido no Vestiário ✓" : "Roupa civil";
+  if (key === "FIM_TURNO_EPI_DEVOLVIDO") return val ? "EPIs devolvidos no encerramento do turno (NR-06) ✓" : "Turno ativo";
+  if (key === "EPI_SPEC_NR11_CAPACETE_COLETE") return val ? "Capacete + Colete NR-11 (CA 31469) ✓" : "Não equipado";
+  if (key === "EPI_SPEC_NR10_LUVA_ISOLANTE") return val ? "Luvas Isolantes Classe 0 NR-10 (CA 28910) ✓" : "Não equipada";
+  if (key === "EPI_SPEC_NR12_LUVA_ANTICORTE") return val ? "Luvas Anticorte Nível 5 NR-12 (CA 35412) ✓" : "Não equipada";
+  if (key === "EPI_SPEC_CONAMA_RESPIRADOR") return val ? "Respirador PFF2 + Luva Química (CA 38944) ✓" : "Não equipado";
+  if (key === "SENAI_QUIZ_APROVADO") return val ? "Avaliação 5 Questões Centro SENAI aprovada ✓" : "Pendente";
   if (val && typeof val === "object") {
-    if (key === "B2_CONF_DETALHE") return `${val.acertos ?? 0}/${val.total ?? 6} lotes corretos`;
+    if (key === "B2_CONF_DETALHE") return `${val.acertos ?? 0}/${val.total ?? 6} lotes PV-400 corretos`;
     if (key === "B3_ERGO_CONFIG") return `Altura ${val.alturaCm}cm · ${val.pesoKg}kg · ${val.transporte} · -${val.reducao}% · R$ ${val.custoTotal}`;
     if (key === "B4_KANBAN_SIM") return `${val.fluxo?.toUpperCase()} · ${val.cartoes} cartões · MilkRun ${val.cicloMilkRunMin}min · Rupturas: ${val.rupturas} · WIP: ${val.wipTotal}`;
-    if (key === "B4_SMED_DETALHE") return `150s → ${val.depoisSeg}s (-${Number(val.reducaoPct || 0).toFixed(0)}%) · MilkRun: ${val.milkRunModo}`;
+    if (key === "B4_SMED_DETALHE") return `150s → ${val.depoisSeg}s (-${Number(val.reducaoPct || 0).toFixed(0)}%) · Injetora PA66 / MilkRun: ${val.milkRunModo}`;
     if (key === "B5_SMART40_REGRAS") return `Sensores: ${val.p1}/${val.p2}/${val.p3} · ${val.pdcaCiclos} ciclos PDCA`;
     return JSON.stringify(val);
   }
@@ -223,7 +230,7 @@ function openDetails(id) {
     <div style="display:grid;gap:14px;">
       <div class="panel">
         <h3>Resumo &amp; Integridade</h3>
-        <p><b>Equipe/Código:</b> ${escapeHtml(s.equipe)} | <b>Papéis:</b> ${escapeHtml(formatPapeisCSV(s.papeis || {}))} | <b>Seed:</b> <code>${escapeHtml(s.seed || "N/I")}</code></p>
+        <p><b>Aprendiz (LGPD):</b> ${escapeHtml(s.equipe)} | <b>Avatar:</b> ${escapeHtml(s.avatarPreset || "Padrão")} | <b>Seed:</b> <code>${escapeHtml(s.seed || "N/I")}</code></p>
         <p><b>Gerado em:</b> ${escapeHtml(r.geradoEm || "N/I")} | <b>Schema SHA-256:</b> v${r.schemaVersion || 1} — ${r.integrityOk ? "<b>VÁLIDO ✓</b>" : "<b style='color:#fb7185;'>ADULTERADO ⚠</b>"}</p>
         ${s.oeeSnapshot ? `<p><b>Telemetria DES (v3):</b> OEE <b>${Number(s.oeeSnapshot.oee || 0).toFixed(1)}%</b> (D:${Number(s.oeeSnapshot.disponibilidade || 0).toFixed(0)}% · P:${Number(s.oeeSnapshot.performance || 0).toFixed(0)}% · Q:${Number(s.oeeSnapshot.qualidade || 0).toFixed(0)}%) | WIP: ${s.oeeSnapshot.wipMedio ?? "-"} | Lead Time: ${s.oeeSnapshot.leadTimeMin ?? "-"} min | Gargalo: ${escapeHtml(s.oeeSnapshot.gargalo || "-")}</p>` : ""}
         <p><b>Distância Espaguete:</b> Antes ${Number(s.distanciaAntesM || 0).toFixed(1).replace(".", ",")} m | Depois ${Number(s.distanciaDepoisM || 0).toFixed(1).replace(".", ",")} m</p>

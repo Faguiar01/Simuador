@@ -1,10 +1,11 @@
-# Contrato Pedagógico → Simulador PraxisVirtual Pro (AIAP 2027 — Fase 2)
+# Contrato Pedagógico → Simulador PraxisVirtual 3D + PRAXIS ERP Industrial (AIAP 2027)
 
 > **Documento de Engenharia e Alinhamento Curricular**  
 > **Curso:** Aprendizagem Industrial de Assistente de Produção (AIAP — CONAP 409 · CBO 7842-05)  
 > **UC:** Aprimoramento Profissional (80h — 20 encontros de 4h) · **Oferta:** `2027/01` (SENAI/SC Joinville Norte I)  
+> **Produto Industrial Oficial:** **Atuador Eletromecânico Industrial 24V (`PV-400`)** — Fase 1 Injetora PA66 + Fase 2 Submontagem NR-17 + Fase 3 Célula Robótica NR-12 + Galpão 2 Logística + Mezanino Adm 2º Andar + Subestação Externa 380V.  
 > **Documento Pai:** [Plano_de_Ensino_AIAP_Aprimoramento_Profissional_2027.docx](./Plano_de_Ensino_AIAP_Aprimoramento_Profissional_2027.docx) (`FM-NP-220-SESI-SENAI-004`)  
-> **Princípio Inegociável:** **R$ 0 (100% gratuito)**, **100% estático (GitHub Pages + Three.js)**, **LGPD by design** (códigos de Squad / pseudônimos) e **desempenho ≥ 45–60 FPS** em PCs de laboratório escolar sem GPU dedicada.
+> **Arquitetura:** **Duplo Ambiente Integrado** — Simulador 3D Unity 6.3 URP WebGL + **PRAXIS ERP Industrial** (`erp.html`, Base de Conhecimento + Formulários + Calculadoras + PDF Oficial AVA), **R$ 0 (100% estático na Vercel)** e **LGPD by design** (uso individual por aprendiz, sem termo "Squad" no simulador).
 
 ---
 

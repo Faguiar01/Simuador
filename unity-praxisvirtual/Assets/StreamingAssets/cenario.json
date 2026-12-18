@@ -9,19 +9,152 @@
     "duracaoTurnoSeg": 600
   },
   "cenarios": {
-    "B1_DIAG":     { "titulo": "Bloco 1 · Integração e EPIs NR-6",       "portoesLiberados": ["Portao_Bloco1_EPI"] },
-    "B1_5S":       { "titulo": "Bloco 1 · Auditoria 5S / NR-23 / NR-26", "portoesLiberados": ["Portao_Bloco1_EPI"] },
-    "B1_ANTES":    { "titulo": "Bloco 1 · Rodada Antes e Espaguete",     "portoesLiberados": ["Portao_Bloco1_EPI"] },
-    "B1_DEPOIS":   { "titulo": "Bloco 1 · Rodada Depois e Pareto",       "portoesLiberados": ["Portao_Bloco1_EPI"] },
-    "B2_CONF":     { "titulo": "Bloco 2 · Conferência OP x Etiqueta",    "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2"] },
-    "B2_POKAYOKE": { "titulo": "Bloco 2 · Poka-Yoke e Gestão Visual",    "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2"] },
-    "B3_ERGO":     { "titulo": "Bloco 3 · Ergonomia NR-11/NR-17",        "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2"] },
-    "B4_KANBAN":   { "titulo": "Bloco 4 · Fábrica Puxada (Kanban, FIFO & Milk Run)", "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2", "Portao_Bloco4"] },
-    "B4_SMED":     { "titulo": "Bloco 4 · Setup de Máquina & SMED (Linha B)",         "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2", "Portao_Bloco4"] },
-    "B4_RESIDUOS": { "titulo": "Bloco 4 · CONAMA 275 e NR-25",                        "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2", "Portao_Bloco4"] },
-    "B5_SMART40":  { "titulo": "Bloco 5 · Sensores, Instrumentação, CLP & SCADA",     "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2", "Portao_Bloco4"] },
-    "B5_CRISE":    { "titulo": "Bloco 5 · Simulado de Crise Total (CCO)",             "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2", "Portao_Bloco4"] },
-    "B5_AUDIT":    { "titulo": "Bloco 5 · Auditoria Individual Final",                "portoesLiberados": ["Portao_Bloco1_EPI", "Portao_Bloco2", "Portao_Bloco4"] }
+    "B1_DIAG": {
+      "titulo": "Bloco 1 · Integração Centro SENAI, EPIs NR-06 e Planta 2D",
+      "portoesLiberados": [
+        "Portao_Bloco1_EPI"
+      ]
+    },
+    "B1_5S": {
+      "titulo": "Bloco 1 · Auditoria Fábrica Modelo 5S / NR-23 / NR-26",
+      "portoesLiberados": [
+        "Portao_Bloco1_EPI"
+      ]
+    },
+    "B1_ANTES": {
+      "titulo": "Bloco 1 · Rodada Antes, Espaguete e OEE Inicial",
+      "portoesLiberados": [
+        "Portao_Bloco1_EPI"
+      ]
+    },
+    "B1_DEPOIS": {
+      "titulo": "Bloco 1 · Pareto 80/20, APR e Rodada Depois (≥ 30%)",
+      "portoesLiberados": [
+        "Portao_Bloco1_EPI"
+      ]
+    },
+    "B2_CONF": {
+      "titulo": "Bloco 2 · Conferência OP × Lote PV-400 & Quarentena",
+      "portoesLiberados": [
+        "Portao_Bloco1_EPI",
+        "Portao_Bloco2"
+      ]
+    },
+    "B2_INSP": {
+      "titulo": "Bloco 2 · Inspeção Visual por Atributos & Retrabalho",
+      "portoesLiberados": [
+        "Portao_Bloco1_EPI",
+        "Portao_Bloco2"
+      ]
+    },
+    "B2_CSI": {
+      "titulo": "Bloco 2 · CSI Chão de Fábrica (Ishikawa 6M & 5 Porquês)",
+      "portoesLiberados": [
+        "Portao_Bloco1_EPI",
+        "Portao_Bloco2"
+      ]
+    },
+    "B2_POKAYOKE": {
+      "titulo": "Bloco 2 · Dispositivos Poka-Yoke e Gestão Visual",
+      "portoesLiberados": [
+        "Portao_Bloco1_EPI",
+        "Portao_Bloco2"
+      ]
+    },
+    "B3_ERGO": {
+      "titulo": "Bloco 3 · Ergonomia NR-11/NR-17 & Passagem de Turno CNV",
+      "portoesLiberados": [
+        "Portao_Bloco1_EPI",
+        "Portao_Bloco2"
+      ]
+    },
+    "S5A_LOTO": {
+      "titulo": "Bloco 3 · Bloqueio LOTO 380V (Subestação) & Júri Ético",
+      "portoesLiberados": [
+        "Portao_Bloco1_EPI",
+        "Portao_Bloco2"
+      ]
+    },
+    "B4_KANBAN": {
+      "titulo": "Bloco 4 · Fábrica Puxada (Kanban, FIFO, Milk Run & NR-11)",
+      "portoesLiberados": [
+        "Portao_Bloco1_EPI",
+        "Portao_Bloco2",
+        "Portao_Bloco4"
+      ]
+    },
+    "B4_SMED": {
+      "titulo": "Bloco 4 · Injetora PA66 & Troca Rápida SMED (≤ 55 s)",
+      "portoesLiberados": [
+        "Portao_Bloco1_EPI",
+        "Portao_Bloco2",
+        "Portao_Bloco4"
+      ]
+    },
+    "B4_RESIDUOS": {
+      "titulo": "Bloco 4 · Central Ambiental CONAMA 275 & NR-25",
+      "portoesLiberados": [
+        "Portao_Bloco1_EPI",
+        "Portao_Bloco2",
+        "Portao_Bloco4"
+      ]
+    },
+    "B4_FECHAMENTO": {
+      "titulo": "Bloco 4 · Mezanino Adm (PCP/Fin/Mkt), SIPOC & 5W2H",
+      "portoesLiberados": [
+        "Portao_Bloco1_EPI",
+        "Portao_Bloco2",
+        "Portao_Bloco4"
+      ]
+    },
+    "B5_SMART40": {
+      "titulo": "Bloco 5 · Instrumentação, Lab. Smart 4.0, CLP & SCADA",
+      "portoesLiberados": [
+        "Portao_Bloco1_EPI",
+        "Portao_Bloco2",
+        "Portao_Bloco4"
+      ]
+    },
+    "B5_CRISE": {
+      "titulo": "Bloco 5 · Simulado de Crise Total (CCO) & POP NBR 9050",
+      "portoesLiberados": [
+        "Portao_Bloco1_EPI",
+        "Portao_Bloco2",
+        "Portao_Bloco4"
+      ]
+    },
+    "B5_AUDIT": {
+      "titulo": "Bloco 5 · Prova Prática Individual (Auditoria C1–C6)",
+      "portoesLiberados": [
+        "Portao_Bloco1_EPI",
+        "Portao_Bloco2",
+        "Portao_Bloco4"
+      ]
+    },
+    "B5_HACKATHON": {
+      "titulo": "Bloco 5 · Hackathon Inova+ (Sprints & Viabilidade)",
+      "portoesLiberados": [
+        "Portao_Bloco1_EPI",
+        "Portao_Bloco2",
+        "Portao_Bloco4"
+      ]
+    },
+    "B5_SABATINA": {
+      "titulo": "Bloco 5 · Produção de Mídia Pitch & Sabatina Tubarões",
+      "portoesLiberados": [
+        "Portao_Bloco1_EPI",
+        "Portao_Bloco2",
+        "Portao_Bloco4"
+      ]
+    },
+    "B5_BANCA": {
+      "titulo": "Bloco 5 · Banca Final Integradora (Shark Tank) & Portfólio",
+      "portoesLiberados": [
+        "Portao_Bloco1_EPI",
+        "Portao_Bloco2",
+        "Portao_Bloco4"
+      ]
+    }
   },
   "planta": {
     "larguraX": 40,
@@ -31,7 +164,7 @@
   "avatar": {
     "id": "Avatar_Player",
     "spawn": {
-      "x": -12.0,
+      "x": -12,
       "z": -17.6
     },
     "velocidade": 4.6,
@@ -42,7 +175,7 @@
       "id": "Portao_Bloco1_EPI",
       "label": "Portão B1 — Acesso ao Galpão (NR-6)",
       "bloco": 1,
-      "x": -14.0,
+      "x": -14,
       "z": -5.5,
       "largura": 3.4,
       "bloqueado": true,
@@ -52,7 +185,7 @@
       "id": "Portao_Bloco2",
       "label": "Portão B2 — Recebimento, Qualidade & Quarentena",
       "bloco": 2,
-      "x": -1.0,
+      "x": -1,
       "z": -5.5,
       "largura": 3.4,
       "bloqueado": true,
@@ -62,7 +195,7 @@
       "id": "Portao_Bloco4",
       "label": "Portão B4 — Almoxarifado & Supermercado FIFO",
       "bloco": 4,
-      "x": 13.0,
+      "x": 13,
       "z": -5.5,
       "largura": 3.4,
       "bloqueado": true,
@@ -101,7 +234,7 @@
     {
       "id": "Linha_B",
       "label": "Linha de Montagem B",
-      "x": 0.0,
+      "x": 0,
       "z": 3.5,
       "largura": 2.3,
       "comprimento": 8.6,
@@ -251,7 +384,7 @@
       "categoria": "Obstrucao_5S",
       "reducaoSeg": 60,
       "norma": "SST / APR / C1",
-      "x": 0.0,
+      "x": 0,
       "z": 9.3,
       "colLargura": 1.6,
       "colProfundidade": 1.4,
@@ -267,7 +400,7 @@
       "reducaoSeg": 50,
       "norma": "5S (Seiri) / C4",
       "x": 15.8,
-      "z": 8.0,
+      "z": 8,
       "colLargura": 1.2,
       "colProfundidade": 1.2,
       "glbUrl": null
@@ -299,7 +432,7 @@
       "x": -14.8,
       "z": 4.2,
       "colLargura": 1.1,
-      "colProfundidade": 2.0,
+      "colProfundidade": 2,
       "glbUrl": null
     },
     {
