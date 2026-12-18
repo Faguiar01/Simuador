@@ -122,7 +122,7 @@
       outline: none;
     }
 
-    /* Overlay de carregamento PRAXIS / SENAI */
+    /* Overlay de carregamento / passe PRAXIS / SENAI */
     #prx-loader {
       position: absolute;
       inset: 0;
@@ -144,9 +144,9 @@
       pointer-events: none;
     }
     .loader-card {
-      width: min(520px, 94vw);
-      background: rgba(11, 25, 44, 0.88);
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      width: min(540px, 94vw);
+      background: rgba(11, 25, 44, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.32);
       border-radius: 16px;
       padding: 28px 26px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
@@ -225,6 +225,73 @@
       line-height: 1.45;
       text-align: left;
     }
+    .gate-badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .gate-form {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 14px 0 8px;
+    }
+    .gate-input {
+      width: 230px;
+      padding: 11px 14px;
+      border-radius: 9px;
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      background: #050c17;
+      color: #fff;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+    .gate-input:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+    }
+    .gate-submit {
+      padding: 11px 18px;
+      border-radius: 9px;
+      border: none;
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .gate-submit:hover { filter: brightness(1.08); }
+    .gate-err {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: rgba(185, 28, 28, 0.22);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+      font-size: 0.8rem;
+    }
+    .gate-foot {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      font-size: 0.76rem;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+    .gate-foot a { color: #38bdf8; font-weight: 700; text-decoration: none; }
     #unity-warning {
       position: absolute;
       top: 10px;
@@ -254,7 +321,7 @@
       <button class="prx-btn" id="btn-fullscreen" type="button" title="Alternar Tela Cheia">
         ⛶ Tela Cheia
       </button>
-      <a class="prx-btn prx-btn-muted" id="btn-legacy" href="../simulador/" title="Alternativa leve para PCs sem WebGL2">
+      <a class="prx-btn prx-btn-muted" id="btn-legacy" href="../simulador/" style="display:none;" title="Alternativa leve para PCs sem WebGL2">
         ⚡ Versão Leve
       </a>
     </div>
@@ -270,37 +337,65 @@
           <div class="prx-hex">PRX</div>
           <span>PRAXISVIRTUAL 3D</span>
         </div>
-        <p class="loader-sub" id="loader-subtitle">
-          Planta Industrial 3D (Unity 6.3 URP) · Complexo 2 Galpões (146×44 m) · Atuador Eletromecânico PV-400
-        </p>
-        <div class="loader-bar-wrap">
-          <div class="loader-bar-fill" id="loader-fill"></div>
+
+        <!-- MODO BLOQUEADO POR PASSE DA AULA -->
+        <div id="prx-pass-box" style="display:none;">
+          <span class="gate-badge" id="gate-badge">🔒 ACESSO CONTROLADO · PASSE DA AULA</span>
+          <p class="loader-sub" style="margin-bottom:8px;">
+            Digite o <b>Passe do Encontro</b> fornecido pelo professor no quadro (ex.: <code id="gate-example">E01-K7M4</code> ou recuperação <code>R01-XXXX</code>).
+            Se você já abriu pelo botão dentro do <b>PRAXIS ERP</b>, o acesso entra automaticamente sem pedir senha.
+          </p>
+          <form class="gate-form" id="gate-form" autocomplete="off">
+            <input class="gate-input" id="gate-input" type="text" placeholder="Ex.: E01-K7M4" maxlength="16" required autofocus />
+            <button class="gate-submit" type="submit">🔓 Liberar e Carregar 3D</button>
+          </form>
+          <div class="gate-err" id="gate-err"></div>
+          <div class="gate-foot">
+            Laboratório rotativo: o passe vale apenas nesta aba.<br/>
+            Professor? Digite seu PIN Docente acima ou abra o <a href="../docente-passes.html">🔑 Gerador de Passes</a>.
+          </div>
         </div>
-        <div class="loader-status">
-          <span id="loader-msg">Verificando suporte gráfico WebGL2...</span>
-          <strong id="loader-pct">0%</strong>
+
+        <!-- MODO CARREGAMENTO DO UNITY 6.3 -->
+        <div id="prx-boot-box" style="display:none;">
+          <p class="loader-sub" id="loader-subtitle">
+            Planta Industrial 3D (Unity 6.3 URP) · Complexo 2 Galpões (146×44 m) · Atuador Eletromecânico PV-400
+          </p>
+          <div class="loader-bar-wrap">
+            <div class="loader-bar-fill" id="loader-fill"></div>
+          </div>
+          <div class="loader-status">
+            <span id="loader-msg">Verificando suporte gráfico WebGL2...</span>
+            <strong id="loader-pct">0%</strong>
+          </div>
+          <div class="loader-keys">
+            <div><kbd>W A S D</kbd> Caminhar / Dirigir</div>
+            <div><kbd>Mouse</kbd> Girar câmera (clique)</div>
+            <div><kbd>E</kbd> Interagir / Conversar</div>
+            <div><kbd>V</kbd> 1ª / 3ª Pessoa</div>
+            <div><kbd>M</kbd> Minimapa da Planta</div>
+            <div><kbd>Shift</kbd> Correr na fábrica</div>
+          </div>
+          <div id="prx-error"></div>
         </div>
-        <div class="loader-keys">
-          <div><kbd>W A S D</kbd> Caminhar / Dirigir</div>
-          <div><kbd>Mouse</kbd> Girar câmera (clique)</div>
-          <div><kbd>E</kbd> Interagir / Conversar</div>
-          <div><kbd>V</kbd> 1ª / 3ª Pessoa</div>
-          <div><kbd>M</kbd> Minimapa da Planta</div>
-          <div><kbd>Shift</kbd> Correr na fábrica</div>
-        </div>
-        <div id="prx-error"></div>
       </div>
     </div>
   </main>
 
+  <script src="../js/praxis-pass.js"></script>
   <script>
     (function () {
+      const P = window.PraxisPass;
       const params = new URLSearchParams(window.location.search);
-      const enc = params.get("enc") || "";
+      let encNum = Math.max(1, Math.min(20, parseInt(params.get("enc") || "1", 10) || 1));
+      const explicitEnc = params.has("enc");
       const cenario = params.get("cenario") || "";
+
       const pill = document.getElementById("prx-ctx-pill");
       const btnErp = document.getElementById("btn-erp");
       const btnLegacy = document.getElementById("btn-legacy");
+      const passBox = document.getElementById("prx-pass-box");
+      const bootBox = document.getElementById("prx-boot-box");
       const loaderFill = document.getElementById("loader-fill");
       const loaderMsg = document.getElementById("loader-msg");
       const loaderPct = document.getElementById("loader-pct");
@@ -308,16 +403,18 @@
       const errEl = document.getElementById("prx-error");
       const canvas = document.getElementById("unity-canvas");
 
-      if (enc || cenario) {
-        const parts = [];
-        if (enc) parts.push("Encontro " + enc.padStart(2, "0"));
+      function updateNavLinks() {
+        const e2 = P ? P.pad2(encNum) : String(encNum).padStart(2, "0");
+        const parts = ["Encontro " + e2];
         if (cenario) parts.push(cenario);
         pill.textContent = parts.join(" · ");
+
+        const erpBase = "../erp.html?enc=" + e2;
+        btnErp.href = P ? P.appendPassToUrl(erpBase, encNum) : erpBase;
+
+        const legBase = "../simulador/?enc=" + e2 + (cenario ? "&cenario=" + encodeURIComponent(cenario) : "");
+        btnLegacy.href = P ? P.appendPassToUrl(legBase, encNum) : legBase;
       }
-      if (enc) {
-        btnErp.href = "../erp.html?enc=" + encodeURIComponent(enc);
-      }
-      btnLegacy.href = "../simulador/" + (window.location.search || "");
 
       function showError(html) {
         errEl.innerHTML = html;
@@ -325,98 +422,159 @@
         loaderMsg.textContent = "Falha ao inicializar WebGL2";
       }
 
-      // Verifica WebGL2 num canvas temporário (nunca tocar no #unity-canvas antes do createUnityInstance!)
-      try {
-        const probe = document.createElement("canvas");
-        const gl = probe.getContext("webgl2");
-        if (!gl) {
-          showError(
-            "<b>Seu navegador ou placa de vídeo não habilitou WebGL2.</b><br/>" +
-            "Ative a aceleração de hardware no Chrome/Edge ou abra a " +
-            "<a href='" + btnLegacy.href + "' style='color:#38bdf8;font-weight:700;'>Versão Leve do Simulador</a>."
-          );
+      function bootUnity() {
+        passBox.style.display = "none";
+        bootBox.style.display = "block";
+        btnLegacy.style.display = "inline-flex";
+        updateNavLinks();
+
+        // Verifica WebGL2 num canvas temporário (nunca tocar no #unity-canvas antes do createUnityInstance!)
+        try {
+          const probe = document.createElement("canvas");
+          const gl = probe.getContext("webgl2");
+          if (!gl) {
+            showError(
+              "<b>Seu navegador ou placa de vídeo não habilitou WebGL2.</b><br/>" +
+              "Ative a aceleração de hardware no Chrome/Edge ou abra a " +
+              "<a href='" + btnLegacy.href + "' style='color:#38bdf8;font-weight:700;'>Versão Leve do Simulador</a>."
+            );
+            return;
+          }
+        } catch (e) {}
+
+        function unityShowBanner(msg, type) {
+          const warningBanner = document.getElementById("unity-warning");
+          const div = document.createElement("div");
+          div.innerHTML = msg;
+          div.style.cssText =
+            "padding:8px 14px;border-radius:8px;margin-bottom:6px;font-size:0.8rem;font-weight:600;" +
+            (type === "error"
+              ? "background:#b91c1c;color:#fff;"
+              : "background:#f59e0b;color:#111827;");
+          warningBanner.appendChild(div);
+          if (type !== "error") {
+            setTimeout(() => {
+              if (div.parentNode) div.parentNode.removeChild(div);
+            }, 5000);
+          }
+        }
+
+        const buildUrl = "Build";
+        const loaderUrl = buildUrl + "/simulador-unity.loader.js";
+        const config = {
+          arguments: [],
+          dataUrl: buildUrl + "/simulador-unity.data.unityweb",
+          frameworkUrl: buildUrl + "/simulador-unity.framework.js.unityweb",
+          codeUrl: buildUrl + "/simulador-unity.wasm.unityweb",
+          streamingAssetsUrl: "StreamingAssets",
+          companyName: "SENAI SC - PRAXIS Industrial",
+          productName: "PraxisVirtual 3D",
+          productVersion: "3.0.0",
+          showBanner: unityShowBanner,
+          autoSyncPersistentDataPath: true,
+          devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
+        };
+
+        loaderMsg.textContent = "Baixando motor gráfico e planta 3D (~41 MB)...";
+
+        const script = document.createElement("script");
+        script.src = loaderUrl;
+        script.onerror = function () {
+          showError("Não foi possível carregar <code>" + loaderUrl + "</code>. Recarregue a página (Ctrl+F5).");
+        };
+        script.onload = function () {
+          createUnityInstance(canvas, config, function (progress) {
+            const pct = Math.min(100, Math.round(progress * 100));
+            loaderFill.style.width = Math.max(4, pct) + "%";
+            loaderPct.textContent = pct + "%";
+            if (pct < 75) {
+              loaderMsg.textContent = "Baixando planta 3D PRAXIS (cache local ativo)...";
+            } else if (pct < 95) {
+              loaderMsg.textContent = "Descompactando galpões G1 + G2 e avatares...";
+            } else {
+              loaderMsg.textContent = "Inicializando Centro SENAI e sistemas da fábrica...";
+            }
+          })
+            .then(function (unityInstance) {
+              loaderFill.style.width = "100%";
+              loaderPct.textContent = "100%";
+              loaderEl.classList.add("hidden");
+              setTimeout(function () {
+                loaderEl.style.display = "none";
+              }, 400);
+
+              document.getElementById("btn-fullscreen").addEventListener("click", function () {
+                unityInstance.SetFullscreen(1);
+              });
+            })
+            .catch(function (message) {
+              showError(
+                "<b>Erro ao carregar o PraxisVirtual 3D:</b><br/>" +
+                String(message) +
+                "<br/><br/>Dica: recarregue com <b>Ctrl+F5</b> ou use a " +
+                "<a href='" + btnLegacy.href + "' style='color:#38bdf8;font-weight:700;'>Versão Leve</a>."
+              );
+            });
+        };
+
+        document.body.appendChild(script);
+      }
+
+      // 1. Checa ?passe=... na URL (vindo do PRAXIS ERP ou link do professor)
+      if (P) {
+        const urlRes = P.consumeUrlPass(encNum);
+        if (urlRes && urlRes.ok && !urlRes.allUnlocked && urlRes.encId && !explicitEnc) {
+          encNum = urlRes.encId;
+        }
+      }
+
+      updateNavLinks();
+
+      // 2. Se já estiver liberado, inicia o Unity 3D imediatamente sem pedir senha!
+      if (!P || P.isUnlocked(encNum)) {
+        bootUnity();
+        return;
+      }
+
+      // 3. Caso contrário, exibe o bloqueio por Passe ANTES de baixar os 41 MB
+      const e2 = P.pad2(encNum);
+      document.getElementById("gate-badge").textContent = explicitEnc
+        ? "🔒 ACESSO CONTROLADO · ENCONTRO " + e2
+        : "🔒 ACESSO CONTROLADO · PASSE DA AULA";
+      document.getElementById("gate-example").textContent = "E" + e2 + "-K7M4";
+      document.getElementById("gate-input").placeholder = "Ex.: E" + e2 + "-K7M4";
+      passBox.style.display = "block";
+
+      const gateForm = document.getElementById("gate-form");
+      const gateInput = document.getElementById("gate-input");
+      const gateErr = document.getElementById("gate-err");
+
+      gateForm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        const res = P.validatePass(gateInput.value, encNum);
+        if (!res.ok) {
+          gateErr.textContent = res.error;
+          gateErr.style.display = "block";
+          gateInput.focus();
           return;
         }
-      } catch (e) {
-        // segue tentativa padrão do Unity loader
-      }
-
-      function unityShowBanner(msg, type) {
-        const warningBanner = document.getElementById("unity-warning");
-        const div = document.createElement("div");
-        div.innerHTML = msg;
-        div.style.cssText =
-          "padding:8px 14px;border-radius:8px;margin-bottom:6px;font-size:0.8rem;font-weight:600;" +
-          (type === "error"
-            ? "background:#b91c1c;color:#fff;"
-            : "background:#f59e0b;color:#111827;");
-        warningBanner.appendChild(div);
-        if (type !== "error") {
-          setTimeout(() => {
-            if (div.parentNode) div.parentNode.removeChild(div);
-          }, 5000);
+        if (explicitEnc && !res.allUnlocked && res.encId !== encNum) {
+          // Redireciona automaticamente para o encontro do passe digitado
+          encNum = res.encId;
+        } else if (!res.allUnlocked && res.encId) {
+          encNum = res.encId;
         }
-      }
+        P.recordUnlock(res);
 
-      const buildUrl = "Build";
-      const loaderUrl = buildUrl + "/simulador-unity.loader.js";
-      const config = {
-        arguments: [],
-        dataUrl: buildUrl + "/simulador-unity.data.unityweb",
-        frameworkUrl: buildUrl + "/simulador-unity.framework.js.unityweb",
-        codeUrl: buildUrl + "/simulador-unity.wasm.unityweb",
-        streamingAssetsUrl: "StreamingAssets",
-        companyName: "SENAI SC - PRAXIS Industrial",
-        productName: "PraxisVirtual 3D",
-        productVersion: "3.0.0",
-        showBanner: unityShowBanner,
-        autoSyncPersistentDataPath: true,
-        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
-      };
+        // Sincroniza ?enc=XX na URL ANTES do createUnityInstance para o Unity abrir no encontro certo!
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set("enc", P.pad2(encNum));
+          window.history.replaceState({}, "", u.toString());
+        } catch (_) {}
 
-      loaderMsg.textContent = "Baixando motor gráfico e planta 3D (~41 MB)...";
-
-      const script = document.createElement("script");
-      script.src = loaderUrl;
-      script.onerror = function () {
-        showError("Não foi possível carregar <code>" + loaderUrl + "</code>. Recarregue a página (Ctrl+F5).");
-      };
-      script.onload = function () {
-        createUnityInstance(canvas, config, function (progress) {
-          const pct = Math.min(100, Math.round(progress * 100));
-          loaderFill.style.width = Math.max(4, pct) + "%";
-          loaderPct.textContent = pct + "%";
-          if (pct < 75) {
-            loaderMsg.textContent = "Baixando planta 3D PRAXIS (cache local ativo)...";
-          } else if (pct < 95) {
-            loaderMsg.textContent = "Descompactando galpões G1 + G2 e avatares...";
-          } else {
-            loaderMsg.textContent = "Inicializando Centro SENAI e sistemas da fábrica...";
-          }
-        })
-          .then(function (unityInstance) {
-            loaderFill.style.width = "100%";
-            loaderPct.textContent = "100%";
-            loaderEl.classList.add("hidden");
-            setTimeout(function () {
-              loaderEl.style.display = "none";
-            }, 400);
-
-            document.getElementById("btn-fullscreen").addEventListener("click", function () {
-              unityInstance.SetFullscreen(1);
-            });
-          })
-          .catch(function (message) {
-            showError(
-              "<b>Erro ao carregar o PraxisVirtual 3D:</b><br/>" +
-              String(message) +
-              "<br/><br/>Dica: recarregue com <b>Ctrl+F5</b> ou use a " +
-              "<a href='" + btnLegacy.href + "' style='color:#38bdf8;font-weight:700;'>Versão Leve</a>."
-            );
-          });
-      };
-
-      document.body.appendChild(script);
+        bootUnity();
+      });
     })();
   </script>
 </body>

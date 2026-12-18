@@ -121,8 +121,11 @@
         </div>
       </section>
 
+      <!-- TELA DE BLOQUEIO POR PASSE DA AULA (QUANDO ENCONTRO ESTIVER TRAVADO) -->
+      <section id="erp-pass-gate" class="erp-pass-gate no-print" style="display:none;"></section>
+
       <!-- NAVEGAÇÃO DAS 4 ABAS DO MÓDULO -->
-      <nav class="erp-tabs no-print" role="tablist">
+      <nav class="erp-tabs no-print" id="erp-tabs-nav" role="tablist">
         <button class="erp-tab-btn active" data-tab="os" role="tab">📋 1. Ordem de Serviço (Missão)</button>
         <button class="erp-tab-btn" data-tab="kb" role="tab">📚 2. Biblioteca PRAXIS (Consulta)</button>
         <button class="erp-tab-btn" data-tab="form" role="tab">📝 3. Lançamentos &amp; Evidências</button>
@@ -144,6 +147,7 @@
     </main>
   </div>
 
+  <script src="js/praxis-pass.js"></script>
   <script src="templates-ava/templates-catalog.js"></script>
   <script src="js/praxis-knowledge.js"></script>
   <script src="js/praxis-erp.js"></script>

@@ -258,6 +258,12 @@ ${JSON.stringify(jotaCfg, null, 2)}
       });
     }
   </script>
+  <script src="../../../js/praxis-pass.js"></script>
+  <script>
+    if (window.PraxisPass) {
+      window.PraxisPass.guardStudentPage(${enc.id}, ${JSON.stringify(enc.titulo)}, "../../../");
+    }
+  </script>
   <script src="../../../js/jota.js" defer></script>
 </body>
 </html>

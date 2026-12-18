@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Passes de Acesso da Aula — Portal Docente SENAI/SC</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .pin-wrap {
+      max-width: 460px;
+      margin: 48px auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .pin-wrap h2 { margin-bottom: 8px; font-size: 1.25rem; }
+    .pin-wrap p { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 18px; line-height: 1.5; }
+    .field-input, .field-select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+    .field-input:focus, .field-select:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+    .pin-err {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: rgba(220, 38, 38, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+      font-size: 0.84rem;
+      display: none;
+    }
+    .gen-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .gen-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .pass-showcase {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(16, 185, 129, 0.1));
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      border-radius: 16px;
+      padding: 22px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .pass-code-big {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: #38bdf8;
+      line-height: 1.1;
+    }
+    .pass-meta {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+    .passes-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    .passes-table th, .passes-table td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .passes-table th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .code-chip {
+      font-family: ui-monospace, Consolas, monospace;
+      font-weight: 800;
+      font-size: 0.86rem;
+      letter-spacing: 0.06em;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-strong);
+      color: #7dd3fc;
+      display: inline-block;
+    }
+    .code-chip.amber { color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
+    .code-chip.emerald { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
+
+    /* Modal de Projeção em Tela Cheia para Lousa / Projetor */
+    .proj-backdrop {
+      position: fixed;
+      inset: 0;
+      background: #040b16;
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      text-align: center;
+    }
+    .proj-backdrop.open { display: flex; }
+    .proj-box {
+      max-width: 980px;
+      width: 100%;
+      background: #0b192c;
+      border: 2px solid #38bdf8;
+      border-radius: 26px;
+      padding: 36px 32px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8);
+    }
+    .proj-code {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: clamp(3.4rem, 10vw, 6.6rem);
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: #38bdf8;
+      background: #050d1a;
+      border: 2px dashed rgba(56, 189, 248, 0.55);
+      border-radius: 18px;
+      padding: 18px 24px;
+      margin: 20px 0;
+    }
+    .proj-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      margin-top: 18px;
+    }
+    .proj-qr {
+      background: #fff;
+      padding: 10px;
+      border-radius: 14px;
+      width: 196px;
+      height: 196px;
+      object-fit: contain;
+    }
+    .proj-url {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 6px;
+    }
+    .toast-mini {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #0f766e;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 250;
+    }
+    .toast-mini.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <div class="brand-icon">JOTA</div>
+        <div>
+          <h1>Passes de Acesso da Aula — SENAI/SC</h1>
+          <p>Controle Diário, por Turno e Recuperação 7 Dias (Zero Banco de Dados)</p>
+        </div>
+      </a>
+      <div class="btn-row">
+        <a class="btn btn-ghost" href="index.html">&larr; Portal Docente</a>
+        <a class="btn btn-ghost" href="trilha.html?etapa=aprendizagem&curso=assistente-producao&uc=aprimoramento-profissional">Trilha AIAP</a>
+        <a class="btn btn-cyan" id="btn-prof-erp" href="erp.html" target="_blank" rel="noopener noreferrer" style="display:none;">🔓 Abrir ERP como Professor</a>
+        <button class="btn btn-ghost" id="btn-logout" type="button" style="display:none;">🔒 Bloquear Painel</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- TELA DE PIN DOCENTE -->
+    <section class="pin-wrap" id="pin-section">
+      <div class="badges" style="margin-bottom:10px;">
+        <span class="badge amber">🔐 ÁREA RESTRITA AO PROFESSOR</span>
+      </div>
+      <h2>Gerador de Passes Dinâmicos</h2>
+      <p>Digite o <b>PIN Docente</b> para consultar, copiar ou projetar no quadro os passes diários, por turno (Manhã/Tarde/Noite) e de recuperação 7 dias.</p>
+      <form id="pin-form" autocomplete="off" style="display:grid;gap:12px;">
+        <input class="field-input" id="pin-input" type="password" placeholder="Digite o PIN Docente" required autofocus />
+        <button class="btn btn-emerald" type="submit" style="justify-content:center;padding:12px;">🔓 Entrar no Painel de Passes</button>
+      </form>
+      <div class="pin-err" id="pin-err">PIN incorreto. Tente novamente.</div>
+    </section>
+
+    <!-- PAINEL LIBERADO -->
+    <div id="panel-section" style="display:none;gap:22px;">
+      <section class="panel highlight" style="margin-bottom:22px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
+          <div>
+            <h3 style="margin-bottom:4px;">🔑 Gerador Rápido para Projetar na Sala</h3>
+            <p style="font-size:0.86rem;color:var(--text-muted);">Cada laboratório tem sessão limpa: o aluno digita este código uma única vez no PRAXIS ERP e já abre o Simulador 3D liberado.</p>
+          </div>
+          <span class="badge emerald" id="prof-today-badge"></span>
+        </div>
+
+        <div class="gen-grid">
+          <div>
+            <label class="gen-label" for="sel-enc">Encontro da UC (AIAP)</label>
+            <select class="field-select" id="sel-enc"></select>
+          </div>
+          <div>
+            <label class="gen-label" for="in-date">Data da Aula</label>
+            <input class="field-input" id="in-date" type="date" />
+          </div>
+          <div>
+            <label class="gen-label" for="sel-mode">Modalidade / Validade do Passe</label>
+            <select class="field-select" id="sel-mode">
+              <option value="day">📅 Dia Inteiro (vale só nesta data)</option>
+              <option value="M">🌅 Exclusivo Manhã (06h–14h)</option>
+              <option value="T">☀️ Exclusivo Tarde (12h–19h30)</option>
+              <option value="N">🌙 Exclusivo Noite (17h30–23h59)</option>
+              <option value="7d">🔁 Recuperação 7 Dias (faltantes / casa)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pass-showcase">
+          <div>
+            <div style="font-size:0.78rem;font-weight:800;text-transform:uppercase;color:#94a3b8;" id="show-title">ENCONTRO 01</div>
+            <div class="pass-code-big" id="show-code">E01-XXXX</div>
+            <div class="pass-meta" id="show-meta">Válido apenas hoje</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-emerald" id="btn-project" type="button">📺 Projetar no Quadro (Tela Cheia)</button>
+            <button class="btn btn-cyan" id="btn-copy-code" type="button">📋 Copiar Código</button>
+            <button class="btn btn-ghost" id="btn-copy-erp" type="button">🔗 Link ERP Liberado (AVA)</button>
+            <button class="btn btn-ghost" id="btn-copy-sim" type="button">🚀 Link Simulador Liberado</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+          <div>
+            <h3 style="margin-bottom:4px;">📋 Tabela Completa dos 20 Encontros (<span id="table-date-label"></span>)</h3>
+            <p style="font-size:0.84rem;color:var(--text-muted);">Clique em qualquer passe para copiar ou em <b>Projetar</b> para exibir em tela cheia na sala.</p>
+          </div>
+          <div class="btn-row">
+            <span class="badge violet" id="badge-prof-code">Passe Docente do Dia: —</span>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="passes-table">
+            <thead>
+              <tr>
+                <th>ENC</th>
+                <th>Título do Encontro</th>
+                <th>Dia Inteiro</th>
+                <th>Turno Atual (<span id="th-shift"></span>)</th>
+                <th>Recuperação 7 Dias</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="passes-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL DE PROJEÇÃO EM TELA CHEIA -->
+  <div class="proj-backdrop" id="proj-modal" role="dialog" aria-modal="true">
+    <div class="proj-box">
+      <div class="badges" style="justify-content:center;margin-bottom:10px;">
+        <span class="badge cyan">SENAI/SC · PRAXIS INDUSTRIAL (PV-400)</span>
+        <span class="badge amber" id="proj-badge-valid"></span>
+      </div>
+      <h2 id="proj-enc-title" style="font-size:clamp(1.4rem,3vw,2.2rem);color:#fff;"></h2>
+      <div class="proj-code" id="proj-code">E01-XXXX</div>
+      <div class="proj-row">
+        <img class="proj-qr" id="proj-qr" alt="QR Code de acesso ao PRAXIS ERP" />
+        <div style="text-align:left;max-width:460px;">
+          <div class="proj-url">1. Acesse: <span style="color:#38bdf8;">simuador.vercel.app/erp.html</span></div>
+          <p style="color:#cbd5e1;font-size:1.05rem;line-height:1.5;margin-bottom:14px;">
+            2. Digite o código acima para liberar o encontro de hoje.<br/>
+            3. O botão <b>Abrir Simulador 3D</b> já abrirá liberado automaticamente.
+          </p>
+          <div class="btn-row">
+            <button class="btn btn-cyan" id="proj-copy-btn" type="button">📋 Copiar Código</button>
+            <button class="btn btn-ghost" id="proj-close-btn" type="button">✕ Fechar Projeção (ESC)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-mini" id="toast-mini"></div>
+
+  <script src="js/praxis-pass.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const P = window.PraxisPass;
+      let encontros = [];
+
+      const pinSection = document.getElementById("pin-section");
+      const panelSection = document.getElementById("panel-section");
+      const pinForm = document.getElementById("pin-form");
+      const pinInput = document.getElementById("pin-input");
+      const pinErr = document.getElementById("pin-err");
+      const btnProfErp = document.getElementById("btn-prof-erp");
+      const btnLogout = document.getElementById("btn-logout");
+
+      const selEnc = document.getElementById("sel-enc");
+      const inDate = document.getElementById("in-date");
+      const selMode = document.getElementById("sel-mode");
+      const showTitle = document.getElementById("show-title");
+      const showCode = document.getElementById("show-code");
+      const showMeta = document.getElementById("show-meta");
+
+      const projModal = document.getElementById("proj-modal");
+      const toastEl = document.getElementById("toast-mini");
+
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      }
+
+      async function copyText(txt, okMsg) {
+        try {
+          await navigator.clipboard.writeText(txt);
+          toast(okMsg || "Copiado!");
+        } catch (_) {
+          const ta = document.createElement("textarea");
+          ta.value = txt;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          toast(okMsg || "Copiado!");
+        }
+      }
+
+      function baseOriginPath() {
+        const u = new URL(".", window.location.href);
+        return u.href;
+      }
+
+      function buildErpUrl(encId, code) {
+        return `${baseOriginPath()}erp.html?enc=${P.pad2(encId)}&passe=${encodeURIComponent(code)}`;
+      }
+
+      function buildSimUrl(encId, code) {
+        const enc = encontros.find((e) => e.id === Number(encId));
+        const cen = enc?.simulador?.cenario || "B1_DIAG";
+        return `${baseOriginPath()}simulador-unity/?enc=${P.pad2(encId)}&cenario=${encodeURIComponent(cen)}&passe=${encodeURIComponent(code)}`;
+      }
+
+      function modeDescription(mode, dateIso) {
+        if (mode === "7d") {
+          const exp = P.addDaysIso(dateIso, 6);
+          return `Recuperação 7 Dias • válido de ${P.formatDateBR(dateIso)} até ${P.formatDateBR(exp)}`;
+        }
+        if (mode === "M" || mode === "T" || mode === "N") {
+          return `Exclusivo ${P.shiftLabel(mode)} • somente em ${P.formatDateBR(dateIso)}`;
+        }
+        return `Dia Inteiro • válido somente em ${P.formatDateBR(dateIso)}`;
+      }
+
+      function updateShowcase() {
+        const encId = Number(selEnc.value) || 1;
+        const dateIso = inDate.value || P.getLocalDateIso();
+        const mode = selMode.value || "day";
+        const enc = encontros.find((e) => e.id === encId);
+        const code = P.generatePass(encId, dateIso, mode);
+
+        showTitle.textContent = `ENCONTRO ${P.pad2(encId)} — ${enc ? enc.titulo : ""}`;
+        showCode.textContent = code;
+        showMeta.textContent = modeDescription(mode, dateIso);
+
+        const profPass = P.generatePass(0, P.getLocalDateIso(), "teacher");
+        btnProfErp.href = `erp.html?enc=${P.pad2(encId)}&passe=${encodeURIComponent(profPass)}`;
+        document.getElementById("badge-prof-code").textContent = `Passe Docente Hoje: ${profPass}`;
+        document.getElementById("prof-today-badge").textContent = `Hoje: ${P.formatDateBR(P.getLocalDateIso())}`;
+
+        renderTable(dateIso);
+      }
+
+      function renderTable(dateIso) {
+        const tbody = document.getElementById("passes-tbody");
+        const curShift = P.getCurrentShiftCode();
+        document.getElementById("table-date-label").textContent = P.formatDateBR(dateIso);
+        document.getElementById("th-shift").textContent = curShift === "M" ? "Manhã" : curShift === "T" ? "Tarde" : "Noite";
+
+        tbody.innerHTML = encontros.map((e) => {
+          const pDay = P.generatePass(e.id, dateIso, "day");
+          const pShift = P.generatePass(e.id, dateIso, curShift);
+          const p7 = P.generatePass(e.id, dateIso, "7d");
+          return `
+            <tr>
+              <td><b>E${P.pad2(e.id)}</b></td>
+              <td>${e.titulo}</td>
+              <td><button type="button" class="code-chip" data-copy="${pDay}" title="Copiar passe do dia">${pDay}</button></td>
+              <td><button type="button" class="code-chip amber" data-copy="${pShift}" title="Copiar passe do turno">${pShift}</button></td>
+              <td><button type="button" class="code-chip emerald" data-copy="${p7}" title="Copiar passe 7 dias">${p7}</button></td>
+              <td>
+                <button type="button" class="btn btn-ghost" style="padding:5px 10px;font-size:0.76rem;" data-proj-enc="${e.id}" data-proj-code="${pDay}" data-proj-mode="day">📺 Projetar</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        tbody.querySelectorAll("[data-copy]").forEach((btn) => {
+          btn.addEventListener("click", () => copyText(btn.dataset.copy, `Código ${btn.dataset.copy} copiado!`));
+        });
+        tbody.querySelectorAll("[data-proj-enc]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            openProjection(Number(btn.dataset.projEnc), btn.dataset.projCode, btn.dataset.projMode, dateIso);
+          });
+        });
+      }
+
+      function openProjection(encId, code, mode, dateIso) {
+        const enc = encontros.find((e) => e.id === encId);
+        document.getElementById("proj-enc-title").textContent = `Encontro ${P.pad2(encId)} — ${enc ? enc.titulo : ""}`;
+        document.getElementById("proj-code").textContent = code;
+        document.getElementById("proj-badge-valid").textContent = modeDescription(mode, dateIso);
+
+        const targetUrl = buildErpUrl(encId, code);
+        const qrImg = document.getElementById("proj-qr");
+        qrImg.style.display = "block";
+        qrImg.onerror = () => { qrImg.style.display = "none"; };
+        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(targetUrl)}`;
+
+        document.getElementById("proj-copy-btn").onclick = () => copyText(code, `Código ${code} copiado!`);
+        projModal.classList.add("open");
+      }
+
+      async function enterPanel() {
+        pinSection.style.display = "none";
+        panelSection.style.display = "block";
+        btnProfErp.style.display = "inline-flex";
+        btnLogout.style.display = "inline-flex";
+
+        if (!encontros.length) {
+          try {
+            const res = await fetch("dados/aprendizagem/assistente-producao/aprimoramento-profissional.json");
+            const data = await res.json();
+            encontros = data.encontros || [];
+          } catch (_) {
+            encontros = Array.from({ length: 20 }, (_, i) => ({ id: i + 1, titulo: `Encontro ${P.pad2(i + 1)}` }));
+          }
+          selEnc.innerHTML = encontros.map((e) => `<option value="${e.id}">E${P.pad2(e.id)} — ${e.titulo}</option>`).join("");
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const encParam = Number(params.get("enc"));
+        if (encParam >= 1 && encParam <= 20) selEnc.value = String(encParam);
+        inDate.value = P.getLocalDateIso();
+        updateShowcase();
+      }
+
+      pinForm.addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        if (P.verifyTeacherPin(pinInput.value)) {
+          const res = P.validatePass(pinInput.value, 1);
+          P.recordUnlock(res);
+          pinErr.style.display = "none";
+          enterPanel();
+        } else {
+          pinErr.style.display = "block";
+          pinInput.select();
+        }
+      });
+
+      btnLogout.addEventListener("click", () => {
+        P.clearSession();
+        window.location.reload();
+      });
+
+      selEnc.addEventListener("change", updateShowcase);
+      inDate.addEventListener("change", updateShowcase);
+      selMode.addEventListener("change", updateShowcase);
+
+      document.getElementById("btn-copy-code").addEventListener("click", () => {
+        const code = showCode.textContent;
+        copyText(code, `Código ${code} copiado!`);
+      });
+      document.getElementById("btn-copy-erp").addEventListener("click", () => {
+        const url = buildErpUrl(selEnc.value, showCode.textContent);
+        copyText(url, "Link do PRAXIS ERP (já liberado) copiado!");
+      });
+      document.getElementById("btn-copy-sim").addEventListener("click", () => {
+        const url = buildSimUrl(selEnc.value, showCode.textContent);
+        copyText(url, "Link do Simulador 3D (já liberado) copiado!");
+      });
+      document.getElementById("btn-project").addEventListener("click", () => {
+        openProjection(Number(selEnc.value), showCode.textContent, selMode.value, inDate.value || P.getLocalDateIso());
+      });
+
+      document.getElementById("proj-close-btn").addEventListener("click", () => projModal.classList.remove("open"));
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") projModal.classList.remove("open");
+      });
+
+      if (P.isTeacherSession()) {
+        enterPanel();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -274,6 +274,14 @@
     const reqTab = (params.get("tab") || "os").toLowerCase();
     currentTab = ["os", "kb", "form", "pdf"].includes(reqTab) ? reqTab : "os";
 
+    // Se vier ?passe=... na URL (ex.: link copiado pelo professor ou vindo da Página do Aluno / Simulador)
+    if (window.PraxisPass) {
+      const urlRes = window.PraxisPass.consumeUrlPass(currentEncId);
+      if (urlRes && urlRes.ok && !urlRes.allUnlocked && urlRes.encId && !params.get("enc")) {
+        currentEncId = urlRes.encId;
+      }
+    }
+
     renderSidebar();
     selectEncounter(currentEncId, currentTab, false);
   }
@@ -334,6 +342,10 @@
     document.getElementById("btn-top-pdf").onclick = () => triggerOfficialPdf();
 
     document.getElementById("btn-open-all-kb").onclick = () => {
+      if (window.PraxisPass && !window.PraxisPass.isUnlocked(currentEncId)) {
+        focusPassInput("Libere o encontro com o passe do professor para consultar a Biblioteca PRAXIS.");
+        return;
+      }
       kbShowAll = true;
       switchTab("kb");
     };
@@ -394,11 +406,12 @@
 
     // Limpeza segura para o próximo aluno no PC do laboratório
     document.getElementById("btn-new-student").onclick = () => {
-      if (!confirm("Atenção (PC compartilhado): deseja apagar todos os dados salvos neste navegador para iniciar a sessão de um NOVO ALUNO? (Se ainda não salvou, clique em Cancelar e use 'Salvar Rascunho' primeiro.)")) {
+      if (!confirm("Atenção (PC compartilhado): deseja apagar todos os dados salvos e bloquear novamente os passes neste navegador para iniciar a sessão de um NOVO ALUNO? (Se ainda não salvou, clique em Cancelar e use 'Salvar Rascunho' primeiro.)")) {
         return;
       }
       localStorage.removeItem(PROFILE_KEY);
       for (let i = 1; i <= 20; i++) localStorage.removeItem(encStorageKey(i));
+      if (window.PraxisPass) window.PraxisPass.clearSession();
       location.reload();
     };
   }
@@ -458,9 +471,11 @@
         btn.className = "erp-nav-item" + (e.id === currentEncId ? " active" : "");
         btn.dataset.encId = String(e.id);
         const filled = hasEncContent(e.id);
+        const unlocked = !window.PraxisPass || window.PraxisPass.isUnlocked(e.id);
         btn.innerHTML = `
           <span class="erp-nav-code">E${pad2(e.id)}</span>
           <span style="flex:1;">${esc(e.titulo)}</span>
+          <span class="erp-lock-ico" title="${unlocked ? "Encontro liberado nesta sessão" : "Bloqueado — solicite o passe ao professor"}">${unlocked ? "🔓" : "🔒"}</span>
           <span class="erp-nav-dot ${filled ? "filled" : ""}" title="${filled ? "Em andamento / preenchido" : "Ainda sem lançamentos"}"></span>
         `;
         btn.onclick = () => selectEncounter(e.id, currentTab, true);
@@ -476,6 +491,70 @@
       btn.classList.toggle("active", id === currentEncId);
       const dot = btn.querySelector(".erp-nav-dot");
       if (dot) dot.classList.toggle("filled", hasEncContent(id));
+      const lock = btn.querySelector(".erp-lock-ico");
+      if (lock && window.PraxisPass) {
+        const unlocked = window.PraxisPass.isUnlocked(id);
+        lock.textContent = unlocked ? "🔓" : "🔒";
+        lock.title = unlocked ? "Encontro liberado nesta sessão" : "Bloqueado — solicite o passe ao professor";
+      }
+    });
+  }
+
+  function focusPassInput(warnMsg) {
+    const inp = document.getElementById("erp-pass-input");
+    const err = document.getElementById("erp-pass-error");
+    if (err && warnMsg) {
+      err.textContent = warnMsg;
+      err.style.display = "block";
+    }
+    if (inp) {
+      inp.scrollIntoView({ behavior: "smooth", block: "center" });
+      inp.focus();
+    }
+  }
+
+  function renderPassGate(enc) {
+    const gate = document.getElementById("erp-pass-gate");
+    if (!gate) return;
+    const num = pad2(enc.id);
+    gate.style.display = "block";
+    gate.innerHTML = `
+      <div class="erp-pass-card">
+        <div class="erp-pass-icon">🔒</div>
+        <h3>Encontro ${num} Bloqueado — Digite o Passe da Aula</h3>
+        <p>
+          Solicite ao professor o <b>Passe do Encontro ${num}</b> projetado no quadro
+          (ex.: <code>E${num}-XXXX</code>, passe de turno <code>E${num}M-XXXX</code> ou recuperação 7 dias <code>R${num}-XXXX</code>).
+          <br/>Dica: se você digitar o passe de <b>outro encontro</b> (ex.: <code>E05-XXXX</code>), o ERP abre direto o encontro certo!
+        </p>
+        <form class="erp-pass-form" id="erp-pass-form" autocomplete="off">
+          <input class="erp-pass-input" id="erp-pass-input" type="text" placeholder="Ex.: E${num}-K7M4" maxlength="16" required autofocus />
+          <button class="erp-btn erp-btn-blue" type="submit">🔓 Liberar Encontro</button>
+        </form>
+        <div class="erp-pass-error" id="erp-pass-error"></div>
+        <div class="erp-pass-hint">
+          <span>🏫 <b>Laboratório rotativo:</b> a liberação vale apenas nesta aba (ao fechar ou clicar em <b>Novo Aluno</b>, o bloqueio retorna). Para continuar um trabalho de outro PC, use <b>📂 Abrir Rascunho</b> após liberar.</span>
+          <span>👨‍🏫 <b>Professor:</b> digite seu PIN Docente acima para liberar os 20 encontros ou acesse o <a href="docente-passes.html?enc=${num}">🔑 Gerador de Passes da Aula</a>.</span>
+        </div>
+      </div>
+    `;
+
+    const form = document.getElementById("erp-pass-form");
+    const inp = document.getElementById("erp-pass-input");
+    const err = document.getElementById("erp-pass-error");
+    form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const res = window.PraxisPass.validatePass(inp.value, enc.id);
+      if (!res.ok) {
+        err.textContent = res.error;
+        err.style.display = "block";
+        inp.focus();
+        return;
+      }
+      window.PraxisPass.recordUnlock(res);
+      const targetId = res.allUnlocked ? enc.id : res.encId;
+      setSaveStatus(`🔓 ${res.label} — liberado!`);
+      selectEncounter(targetId, currentTab, true);
     });
   }
 
@@ -487,6 +566,8 @@
     const enc = trilha.encontros.find((e) => e.id === encId) || trilha.encontros[0];
     const temp = trilha.temporadas.find((t) => t.id === enc.temporada);
     const num = pad2(enc.id);
+    const cen = enc.simulador?.cenario || "B1_DIAG";
+    const passInfo = window.PraxisPass ? window.PraxisPass.getActivePassFor(enc.id) : { ok: true, label: "" };
 
     document.title = `ENC ${num} — ${enc.titulo} | PRAXIS ERP`;
     document.getElementById("enc-badges").innerHTML = `
@@ -494,17 +575,55 @@
       <span class="erp-badge violet">${esc(temp ? temp.nome.split("—")[0].trim() : "Bloco " + enc.temporada)}</span>
       <span class="erp-badge amber">${esc(enc.nr)}</span>
       <span class="erp-badge emerald">${esc(enc.duracao || "4h")} · Produto PV-400</span>
+      ${passInfo ? `<span class="erp-badge emerald">🔓 ${esc(passInfo.label || "Liberado")}</span>` : `<span class="erp-badge amber">🔒 Aguardando Passe da Aula</span>`}
     `;
     document.getElementById("enc-title").textContent = `Encontro ${num} — ${enc.titulo}`;
-    document.getElementById("enc-objective").textContent = enc.objetivo;
+    document.getElementById("enc-objective").textContent = passInfo
+      ? enc.objetivo
+      : "Digite o passe fornecido pelo professor abaixo para liberar a Ordem de Serviço, Biblioteca PRAXIS, Lançamentos e Simulador 3D deste encontro.";
 
     const simBtn = document.getElementById("btn-top-sim");
-    const cen = enc.simulador?.cenario || "B1_DIAG";
-    simBtn.href = `simulador-unity/?enc=${num}&cenario=${encodeURIComponent(cen)}`;
-    simBtn.textContent = `🚀 Abrir Simulador 3D (${cen})`;
+    const pdfBtn = document.getElementById("btn-top-pdf");
+    const tabsNav = document.getElementById("erp-tabs-nav");
+    const gate = document.getElementById("erp-pass-gate");
 
     document.getElementById("btn-prev-enc").disabled = encId <= 1;
     document.getElementById("btn-next-enc").disabled = encId >= trilha.encontros.length;
+
+    if (!passInfo) {
+      if (tabsNav) tabsNav.style.display = "none";
+      ["os", "kb", "form", "pdf"].forEach((t) => {
+        const el = document.getElementById(`tab-${t}`);
+        if (el) el.style.display = "none";
+      });
+      simBtn.href = "#erp-pass-gate";
+      simBtn.removeAttribute("target");
+      simBtn.classList.add("erp-btn-locked");
+      simBtn.textContent = `🔒 Simulador Bloqueado (E${num})`;
+      simBtn.onclick = (ev) => {
+        ev.preventDefault();
+        focusPassInput(`Digite o Passe do Encontro ${num} para liberar o Simulador 3D.`);
+      };
+      if (pdfBtn) pdfBtn.disabled = true;
+
+      renderPassGate(enc);
+      updateSidebarDots();
+      syncUrl();
+      if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    // Encontro LIBERADO!
+    if (gate) gate.style.display = "none";
+    if (tabsNav) tabsNav.style.display = "";
+    if (pdfBtn) pdfBtn.disabled = false;
+
+    const baseSimHref = `simulador-unity/?enc=${num}&cenario=${encodeURIComponent(cen)}`;
+    simBtn.href = window.PraxisPass ? window.PraxisPass.appendPassToUrl(baseSimHref, enc.id) : baseSimHref;
+    simBtn.setAttribute("target", "_blank");
+    simBtn.classList.remove("erp-btn-locked");
+    simBtn.textContent = `🚀 Abrir Simulador 3D (${cen})`;
+    simBtn.onclick = null;
 
     renderOsTab(enc);
     renderKbTab();
@@ -577,7 +696,7 @@
             ${setores.map((s) => `<span class="erp-chip">📍 ${esc(s)}</span>`).join("")}
           </div>
           <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;">
-            <a class="erp-btn erp-btn-blue" href="simulador-unity/?enc=${num}&cenario=${encodeURIComponent(cen)}" target="_blank" rel="noopener noreferrer">🚀 Abrir Simulador 3D (${esc(cen)})</a>
+            <a class="erp-btn erp-btn-blue" href="${esc(window.PraxisPass ? window.PraxisPass.appendPassToUrl(`simulador-unity/?enc=${num}&cenario=${encodeURIComponent(cen)}`, enc.id) : `simulador-unity/?enc=${num}&cenario=${encodeURIComponent(cen)}`)}" target="_blank" rel="noopener noreferrer">🚀 Abrir Simulador 3D (${esc(cen)})</a>
             <button class="erp-btn erp-btn-light" type="button" id="os-go-kb">📚 Consultar Biblioteca PRAXIS</button>
             <button class="erp-btn erp-btn-emerald" type="button" id="os-go-form">📝 Ir para Lançamentos →</button>
           </div>
@@ -1789,6 +1908,10 @@
   }
 
   function triggerOfficialPdf() {
+    if (window.PraxisPass && !window.PraxisPass.isUnlocked(currentEncId)) {
+      focusPassInput("Libere este encontro com o passe do professor antes de gerar o PDF.");
+      return;
+    }
     if (!profile.nome.trim()) {
       const ok = confirm("Você ainda não preencheu seu 'Nome Completo do Aprendiz' no topo do ERP. Deseja gerar o PDF mesmo assim?");
       if (!ok) {
