@@ -71,7 +71,7 @@
 <body>
   <header>
     <div class="header-inner">
-      <a class="brand" href="index.html">
+      <a class="brand" href="portal-docente.html">
         <div class="brand-icon">DOC</div>
         <div>
           <h1>Consolidador Docente — Auditoria em Lote (.simlab)</h1>
@@ -80,8 +80,11 @@
       </a>
       <div class="btn-row">
         <button class="btn btn-ghost" id="btn-theme-toggle" type="button">☀️ Modo Projeção</button>
-        <a class="btn btn-ghost" href="templates-ava/index.html">Templates AVA</a>
-        <a class="btn btn-ghost" href="trilha.html?etapa=aprendizagem&curso=assistente-producao&uc=aprimoramento-profissional">&larr; Trilha AIAP</a>
+        <a class="btn btn-ghost" href="docente-passes.html" style="background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.5);color:#fcd34d;">🔑 Passes da Aula</a>
+        <a class="btn btn-emerald" href="trilha.html?etapa=aprendizagem&curso=assistente-producao&uc=aprimoramento-profissional">🗺️ Trilha AIAP</a>
+        <a class="btn btn-ghost" href="templates-ava/index.html">📂 Kit Office AVA</a>
+        <a class="btn btn-cyan" data-prof-erp="erp.html" href="erp.html" target="_blank" rel="noopener noreferrer">📋 PRAXIS ERP</a>
+        <button class="btn btn-ghost" id="btn-teacher-logout" type="button" style="display:none;">🔒 Sair</button>
       </div>
     </div>
   </header>
@@ -94,7 +97,7 @@
           <span class="badge emerald">Verificação SHA-256 v1 / v2 / v3</span>
         </div>
         <h2>Corrija e Audite Todos os Arquivos <code>.simlab</code> da Turma em Segundos</h2>
-        <p>Arraste ou selecione de uma só vez os arquivos <code>.simlab</code> baixados do AVA (ex.: 6 Squads do Bloco 1 ou 30 aprendizes da Prova Individual do Encontro 17). O painel valida integridade SHA-256, recalcula C1–C6, aponta quem precisa de recuperação paralela e gera a planilha consolidada da turma.</p>
+        <p>Arraste ou selecione de uma só vez os arquivos <code>.simlab</code> baixados do AVA (atividades individuais dos Blocos 1 a 5 e da Prova Prática do <b>Encontro 20</b>). O painel valida integridade SHA-256, recalcula C1–C6, aponta quem precisa de recuperação paralela e gera a planilha consolidada da turma.</p>
       </div>
     </section>
 
@@ -126,7 +129,7 @@
       <table class="audit-table">
         <thead>
           <tr>
-            <th>Equipe / Código</th>
+            <th>Aprendiz / Código LGPD</th>
             <th>Cenário / Rodada</th>
             <th>SHA-256</th>
             <th>EPIs</th>
@@ -165,7 +168,9 @@
     </div>
   </div>
 
+  <script src="js/praxis-pass.js"></script>
   <script src="js/app.js"></script>
+  <script>window.PraxisPass.guardTeacherPage({ base: "" });</script>
   <script type="module" src="js/docenteAuditoria.js"></script>
 </body>
 </html>

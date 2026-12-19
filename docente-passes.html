@@ -191,7 +191,7 @@
 <body>
   <header>
     <div class="header-inner">
-      <a class="brand" href="index.html">
+      <a class="brand" href="portal-docente.html">
         <div class="brand-icon">JOTA</div>
         <div>
           <h1>Passes de Acesso da Aula — SENAI/SC</h1>
@@ -199,10 +199,12 @@
         </div>
       </a>
       <div class="btn-row">
-        <a class="btn btn-ghost" href="index.html">&larr; Portal Docente</a>
-        <a class="btn btn-ghost" href="trilha.html?etapa=aprendizagem&curso=assistente-producao&uc=aprimoramento-profissional">Trilha AIAP</a>
-        <a class="btn btn-cyan" id="btn-prof-erp" href="erp.html" target="_blank" rel="noopener noreferrer" style="display:none;">🔓 Abrir ERP como Professor</a>
-        <button class="btn btn-ghost" id="btn-logout" type="button" style="display:none;">🔒 Bloquear Painel</button>
+        <a class="btn btn-ghost" href="portal-docente.html">&larr; Portal Docente</a>
+        <a class="btn btn-emerald" href="trilha.html?etapa=aprendizagem&curso=assistente-producao&uc=aprimoramento-profissional">🗺️ Trilha AIAP</a>
+        <a class="btn btn-ghost" href="docente-auditoria.html">📊 Auditoria .simlab</a>
+        <a class="btn btn-ghost" href="templates-ava/index.html">📂 Kit Office AVA</a>
+        <a class="btn btn-cyan" id="btn-prof-erp" href="erp.html" target="_blank" rel="noopener noreferrer" style="display:none;">📋 PRAXIS ERP (Professor)</a>
+        <button class="btn btn-ghost" id="btn-logout" type="button" style="display:none;">🔒 Sair</button>
       </div>
     </div>
   </header>
@@ -507,7 +509,7 @@
 
       btnLogout.addEventListener("click", () => {
         P.clearSession();
-        window.location.reload();
+        window.location.href = "index.html";
       });
 
       selEnc.addEventListener("change", updateShowcase);

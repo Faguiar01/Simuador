@@ -112,11 +112,21 @@ function renderCriteriaListHtml(enc) {
   return (enc.criterios || []).map((i) => `<li>${escapeHtml(i)}</li>`).join("");
 }
 
+function buildTeacherErpUrl(encId, basePrefix = "", tab = "") {
+  const num = String(encId || 1).padStart(2, "0");
+  let url = `${basePrefix}erp.html?enc=${num}` + (tab ? `&tab=${encodeURIComponent(tab)}` : "");
+  if (window.PraxisPass) {
+    url = window.PraxisPass.appendPassToUrl(url, Number(encId || 1));
+  }
+  return url;
+}
+
 function renderTemplatesAvaHtml(enc, basePrefix = "") {
   const tpls = enc.templatesAva || [];
   if (!tpls.length) {
     return `<p style="color:var(--text-muted);font-size:0.86rem;">Sem template específico vinculado a este encontro.</p>`;
   }
+  const erpFormUrl = buildTeacherErpUrl(enc.id, basePrefix, "form");
   return tpls.map((t) => `
     <div class="ava-tpl-row">
       <div>
@@ -124,8 +134,8 @@ function renderTemplatesAvaHtml(enc, basePrefix = "") {
         <strong style="margin-left:6px;">${escapeHtml(t.titulo)}</strong>
       </div>
       <div class="btn-row">
-        <a class="btn btn-emerald" style="padding:6px 12px;font-size:0.78rem;" href="${basePrefix}templates-ava/editor.html?t=${encodeURIComponent(t.id)}" target="_blank" rel="noopener noreferrer">Preencher Online (PDF) ↗</a>
-        <a class="btn btn-ghost" style="padding:6px 12px;font-size:0.78rem;" href="${basePrefix}templates-ava/arquivos/${encodeURIComponent(t.arquivo)}" download>Baixar .${escapeHtml(t.tipo)}</a>
+        <a class="btn btn-emerald" style="padding:6px 12px;font-size:0.78rem;" href="${escapeHtml(erpFormUrl)}" target="_blank" rel="noopener noreferrer">📋 Abrir no PRAXIS ERP ↗</a>
+        <a class="btn btn-ghost" style="padding:6px 12px;font-size:0.78rem;" href="${basePrefix}templates-ava/arquivos/${encodeURIComponent(t.arquivo)}" download>📄 Baixar .${escapeHtml(t.tipo)}</a>
       </div>
     </div>
   `).join("");
@@ -221,7 +231,7 @@ async function initCurso() {
   document.title = `${curso.nome} — Portal SENAI`;
 
   document.getElementById("breadcrumb").innerHTML = `
-    <a href="index.html">Portal</a> &rsaquo;
+    <a href="portal-docente.html">Portal Docente</a> &rsaquo;
     <span>${escapeHtml(curso.nome)}</span>
   `;
 
@@ -312,7 +322,7 @@ async function initUC() {
   document.title = `${uc.nome} — ${curso.nome}`;
 
   document.getElementById("breadcrumb").innerHTML = `
-    <a href="index.html">Portal</a> &rsaquo;
+    <a href="portal-docente.html">Portal Docente</a> &rsaquo;
     <a href="curso.html?etapa=${encodeURIComponent(etapa)}&curso=${encodeURIComponent(cursoId)}">${escapeHtml(curso.nome)}</a> &rsaquo;
     <span>${escapeHtml(uc.nome)}</span>
   `;
@@ -366,7 +376,7 @@ async function initTrilha() {
 
   document.title = `Trilha JOTA — ${trilha.ucNome}`;
   document.getElementById("breadcrumb").innerHTML = `
-    <a href="index.html">Portal</a> &rsaquo;
+    <a href="portal-docente.html">Portal Docente</a> &rsaquo;
     <a href="curso.html?etapa=${encodeURIComponent(etapa)}&curso=${encodeURIComponent(cursoId)}">${escapeHtml(curso.nome)}</a> &rsaquo;
     <a href="uc.html?etapa=${encodeURIComponent(etapa)}&curso=${encodeURIComponent(cursoId)}&uc=${encodeURIComponent(ucId)}">${escapeHtml(trilha.ucNome)}</a> &rsaquo;
     <span>Trilha de Encontros</span>
@@ -481,20 +491,15 @@ async function initTrilha() {
     if (mTemplates) mTemplates.innerHTML = renderTemplatesAvaHtml(enc, base);
 
     const encNum = String(enc.id).padStart(2, "0");
-    const alunoRelPath = `${pastaAluno}/encontro-${encNum}.html`;
-    document.getElementById("btn-open-aluno").href = alunoRelPath;
+    const openErpModal = document.getElementById("btn-open-erp-modal");
+    if (openErpModal) openErpModal.href = buildTeacherErpUrl(enc.id, base);
+
+    const passModalBtn = document.getElementById("btn-modal-pass");
+    if (passModalBtn) passModalBtn.href = `docente-passes.html?enc=${encNum}`;
 
     const openDocenteBtn = document.getElementById("btn-open-docente");
     if (openDocenteBtn) {
       openDocenteBtn.href = `encontro.html?etapa=${encodeURIComponent(etapa)}&curso=${encodeURIComponent(cursoId)}&uc=${encodeURIComponent(ucId)}&e=${enc.id}`;
-    }
-
-    const copyAlunoBtn = document.getElementById("btn-copy-aluno-link");
-    if (copyAlunoBtn) {
-      copyAlunoBtn.onclick = () => {
-        const fullUrl = new URL(alunoRelPath, window.location.href).href;
-        navigator.clipboard.writeText(fullUrl).then(() => showToast(`Link do Encontro ${encNum} copiado!`));
-      };
     }
 
     const doneBtn = document.getElementById("btn-toggle-done");
@@ -601,7 +606,7 @@ async function initEncontro() {
   const bc = document.getElementById("breadcrumb");
   if (bc) {
     bc.innerHTML = `
-      <a href="${base}index.html">Portal</a> &rsaquo;
+      <a href="${base}portal-docente.html">Portal Docente</a> &rsaquo;
       <a href="${base}curso.html?etapa=${encodeURIComponent(etapa)}&curso=${encodeURIComponent(cursoId)}">${escapeHtml(curso.nome)}</a> &rsaquo;
       <a href="${base}trilha.html?etapa=${encodeURIComponent(etapa)}&curso=${encodeURIComponent(cursoId)}&uc=${encodeURIComponent(ucId)}">Trilha da UC</a> &rsaquo;
       <span>Encontro ${encNum}</span>
@@ -631,13 +636,13 @@ async function initEncontro() {
   const tplEl = document.getElementById("enc-templates");
   if (tplEl) tplEl.innerHTML = renderTemplatesAvaHtml(enc, base);
 
-  const openAlunoBtn = document.getElementById("btn-open-aluno");
-  if (openAlunoBtn) {
-    openAlunoBtn.href = `${base}${pastaAluno}/encontro-${encNum}.html`;
-  }
   const openErpBtn = document.getElementById("btn-open-erp");
   if (openErpBtn) {
-    openErpBtn.href = `${base}erp.html?enc=${encNum}`;
+    openErpBtn.href = buildTeacherErpUrl(enc.id, base);
+  }
+  const passBtn = document.getElementById("btn-enc-pass");
+  if (passBtn) {
+    passBtn.href = `${base}docente-passes.html?enc=${encNum}`;
   }
 
   const copyPromptBtn = document.getElementById("btn-copy-prompt");

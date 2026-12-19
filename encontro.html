@@ -9,20 +9,20 @@
 <body>
   <header>
     <div class="header-inner">
-      <a class="brand" href="index.html">
+      <a class="brand" href="portal-docente.html">
         <div class="brand-icon">JOTA</div>
         <div>
-          <h1>Página do Encontro — Mentor JOTA</h1>
-          <p>Roteiro Estruturado de Aula & Copiloto Socrático</p>
+          <h1>Roteiro Docente do Encontro</h1>
+          <p>Planejamento Estruturado de Aula &amp; Copiloto Socrático</p>
         </div>
       </a>
       <div class="btn-row">
         <button class="btn btn-ghost" id="btn-theme-toggle" type="button">☀️ Modo Projeção</button>
-        <a class="btn btn-amber" href="docente-passes.html" style="background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.5);color:#fcd34d;">🔑 Passes da Aula</a>
-        <a class="btn btn-cyan" id="btn-open-erp" href="erp.html" target="_blank" rel="noopener noreferrer">📋 PRAXIS ERP ↗</a>
-        <a class="btn btn-ghost" id="btn-open-aluno" href="#" target="_blank" rel="noopener noreferrer">Visão do Aluno ↗</a>
-        <button class="btn btn-ghost" id="btn-copy-link">Copiar Link da Aula</button>
+        <a class="btn btn-ghost" id="btn-enc-pass" href="docente-passes.html" style="background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.5);color:#fcd34d;">🔑 Passe deste Encontro</a>
+        <a class="btn btn-cyan" id="btn-open-erp" href="erp.html" target="_blank" rel="noopener noreferrer">📋 Abrir no PRAXIS ERP ↗</a>
+        <a class="btn btn-ghost" href="trilha.html?etapa=aprendizagem&curso=assistente-producao&uc=aprimoramento-profissional">🗺️ Trilha AIAP</a>
         <button class="btn btn-done" id="btn-done">Marcar como Concluído</button>
+        <button class="btn btn-ghost" id="btn-teacher-logout" type="button" style="display:none;">🔒 Sair</button>
       </div>
     </div>
   </header>
@@ -88,7 +88,12 @@
     </section>
   </main>
 
+  <script src="js/praxis-pass.js"></script>
   <script src="js/app.js"></script>
-  <script>initEncontro();</script>
+  <script>
+    if (window.PraxisPass.guardTeacherPage({ base: "", onUnlock: () => initEncontro() })) {
+      initEncontro();
+    }
+  </script>
 </body>
 </html>

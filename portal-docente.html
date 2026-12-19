@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Docente SENAI — Cursos, UCs e Mentor JOTA</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="portal-docente.html">
+        <div class="brand-icon">JOTA</div>
+        <div>
+          <h1>Portal Docente SENAI</h1>
+          <p>Cursos • Trilhas • Passes • Auditoria .simlab</p>
+        </div>
+      </a>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="btn-theme-toggle" type="button">☀️ Modo Projeção</button>
+        <a class="btn btn-ghost" href="docente-passes.html" style="background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.5);color:#fcd34d;">🔑 Passes da Aula</a>
+        <a class="btn btn-emerald" href="trilha.html?etapa=aprendizagem&curso=assistente-producao&uc=aprimoramento-profissional">🗺️ Trilha AIAP</a>
+        <a class="btn btn-ghost" href="docente-auditoria.html">📊 Auditoria .simlab</a>
+        <a class="btn btn-ghost" href="templates-ava/index.html">📂 Kit Office AVA</a>
+        <a class="btn btn-cyan" data-prof-erp="erp.html" href="erp.html" target="_blank" rel="noopener noreferrer">📋 PRAXIS ERP</a>
+        <button class="btn btn-ghost" id="btn-teacher-logout" type="button" style="display:none;" title="Bloquear Portal Docente e voltar à tela inicial">🔒 Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-text">
+        <div class="badges">
+          <span class="badge cyan">SENAI/SC • Joinville Norte</span>
+          <span class="badge emerald">Ecossistema PRAXIS + JOTA</span>
+        </div>
+        <h2>Central Docente de Cursos, UCs e Trilhas Interativas</h2>
+        <p>Selecione a etapa de ensino e o curso para consultar a matriz de UCs, gerar os passes da aula, acompanhar os 20 encontros e auditar as entregas <code>.simlab</code> da turma.</p>
+      </div>
+      <div class="btn-row" style="margin-top:12px;">
+        <a class="btn btn-ghost" href="documentos/Plano_de_Ensino_AIAP_Aprimoramento_Profissional_2027.docx" download>📄 Baixar Plano de Ensino AIAP 2027 (.docx)</a>
+      </div>
+    </section>
+
+    <section class="controls-bar">
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">Todas as Etapas</button>
+        <button class="filter-btn" data-filter="aprendizagem">Aprendizagem</button>
+        <button class="filter-btn" data-filter="tecnico">Técnico</button>
+        <button class="filter-btn" data-filter="qualificacao">Qualificação</button>
+      </div>
+    </section>
+
+    <div id="etapas-container" style="display:grid;gap:28px;"></div>
+  </main>
+
+  <script src="js/praxis-pass.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    if (window.PraxisPass.guardTeacherPage({ base: "", onUnlock: () => initPortal() })) {
+      initPortal();
+    }
+  </script>
+</body>
+</html>

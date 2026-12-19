@@ -224,7 +224,7 @@ ${templatesHtml}
         <h3>Apoio Socrático Integrado à Planta</h3>
         <p>${enc.simulador?.ativo
           ? "Dentro do simulador 3D (Unity 6 ou Web), aproxime-se das Chefias (Fernanda, Carlos, Helena ou Roberto) e pressione [E], ou consulte o Terminal Corporativo PraxisOS no Escritório CCO/PCP (2º andar). Se estiver fora do simulador, use o acesso rápido ao lado."
-          : "Neste encontro presencial de sala/oficina, use o apoio socrático ao lado para testar hipóteses técnicas, revisar normas e validar a entrega do Squad sem respostas prontas."}</p>
+          : "Neste encontro presencial de sala/oficina, use o apoio socrático ao lado para testar hipóteses técnicas, revisar normas e validar sua entrega individual no PRAXIS ERP."}</p>
       </div>
       <a class="btn-jota" id="btn-jota" href="#">
         ${enc.simulador?.ativo ? "Consulta Rápida (Web) — " : "Consultar "}${escapeHtml(jotaCfg.chefia.split("(")[0].trim())} &rarr;

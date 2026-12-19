@@ -3,58 +3,268 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal Docente SENAI — Cursos, UCs e Mentor JOTA</title>
+  <title>PRAXIS Industrial &amp; SENAI/SC — Ecossistema de Aprendizagem</title>
   <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(14, 165, 233, 0.14), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.12), transparent 45%),
+        var(--bg-body, #07111f);
+    }
+    .entry-main {
+      flex: 1;
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 34px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+    }
+    .entry-hero {
+      text-align: center;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .entry-hero h2 {
+      font-size: clamp(1.55rem, 3.2vw, 2.25rem);
+      margin: 10px 0 8px;
+      line-height: 1.2;
+    }
+    .entry-hero p {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      line-height: 1.55;
+    }
+    .entry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 22px;
+      align-items: stretch;
+    }
+    .entry-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 28px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
+    }
+    .entry-card.student {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: linear-gradient(160deg, rgba(14, 165, 233, 0.08), var(--bg-surface) 55%);
+    }
+    .entry-card.teacher {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: linear-gradient(160deg, rgba(245, 158, 11, 0.06), var(--bg-surface) 55%);
+    }
+    .entry-card h3 {
+      font-size: 1.28rem;
+      margin: 8px 0 6px;
+    }
+    .entry-card p {
+      font-size: 0.89rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    .entry-form {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .entry-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(7, 17, 31, 0.85);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-align: center;
+    }
+    .entry-input.pass-upper {
+      font-family: ui-monospace, Consolas, monospace;
+      text-transform: uppercase;
+      font-size: 1.08rem;
+    }
+    .entry-input:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+    }
+    .entry-err {
+      display: none;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: rgba(220, 38, 38, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .entry-subnote {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      line-height: 1.45;
+    }
+    .entry-footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+  </style>
 </head>
 <body>
   <header>
     <div class="header-inner">
       <a class="brand" href="index.html">
-        <div class="brand-icon">JOTA</div>
+        <div class="brand-icon">PRX</div>
         <div>
-          <h1>Portal Docente SENAI</h1>
-          <p>Aprendizagem Industrial • Cursos Técnicos • Qualificação</p>
+          <h1>PRAXIS Industrial · SENAI/SC</h1>
+          <p>Unidade Joinville Norte • Ecossistema PRAXIS ERP + Simulador 3D</p>
         </div>
       </a>
       <div class="btn-row">
-        <button class="btn btn-ghost" id="btn-theme-toggle" type="button">☀️ Modo Projeção</button>
-        <a class="btn btn-amber" href="docente-passes.html" style="background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.5);color:#fcd34d;">🔑 Passes da Aula</a>
-        <a class="btn btn-cyan" href="erp.html">📋 PRAXIS ERP (Aluno)</a>
-        <a class="btn btn-ghost" href="documentos/Plano_de_Ensino_AIAP_Aprimoramento_Profissional_2027.docx" download>📄 Plano AIAP 2027 (.docx)</a>
-        <a class="btn btn-ghost" href="templates-ava/index.html">Templates AVA (20)</a>
-        <a class="btn btn-ghost" href="docente-auditoria.html">Consolidador Docente</a>
-        <a class="btn btn-emerald" href="trilha.html?etapa=aprendizagem&curso=assistente-producao&uc=aprimoramento-profissional">
-          Trilha JOTA (AIAP) &rarr;
-        </a>
+        <a class="btn btn-cyan" href="erp.html">🎓 Área do Aluno (ERP)</a>
+        <a class="btn btn-ghost" href="portal-docente.html">👨‍🏫 Portal Docente</a>
       </div>
     </div>
   </header>
 
-  <main>
-    <section class="hero">
-      <div class="hero-text">
-        <div class="badges">
-          <span class="badge cyan">SENAI/SC • Joinville Norte</span>
-          <span class="badge emerald">Ecossistema JOTA</span>
+  <main class="entry-main">
+    <section class="entry-hero">
+      <div class="badges" style="justify-content:center;">
+        <span class="badge cyan">SENAI/SC • Joinville Norte</span>
+        <span class="badge emerald">Atuador PV-400 • Planta 2 Galpões</span>
+        <span class="badge amber">Acesso por Passe da Aula</span>
+      </div>
+      <h2>Bem-vindo ao Ecossistema PRAXIS Industrial</h2>
+      <p>Selecione seu perfil abaixo. Em laboratórios rotativos, cada sessão é limpa automaticamente ao fechar a aba — nada fica salvo para a turma seguinte.</p>
+    </section>
+
+    <section class="entry-grid">
+      <!-- CARTÃO DO APRENDIZ -->
+      <article class="entry-card student">
+        <div>
+          <div class="badges">
+            <span class="badge cyan">🎓 APRENDIZ / ALUNO</span>
+            <span class="badge emerald">ERP + Simulador 3D</span>
+          </div>
+          <h3>Entrar na Aula de Hoje</h3>
+          <p>Digite o <b>Passe da Aula</b> projetado no quadro pelo professor (ex.: <code>E01-K7M4</code>, turno <code>E01M-XXXX</code> ou recuperação <code>R01-XXXX</code>) para abrir o <b>PRAXIS ERP</b> e o <b>Simulador 3D</b> já liberados.</p>
+
+          <form class="entry-form" id="student-pass-form" autocomplete="off">
+            <input class="entry-input pass-upper" id="student-pass-in" type="text" placeholder="Ex.: E01-K7M4" maxlength="16" required autofocus />
+            <button class="btn btn-cyan" type="submit" style="justify-content:center;padding:12px;">🔓 Entrar no Encontro de Hoje &rarr;</button>
+          </form>
+          <div class="entry-err" id="student-pass-err"></div>
         </div>
-        <h2>Central de Cursos, Unidades Curriculares e Trilhas Interativas</h2>
-        <p>Selecione a etapa de ensino e o curso para consultar a matriz de UCs, o plano pedagógico completo e a trilha de encontros com o Mentor JOTA.</p>
-      </div>
-    </section>
 
-    <section class="controls-bar">
-      <div class="filters">
-        <button class="filter-btn active" data-filter="all">Todas as Etapas</button>
-        <button class="filter-btn" data-filter="aprendizagem">Aprendizagem</button>
-        <button class="filter-btn" data-filter="tecnico">Técnico</button>
-        <button class="filter-btn" data-filter="qualificacao">Qualificação</button>
-      </div>
-    </section>
+        <div class="entry-subnote">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span>Quer apenas abrir o ERP primeiro?</span>
+            <a href="erp.html" style="color:#38bdf8;font-weight:700;text-decoration:none;">Abrir PRAXIS ERP &rarr;</a>
+          </div>
+          <div style="margin-top:6px;">💡 Trocou de laboratório? Após entrar, use <b>📂 Abrir Rascunho</b> para continuar um arquivo salvo anteriormente.</div>
+        </div>
+      </article>
 
-    <div id="etapas-container" style="display:grid;gap:28px;"></div>
+      <!-- CARTÃO DO PROFESSOR -->
+      <article class="entry-card teacher">
+        <div>
+          <div class="badges">
+            <span class="badge amber">👨‍🏫 DOCENTE SENAI</span>
+            <span class="badge violet">Área Restrita por PIN</span>
+          </div>
+          <h3>Portal Docente &amp; Gestão de Aulas</h3>
+          <p>Acesse a Trilha dos 20 Encontros, o <b>Gerador e Projetor de Passes</b> (Dia / Turno / 7 Dias + QR Code), o <b>Consolidador de Auditoria `.simlab`</b> e o Kit Office AVA.</p>
+
+          <div id="teacher-active-box" style="display:none;margin-top:16px;">
+            <div class="btn-row" style="flex-direction:column;align-items:stretch;">
+              <a class="btn btn-emerald" href="portal-docente.html" style="justify-content:center;padding:12px;">✅ Sessão Ativa — Abrir Portal Docente &rarr;</a>
+              <a class="btn btn-ghost" href="docente-passes.html" style="justify-content:center;padding:10px;border-color:rgba(245,158,11,0.5);color:#fcd34d;">🔑 Ir direto aos Passes da Aula</a>
+            </div>
+          </div>
+
+          <form class="entry-form" id="teacher-pin-form" autocomplete="off">
+            <input class="entry-input" id="teacher-pin-in" type="password" placeholder="Digite o PIN Docente" required />
+            <button class="btn btn-emerald" type="submit" style="justify-content:center;padding:12px;">🔐 Acessar Portal Docente &rarr;</button>
+          </form>
+          <div class="entry-err" id="teacher-pin-err">PIN Docente incorreto. Tente novamente.</div>
+        </div>
+
+        <div class="entry-subnote">
+          🔒 Ao digitar o PIN uma única vez, todas as páginas docentes ficam liberadas nesta aba. Clique em <b>Sair</b> no topo ao encerrar a aula no laboratório.
+        </div>
+      </article>
+    </section>
   </main>
 
-  <script src="js/app.js"></script>
-  <script>initPortal();</script>
+  <footer class="entry-footer">
+    SENAI/SC • Unidade Joinville Norte • UC Aprimoramento Profissional (80h / 20 Encontros) • LGPD 100% Client-Side
+  </footer>
+
+  <script src="js/praxis-pass.js"></script>
+  <script>
+    (function () {
+      const P = window.PraxisPass;
+
+      // Formulário do Aprendiz (Passe da Aula -> entra direto no Encontro do ERP)
+      const sForm = document.getElementById("student-pass-form");
+      const sIn = document.getElementById("student-pass-in");
+      const sErr = document.getElementById("student-pass-err");
+
+      sForm.addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        const res = P.validatePass(sIn.value, 1);
+        if (!res.ok) {
+          sErr.textContent = res.error;
+          sErr.style.display = "block";
+          sIn.focus();
+          return;
+        }
+        P.recordUnlock(res);
+        const targetEnc = P.pad2(res.allUnlocked ? 1 : res.encId);
+        window.location.href = `erp.html?enc=${targetEnc}`;
+      });
+
+      // Formulário do Professor (PIN Docente -> entra direto no Portal Docente)
+      const tForm = document.getElementById("teacher-pin-form");
+      const tIn = document.getElementById("teacher-pin-in");
+      const tErr = document.getElementById("teacher-pin-err");
+      const tActive = document.getElementById("teacher-active-box");
+
+      if (P.isTeacherSession()) {
+        tForm.style.display = "none";
+        tActive.style.display = "block";
+      }
+
+      tForm.addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        if (P.verifyTeacherPin(tIn.value)) {
+          const res = P.validatePass(tIn.value, 1);
+          P.recordUnlock(res);
+          window.location.href = "portal-docente.html";
+        } else {
+          tErr.style.display = "block";
+          tIn.select();
+        }
+      });
+    })();
+  </script>
 </body>
 </html>

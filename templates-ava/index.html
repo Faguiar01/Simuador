@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Central de Templates AVA — SENAI / MSEP</title>
+  <title>Kit Office AVA (20 Modelos) — Portal Docente SENAI/SC</title>
   <link rel="stylesheet" href="../css/style.css" />
   <style>
     .tpl-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -18,16 +18,20 @@
 <body>
   <header>
     <div class="header-inner">
-      <a class="brand" href="../index.html">
+      <a class="brand" href="../portal-docente.html">
         <div class="brand-icon">AVA</div>
         <div>
-          <h1>Central de Templates AVA — MSEP</h1>
-          <p>Entregáveis Reais • HTML Interativo (PDF) + Excel (.xlsx) &amp; Word (.docx)</p>
+          <h1>Kit Office AVA — Biblioteca Docente</h1>
+          <p>20 Modelos Oficiais (.xlsx &amp; .docx) + Acesso Direto no PRAXIS ERP</p>
         </div>
       </a>
       <div class="btn-row">
-        <a class="btn btn-ghost" href="../trilha.html?etapa=aprendizagem&curso=assistente-producao&uc=aprimoramento-profissional">&larr; Trilha AIAP</a>
-        <a class="btn btn-cyan" href="../docente-auditoria.html">Consolidador Docente</a>
+        <button class="btn btn-ghost" id="btn-theme-toggle" type="button">☀️ Modo Projeção</button>
+        <a class="btn btn-ghost" href="../docente-passes.html" style="background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.5);color:#fcd34d;">🔑 Passes da Aula</a>
+        <a class="btn btn-emerald" href="../trilha.html?etapa=aprendizagem&curso=assistente-producao&uc=aprimoramento-profissional">🗺️ Trilha AIAP</a>
+        <a class="btn btn-ghost" href="../docente-auditoria.html">📊 Auditoria .simlab</a>
+        <a class="btn btn-cyan" data-prof-erp="../erp.html" href="../erp.html" target="_blank" rel="noopener noreferrer">📋 PRAXIS ERP</a>
+        <button class="btn btn-ghost" id="btn-teacher-logout" type="button" style="display:none;">🔒 Sair</button>
       </div>
     </div>
   </header>
@@ -36,11 +40,11 @@
     <section class="hero">
       <div class="hero-text">
         <div class="badges">
-          <span class="badge cyan">20 Templates Prontos (T01–T20)</span>
-          <span class="badge emerald">Formato Duplo: Web/PDF + Office</span>
+          <span class="badge cyan">20 Modelos Oficiais (T01–T20)</span>
+          <span class="badge emerald">Preenchimento Unificado no PRAXIS ERP</span>
         </div>
-        <h2>Kit de Entregáveis Reais para o AVA da Turma</h2>
-        <p>Cada encontro conta com modelo estruturado no padrão SENAI/MSEP (LGPD por Squad). Os aprendizes podem preencher online e exportar PDF limpo, ou baixar diretamente os arquivos <code>.xlsx</code> (com fórmulas) e <code>.docx</code> para edição e postagem no AVA.</p>
+        <h2>Acervo Docente de Entregáveis (Excel &amp; Word para o AVA)</h2>
+        <p>Todos os formulários online e PDFs dos aprendizes agora são preenchidos dentro do <b>PRAXIS ERP</b> (protegido pelo Passe da Aula). Use esta página docente para baixar os arquivos editáveis <code>.xlsx</code> / <code>.docx</code> ou abrir diretamente o encontro correspondente no ERP como professor.</p>
       </div>
     </section>
 
@@ -59,13 +63,15 @@
     <section class="grid-3" id="tpl-grid"></section>
   </main>
 
+  <script src="../js/praxis-pass.js"></script>
+  <script src="../js/app.js"></script>
   <script src="templates-catalog.js"></script>
   <script>
     const grid = document.getElementById("tpl-grid");
     const searchInput = document.getElementById("tpl-search");
     let activeBloco = "all";
 
-    function escapeHtml(v) {
+    function esc(v) {
       return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
@@ -78,27 +84,30 @@
       });
 
       if (!items.length) {
-        grid.innerHTML = `<div class="alert-box" style="grid-column:1/-1;">Nenhum template encontrado para o filtro aplicado.</div>`;
+        grid.innerHTML = `<div class="alert-box" style="grid-column:1/-1;">Nenhum modelo encontrado para o filtro aplicado.</div>`;
         return;
       }
 
       grid.innerHTML = items.map((t) => {
-        const extLabel = t.tipo === "xlsx" ? "Baixar .xlsx (Excel)" : "Baixar .docx (Word)";
-        const specialBadge = t.special ? `<span class="badge violet">Interativo + Cálculos</span>` : "";
+        const extLabel = t.tipo === "xlsx" ? "📄 Baixar .xlsx" : "📄 Baixar .docx";
+        const encNum = String(t.encontro || "01").padStart(2, "0");
+        let erpHref = `../erp.html?enc=${encNum}&tab=form`;
+        if (window.PraxisPass) erpHref = window.PraxisPass.appendPassToUrl(erpHref, Number(encNum));
+        const specialBadge = t.special ? `<span class="badge violet">Calculadoras no ERP</span>` : "";
         return `
           <article class="card-link">
             <div>
               <div class="badges">
-                <span class="badge cyan">${escapeHtml(t.id)} • ENC ${escapeHtml(t.encontro)}</span>
-                <span class="badge ${t.tipo === "xlsx" ? "emerald" : "amber"}">Bloco ${t.bloco} • .${escapeHtml(t.tipo)}</span>
+                <span class="badge cyan">${esc(t.id)} • ENC ${esc(encNum)}</span>
+                <span class="badge ${t.tipo === "xlsx" ? "emerald" : "amber"}">Bloco ${t.bloco} • .${esc(t.tipo)}</span>
                 ${specialBadge}
               </div>
-              <div class="card-title">${escapeHtml(t.titulo)}</div>
-              <p class="card-desc" style="margin-top:8px;">${escapeHtml(t.resumo)}</p>
+              <div class="card-title">${esc(t.titulo)}</div>
+              <p class="card-desc" style="margin-top:8px;">${esc(t.resumo)}</p>
             </div>
             <div class="tpl-actions">
-              <a class="btn btn-emerald" href="editor.html?t=${encodeURIComponent(t.id)}">Preencher Online (PDF)</a>
-              <a class="btn btn-ghost" href="${escapeHtml(t.arquivo)}" download>${extLabel}</a>
+              <a class="btn btn-emerald" href="${esc(erpHref)}" target="_blank" rel="noopener noreferrer">📋 Abrir no PRAXIS ERP ↗</a>
+              <a class="btn btn-ghost" href="${esc(t.arquivo)}" download>${extLabel}</a>
             </div>
           </article>
         `;
@@ -115,7 +124,10 @@
     });
 
     searchInput.addEventListener("input", render);
-    render();
+
+    if (window.PraxisPass.guardTeacherPage({ base: "../", onUnlock: render })) {
+      render();
+    }
   </script>
 </body>
 </html>

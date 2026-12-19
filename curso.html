@@ -9,14 +9,22 @@
 <body>
   <header>
     <div class="header-inner">
-      <a class="brand" href="index.html">
+      <a class="brand" href="portal-docente.html">
         <div class="brand-icon">JOTA</div>
         <div>
           <h1>Portal Docente SENAI</h1>
           <p>Matriz Curricular do Curso</p>
         </div>
       </a>
-      <a class="btn btn-ghost" href="index.html">&larr; Voltar ao Portal</a>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="btn-theme-toggle" type="button">☀️ Modo Projeção</button>
+        <a class="btn btn-ghost" href="docente-passes.html" style="background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.5);color:#fcd34d;">🔑 Passes da Aula</a>
+        <a class="btn btn-emerald" href="trilha.html?etapa=aprendizagem&curso=assistente-producao&uc=aprimoramento-profissional">🗺️ Trilha AIAP</a>
+        <a class="btn btn-ghost" href="docente-auditoria.html">📊 Auditoria .simlab</a>
+        <a class="btn btn-ghost" href="templates-ava/index.html">📂 Kit Office AVA</a>
+        <a class="btn btn-cyan" data-prof-erp="erp.html" href="erp.html" target="_blank" rel="noopener noreferrer">📋 PRAXIS ERP</a>
+        <button class="btn btn-ghost" id="btn-teacher-logout" type="button" style="display:none;">🔒 Sair</button>
+      </div>
     </div>
   </header>
 
@@ -38,7 +46,12 @@
     <div id="ucs-container" style="display:grid;gap:28px;"></div>
   </main>
 
+  <script src="js/praxis-pass.js"></script>
   <script src="js/app.js"></script>
-  <script>initCurso();</script>
+  <script>
+    if (window.PraxisPass.guardTeacherPage({ base: "", onUnlock: () => initCurso() })) {
+      initCurso();
+    }
+  </script>
 </body>
 </html>

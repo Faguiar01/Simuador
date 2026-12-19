@@ -252,7 +252,7 @@ function openDetails(id) {
 function exportConsolidatedCSV() {
   if (!records.length) return;
   const header = [
-    "Arquivo", "Equipe_LGPD", "Seed_AntiCola", "Papeis_Squad", "Cenario", "Rodada", "Integridade_SHA256",
+    "Arquivo", "Aprendiz_LGPD", "Seed_AntiCola", "Funcao_Turno", "Cenario", "Rodada", "Integridade_SHA256",
     "EPIs_NR6", "Violacoes_EPI", "Pontos_5S_Insp", "Pontos_5S_Corr", "Reducao_Paradas_Pct",
     "OEE_Global_Pct", "Estacoes_B2_B5", "SMED_Depois_Seg", "B2_Lotes_OK", "LOTO_NR10_12", "Crise_CCO",
     "C1_SST_NR12", "C2_Qualidade", "C3_Fluxo", "C4_CONAMA", "C5_CausaRaiz", "C6_Etica",

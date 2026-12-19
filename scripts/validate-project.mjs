@@ -162,6 +162,8 @@ for (const reqFile of [
   "templates-ava/index.html",
   "templates-ava/editor.html",
   "templates-ava/templates-catalog.js",
+  "index.html",
+  "portal-docente.html",
   "erp.html",
   "css/erp.css",
   "js/praxis-pass.js",

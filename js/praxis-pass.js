@@ -552,6 +552,125 @@
     });
   }
 
+  // ==================== GUARDA DOCENTE UNIFICADA (PORTAL DO PROFESSOR) ====================
+  function guardTeacherPage(options) {
+    const opts = options || {};
+    const root = opts.base || "";
+
+    function wireTeacherControls() {
+      // Atualiza qualquer link de "Abrir ERP como Professor" com o passe docente do dia
+      const profPass = generatePass(0, getLocalDateIso(), "teacher");
+      document.querySelectorAll("[data-prof-erp]").forEach((a) => {
+        const baseHref = a.getAttribute("data-prof-erp") || `${root}erp.html`;
+        const sep = baseHref.includes("?") ? "&" : "?";
+        a.setAttribute("href", `${baseHref}${sep}passe=${encodeURIComponent(profPass)}`);
+      });
+      const logoutBtn = document.getElementById("btn-teacher-logout");
+      if (logoutBtn) {
+        logoutBtn.style.display = "inline-flex";
+        logoutBtn.onclick = () => {
+          clearSession();
+          window.location.href = `${root}index.html`;
+        };
+      }
+    }
+
+    if (isTeacherSession()) {
+      wireTeacherControls();
+      return true;
+    }
+
+    const mainEl = document.querySelector("main");
+    const bcEl = document.getElementById("breadcrumb");
+    if (mainEl) mainEl.style.display = "none";
+    if (bcEl) bcEl.style.display = "none";
+
+    const style = document.createElement("style");
+    style.textContent = `
+      .prx-tgate-wrap {
+        min-height: calc(100vh - 96px);
+        display: flex; align-items: center; justify-content: center;
+        padding: 28px 16px;
+      }
+      .prx-tgate-card {
+        width: min(460px, 95vw);
+        background: var(--bg-surface, #0f172a);
+        border: 1px solid rgba(245, 158, 11, 0.45);
+        border-radius: 18px;
+        padding: 28px 26px;
+        color: var(--text-main, #f1f5f9);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      }
+      .prx-tgate-card h2 { font-size: 1.24rem; margin: 10px 0 8px; }
+      .prx-tgate-card p { font-size: 0.87rem; color: var(--text-muted, #94a3b8); line-height: 1.5; margin-bottom: 18px; }
+      .prx-tgate-in {
+        width: 100%; padding: 12px 14px; border-radius: 10px;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        background: var(--bg-elevated, #07111f); color: var(--text-main, #fff);
+        font-size: 0.98rem; font-weight: 700; margin-bottom: 12px;
+      }
+      .prx-tgate-in:focus { outline: none; border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,0.2); }
+      .prx-tgate-err {
+        display: none; margin-top: 10px; padding: 9px 12px; border-radius: 9px;
+        background: rgba(220, 38, 38, 0.18); border: 1px solid rgba(248, 113, 113, 0.45);
+        color: #fecaca; font-size: 0.82rem; font-weight: 600;
+      }
+      .prx-tgate-foot {
+        margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(148, 163, 184, 0.18);
+        font-size: 0.8rem; color: var(--text-muted, #94a3b8);
+        display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      }
+      .prx-tgate-foot a { color: #38bdf8; font-weight: 700; text-decoration: none; }
+    `;
+    document.head.appendChild(style);
+
+    const wrap = document.createElement("div");
+    wrap.className = "prx-tgate-wrap";
+    wrap.innerHTML = `
+      <div class="prx-tgate-card">
+        <span class="badge amber">🔐 ÁREA RESTRITA AO PROFESSOR</span>
+        <h2>Portal Docente SENAI/SC</h2>
+        <p>Digite o <b>PIN Docente</b> uma única vez nesta sessão para acessar Cursos, Trilha de Encontros, Passes da Aula, Auditoria <code>.simlab</code> e Kit de Templates AVA.</p>
+        <form id="prx-tgate-form" autocomplete="off">
+          <input class="prx-tgate-in" id="prx-tgate-in" type="password" placeholder="Digite o PIN Docente" required autofocus />
+          <button class="btn btn-emerald" type="submit" style="width:100%;justify-content:center;padding:12px;">🔓 Liberar Portal Docente</button>
+        </form>
+        <div class="prx-tgate-err" id="prx-tgate-err">PIN Docente incorreto. Tente novamente.</div>
+        <div class="prx-tgate-foot">
+          <span>É aprendiz?</span>
+          <a href="${root}erp.html">🎓 Ir para o PRAXIS ERP (Aluno) &rarr;</a>
+        </div>
+      </div>
+    `;
+
+    if (mainEl && mainEl.parentNode) {
+      mainEl.parentNode.insertBefore(wrap, mainEl);
+    } else {
+      document.body.appendChild(wrap);
+    }
+
+    const form = wrap.querySelector("#prx-tgate-form");
+    const inp = wrap.querySelector("#prx-tgate-in");
+    const err = wrap.querySelector("#prx-tgate-err");
+
+    form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      if (verifyTeacherPin(inp.value)) {
+        const res = validatePass(inp.value, 1);
+        recordUnlock(res);
+        wrap.remove();
+        if (mainEl) mainEl.style.display = "";
+        if (bcEl) bcEl.style.display = "";
+        wireTeacherControls();
+        if (typeof opts.onUnlock === "function") opts.onUnlock();
+      } else {
+        err.style.display = "block";
+        inp.select();
+      }
+    });
+    return false;
+  }
+
   global.PraxisPass = {
     sha256Hex,
     pad2,
@@ -570,6 +689,7 @@
     isTeacherSession,
     clearSession,
     appendPassToUrl,
-    guardStudentPage
+    guardStudentPage,
+    guardTeacherPage
   };
 })(window);
