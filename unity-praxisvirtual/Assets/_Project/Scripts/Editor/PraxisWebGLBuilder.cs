@@ -73,6 +73,17 @@ namespace PraxisVirtual.Editor
 
             string projectRoot = Directory.GetParent(Directory.GetCurrentDirectory()).FullName;
             string outDir = Path.Combine(projectRoot, "simulador-unity");
+            string customIndexPath = Path.Combine(outDir, "index.html");
+            string preservedCustomIndex = null;
+            if (File.Exists(customIndexPath))
+            {
+                string existingHtml = File.ReadAllText(customIndexPath);
+                if (existingHtml.Contains("PRAXISVIRTUAL 3D") && existingHtml.Contains("praxis-pass.js"))
+                {
+                    preservedCustomIndex = existingHtml;
+                    Debug.Log("[PraxisWebGLBuilder] Preservando simulador-unity/index.html personalizado (PRAXIS + Passe da Aula + Mobile Touch).");
+                }
+            }
             if (Directory.Exists(outDir))
             {
                 try { Directory.Delete(outDir, true); }
@@ -94,6 +105,11 @@ namespace PraxisVirtual.Editor
 
             if (summary.result == BuildResult.Succeeded)
             {
+                if (!string.IsNullOrEmpty(preservedCustomIndex))
+                {
+                    File.WriteAllText(customIndexPath, preservedCustomIndex);
+                    Debug.Log("[PraxisWebGLBuilder] simulador-unity/index.html personalizado restaurado com sucesso!");
+                }
                 Debug.Log($"[PraxisWebGLBuilder] 5/5 SUCESSO! Build WebGL concluído em {summary.totalTime.TotalSeconds:0.0}s | Tamanho total: {summary.totalSize / (1024.0 * 1024.0):0.00} MB -> {outDir}");
                 LogOutputFileSizes(outDir);
             }

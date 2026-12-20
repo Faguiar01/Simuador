@@ -21,6 +21,7 @@ namespace PraxisVirtual.Unity
         [DllImport("__Internal")] private static extern int  PraxisWeb_IsSpeaking();
         [DllImport("__Internal")] private static extern string PraxisWeb_GetQueryParam(string name);
         [DllImport("__Internal")] private static extern void PraxisWeb_OpenUrl(string url);
+        [DllImport("__Internal")] private static extern int  PraxisWeb_IsTouchDevice();
 #endif
 
         public static bool IsWebGlRuntime
@@ -96,6 +97,15 @@ namespace PraxisVirtual.Unity
             catch { Application.OpenURL(url); }
 #else
             Application.OpenURL(url);
+#endif
+        }
+
+        public static bool IsTouchDevice()
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            try { return PraxisWeb_IsTouchDevice() != 0; } catch { return Application.isMobilePlatform; }
+#else
+            return Application.isMobilePlatform;
 #endif
         }
     }

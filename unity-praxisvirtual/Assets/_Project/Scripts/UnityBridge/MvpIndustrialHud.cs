@@ -402,17 +402,23 @@ namespace PraxisVirtual.Unity
             _txtEpi      = BuildKpiChip(_topBarRoot.transform, "EPI NR-06",  "SEM EPI",    kx, 126f, ColRose);     kx += 134f;
             _txtProgress = BuildKpiChip(_topBarRoot.transform, "5S · B1-B5", "0/8 · 0/9",  kx, 108f, Color.white);
 
-            // Botões de ação à direita (incluindo controle oficial do aprendiz 'Ir p/ Depois'!)
-            float rx = -14f;
-            MakeActionBtn(_topBarRoot.transform, "[H]",           new Color(0.18f, 0.25f, 0.36f, 1f), rx,  48f, ToggleHelp); rx -= 55f;
-            MakeActionBtn(_topBarRoot.transform, "Cinema",        new Color(0.18f, 0.25f, 0.36f, 1f), rx,  78f, () => SetCinemaMode(true)); rx -= 85f;
-            _txtCamBtn   = MakeActionBtn(_topBarRoot.transform, "1ª [V]",        new Color(0.18f, 0.25f, 0.36f, 1f), rx,  78f, () => { if (player != null) player.ToggleFirstPerson(); }); rx -= 85f;
-            _txtAudioBtn = MakeActionBtn(_topBarRoot.transform, "Som: ON",       new Color(0.18f, 0.25f, 0.36f, 1f), rx,  88f, () => IndustrialAudioEngine.ToggleMute()); rx -= 95f;
-            MakeActionBtn(_topBarRoot.transform, "Mapa [M]",      new Color(0.09f, 0.34f, 0.56f, 1f), rx,  96f, ToggleMinimap); rx -= 103f;
-            MakeActionBtn(_topBarRoot.transform, "OEE [O]",       new Color(0.08f, 0.44f, 0.62f, 1f), rx,  88f, ToggleAnalytics); rx -= 95f;
-            _txtShiftBtn = MakeActionBtn(_topBarRoot.transform, "Pausar",        new Color(0.07f, 0.54f, 0.38f, 1f), rx,  80f, ToggleShiftRun); rx -= 87f;
-            var roundBtnGo = MakeButton("Btn_SwitchRound", _topBarRoot.transform, "Ir p/ Depois", new Color(0.72f, 0.44f, 0.05f, 1f), Color.white, 14, ToggleRoundStudent);
-            SetRect(roundBtnGo, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(rx, 0), new Vector2(140f, 40f));
+            // Botões de ação à direita (incluindo controle oficial do aprendiz 'Ir p/ Depois' e botão 'Toque' p/ Celular/Tablet!)
+            float rx = -12f;
+            MakeActionBtn(_topBarRoot.transform, "[H]",      new Color(0.18f, 0.25f, 0.36f, 1f), rx,  42f, ToggleHelp); rx -= 48f;
+            MakeActionBtn(_topBarRoot.transform, "Toque",    new Color(0.14f, 0.36f, 0.50f, 1f), rx,  66f, () =>
+            {
+                bool on = MobileTouchControlsHud.ToggleControls();
+                if (player != null)
+                    player.ShowToast(on ? "Controles de Toque (Celular/Tablet) ATIVADOS!" : "Controles de Toque ocultados.", 3.0f);
+            }); rx -= 72f;
+            MakeActionBtn(_topBarRoot.transform, "Cinema",   new Color(0.18f, 0.25f, 0.36f, 1f), rx,  70f, () => SetCinemaMode(true)); rx -= 76f;
+            _txtCamBtn   = MakeActionBtn(_topBarRoot.transform, "1ª [V]",  new Color(0.18f, 0.25f, 0.36f, 1f), rx,  70f, () => { if (player != null) player.ToggleFirstPerson(); }); rx -= 76f;
+            _txtAudioBtn = MakeActionBtn(_topBarRoot.transform, "Som: ON", new Color(0.18f, 0.25f, 0.36f, 1f), rx,  82f, () => IndustrialAudioEngine.ToggleMute()); rx -= 88f;
+            MakeActionBtn(_topBarRoot.transform, "Mapa [M]", new Color(0.09f, 0.34f, 0.56f, 1f), rx,  88f, ToggleMinimap); rx -= 94f;
+            MakeActionBtn(_topBarRoot.transform, "OEE [O]",  new Color(0.08f, 0.44f, 0.62f, 1f), rx,  80f, ToggleAnalytics); rx -= 86f;
+            _txtShiftBtn = MakeActionBtn(_topBarRoot.transform, "Pausar",  new Color(0.07f, 0.54f, 0.38f, 1f), rx,  72f, ToggleShiftRun); rx -= 78f;
+            var roundBtnGo = MakeButton("Btn_SwitchRound", _topBarRoot.transform, "Ir p/ Depois", new Color(0.72f, 0.44f, 0.05f, 1f), Color.white, 13, ToggleRoundStudent);
+            SetRect(roundBtnGo, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(rx, 0), new Vector2(124f, 38f));
             _txtRoundBtn = roundBtnGo.GetComponentInChildren<Text>();
             _imgRoundBtn = roundBtnGo.GetComponent<Image>();
         }
@@ -453,7 +459,8 @@ namespace PraxisVirtual.Unity
 
             var hdr = MakePanel("Header", _trackerRoot.transform, ColCardAlt);
             SetRect(hdr, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), Vector2.zero, new Vector2(0, 38));
-            _txtTrackerTitle = MakeText("Title", hdr.transform, "MISSÃO DO ENCONTRO", 14, FontStyle.Bold, ColCyan, TextAnchor.MiddleLeft);
+            DraggableUiPanel.Attach(hdr, _trackerRoot.GetComponent<RectTransform>());
+            _txtTrackerTitle = MakeText("Title", hdr.transform, "MISSÃO DO ENCONTRO (Arraste)", 13, FontStyle.Bold, ColCyan, TextAnchor.MiddleLeft);
             SetRect(_txtTrackerTitle.gameObject, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(12, 0), new Vector2(-50, 0));
 
             var btnCol = MakeButton("Toggle", hdr.transform, "—", ColCard, Color.white, 14, () =>

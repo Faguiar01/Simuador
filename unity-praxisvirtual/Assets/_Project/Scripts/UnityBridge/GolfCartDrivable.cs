@@ -368,7 +368,7 @@ namespace PraxisVirtual.Unity
             var mouse = Mouse.current;
             if (mouse != null)
             {
-                if (mouse.rightButton.isPressed || mouse.leftButton.isPressed)
+                if (!MobileTouchControlsHud.IsEnabled && (mouse.rightButton.isPressed || mouse.leftButton.isPressed))
                 {
                     Vector2 d = mouse.delta.ReadValue();
                     mdx = d.x; mdy = d.y;
@@ -382,13 +382,27 @@ namespace PraxisVirtual.Unity
             hornPressed   = Input.GetKeyDown(KeyCode.B);
             lightsPressed = Input.GetKeyDown(KeyCode.L);
             camToggle     = Input.GetKeyDown(KeyCode.V);
-            if (Input.GetMouseButton(1) || Input.GetMouseButton(0))
+            if (!MobileTouchControlsHud.IsEnabled && (Input.GetMouseButton(1) || Input.GetMouseButton(0)))
             {
                 mdx = Input.GetAxis("Mouse X") * 10f;
                 mdy = Input.GetAxis("Mouse Y") * 10f;
             }
             scroll = Input.GetAxis("Mouse ScrollWheel");
 #endif
+            if (MobileTouchControlsHud.IsEnabled)
+            {
+                Vector2 tm = MobileTouchControlsHud.MoveInput;
+                throttle = Mathf.Clamp(throttle + tm.y, -1f, 1f);
+                steer    = Mathf.Clamp(steer + tm.x, -1f, 1f);
+                Vector2 tl = MobileTouchControlsHud.ConsumeLookDelta();
+                mdx += tl.x + MobileTouchControlsHud.KeyYawInput * 18f;
+                mdy += tl.y;
+                scroll += MobileTouchControlsHud.ConsumeZoomDelta();
+                if (MobileTouchControlsHud.ConsumeInteractPressed()) exitPressed = true;
+                if (MobileTouchControlsHud.ConsumeHornPressed()) hornPressed = true;
+                if (MobileTouchControlsHud.ConsumeLightsPressed()) lightsPressed = true;
+                if (MobileTouchControlsHud.ConsumeCameraTogglePressed()) camToggle = true;
+            }
         }
     }
 }

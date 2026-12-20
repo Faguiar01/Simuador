@@ -138,9 +138,16 @@ namespace PraxisVirtual.Unity
         private Text _txtSendBtn;
         private Button _btnSend;
 
-        // Equalizador discreto de voz (6 barras)
+        // Equalizador discreto de voz (6 barras — exibido apenas quando a voz estiver falando)
+        private GameObject _eqBox;
         private readonly RectTransform[] _eqBars = new RectTransform[6];
         private readonly Image[] _eqImgs = new Image[6];
+        private DraggableUiPanel _dragger;
+        private ScrollRect _lessonScroll;
+        private ScrollRect _askScroll;
+        private Text _txtExpandBtn;
+        private bool _isExpanded;
+        private int _activeTabIdx;
 
         private SimulationRunner _runner;
         private MvpPlayerController _player;
@@ -197,7 +204,7 @@ namespace PraxisVirtual.Unity
             if (_txtHeaderTitle != null)
                 _txtHeaderTitle.text = openedFromTablet ? $"Tablet do Aprendiz  ·  {uc.UcName}" : $"{uc.TeacherName}  ·  Centro de Treinamento SENAI";
             if (_txtHeaderSub != null)
-                _txtHeaderSub.text = $"{uc.CourseName}  ·  {uc.Workload}";
+                _txtHeaderSub.text = $"{uc.CourseName} · {uc.Workload}  |  Arraste aqui para mover";
 
             int startSlide = TrainingScreenController.Instance != null ? TrainingScreenController.Instance.CurrentSlideIndex : 0;
             ShowSlide(startSlide, autoSpeak && !openedFromTablet);
@@ -226,13 +233,18 @@ namespace PraxisVirtual.Unity
             if (!IsOpen) return;
 
             bool speaking = NpcVoiceSynthesizer.IsSpeaking;
-            for (int i = 0; i < _eqBars.Length; i++)
+            if (_eqBox != null && _eqBox.activeSelf != speaking)
+                _eqBox.SetActive(speaking);
+            if (speaking)
             {
-                if (_eqBars[i] == null) continue;
-                float lvl = speaking ? NpcVoiceSynthesizer.GetFrequencyBarLevel(i, _eqBars.Length, Time.unscaledTime) : 0.14f;
-                _eqBars[i].sizeDelta = new Vector2(4f, Mathf.Lerp(4f, 20f, lvl));
-                if (_eqImgs[i] != null)
-                    _eqImgs[i].color = speaking ? PraxisUiKit.ColEmerald : PraxisUiKit.ColTextMuted;
+                for (int i = 0; i < _eqBars.Length; i++)
+                {
+                    if (_eqBars[i] == null) continue;
+                    float lvl = NpcVoiceSynthesizer.GetFrequencyBarLevel(i, _eqBars.Length, Time.unscaledTime);
+                    _eqBars[i].sizeDelta = new Vector2(4f, Mathf.Lerp(4f, 20f, lvl));
+                    if (_eqImgs[i] != null)
+                        _eqImgs[i].color = PraxisUiKit.ColEmerald;
+                }
             }
 
             if (Time.frameCount - _openedFrame <= 2) return;
@@ -279,7 +291,7 @@ namespace PraxisVirtual.Unity
             if (_txtSlideTitle != null) _txtSlideTitle.text = slide.Title;
             if (_txtSlideCounter != null) _txtSlideCounter.text = $"Slide {_slideIndex + 1}/{count}";
             if (_txtNextBtn != null)
-                _txtNextBtn.text = _slideIndex < count - 1 ? "Próximo Slide ▶" : (AllSlidesViewed() ? "Fazer Avaliação (5 Q) ▶" : "Ver Slides Pendentes");
+                _txtNextBtn.text = _slideIndex < count - 1 ? "Próximo Slide >" : (AllSlidesViewed() ? "Fazer Avaliação (5 Q) >" : "Ver Slides Pendentes");
 
             if (_txtSlideBullets != null)
             {
@@ -288,8 +300,8 @@ namespace PraxisVirtual.Unity
                 {
                     for (int i = 0; i < slide.Bullets.Length; i++)
                     {
-                        if (i > 0) sb.Append("\n\n");
-                        sb.Append("• ").Append(slide.Bullets[i]);
+                        if (i > 0) sb.Append("\n");
+                        sb.Append("- ").Append(slide.Bullets[i]);
                     }
                 }
                 _txtSlideBullets.text = sb.ToString();
@@ -297,6 +309,8 @@ namespace PraxisVirtual.Unity
 
             if (_txtSpeechQuote != null)
                 _txtSpeechQuote.text = $"\"{slide.TeacherSpeech}\"";
+            if (_lessonScroll != null)
+                _lessonScroll.verticalNormalizedPosition = 1f;
 
             if (speak && !string.IsNullOrWhiteSpace(slide.TeacherSpeech))
                 NpcVoiceSynthesizer.Speak(slide.TeacherSpeech, preferFemale: false);
@@ -314,11 +328,11 @@ namespace PraxisVirtual.Unity
             if (_txtTabQuiz == null) return;
             bool passed = _runner != null && _runner.Session != null && SectorEpiCatalog.HasSpecificEpi(_runner.Session, KeySenaiQuizPassed);
             if (passed)
-                _txtTabQuiz.text = "AVALIAÇÃO ✔ (APROVADO)";
+                _txtTabQuiz.text = "2. AVALIAÇÃO [APROVADO]";
             else if (AllSlidesViewed())
-                _txtTabQuiz.text = "AVALIAÇÃO (5 QUESTÕES)";
+                _txtTabQuiz.text = "2. AVALIAÇÃO (5 Q)";
             else
-                _txtTabQuiz.text = "AVALIAÇÃO [BLOQUEADA]";
+                _txtTabQuiz.text = "2. AVALIAÇÃO (TRAVADA)";
         }
 
         private void OnNextOrFinishClicked()
@@ -360,31 +374,12 @@ namespace PraxisVirtual.Unity
                 tabIdx = 0;
             }
 
+            _activeTabIdx = tabIdx;
             if (_panelLesson != null) _panelLesson.SetActive(tabIdx == 0);
             if (_panelQuiz   != null) _panelQuiz.SetActive(tabIdx == 1);
             if (_panelAsk    != null) _panelAsk.SetActive(tabIdx == 2);
 
-            // Na Aba 1 (Aula / Telão 4K), o painel fica COMPACTO no canto inferior direito (560x285 px)
-            // para deixar o Telão 4K gigante 100% visível e nítido à frente do aluno sentado!
-            if (_rootRt != null)
-            {
-                if (tabIdx == 0)
-                {
-                    _rootRt.anchorMin = new Vector2(1f, 0f);
-                    _rootRt.anchorMax = new Vector2(1f, 0f);
-                    _rootRt.pivot = new Vector2(1f, 0f);
-                    _rootRt.anchoredPosition = new Vector2(-28f, 52f);
-                    _rootRt.sizeDelta = new Vector2(560f, 310f);
-                }
-                else
-                {
-                    _rootRt.anchorMin = new Vector2(1f, 0.5f);
-                    _rootRt.anchorMax = new Vector2(1f, 0.5f);
-                    _rootRt.pivot = new Vector2(1f, 0.5f);
-                    _rootRt.anchoredPosition = new Vector2(-28f, 0f);
-                    _rootRt.sizeDelta = new Vector2(600f, 650f);
-                }
-            }
+            ApplyPanelLayout(keepUserPosition: _dragger != null && _dragger.HasBeenDraggedByUser);
 
             Color activeCol = new Color(0.08f, 0.44f, 0.64f, 1f);
             if (_tabLessonBg != null) _tabLessonBg.color = tabIdx == 0 ? activeCol : PraxisUiKit.ColCardAlt;
@@ -428,7 +423,7 @@ namespace PraxisVirtual.Unity
             }
 
             if (_txtQuizNextBtn != null)
-                _txtQuizNextBtn.text = _quizIndex < UcQuizQuestions.Length - 1 ? "Próxima ▶" : "CORRIGIR AVALIAÇÃO ✔";
+                _txtQuizNextBtn.text = _quizIndex < UcQuizQuestions.Length - 1 ? "Próxima >" : "CORRIGIR AVALIAÇÃO [OK]";
         }
 
         private void SelectQuizOption(int optIdx)
@@ -552,6 +547,39 @@ namespace PraxisVirtual.Unity
                 _txtVoiceBtn.text = NpcVoiceSynthesizer.VoiceEnabled ? "Voz ON" : "Voz OFF";
         }
 
+        private void ApplyPanelLayout(bool keepUserPosition)
+        {
+            if (_rootRt == null) return;
+            Vector2 prevPos = _rootRt.anchoredPosition;
+            float w = _isExpanded ? 920f : 720f;
+            float h = _activeTabIdx == 0
+                ? (_isExpanded ? 640f : 475f)
+                : (_isExpanded ? 760f : 670f);
+
+            if (!keepUserPosition)
+            {
+                _rootRt.anchorMin = new Vector2(0.5f, 0.5f);
+                _rootRt.anchorMax = new Vector2(0.5f, 0.5f);
+                _rootRt.pivot     = new Vector2(0.5f, 0.5f);
+                // Posição inicial limpa à direita-centro (acima do minimapa inferior direito, sem cobrir o Telão 4K!)
+                _rootRt.anchoredPosition = _isExpanded ? new Vector2(0f, -12f) : new Vector2(210f, 58f);
+            }
+            else
+            {
+                _rootRt.anchoredPosition = prevPos;
+            }
+            _rootRt.sizeDelta = new Vector2(w, h);
+            if (_dragger != null) _dragger.ClampToViewport();
+            if (_txtExpandBtn != null) _txtExpandBtn.text = _isExpanded ? "Normal" : "Ampliar";
+        }
+
+        private void ToggleExpandSize()
+        {
+            _isExpanded = !_isExpanded;
+            IndustrialAudioEngine.PlayUiClick();
+            ApplyPanelLayout(keepUserPosition: _dragger != null && _dragger.HasBeenDraggedByUser);
+        }
+
         private void BuildUi()
         {
             var cGo = new GameObject("PraxisVirtual_SenaiTraining_Canvas");
@@ -567,32 +595,33 @@ namespace PraxisVirtual.Unity
             scaler.matchWidthOrHeight = 0.5f;
             cGo.AddComponent<GraphicRaycaster>();
 
-            // Painel compacto no canto inferior direito na Aba Aula (deixando o Telão 4K livre) e expandido nas abas Avaliação/Perguntar!
+            // Painel amplo, legível, redimensionável (Ampliar/Normal) e ARRASTÁVEL pelo cabeçalho (mouse ou toque!)
             _root = PraxisUiKit.MakeRoundedPanel("SenaiTraining_Card", cGo.transform, PraxisUiKit.ColBgFloat, useSmallRadius: false, raycast: true);
             _rootRt = _root.GetComponent<RectTransform>();
-            PraxisUiKit.SetRect(_root, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-28f, 52f), new Vector2(560f, 310f));
-            PraxisUiKit.AddBorderOutline(_root.transform, new Color(0.14f, 0.78f, 0.90f, 0.75f));
+            PraxisUiKit.SetRect(_root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(210f, 58f), new Vector2(720f, 475f));
+            PraxisUiKit.AddBorderOutline(_root.transform, new Color(0.14f, 0.78f, 0.90f, 0.78f));
 
-            // Cabeçalho
-            var hdr = PraxisUiKit.MakeRoundedPanel("Hdr", _root.transform, PraxisUiKit.ColCardAlt, useSmallRadius: true, raycast: false);
-            PraxisUiKit.SetRect(hdr, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -10), new Vector2(-20, 62));
+            // Cabeçalho ARRASTÁVEL (clique/toque e arraste para reposicionar livremente!)
+            var hdr = PraxisUiKit.MakeRoundedPanel("Hdr", _root.transform, PraxisUiKit.ColCardAlt, useSmallRadius: true, raycast: true);
+            PraxisUiKit.SetRect(hdr, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -10), new Vector2(-20, 68));
+            _dragger = DraggableUiPanel.Attach(hdr, _rootRt);
 
-            _txtHeaderTitle = PraxisUiKit.MakeText("Title", hdr.transform, "Prof. Fabio · Centro de Treinamento SENAI", 17, FontStyle.Bold, PraxisUiKit.ColCyan, TextAnchor.UpperLeft);
-            PraxisUiKit.SetRect(_txtHeaderTitle.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(14, -8), new Vector2(-220, 24));
+            _txtHeaderTitle = PraxisUiKit.MakeText("Title", hdr.transform, "Prof. Fabio · Centro de Treinamento SENAI", 18, FontStyle.Bold, PraxisUiKit.ColCyan, TextAnchor.UpperLeft);
+            PraxisUiKit.SetRect(_txtHeaderTitle.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(14, -8), new Vector2(-276, 26));
 
-            _txtHeaderSub = PraxisUiKit.MakeText("Sub", hdr.transform, "UC Aprimoramento Profissional · 80h", 12, FontStyle.Normal, PraxisUiKit.ColTextMuted, TextAnchor.LowerLeft);
-            PraxisUiKit.SetRect(_txtHeaderSub.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(14, 8), new Vector2(-220, 18));
+            _txtHeaderSub = PraxisUiKit.MakeText("Sub", hdr.transform, "UC Aprimoramento Profissional · 80h  |  Arraste aqui para mover", 12, FontStyle.Normal, PraxisUiKit.ColTextMuted, TextAnchor.LowerLeft);
+            PraxisUiKit.SetRect(_txtHeaderSub.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(14, 8), new Vector2(-276, 20));
 
-            // Equalizador 6 barras
-            var eqBox = new GameObject("Eq", typeof(RectTransform));
-            eqBox.transform.SetParent(hdr.transform, false);
-            PraxisUiKit.SetRect(eqBox, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-172, 0), new Vector2(42, 24));
+            // Equalizador 6 barras (visível apenas enquanto a voz está falando!)
+            _eqBox = new GameObject("Eq", typeof(RectTransform));
+            _eqBox.transform.SetParent(hdr.transform, false);
+            PraxisUiKit.SetRect(_eqBox, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-224, 0), new Vector2(42, 24));
             for (int i = 0; i < 6; i++)
             {
                 var bg = new GameObject($"B{i}", typeof(RectTransform), typeof(Image));
-                bg.transform.SetParent(eqBox.transform, false);
+                bg.transform.SetParent(_eqBox.transform, false);
                 var img = bg.GetComponent<Image>();
-                img.color = PraxisUiKit.ColTextMuted;
+                img.color = PraxisUiKit.ColEmerald;
                 img.raycastTarget = false;
                 var rt = bg.GetComponent<RectTransform>();
                 rt.anchorMin = new Vector2(0, 0.5f); rt.anchorMax = new Vector2(0, 0.5f); rt.pivot = new Vector2(0, 0.5f);
@@ -601,57 +630,105 @@ namespace PraxisVirtual.Unity
                 _eqBars[i] = rt;
                 _eqImgs[i] = img;
             }
+            _eqBox.SetActive(false);
+
+            var bExpand = PraxisUiKit.MakeButton("BtnExpand", hdr.transform, "Ampliar", new Color(0.11f, 0.28f, 0.44f, 1f), Color.white, 12, ToggleExpandSize);
+            PraxisUiKit.SetRect(bExpand, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-132, 0), new Vector2(74, 32));
+            _txtExpandBtn = bExpand.GetComponentInChildren<Text>();
 
             var bVoice = PraxisUiKit.MakeButton("BtnVoice", hdr.transform, "Voz ON", PraxisUiKit.ColCard, Color.white, 12, () =>
             {
                 NpcVoiceSynthesizer.ToggleVoice();
                 UpdateVoiceBtn();
             });
-            PraxisUiKit.SetRect(bVoice, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-56, 0), new Vector2(68, 30));
+            PraxisUiKit.SetRect(bVoice, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-54, 0), new Vector2(72, 32));
             _txtVoiceBtn = bVoice.GetComponentInChildren<Text>();
 
             var bClose = PraxisUiKit.MakeButton("BtnClose", hdr.transform, "X", new Color(0.55f, 0.14f, 0.20f, 1f), Color.white, 14, Close);
-            PraxisUiKit.SetRect(bClose, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-12, 0), new Vector2(34, 30));
+            PraxisUiKit.SetRect(bClose, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-12, 0), new Vector2(36, 32));
 
-            // 3 Abas: AULA (TELÃO 4K) | AVALIAÇÃO (5 QUESTÕES) | PERGUNTAR
-            var bTabL = PraxisUiKit.MakeButton("TabLesson", _root.transform, "1. AULA (TELÃO 4K)", new Color(0.08f, 0.44f, 0.64f, 1f), Color.white, 12, () => SwitchTab(0));
-            PraxisUiKit.SetRect(bTabL, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -82), new Vector2(180, 34));
+            // 3 Abas proporcionais com HorizontalLayoutGroup (ZERO sobreposição em qualquer largura!)
+            var tabBar = new GameObject("TabBar", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            tabBar.transform.SetParent(_root.transform, false);
+            PraxisUiKit.SetRect(tabBar, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -86), new Vector2(-24, 38));
+            var hlg = tabBar.GetComponent<HorizontalLayoutGroup>();
+            hlg.spacing = 8f;
+            hlg.childControlWidth = true;
+            hlg.childControlHeight = true;
+            hlg.childForceExpandWidth = true;
+            hlg.childForceExpandHeight = true;
+
+            var bTabL = PraxisUiKit.MakeButton("TabLesson", tabBar.transform, "1. AULA (TELÃO 4K)", new Color(0.08f, 0.44f, 0.64f, 1f), Color.white, 13, () => SwitchTab(0));
             _tabLessonBg = bTabL.GetComponent<Image>();
 
-            var bTabQ = PraxisUiKit.MakeButton("TabQuiz", _root.transform, "AVALIAÇÃO [BLOQUEADA]", new Color(0.20f, 0.22f, 0.28f, 0.85f), Color.white, 12, () => SwitchTab(1));
-            PraxisUiKit.SetRect(bTabQ, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -82), new Vector2(204, 34));
+            var bTabQ = PraxisUiKit.MakeButton("TabQuiz", tabBar.transform, "2. AVALIAÇÃO (TRAVADA)", new Color(0.20f, 0.22f, 0.28f, 0.85f), Color.white, 13, () => SwitchTab(1));
             _tabQuizBg = bTabQ.GetComponent<Image>();
             _txtTabQuiz = bTabQ.GetComponentInChildren<Text>();
 
-            var bTabA = PraxisUiKit.MakeButton("TabAsk", _root.transform, "3. PERGUNTAR", PraxisUiKit.ColCardAlt, Color.white, 12, () => SwitchTab(2));
-            PraxisUiKit.SetRect(bTabA, new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-12, -82), new Vector2(180, 34));
+            var bTabA = PraxisUiKit.MakeButton("TabAsk", tabBar.transform, "3. PERGUNTAR", PraxisUiKit.ColCardAlt, Color.white, 13, () => SwitchTab(2));
             _tabAskBg = bTabA.GetComponent<Image>();
 
-            // === PAINEL 1: CONTROLE COMPACTO NO TABLET (SLIDES PASSAM NO TELÃO 4K GIGANTE!) ===
+            // === PAINEL 1: AULA NO TABLET + TELÃO 4K (COM SCROLL SUAVE — ZERO TEXTO CORTADO!) ===
             _panelLesson = new GameObject("PanelLesson", typeof(RectTransform));
             _panelLesson.transform.SetParent(_root.transform, false);
-            PraxisUiKit.SetRect(_panelLesson, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -60), new Vector2(-24, -132));
+            PraxisUiKit.SetRect(_panelLesson, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -64), new Vector2(-24, -142));
 
-            _txtSlideTag = PraxisUiKit.MakeText("SlideTag", _panelLesson.transform, "", 12, FontStyle.Bold, PraxisUiKit.ColEmerald, TextAnchor.MiddleLeft);
-            PraxisUiKit.SetRect(_txtSlideTag.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -2), new Vector2(0, 18));
+            _txtSlideTag = PraxisUiKit.MakeText("SlideTag", _panelLesson.transform, "", 13, FontStyle.Bold, PraxisUiKit.ColEmerald, TextAnchor.MiddleLeft);
+            PraxisUiKit.SetRect(_txtSlideTag.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -2), new Vector2(0, 20));
 
-            _txtSlideTitle = PraxisUiKit.MakeText("SlideTitle", _panelLesson.transform, "", 15, FontStyle.Bold, Color.white, TextAnchor.UpperLeft);
-            PraxisUiKit.SetRect(_txtSlideTitle.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -20), new Vector2(0, 24));
+            _txtSlideTitle = PraxisUiKit.MakeText("SlideTitle", _panelLesson.transform, "", 17, FontStyle.Bold, Color.white, TextAnchor.UpperLeft);
+            PraxisUiKit.SetRect(_txtSlideTitle.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -24), new Vector2(0, 26));
 
-            var speechBox = PraxisUiKit.MakeRoundedPanel("SpeechBox", _panelLesson.transform, new Color(0.06f, 0.16f, 0.26f, 0.96f), useSmallRadius: true, raycast: false);
-            PraxisUiKit.SetRect(speechBox, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(0, 4), new Vector2(0, -104));
+            var speechBox = PraxisUiKit.MakeRoundedPanel("SpeechBox", _panelLesson.transform, new Color(0.06f, 0.16f, 0.26f, 0.96f), useSmallRadius: true, raycast: true);
+            PraxisUiKit.SetRect(speechBox, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(0, 2), new Vector2(0, -112));
             PraxisUiKit.AddBorderOutline(speechBox.transform, new Color(0.14f, 0.78f, 0.90f, 0.45f));
-            var spLbl = PraxisUiKit.MakeText("SpLbl", speechBox.transform, "PROF. FABIO (ACOMPANHE NO TELÃO 4K):", 11, FontStyle.Bold, PraxisUiKit.ColCyan, TextAnchor.UpperLeft);
-            PraxisUiKit.SetRect(spLbl.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -5), new Vector2(-18, 16));
-            _txtSpeechQuote = PraxisUiKit.MakeText("SpTxt", speechBox.transform, "", 13, FontStyle.Normal, Color.white, TextAnchor.UpperLeft);
-            PraxisUiKit.SetRect(_txtSpeechQuote.gameObject, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -10), new Vector2(-18, -22));
 
-            var bPrev = PraxisUiKit.MakeButton("BtnPrev", _panelLesson.transform, "◀ Anterior", PraxisUiKit.ColCardAlt, Color.white, 14, () =>
+            var vpGo = new GameObject("Viewport", typeof(RectTransform), typeof(RectMask2D));
+            vpGo.transform.SetParent(speechBox.transform, false);
+            PraxisUiKit.StretchFull(vpGo);
+
+            var contentGo = new GameObject("Content", typeof(RectTransform), typeof(ContentSizeFitter), typeof(VerticalLayoutGroup));
+            contentGo.transform.SetParent(vpGo.transform, false);
+            var crt = contentGo.GetComponent<RectTransform>();
+            crt.anchorMin = new Vector2(0, 1); crt.anchorMax = new Vector2(1, 1); crt.pivot = new Vector2(0.5f, 1);
+            crt.anchoredPosition = Vector2.zero; crt.sizeDelta = new Vector2(0, 200);
+            contentGo.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var vlg = contentGo.GetComponent<VerticalLayoutGroup>();
+            vlg.padding = new RectOffset(14, 14, 10, 12);
+            vlg.spacing = 8f;
+            vlg.childControlWidth = true;
+            vlg.childControlHeight = true;
+            vlg.childForceExpandWidth = true;
+            vlg.childForceExpandHeight = false;
+
+            var spLbl = PraxisUiKit.MakeText("SpLbl", contentGo.transform, "PROF. FABIO (ACOMPANHE NO TELÃO 4K):", 12, FontStyle.Bold, PraxisUiKit.ColCyan, TextAnchor.UpperLeft);
+            spLbl.verticalOverflow = VerticalWrapMode.Overflow;
+
+            _txtSpeechQuote = PraxisUiKit.MakeText("SpTxt", contentGo.transform, "", 15, FontStyle.Normal, Color.white, TextAnchor.UpperLeft);
+            _txtSpeechQuote.lineSpacing = 1.24f;
+            _txtSpeechQuote.verticalOverflow = VerticalWrapMode.Overflow;
+
+            var bLbl = PraxisUiKit.MakeText("BulLbl", contentGo.transform, "PONTOS-CHAVE DO SLIDE:", 12, FontStyle.Bold, PraxisUiKit.ColEmerald, TextAnchor.UpperLeft);
+            bLbl.verticalOverflow = VerticalWrapMode.Overflow;
+
+            _txtSlideBullets = PraxisUiKit.MakeText("BulTxt", contentGo.transform, "", 14, FontStyle.Normal, new Color(0.84f, 0.92f, 0.98f, 1f), TextAnchor.UpperLeft);
+            _txtSlideBullets.lineSpacing = 1.22f;
+            _txtSlideBullets.verticalOverflow = VerticalWrapMode.Overflow;
+
+            _lessonScroll = speechBox.AddComponent<ScrollRect>();
+            _lessonScroll.viewport = vpGo.GetComponent<RectTransform>();
+            _lessonScroll.content = crt;
+            _lessonScroll.horizontal = false;
+            _lessonScroll.vertical = true;
+            _lessonScroll.movementType = ScrollRect.MovementType.Clamped;
+            _lessonScroll.scrollSensitivity = 24f;
+
+            var bPrev = PraxisUiKit.MakeButton("BtnPrev", _panelLesson.transform, "< Anterior", PraxisUiKit.ColCardAlt, Color.white, 14, () =>
             {
                 IndustrialAudioEngine.PlayUiClick();
                 ShowSlide(_slideIndex - 1, true);
             });
-            PraxisUiKit.SetRect(bPrev, new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 4), new Vector2(124, 42));
+            PraxisUiKit.SetRect(bPrev, new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 4), new Vector2(132, 44));
 
             var bReplay = PraxisUiKit.MakeButton("BtnReplay", _panelLesson.transform, "Ouvir", new Color(0.12f, 0.36f, 0.54f, 1f), Color.white, 14, () =>
             {
@@ -659,37 +736,37 @@ namespace PraxisVirtual.Unity
                 if (uc != null && uc.Slides != null && _slideIndex < uc.Slides.Length)
                     NpcVoiceSynthesizer.Speak(uc.Slides[_slideIndex].TeacherSpeech, preferFemale: false);
             });
-            PraxisUiKit.SetRect(bReplay, new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 0), new Vector2(132, 4), new Vector2(78, 42));
+            PraxisUiKit.SetRect(bReplay, new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 0), new Vector2(140, 4), new Vector2(88, 44));
 
-            _txtSlideCounter = PraxisUiKit.MakeText("Counter", _panelLesson.transform, "Slide 1/5", 13, FontStyle.Bold, PraxisUiKit.ColTextMuted, TextAnchor.MiddleCenter);
-            PraxisUiKit.SetRect(_txtSlideCounter.gameObject, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(10, 12), new Vector2(110, 26));
+            _txtSlideCounter = PraxisUiKit.MakeText("Counter", _panelLesson.transform, "Slide 1/5", 14, FontStyle.Bold, PraxisUiKit.ColTextMuted, TextAnchor.MiddleCenter);
+            PraxisUiKit.SetRect(_txtSlideCounter.gameObject, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(14, 14), new Vector2(120, 26));
 
-            var bNext = PraxisUiKit.MakeButton("BtnNext", _panelLesson.transform, "Próximo Slide ▶", PraxisUiKit.ColEmerald, new Color(0.02f, 0.14f, 0.08f), 13, OnNextOrFinishClicked);
-            PraxisUiKit.SetRect(bNext, new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(0, 4), new Vector2(204, 42));
+            var bNext = PraxisUiKit.MakeButton("BtnNext", _panelLesson.transform, "Próximo Slide >", PraxisUiKit.ColEmerald, new Color(0.02f, 0.14f, 0.08f), 14, OnNextOrFinishClicked);
+            PraxisUiKit.SetRect(bNext, new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(0, 4), new Vector2(226, 44));
             _txtNextBtn = bNext.GetComponentInChildren<Text>();
 
             // === PAINEL 2: AVALIAÇÃO MÚLTIPLA ESCOLHA (5 QUESTÕES NO TABLET) ===
             _panelQuiz = new GameObject("PanelQuiz", typeof(RectTransform));
             _panelQuiz.transform.SetParent(_root.transform, false);
-            PraxisUiKit.SetRect(_panelQuiz, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -60), new Vector2(-24, -132));
+            PraxisUiKit.SetRect(_panelQuiz, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -64), new Vector2(-24, -142));
 
-            _txtQuizStatus = PraxisUiKit.MakeText("QuizStatus", _panelQuiz.transform, "", 12, FontStyle.Bold, PraxisUiKit.ColEmerald, TextAnchor.MiddleLeft);
+            _txtQuizStatus = PraxisUiKit.MakeText("QuizStatus", _panelQuiz.transform, "", 13, FontStyle.Bold, PraxisUiKit.ColEmerald, TextAnchor.MiddleLeft);
             PraxisUiKit.SetRect(_txtQuizStatus.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -2), new Vector2(0, 22));
 
             var qBox = PraxisUiKit.MakeRoundedPanel("QBox", _panelQuiz.transform, PraxisUiKit.ColCardAlt, useSmallRadius: true, raycast: false);
-            PraxisUiKit.SetRect(qBox, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -28), new Vector2(0, 74));
-            _txtQuizQuestion = PraxisUiKit.MakeText("QText", qBox.transform, "", 15, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft);
+            PraxisUiKit.SetRect(qBox, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -28), new Vector2(0, 78));
+            _txtQuizQuestion = PraxisUiKit.MakeText("QText", qBox.transform, "", 16, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft);
             PraxisUiKit.SetRect(_txtQuizQuestion.gameObject, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-24, -12));
 
             for (int i = 0; i < 4; i++)
             {
                 int idx = i;
                 var opt = PraxisUiKit.MakeRoundedPanel($"Opt_{i}", _panelQuiz.transform, PraxisUiKit.ColCard, useSmallRadius: true, raycast: true);
-                PraxisUiKit.SetRect(opt, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -112 - i * 76), new Vector2(0, 68));
+                PraxisUiKit.SetRect(opt, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -116 - i * 80), new Vector2(0, 72));
                 PraxisUiKit.AddBorderOutline(opt.transform, PraxisUiKit.ColBorder);
                 var btn = opt.AddComponent<Button>();
                 btn.onClick.AddListener(() => SelectQuizOption(idx));
-                var txt = PraxisUiKit.MakeText("Txt", opt.transform, "", 14, FontStyle.Normal, Color.white, TextAnchor.MiddleLeft);
+                var txt = PraxisUiKit.MakeText("Txt", opt.transform, "", 15, FontStyle.Normal, Color.white, TextAnchor.MiddleLeft);
                 PraxisUiKit.SetRect(txt.gameObject, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-24, -10));
                 _quizOptBtns[i] = btn;
                 _quizOptImgs[i] = opt.GetComponent<Image>();
@@ -697,41 +774,65 @@ namespace PraxisVirtual.Unity
             }
 
             _txtQuizFeedback = PraxisUiKit.MakeText("QuizFeedback", _panelQuiz.transform, "", 13, FontStyle.Bold, PraxisUiKit.ColAmber, TextAnchor.MiddleLeft);
-            PraxisUiKit.SetRect(_txtQuizFeedback.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 56), new Vector2(0, 52));
+            PraxisUiKit.SetRect(_txtQuizFeedback.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 56), new Vector2(0, 54));
 
-            var bQPrev = PraxisUiKit.MakeButton("BtnQPrev", _panelQuiz.transform, "◀ Questão Ant.", PraxisUiKit.ColCardAlt, Color.white, 14, () =>
+            var bQPrev = PraxisUiKit.MakeButton("BtnQPrev", _panelQuiz.transform, "< Questão Ant.", PraxisUiKit.ColCardAlt, Color.white, 14, () =>
             {
                 if (_quizIndex > 0) { _quizIndex--; IndustrialAudioEngine.PlayUiClick(); RenderQuizQuestion(); }
             });
-            PraxisUiKit.SetRect(bQPrev, new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 4), new Vector2(165, 42));
+            PraxisUiKit.SetRect(bQPrev, new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 4), new Vector2(174, 44));
 
-            var bQNext = PraxisUiKit.MakeButton("BtnQNext", _panelQuiz.transform, "Próxima ▶", PraxisUiKit.ColEmerald, new Color(0.02f, 0.14f, 0.08f), 14, OnQuizNextOrSubmit);
-            PraxisUiKit.SetRect(bQNext, new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(0, 4), new Vector2(224, 42));
+            var bQNext = PraxisUiKit.MakeButton("BtnQNext", _panelQuiz.transform, "Próxima >", PraxisUiKit.ColEmerald, new Color(0.02f, 0.14f, 0.08f), 14, OnQuizNextOrSubmit);
+            PraxisUiKit.SetRect(bQNext, new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(0, 4), new Vector2(236, 44));
             _txtQuizNextBtn = bQNext.GetComponentInChildren<Text>();
 
             _panelQuiz.SetActive(false);
 
-            // === PAINEL 3: PERGUNTAR AO PROF. FABIO ===
+            // === PAINEL 3: PERGUNTAR AO PROF. FABIO (COM SCROLL SUAVE) ===
             _panelAsk = new GameObject("PanelAsk", typeof(RectTransform));
             _panelAsk.transform.SetParent(_root.transform, false);
-            PraxisUiKit.SetRect(_panelAsk, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -60), new Vector2(-24, -132));
+            PraxisUiKit.SetRect(_panelAsk, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -64), new Vector2(-24, -142));
 
             var askInfo = PraxisUiKit.MakeText("AskInfo", _panelAsk.transform,
                 "Tire dúvidas sobre a UC Aprimoramento Profissional, capacidades, conhecimentos, NRs ou encontros:",
                 13, FontStyle.Bold, PraxisUiKit.ColCyan, TextAnchor.UpperLeft);
             PraxisUiKit.SetRect(askInfo.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -4), new Vector2(0, 38));
 
-            var replyBox = PraxisUiKit.MakeRoundedPanel("ReplyBox", _panelAsk.transform, PraxisUiKit.ColCard, useSmallRadius: true, raycast: false);
-            PraxisUiKit.SetRect(replyBox, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(0, 8), new Vector2(0, -108));
+            var replyBox = PraxisUiKit.MakeRoundedPanel("ReplyBox", _panelAsk.transform, PraxisUiKit.ColCard, useSmallRadius: true, raycast: true);
+            PraxisUiKit.SetRect(replyBox, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(0, 8), new Vector2(0, -112));
             PraxisUiKit.AddBorderOutline(replyBox.transform, PraxisUiKit.ColBorder);
-            _txtAskReply = PraxisUiKit.MakeText("AskReply", replyBox.transform, "", 15, FontStyle.Normal, Color.white, TextAnchor.UpperLeft);
-            PraxisUiKit.SetRect(_txtAskReply.gameObject, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-24, -22));
 
-            _inpQuestion = PraxisUiKit.MakeInputField("InpProfFabio", _panelAsk.transform, "Digite sua pergunta ao Prof. Fabio e aperte Enter...", "", 14);
-            PraxisUiKit.SetRect(_inpQuestion.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(0, 4), new Vector2(-112, 42));
+            var askVp = new GameObject("Viewport", typeof(RectTransform), typeof(RectMask2D));
+            askVp.transform.SetParent(replyBox.transform, false);
+            PraxisUiKit.StretchFull(askVp);
+            var askCont = new GameObject("Content", typeof(RectTransform), typeof(ContentSizeFitter), typeof(VerticalLayoutGroup));
+            askCont.transform.SetParent(askVp.transform, false);
+            var acrt = askCont.GetComponent<RectTransform>();
+            acrt.anchorMin = new Vector2(0, 1); acrt.anchorMax = new Vector2(1, 1); acrt.pivot = new Vector2(0.5f, 1);
+            acrt.anchoredPosition = Vector2.zero; acrt.sizeDelta = new Vector2(0, 200);
+            askCont.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var avlg = askCont.GetComponent<VerticalLayoutGroup>();
+            avlg.padding = new RectOffset(14, 14, 12, 12);
+            avlg.childControlWidth = true; avlg.childControlHeight = true;
+            avlg.childForceExpandWidth = true; avlg.childForceExpandHeight = false;
+
+            _txtAskReply = PraxisUiKit.MakeText("AskReply", askCont.transform, "", 16, FontStyle.Normal, Color.white, TextAnchor.UpperLeft);
+            _txtAskReply.lineSpacing = 1.24f;
+            _txtAskReply.verticalOverflow = VerticalWrapMode.Overflow;
+
+            _askScroll = replyBox.AddComponent<ScrollRect>();
+            _askScroll.viewport = askVp.GetComponent<RectTransform>();
+            _askScroll.content = acrt;
+            _askScroll.horizontal = false;
+            _askScroll.vertical = true;
+            _askScroll.movementType = ScrollRect.MovementType.Clamped;
+            _askScroll.scrollSensitivity = 24f;
+
+            _inpQuestion = PraxisUiKit.MakeInputField("InpProfFabio", _panelAsk.transform, "Digite sua pergunta ao Prof. Fabio e aperte Enter...", "", 15);
+            PraxisUiKit.SetRect(_inpQuestion.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(0, 4), new Vector2(-118, 44));
 
             var bSendGo = PraxisUiKit.MakeButton("BtnSendProf", _panelAsk.transform, "Enviar", PraxisUiKit.ColEmerald, new Color(0.02f, 0.14f, 0.08f), 14, SendQuestionToProfFabio);
-            PraxisUiKit.SetRect(bSendGo, new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(0, 4), new Vector2(102, 42));
+            PraxisUiKit.SetRect(bSendGo, new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(0, 4), new Vector2(108, 44));
             _btnSend = bSendGo.GetComponent<Button>();
             _txtSendBtn = bSendGo.GetComponentInChildren<Text>();
 

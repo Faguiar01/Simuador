@@ -114,5 +114,18 @@ mergeInto(LibraryManager.library, {
         window.open(url, "_blank", "noopener,noreferrer");
       }
     } catch (e) {}
+  },
+
+  PraxisWeb_IsTouchDevice: function () {
+    try {
+      if (typeof window === "undefined") return 0;
+      var hasTouch = ("ontouchstart" in window) ||
+        (typeof navigator !== "undefined" && (navigator.maxTouchPoints > 0 || navigator.msMaxTouchPoints > 0));
+      var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      var mobileUa = typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent || "");
+      return (hasTouch && (coarse || mobileUa || window.innerWidth <= 1024)) ? 1 : 0;
+    } catch (e) {
+      return 0;
+    }
   }
 });

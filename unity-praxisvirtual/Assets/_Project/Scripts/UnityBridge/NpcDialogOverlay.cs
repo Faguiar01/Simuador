@@ -31,8 +31,12 @@ namespace PraxisVirtual.Unity
         private Button _btnSend;
         private InputField _inpQuestion;
         private ScrollRect _scrollRect;
+        private GameObject _eqBox;
         private readonly RectTransform[] _eqBars = new RectTransform[6];
         private readonly Image[] _eqImgs = new Image[6];
+        private DraggableUiPanel _dragger;
+        private Text _txtExpandBtn;
+        private bool _isExpanded;
 
         private MvpInteractable _activeNpc;
         private SimulationRunner _runner;
@@ -76,32 +80,33 @@ namespace PraxisVirtual.Unity
             scaler.matchWidthOrHeight = 0.5f;
             cGo.AddComponent<GraphicRaycaster>();
 
-            // Card compacto flutuante (~460x325 px) — SEM véu escuro cobrindo a fábrica!
+            // Card amplo flutuante (~560x400 px, expansível para 720x540 px e ARRASTÁVEL pelo cabeçalho!) — SEM véu escuro!
             _cardRoot = PraxisUiKit.MakeRoundedPanel("NpcDialog_Card", cGo.transform, PraxisUiKit.ColBgFloat, useSmallRadius: false, raycast: true);
             _cardRt = _cardRoot.GetComponent<RectTransform>();
-            PraxisUiKit.SetRect(_cardRoot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(280f, 40f), new Vector2(465f, 330f));
+            PraxisUiKit.SetRect(_cardRoot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(260f, 55f), new Vector2(560f, 400f));
             PraxisUiKit.AddBorderOutline(_cardRoot.transform, new Color(0.14f, 0.78f, 0.90f, 0.72f));
 
-            // Barra superior de destaque
-            var hdr = PraxisUiKit.MakeRoundedPanel("Header", _cardRoot.transform, PraxisUiKit.ColCardAlt, useSmallRadius: true, raycast: false);
-            PraxisUiKit.SetRect(hdr, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -8), new Vector2(-16, 54));
+            // Barra superior ARRASTÁVEL (mouse ou toque)
+            var hdr = PraxisUiKit.MakeRoundedPanel("Header", _cardRoot.transform, PraxisUiKit.ColCardAlt, useSmallRadius: true, raycast: true);
+            PraxisUiKit.SetRect(hdr, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -8), new Vector2(-16, 60));
+            _dragger = DraggableUiPanel.Attach(hdr, _cardRt);
 
             _txtName = PraxisUiKit.MakeText("NpcName", hdr.transform, "Eng. Fernanda", 18, FontStyle.Bold, PraxisUiKit.ColCyan, TextAnchor.UpperLeft);
-            PraxisUiKit.SetRect(_txtName.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(14, -6), new Vector2(-215, 24));
+            PraxisUiKit.SetRect(_txtName.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(14, -6), new Vector2(-288, 25));
 
-            _txtRole = PraxisUiKit.MakeText("NpcRole", hdr.transform, "SST & Meio Ambiente", 13, FontStyle.Normal, PraxisUiKit.ColTextMuted, TextAnchor.LowerLeft);
-            PraxisUiKit.SetRect(_txtRole.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(14, 6), new Vector2(-215, 19));
+            _txtRole = PraxisUiKit.MakeText("NpcRole", hdr.transform, "SST & Meio Ambiente | Arraste para mover", 12, FontStyle.Normal, PraxisUiKit.ColTextMuted, TextAnchor.LowerLeft);
+            PraxisUiKit.SetRect(_txtRole.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(14, 7), new Vector2(-288, 19));
 
-            // Mini equalizador de voz discreto (6 barras — somente áudio, sem boneco 2D!)
-            var eqBox = new GameObject("MiniEqualizer", typeof(RectTransform));
-            eqBox.transform.SetParent(hdr.transform, false);
-            PraxisUiKit.SetRect(eqBox, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-162, 0), new Vector2(42, 26));
+            // Mini equalizador de voz discreto (exibido apenas enquanto fala!)
+            _eqBox = new GameObject("MiniEqualizer", typeof(RectTransform));
+            _eqBox.transform.SetParent(hdr.transform, false);
+            PraxisUiKit.SetRect(_eqBox, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-234, 0), new Vector2(42, 26));
             for (int i = 0; i < 6; i++)
             {
                 var barGo = new GameObject($"Bar_{i}", typeof(RectTransform), typeof(Image));
-                barGo.transform.SetParent(eqBox.transform, false);
+                barGo.transform.SetParent(_eqBox.transform, false);
                 var img = barGo.GetComponent<Image>();
-                img.color = PraxisUiKit.ColTextMuted;
+                img.color = PraxisUiKit.ColEmerald;
                 img.raycastTarget = false;
                 var brt = barGo.GetComponent<RectTransform>();
                 brt.anchorMin = new Vector2(0, 0.5f);
@@ -112,13 +117,18 @@ namespace PraxisVirtual.Unity
                 _eqBars[i] = brt;
                 _eqImgs[i] = img;
             }
+            _eqBox.SetActive(false);
+
+            var bExpand = PraxisUiKit.MakeButton("BtnExpand", hdr.transform, "Ampliar", new Color(0.11f, 0.28f, 0.44f, 1f), Color.white, 12, ToggleExpandDialog);
+            PraxisUiKit.SetRect(bExpand, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-162, 0), new Vector2(64, 30));
+            _txtExpandBtn = bExpand.GetComponentInChildren<Text>();
 
             var bVoice = PraxisUiKit.MakeButton("BtnVoice", hdr.transform, "Voz", PraxisUiKit.ColCard, PraxisUiKit.ColTextMain, 13, () =>
             {
                 NpcVoiceSynthesizer.ToggleVoice();
                 UpdateVoiceButtonLabel();
             });
-            PraxisUiKit.SetRect(bVoice, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-100, 0), new Vector2(54, 30));
+            PraxisUiKit.SetRect(bVoice, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-102, 0), new Vector2(54, 30));
             _txtVoiceBtn = bVoice.GetComponentInChildren<Text>();
 
             var bReplay = PraxisUiKit.MakeButton("BtnReplay", hdr.transform, "Ouvir", PraxisUiKit.ColCard, PraxisUiKit.ColCyan, 13, () =>
@@ -133,7 +143,7 @@ namespace PraxisVirtual.Unity
 
             // Área da mensagem (limpa, com scroll suave só se necessário)
             var msgBox = PraxisUiKit.MakeRoundedPanel("MsgBox", _cardRoot.transform, PraxisUiKit.ColCard, useSmallRadius: true, raycast: true);
-            PraxisUiKit.SetRect(msgBox, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -2), new Vector2(-24, -142));
+            PraxisUiKit.SetRect(msgBox, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -4), new Vector2(-24, -148));
 
             var vpGo = new GameObject("Viewport", typeof(RectTransform), typeof(RectMask2D));
             vpGo.transform.SetParent(msgBox.transform, false);
@@ -193,8 +203,9 @@ namespace PraxisVirtual.Unity
 
             var info = GetNpcMeta(npc.itemId);
             _isFemaleVoice = info.IsFemale;
+            if (_dragger != null) _dragger.ResetDragFlag();
             if (_txtName != null) _txtName.text = info.Name;
-            if (_txtRole != null) _txtRole.text = info.Role;
+            if (_txtRole != null) _txtRole.text = info.Role + "  |  Arraste para mover";
             if (_inpQuestion != null)
             {
                 _inpQuestion.text = "";
@@ -237,22 +248,37 @@ namespace PraxisVirtual.Unity
                 return;
             }
 
-            // Anima mini equalizador de voz
+            // Anima mini equalizador de voz (apenas enquanto estiver falando!)
             bool speaking = NpcVoiceSynthesizer.IsSpeaking;
-            float now = Time.realtimeSinceStartup;
-            for (int i = 0; i < _eqBars.Length; i++)
+            if (_eqBox != null && _eqBox.activeSelf != speaking) _eqBox.SetActive(speaking);
+            if (speaking)
             {
-                if (_eqBars[i] == null) continue;
-                float lvl = speaking ? NpcVoiceSynthesizer.GetFrequencyBarLevel(i, _eqBars.Length, now) : 0.14f;
-                _eqBars[i].sizeDelta = new Vector2(4f, Mathf.Lerp(4f, 22f, lvl));
-                if (_eqImgs[i] != null)
-                    _eqImgs[i].color = speaking ? PraxisUiKit.ColEmerald : new Color(0.32f, 0.42f, 0.56f, 0.7f);
+                float now = Time.realtimeSinceStartup;
+                for (int i = 0; i < _eqBars.Length; i++)
+                {
+                    if (_eqBars[i] == null) continue;
+                    float lvl = NpcVoiceSynthesizer.GetFrequencyBarLevel(i, _eqBars.Length, now);
+                    _eqBars[i].sizeDelta = new Vector2(4f, Mathf.Lerp(4f, 22f, lvl));
+                    if (_eqImgs[i] != null) _eqImgs[i].color = PraxisUiKit.ColEmerald;
+                }
             }
+        }
+
+        private void ToggleExpandDialog()
+        {
+            _isExpanded = !_isExpanded;
+            IndustrialAudioEngine.PlayUiClick();
+            if (_cardRt != null)
+            {
+                _cardRt.sizeDelta = _isExpanded ? new Vector2(720f, 540f) : new Vector2(560f, 400f);
+                if (_dragger != null) _dragger.ClampToViewport();
+            }
+            if (_txtExpandBtn != null) _txtExpandBtn.text = _isExpanded ? "Normal" : "Ampliar";
         }
 
         private void LateUpdate()
         {
-            if (_activeNpc != null)
+            if (_activeNpc != null && (_dragger == null || !_dragger.HasBeenDraggedByUser))
                 PositionCardBesideNpc(immediate: false);
         }
 

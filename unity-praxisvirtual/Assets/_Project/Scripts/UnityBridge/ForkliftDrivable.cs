@@ -447,7 +447,7 @@ namespace PraxisVirtual.Unity
             var ms = Mouse.current;
             if (ms != null)
             {
-                if (ms.rightButton.isPressed || ms.leftButton.isPressed)
+                if (!MobileTouchControlsHud.IsEnabled && (ms.rightButton.isPressed || ms.leftButton.isPressed))
                 {
                     Vector2 d = ms.delta.ReadValue();
                     dx = d.x; dy = d.y;
@@ -462,13 +462,27 @@ namespace PraxisVirtual.Unity
             exit = Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Escape);
             horn = Input.GetKeyDown(KeyCode.B);
             grab = Input.GetKeyDown(KeyCode.G);
-            if (Input.GetMouseButton(1) || Input.GetMouseButton(0))
+            if (!MobileTouchControlsHud.IsEnabled && (Input.GetMouseButton(1) || Input.GetMouseButton(0)))
             {
                 dx = Input.GetAxis("Mouse X") * 12f;
                 dy = Input.GetAxis("Mouse Y") * 12f;
             }
             scroll = Input.GetAxis("Mouse ScrollWheel") * 4f;
 #endif
+            if (MobileTouchControlsHud.IsEnabled)
+            {
+                Vector2 tm = MobileTouchControlsHud.MoveInput;
+                throttle = Mathf.Clamp(throttle + tm.y, -1f, 1f);
+                steer    = Mathf.Clamp(steer + tm.x, -1f, 1f);
+                forkDelta = Mathf.Clamp(forkDelta + MobileTouchControlsHud.ForkAxisInput, -1f, 1f);
+                Vector2 tl = MobileTouchControlsHud.ConsumeLookDelta();
+                dx += tl.x + MobileTouchControlsHud.KeyYawInput * 18f;
+                dy += tl.y;
+                scroll += MobileTouchControlsHud.ConsumeZoomDelta();
+                if (MobileTouchControlsHud.ConsumeInteractPressed()) exit = true;
+                if (MobileTouchControlsHud.ConsumeGrabPalletPressed()) grab = true;
+                if (MobileTouchControlsHud.ConsumeHornPressed()) horn = true;
+            }
         }
     }
 }

@@ -112,7 +112,10 @@
       position: relative;
       width: 100vw;
       height: calc(100vh - 42px);
+      height: calc(100dvh - 42px);
       background: #050c17;
+      touch-action: none;
+      overscroll-behavior: none;
     }
     #unity-canvas {
       width: 100%;
@@ -120,6 +123,10 @@
       display: block;
       background: #050c17;
       outline: none;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
     }
 
     /* Overlay de carregamento / passe PRAXIS / SENAI */
@@ -369,12 +376,12 @@
             <strong id="loader-pct">0%</strong>
           </div>
           <div class="loader-keys">
-            <div><kbd>W A S D</kbd> Caminhar / Dirigir</div>
-            <div><kbd>Mouse</kbd> Girar câmera (clique)</div>
-            <div><kbd>E</kbd> Interagir / Conversar</div>
+            <div><kbd>W A S D</kbd> Caminhar / Dirigir (PC)</div>
+            <div><kbd>Joystick</kbd> Andar / Voltar (Celular)</div>
+            <div><kbd>Arrastar</kbd> Girar câmera 360°</div>
+            <div><kbd>E</kbd> Interagir / Conversar / Sentar</div>
             <div><kbd>V</kbd> 1ª / 3ª Pessoa</div>
             <div><kbd>M</kbd> Minimapa da Planta</div>
-            <div><kbd>Shift</kbd> Correr na fábrica</div>
           </div>
           <div id="prx-error"></div>
         </div>
@@ -559,7 +566,6 @@
           return;
         }
         if (explicitEnc && !res.allUnlocked && res.encId !== encNum) {
-          // Redireciona automaticamente para o encontro do passe digitado
           encNum = res.encId;
         } else if (!res.allUnlocked && res.encId) {
           encNum = res.encId;

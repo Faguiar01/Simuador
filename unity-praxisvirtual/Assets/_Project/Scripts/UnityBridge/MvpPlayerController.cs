@@ -1,5 +1,6 @@
 using PraxisVirtual.Core;
 using UnityEngine;
+using UnityEngine.EventSystems;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -114,6 +115,8 @@ namespace PraxisVirtual.Unity
                 spaghettiLine.enabled = showSpaghettiTrail;
                 _spaghettiCount = 1;
             }
+            if (FindFirstObjectByType<MobileTouchControlsHud>() == null)
+                gameObject.AddComponent<MobileTouchControlsHud>();
             ShowToast("PraxisVirtual Pro (Unity 6)! Arraste o mouse (esq/dir) ou use Q/R para girar a câmera · [V] 1ª/3ª Pessoa · [T] Linha Espaguete · [E] Interagir.");
         }
 
@@ -507,7 +510,8 @@ namespace PraxisVirtual.Unity
                 Vector2 mPos = ms.position.ReadValue();
                 bool overLeftHud = mPos.x < 245f && mPos.y > Screen.height - 460f;
                 bool overTopHud = mPos.y > Screen.height - 96f;
-                bool dragLeft = ms.leftButton.isPressed && !overLeftHud && !overTopHud;
+                bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+                bool dragLeft = !MobileTouchControlsHud.IsEnabled && ms.leftButton.isPressed && !overLeftHud && !overTopHud && !overUi;
                 if (mouseLookLocked || ms.rightButton.isPressed || dragLeft)
                 {
                     Vector2 delta = ms.delta.ReadValue();
@@ -524,7 +528,8 @@ namespace PraxisVirtual.Unity
             interact = Input.GetKeyDown(KeyCode.E);
             toggleView = Input.GetKeyDown(KeyCode.V);
             toggleMouseLock = Input.GetKeyDown(KeyCode.C) || (mouseLookLocked && Input.GetKeyDown(KeyCode.Escape));
-            bool dragLeft = Input.GetMouseButton(0) && Input.mousePosition.x > 245f && Input.mousePosition.y < Screen.height - 96f;
+            bool overUiLegacy = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+            bool dragLeft = !MobileTouchControlsHud.IsEnabled && Input.GetMouseButton(0) && !overUiLegacy && Input.mousePosition.x > 245f && Input.mousePosition.y < Screen.height - 96f;
             if (mouseLookLocked || Input.GetMouseButton(1) || dragLeft)
             {
                 dx = Input.GetAxis("Mouse X") * 12f;
@@ -532,6 +537,20 @@ namespace PraxisVirtual.Unity
             }
             scroll = Input.GetAxis("Mouse ScrollWheel") * 4f;
 #endif
+            // Fusão com Controles Táteis Mobile / Tablet (Joystick Virtual + Arraste de Câmera + Botões)
+            if (MobileTouchControlsHud.IsEnabled)
+            {
+                Vector2 tMove = MobileTouchControlsHud.MoveInput;
+                mx = Mathf.Clamp(mx + tMove.x, -1f, 1f);
+                mz = Mathf.Clamp(mz + tMove.y, -1f, 1f);
+                keyYaw += MobileTouchControlsHud.KeyYawInput;
+                Vector2 tLook = MobileTouchControlsHud.ConsumeLookDelta();
+                dx += tLook.x;
+                dy += tLook.y;
+                scroll += MobileTouchControlsHud.ConsumeZoomDelta();
+                if (MobileTouchControlsHud.ConsumeInteractPressed()) interact = true;
+                if (MobileTouchControlsHud.ConsumeCameraTogglePressed()) toggleView = true;
+            }
         }
     }
 }

@@ -123,6 +123,11 @@ namespace PraxisVirtual.Unity
                 || Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.D)
                 || Input.GetKeyDown(KeyCode.Space);
 #endif
+            if (MobileTouchControlsHud.IsEnabled)
+            {
+                if (MobileTouchControlsHud.ConsumeInteractPressed() || MobileTouchControlsHud.MoveInput.sqrMagnitude > 0.25f)
+                    wantStand = true;
+            }
             if (wantStand) StandUp();
         }
 

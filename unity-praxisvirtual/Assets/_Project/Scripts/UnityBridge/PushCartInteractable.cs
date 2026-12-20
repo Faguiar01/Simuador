@@ -153,6 +153,8 @@ namespace PraxisVirtual.Unity
 #else
             releasePressed = Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Escape);
 #endif
+            if (MobileTouchControlsHud.IsEnabled && MobileTouchControlsHud.ConsumeInteractPressed())
+                releasePressed = true;
             if (releasePressed || ForkliftDrivable.ActiveDriver != null || GolfCartDrivable.ActiveDriver != null || SittableSeat.ActiveSeat != null)
             {
                 ReleaseCart();
