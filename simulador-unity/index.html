@@ -225,12 +225,25 @@
       margin-top: 14px;
       padding: 12px;
       border-radius: 10px;
-      background: rgba(185, 28, 28, 0.2);
-      border: 1px solid rgba(248, 113, 113, 0.5);
+      background: rgba(185, 28, 28, 0.24);
+      border: 1px solid rgba(248, 113, 113, 0.55);
       color: #fecaca;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       line-height: 1.45;
       text-align: left;
+      max-height: 240px;
+      overflow-y: auto;
+      word-break: break-word;
+    }
+    #prx-error pre {
+      margin-top: 8px;
+      padding: 8px;
+      border-radius: 6px;
+      background: rgba(5, 12, 23, 0.72);
+      font-size: 0.7rem;
+      max-height: 95px;
+      overflow: auto;
+      white-space: pre-wrap;
     }
     .gate-badge {
       display: inline-block;
@@ -309,8 +322,12 @@
     }
 
     @media (max-width: 720px) {
-      .prx-pill, .prx-btn-muted { display: none; }
+      .prx-pill, .prx-btn-muted, .prx-title { display: none; }
+      .prx-bar { padding: 0 8px; gap: 6px; }
+      .prx-btn { font-size: 0.72rem; padding: 5px 8px; }
       .loader-keys { grid-template-columns: 1fr; }
+      #prx-loader { justify-content: flex-start; overflow-y: auto; padding: 16px 12px; }
+      .loader-card { padding: 20px 16px; }
     }
   </style>
 </head>
@@ -466,17 +483,21 @@
           }
         }
 
-        const buildUrl = "Build";
-        const loaderUrl = buildUrl + "/simulador-unity.loader.js";
+        // Versão de cache-busting atômica: impede mistura entre .data em cache antigo e .wasm novo!
+        const BUILD_VER = "3.1.20261221";
+        const basePrefix = /\/simulador-unity$/i.test(window.location.pathname) ? "/simulador-unity/" : "";
+        const buildUrl = basePrefix + "Build";
+        const vq = "?v=" + encodeURIComponent(BUILD_VER);
+        const loaderUrl = buildUrl + "/simulador-unity.loader.js" + vq;
         const config = {
           arguments: [],
-          dataUrl: buildUrl + "/simulador-unity.data.unityweb",
-          frameworkUrl: buildUrl + "/simulador-unity.framework.js.unityweb",
-          codeUrl: buildUrl + "/simulador-unity.wasm.unityweb",
-          streamingAssetsUrl: "StreamingAssets",
+          dataUrl: buildUrl + "/simulador-unity.data.unityweb" + vq,
+          frameworkUrl: buildUrl + "/simulador-unity.framework.js.unityweb" + vq,
+          codeUrl: buildUrl + "/simulador-unity.wasm.unityweb" + vq,
+          streamingAssetsUrl: basePrefix + "StreamingAssets",
           companyName: "SENAI SC - PRAXIS Industrial",
           productName: "PraxisVirtual 3D",
-          productVersion: "3.0.0",
+          productVersion: BUILD_VER,
           showBanner: unityShowBanner,
           autoSyncPersistentDataPath: true,
           devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
@@ -515,11 +536,18 @@
               });
             })
             .catch(function (message) {
+              const rawErr = String(message || "Erro desconhecido");
+              const firstLine = rawErr.split("\n")[0].slice(0, 220);
+              const safeLine = firstLine.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+              const safeFull = rawErr.slice(0, 1400).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
               showError(
-                "<b>Erro ao carregar o PraxisVirtual 3D:</b><br/>" +
-                String(message) +
-                "<br/><br/>Dica: recarregue com <b>Ctrl+F5</b> ou use a " +
-                "<a href='" + btnLegacy.href + "' style='color:#38bdf8;font-weight:700;'>Versão Leve</a>."
+                "<b>Não foi possível iniciar o Simulador 3D neste dispositivo.</b><br/>" +
+                "<span style='opacity:0.92;'>" + safeLine + "</span>" +
+                "<div style='display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;'>" +
+                "<button type='button' onclick='location.reload()' style='padding:7px 12px;border-radius:7px;border:none;background:#0ea5e9;color:#fff;font-weight:700;cursor:pointer;'>🔄 Tentar Novamente</button>" +
+                "<a href='" + btnLegacy.href + "' style='padding:7px 12px;border-radius:7px;background:#10b981;color:#04101f;font-weight:800;text-decoration:none;'>⚡ Abrir Versão Leve</a>" +
+                "</div>" +
+                "<details style='margin-top:8px;font-size:0.74rem;'><summary style='cursor:pointer;color:#93c5fd;'>Detalhes técnicos</summary><pre>" + safeFull + "</pre></details>"
               );
             });
         };

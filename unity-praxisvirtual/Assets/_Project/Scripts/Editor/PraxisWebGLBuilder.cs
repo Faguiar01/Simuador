@@ -107,8 +107,14 @@ namespace PraxisVirtual.Editor
             {
                 if (!string.IsNullOrEmpty(preservedCustomIndex))
                 {
-                    File.WriteAllText(customIndexPath, preservedCustomIndex);
-                    Debug.Log("[PraxisWebGLBuilder] simulador-unity/index.html personalizado restaurado com sucesso!");
+                    // Carimba nova versão atômica BUILD_VER para invalidar cache HTTP/IndexedDB e evitar mistura .data/.wasm!
+                    string newVer = "3.1." + DateTime.UtcNow.ToString("yyyyMMddHHmm");
+                    string stampedHtml = System.Text.RegularExpressions.Regex.Replace(
+                        preservedCustomIndex,
+                        "const BUILD_VER = \"[^\"]+\";",
+                        $"const BUILD_VER = \"{newVer}\";");
+                    File.WriteAllText(customIndexPath, stampedHtml);
+                    Debug.Log($"[PraxisWebGLBuilder] simulador-unity/index.html restaurado com BUILD_VER={newVer}!");
                 }
                 Debug.Log($"[PraxisWebGLBuilder] 5/5 SUCESSO! Build WebGL concluído em {summary.totalTime.TotalSeconds:0.0}s | Tamanho total: {summary.totalSize / (1024.0 * 1024.0):0.00} MB -> {outDir}");
                 LogOutputFileSizes(outDir);
