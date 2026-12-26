@@ -508,7 +508,8 @@ body {
   font-size: 0.88rem;
 }
 
-.kb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
+.kb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.kb-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 .kb-card {
   background: #fff;
@@ -666,7 +667,7 @@ table.erp-edit-table td input { padding: 5px 7px; font-size: 0.82rem; border-col
   background: #f8fafc;
 }
 
-.pdf-sec { margin-top: 16px; page-break-inside: avoid; }
+.pdf-sec { margin-top: 16px; break-inside: avoid; page-break-inside: avoid; }
 .pdf-sec h2 {
   font-size: 0.90rem;
   background: #e0f2fe;
@@ -675,8 +676,11 @@ table.erp-edit-table td input { padding: 5px 7px; font-size: 0.82rem; border-col
   border-left: 4px solid #0284c7;
   border-radius: 4px;
   margin-bottom: 8px;
+  break-after: avoid;
+  page-break-after: avoid;
 }
-.pdf-sec table { width: 100%; border-collapse: collapse; font-size: 0.80rem; margin-bottom: 6px; }
+.pdf-sec table { width: 100%; border-collapse: collapse; font-size: 0.80rem; margin-bottom: 6px; break-inside: avoid; page-break-inside: avoid; }
+.pdf-case-item { margin-bottom: 10px; break-inside: avoid; page-break-inside: avoid; }
 .pdf-sec th, .pdf-sec td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
 .pdf-sec th { background: #0f172a; color: #fff; font-size: 0.75rem; }
 .pdf-text-block {
@@ -889,16 +893,337 @@ table.erp-edit-table td input { padding: 5px 7px; font-size: 0.82rem; border-col
   letter-spacing: 0.04em;
 }
 
+/* ==================== SIDEBAR SANFONA + RODAPÉ ERP ==================== */
+.erp-sidebar-search-wrap { margin-bottom: 8px; }
+.erp-block-acc-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-bottom: 4px;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid var(--erp-blue);
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.erp-block-acc-btn:hover { background: #e0f2fe; }
+.erp-block-group.is-open .erp-block-acc-btn { background: #eef6ff; border-color: #bae6fd; }
+.erp-block-acc-meta { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.erp-block-mini-tag { font-size: 0.74rem; }
+.erp-block-mini-tag.locked { opacity: 0.65; }
+.erp-block-chevron { font-size: 0.9rem; color: #475569; }
+.erp-block-items { display: grid; gap: 4px; padding-left: 4px; margin-bottom: 8px; }
+.erp-nav-item.is-locked { opacity: 0.62; background: #f8fafc; }
+.erp-nav-item.is-locked:hover { opacity: 0.9; background: #f1f5f9; }
+.erp-footer {
+  text-align: center;
+  padding: 16px 20px 24px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #64748b;
+  border-top: 1px solid var(--erp-border-soft);
+  margin-top: 18px;
+}
+
+/* ==================== ABA 1: TIMELINE 4 CARTÕES, MENTOR JOTA & CHECKLIST SAÍDA ==================== */
+.erp-jota-box {
+  background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
+  border: 1.5px solid #7dd3fc;
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: var(--erp-shadow);
+}
+.erp-jota-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.erp-jota-id { display: flex; align-items: center; gap: 10px; color: #0c4a6e; font-size: 0.90rem; }
+.erp-jota-avatar {
+  width: 38px; height: 38px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  background: #0284c7; color: #fff; font-size: 1.2rem; flex-shrink: 0;
+}
+.erp-jota-body {
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 8px;
+  background: #ffffff;
+  border-left: 4px solid #0284c7;
+  font-size: 0.87rem;
+  color: #0f172a;
+  line-height: 1.5;
+}
+#os-listen-btn.is-speaking { background: #dc2626; border-color: #b91c1c; }
+
+.erp-timeline-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.erp-tl-card {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-top: 4px solid var(--erp-blue);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.erp-tl-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.erp-tl-num {
+  width: 24px; height: 24px; border-radius: 999px;
+  background: var(--erp-navy); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.72rem; font-weight: 800;
+}
+.erp-tl-time {
+  font-size: 0.72rem; font-weight: 800; color: #0369a1;
+  background: #e0f2fe; padding: 2px 7px; border-radius: 999px;
+}
+.erp-tl-card h4 { font-size: 0.86rem; color: #0b192c; font-weight: 800; }
+.erp-tl-card p { font-size: 0.81rem; color: #334155; line-height: 1.45; }
+
+.erp-exit-list li.exit-item { border-left: 4px solid #f59e0b; background: #fffbeb; transition: all 0.15s; }
+.erp-exit-list li.exit-item.done { border-left-color: #10b981; background: #ecfdf5; color: #065f46; }
+.erp-exit-list li.exit-item.done span { text-decoration: line-through; opacity: 0.82; }
+
+.erp-pedag-details {
+  border: 1px dashed #cbd5e1;
+  border-radius: 9px;
+  padding: 8px 12px;
+  background: #f8fafc;
+}
+.erp-pedag-details summary {
+  cursor: pointer;
+  font-size: 0.80rem;
+  font-weight: 700;
+  color: #475569;
+  list-style: none;
+}
+.erp-pedag-details summary:hover { color: #0284c7; }
+.erp-pedag-content { margin-top: 10px; padding-top: 8px; border-top: 1px solid #e2e8f0; }
+
+/* ==================== ABA 2: BIBLIOTECA 2 COLS, FILTROS, PIN, MODAL FOCO & CALCULADORAS ==================== */
+.kb-search-box { position: relative; flex: 1 1 280px; display: flex; align-items: center; }
+.kb-search-box .kb-search { width: 100%; padding-right: 34px; }
+.kb-search-clear {
+  position: absolute; right: 8px;
+  width: 24px; height: 24px; border-radius: 999px;
+  border: none; background: #e2e8f0; color: #334155;
+  font-size: 1rem; font-weight: 800; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.kb-search-clear:hover { background: #cbd5e1; color: #0f172a; }
+.kb-cat-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+.kb-chip-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+.kb-chip-btn:hover { background: #e0f2fe; border-color: #7dd3fc; color: #0c4a6e; }
+.kb-chip-btn.active { background: #0284c7; border-color: #0284c7; color: #ffffff; }
+
+.kb-card.is-pinned { box-shadow: 0 0 0 2px #f59e0b55, 0 6px 18px rgba(15,23,42,0.06); }
+.kb-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.kb-theme-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: 999px;
+  border: 1px solid #bae6fd; font-size: 0.73rem; font-weight: 800;
+}
+.kb-card-actions { display: inline-flex; gap: 5px; }
+.kb-icon-btn {
+  padding: 3px 8px; border-radius: 6px;
+  border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+  font-size: 0.73rem; font-weight: 700; cursor: pointer;
+}
+.kb-icon-btn:hover { background: #e0f2fe; border-color: #7dd3fc; color: #0c4a6e; }
+.kb-icon-btn.active { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+.kb-cuidado {
+  margin-top: auto;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-left: 3px solid #f59e0b;
+  font-size: 0.78rem;
+  color: #78350f;
+}
+.kb-card-foot { padding-top: 6px; border-top: 1px solid #f1f5f9; display: flex; justify-content: flex-end; }
+.kb-jump-btn {
+  border: none; background: transparent; color: #0284c7;
+  font-size: 0.79rem; font-weight: 800; cursor: pointer; padding: 2px 4px;
+}
+.kb-jump-btn:hover { text-decoration: underline; color: #0369a1; }
+
+.kb-calc-panel {
+  background: #f0fdf4;
+  border: 1.5px solid #86efac;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+.kb-calc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; color: #065f46; font-size: 0.88rem; }
+.kb-calc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.kb-calc-card { background: #fff; border: 1px solid #bbf7d0; border-radius: 9px; padding: 10px 11px; display: grid; gap: 6px; }
+.kb-calc-card h5 { font-size: 0.80rem; color: #0f172a; font-weight: 800; }
+.kb-calc-inputs { display: grid; gap: 5px; }
+.kb-calc-inputs label { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.74rem; color: #475569; font-weight: 700; }
+.kb-calc-inputs input { width: 78px; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.80rem; font-weight: 700; text-align: right; }
+.kb-calc-res { font-size: 0.79rem; color: #065f46; background: #ecfdf5; padding: 5px 7px; border-radius: 6px; text-align: center; }
+
+.kb-modal-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(15, 23, 42, 0.76);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.kb-modal-card {
+  width: min(960px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 22px 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+.kb-modal-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid #e2e8f0;
+}
+.kb-modal-head h3 { font-size: 1.12rem; color: #0b192c; margin-top: 4px; }
+.kb-modal-body { font-size: 0.94rem; color: #1e293b; line-height: 1.55; }
+.kb-modal-body .kb-mini-table { font-size: 0.90rem; }
+.kb-modal-body .kb-mini-table th, .kb-modal-body .kb-mini-table td { padding: 9px 11px; }
+
+/* ==================== ABA 3: PROGRESSO, SANFONA, SELECTS & MAPA 2D ==================== */
+.erp-form-topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid #e2e8f0;
+}
+.erp-form-top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.erp-autosave-mini {
+  font-size: 0.75rem; font-weight: 700; color: #065f46;
+  background: #ecfdf5; border: 1px solid #a7f3d0;
+  padding: 4px 10px; border-radius: 999px;
+}
+.erp-progress-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.erp-progress-txt { font-size: 0.80rem; color: #334155; }
+.erp-progress-track { width: 220px; height: 9px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+.erp-progress-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #10b981); border-radius: 999px; transition: width 0.25s ease; }
+
+.simlab-box-card.is-attached { background: #ecfdf5; border: 2px solid #10b981; }
+.simlab-box-card.is-warn { background: #fffbeb; border: 2px solid #f59e0b; }
+
+.erp-acc-step {
+  border: 1px solid #cbd5e1;
+  border-radius: 11px;
+  background: #ffffff;
+  overflow: hidden;
+}
+.erp-acc-step.is-bonus-step { border-color: #f59e0b; }
+.erp-acc-head {
+  width: 100%;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 11px 14px;
+  border: none; background: #f8fafc;
+  color: #0b192c; font-size: 0.89rem; font-weight: 800;
+  text-align: left; cursor: pointer; transition: background 0.15s;
+}
+.erp-acc-head:hover { background: #eef6ff; }
+.erp-acc-step.is-open .erp-acc-head { background: #e0f2fe; border-bottom: 1px solid #bae6fd; }
+.erp-acc-step.is-bonus-step .erp-acc-head { background: #fffbeb; color: #78350f; }
+.erp-acc-left { display: flex; align-items: center; gap: 8px; }
+.erp-acc-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.erp-acc-badge {
+  padding: 3px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 800;
+}
+.erp-acc-badge.done { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+.erp-acc-badge.pending { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+.erp-acc-badge.bonus { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+.erp-acc-body { padding: 14px 16px; display: grid; gap: 12px; }
+
+.erp-cell-static {
+  font-size: 0.81rem; font-weight: 700; color: #0f172a;
+  line-height: 1.4; white-space: normal; word-break: break-word; min-width: 155px;
+}
+.erp-cell-ta {
+  width: 100%; min-width: 130px; min-height: 44px; padding: 6px 8px;
+  border: 1px solid #cbd5e1; border-radius: 6px;
+  font-family: inherit; font-size: 0.81rem; resize: vertical; line-height: 1.38;
+}
+.erp-cell-ta:focus, .erp-cell-select:focus { outline: none; border-color: #0284c7; box-shadow: 0 0 0 2px rgba(2,132,199,0.16); }
+.erp-cell-select {
+  width: 100%; min-width: 138px; padding: 7px 8px;
+  border: 1px solid #cbd5e1; border-radius: 6px;
+  font-size: 0.80rem; font-weight: 700; background: #fff; color: #0f172a;
+}
+.erp-cell-select[data-risk-tint="green"]  { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+.erp-cell-select[data-risk-tint="red"]    { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+.erp-cell-select[data-risk-tint="brown"]  { background: #fef3c7; border-color: #78350f; color: #451a03; }
+.erp-cell-select[data-risk-tint="yellow"] { background: #fef9c3; border-color: #ca8a04; color: #713f12; }
+.erp-cell-select[data-risk-tint="blue"]   { background: #dbeafe; border-color: #2563eb; color: #1e3a8a; }
+
+.risk-counter-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  padding: 8px 12px; margin-bottom: 8px;
+  border-radius: 8px; background: #f8fafc; border: 1px solid #cbd5e1;
+  font-size: 0.79rem; color: #1e293b;
+}
+.risk-counter-bar.ok { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+
+.erp-map-sync-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 8px 12px; border-radius: 8px;
+  background: #f0f9ff; border: 1px solid #bae6fd;
+  font-size: 0.80rem; color: #0c4a6e;
+}
+.erp-sync-ok { margin-left: auto; font-weight: 800; color: #047857; }
+.erp-sync-hint { margin-left: auto; font-size: 0.76rem; color: #64748b; }
+
+.erp-case-q-wrap { font-size: 0.81rem; color: #0369a1; }
+.erp-case-q-list { padding-left: 20px; margin-top: 4px; display: grid; gap: 3px; color: #0c4a6e; }
+
+.erp-audit-badge {
+  display: inline-flex; align-items: center;
+  padding: 4px 10px; border-radius: 999px;
+  background: #ede9fe; color: #4c1d95; border: 1.5px solid #7c3aed;
+  font-size: 0.75rem; font-weight: 800;
+}
+
 /* ==================== RESPONSIVIDADE ==================== */
+@media (max-width: 1180px) {
+  .erp-timeline-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kb-calc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 1060px) {
   .erp-shell { grid-template-columns: 1fr; }
   .erp-sidebar { position: static; max-height: none; }
   .erp-identity-grid { grid-template-columns: repeat(2, 1fr); }
-  .erp-grid-2, .erp-grid-3, .erp-audit-grid { grid-template-columns: 1fr; }
+  .erp-grid-2, .erp-grid-3, .erp-audit-grid, .kb-grid, .kb-grid-2 { grid-template-columns: 1fr; }
 }
-
 @media (max-width: 640px) {
-  .erp-identity-grid { grid-template-columns: 1fr; }
+  .erp-identity-grid, .erp-timeline-4, .kb-calc-grid { grid-template-columns: 1fr; }
   .erp-step-row { grid-template-columns: 1fr; }
 }
 

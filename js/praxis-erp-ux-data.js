@@ -1,0 +1,306 @@
+/* ==========================================================================
+   PRAXIS ERP — Roteiros Diretos (2ª Pessoa), Checklist de Saída e Dicas JOTA (ENC 01–20)
+   © 2027 Prof. Fabio Aguiar — Todos os direitos reservados. Marca Registrada ®
+   ========================================================================== */
+window.PRAXIS_ERP_UX = {
+  1: {
+    passos: [
+      { tempo: "40 min", titulo: "1. Oficina & EPI Real", texto: "Na oficina do SENAI, pegue um EPI real na mão, leia o nº do CA gravado na peça e tire até 2 fotos de riscos reais." },
+      { tempo: "40 min", titulo: "2. Simulador 3D (B1_DIAG)", texto: "Faça o quiz no Centro SENAI, entreviste a Eng. Fernanda (3 perguntas), equipe os EPIs NR-06 e baixe a Planta 2D no Minimapa [M]." },
+      { tempo: "75 min", titulo: "3. PRAXIS ERP (T01)", texto: "Marque no mínimo 8 pontos nos 5 grupos do Mapa de Riscos, preencha a Matriz + Auditoria NR-06 e resolva os 3 casos práticos." },
+      { tempo: "65 min", titulo: "4. Auditoria & PDF AVA", texto: "Troque de tela com um colega (Auditor CIPA) para revisar cores e EPCs, gere o PDF Oficial e envie no AVA." }
+    ],
+    checklist: [
+      "Quiz no Centro SENAI e entrevista (3 perguntas) com a Eng. Fernanda concluídos no 3D",
+      "Planta 2D com mínimo 8 pontos de risco marcados nos 5 grupos + Matriz NR-06 preenchida",
+      "3 Casos Práticos respondidos e até 2 fotos reais da oficina/CA anexadas",
+      "Auditoria Cruzada CIPA feita, PDF Oficial gerado e enviado no AVA"
+    ],
+    jotaDica: "Cuidado: não confunda Perigo com Risco na hora de marcar a Planta 2D! Perigo é a fonte (ex.: ruído 92 dB ou óleo no chão); Risco é a chance de dano (perda auditiva ou queda). Lembre também: Amarelo é Ergonômico, Azul é Acidente — e boné comum ou óculos riscado NÃO são EPIs pela NR-06!"
+  },
+  2: {
+    passos: [
+      { tempo: "25 min", titulo: "1. Briefing 5S & NR-23/26", texto: "Revise os 5 Sensos (Seiri a Shitsuke), áreas vermelhas de incêndio (NR-23) e cores de segurança (NR-26) na Biblioteca." },
+      { tempo: "55 min", titulo: "2. Auditoria Real SENAI", texto: "Percorra a oficina real da escola fotografando 3 boas práticas 5S e 3 oportunidades concretas de melhoria." },
+      { tempo: "90 min", titulo: "3. Planta Modelo 3D + T02", texto: "Inspecione os 8 pontos exemplares no Simulador 3D (B1_5S), suba suas fotos no ERP e monte o comparativo T02." },
+      { tempo: "50 min", titulo: "4. Revisão & PDF AVA", texto: "Faça a conferência cruzada dos sensos 5S com um colega, gere o PDF Oficial e protocole no AVA." }
+    ],
+    checklist: [
+      "8/8 pontos inspecionados na Fábrica Modelo 5S no Simulador 3D",
+      "Fotos reais da oficina do SENAI (conformidades + oportunidades) anexadas",
+      "Tabelas 5S / NR-23 / NR-26 preenchidas no PRAXIS ERP (T02)",
+      "PDF Oficial gerado e enviado no AVA"
+    ],
+    jotaDica: "Atenção na classificação 5S: Seiri é descartar o inútil; Seiton é organizar com lugar definido; Seiso é limpar inspecionando! E na NR-23, extintor e hidrante precisam ter área vermelha 100% desobstruída."
+  },
+  3: {
+    passos: [
+      { tempo: "30 min", titulo: "1. Preparação & OEE", texto: "Revise na Biblioteca a fórmula do OEE (D × P × Q) e a diferença entre Transporte (material) e Movimentação (pessoas)." },
+      { tempo: "45 min", titulo: "2. Rodada Antes no 3D", texto: "Execute o turno Antes (B1_ANTES), ative a Trilha Espaguete [T], olhe o Analytics [O] e baixe o CSV de Paradas + PNG Espaguete." },
+      { tempo: "90 min", titulo: "3. Dados T03 & Casos", texto: "Importe o CSV no ERP, calcule D × P × Q passo a passo, mapeie os 7+1 desperdícios Lean e resolva os 2 casos práticos." },
+      { tempo: "55 min", titulo: "4. Auditoria & PDF AVA", texto: "Conferência cruzada das contas de OEE com um colega, emissão do PDF Oficial e envio no AVA." }
+    ],
+    checklist: [
+      "Paradas_Antes.csv importado e Folha de Verificação preenchida sem achismos",
+      "Cálculo guiado de OEE (D × P × Q) e Matriz 7+1 Desperdícios completos",
+      "Diagrama Espaguete (PNG) anexado e 2 Casos Práticos respondidos",
+      "Auditoria Cruzada feita, PDF Oficial gerado e enviado no AVA"
+    ],
+    jotaDica: "Cuidado clássico do Encontro 3: não confunda Transporte (mover caixas/peças) com Movimentação (o operador caminhando de um lado para o outro)! E no OEE, multiplique os decimais (ex.: 0,80 × 0,90 × 0,95)."
+  },
+  4: {
+    passos: [
+      { tempo: "20 min", titulo: "1. Pareto 80/20 & APR", texto: "Entenda como priorizar as poucas causas vitais (80%) e por que a APR precisa vir ANTES de qualquer ação física." },
+      { tempo: "70 min", titulo: "2. Pareto T04 + APR T05", texto: "Importe o CSV Antes no módulo Pareto do ERP e preencha a Matriz APR (T05) com EPCs e EPIs específicos." },
+      { tempo: "70 min", titulo: "3. Rodada Depois no 3D", texto: "Aplique as correções na planta (B1_DEPOIS), exporte o CSV Depois, Espaguete Depois e o arquivo .simlab B1." },
+      { tempo: "60 min", titulo: "4. Defesa & PDF AVA", texto: "Comprove redução ≥ 30% no comparativo Antes × Depois, anexe o .simlab no ERP e envie o PDF Oficial no AVA." }
+    ],
+    checklist: [
+      "Gráfico de Pareto 80/20 gerado com CSV Antes e Depois (meta ≥ 30%)",
+      "APR (T05) preenchida com medidas de EPC antes de EPI",
+      "Arquivo .simlab B1 validado com assinatura SHA-256 no ERP",
+      "PDF Oficial consolidado (T04 + T05) gerado e enviado no AVA"
+    ],
+    jotaDica: "Nunca pule a APR antes da intervenção! No Gráfico de Pareto, ordene SEMPRE da maior perda para a menor para enxergar quais 2 ou 3 causas derrubam 80% do tempo parado."
+  },
+  5: {
+    passos: [
+      { tempo: "30 min", titulo: "1. OP × Desenho × Materiais", texto: "Revise na Biblioteca as especificações do PV-400 (Rev. 03, M6×20 Aço SAE 1020, PA66-GF30) e como abrir uma RNC." },
+      { tempo: "45 min", titulo: "2. Sala B2 & Lab. Materiais", texto: "Equipe NR-11, audite a Sala B2 e a Gaiola de Quarentena no 3D (B2_CONF) e converse com Helena, Carlos e Paulo (Docas)." },
+      { tempo: "90 min", titulo: "3. 8 Lotes, RNCs & Dilemas", texto: "Audite os 8 lotes no ERP (T06), compare Aço × Alumínio × PA66, abra 2 RNCs formais e resolva os 2 dilemas éticos." },
+      { tempo: "55 min", titulo: "4. Auditoria & PDF AVA", texto: "Revise o veredito dos 8 lotes com um colega (Auditor Qualidade), gere o PDF Oficial e protocole no AVA." }
+    ],
+    checklist: [
+      "Estação B2_CONF validada no Simulador 3D e 8/8 lotes auditados no ERP",
+      "Tabela comparativa Aço SAE 1020 × Alumínio × PA66-GF30 preenchida",
+      "2 RNCs formais completas + 2 Dilemas Éticos respondidos",
+      "Auditoria Cruzada Qualidade feita, PDF Oficial gerado e enviado no AVA"
+    ],
+    jotaDica: "Fique firme na ética técnica! Se a produção pressionar para liberar 'só 20 peças' de revisão obsoleta (Rev. 02) ou saco de PA66 furado/vencido, jamais libere verbalmente — bloqueie na Quarentena e abra RNC."
+  },
+  6: {
+    passos: [
+      { tempo: "25 min", titulo: "1. Atributos × Variáveis", texto: "Diferencie inspeção visual por atributos (OK/NOK) de medição dimensional e revise NR-11/NR-12 na bancada." },
+      { tempo: "80 min", titulo: "2. Triagem na Oficina SENAI", texto: "Compare lotes reais com a Amostra-Padrão (Golden Sample), separe OK × NOK e fotografe a bancada." },
+      { tempo: "65 min", titulo: "3. Folha T07 & Quarentena", texto: "Lance as quantidades no ERP, descreva defeitos objetivos (sem 'eu acho') e preencha a Etiqueta Vermelha." },
+      { tempo: "50 min", titulo: "4. Teste Cruzado & AVA", texto: "Um colega reinspeciona 5 peças usando apenas seus critérios escritos; gere o PDF Oficial e envie no AVA." }
+    ],
+    checklist: [
+      "Triagem física concluída na oficina usando Amostra-Padrão (OK × NOK)",
+      "Folha de Inspeção por Atributos e Etiqueta Vermelha preenchidas (T07)",
+      "Foto da Amostra-Padrão/bancada anexada e teste cruzado validado",
+      "PDF Oficial gerado e enviado no AVA"
+    ],
+    jotaDica: "Elimine palavras vagas como 'meio riscado' ou 'parece torto'! Um bom critério visual permite que qualquer operador do 2º turno chegue exatamente ao mesmo veredito OK ou NOK."
+  },
+  7: {
+    passos: [
+      { tempo: "25 min", titulo: "1. Boletim CSI & Fatos", texto: "Leia o boletim de devolução do PV-400 e entenda por que 'erro humano' é sintoma, nunca causa raiz." },
+      { tempo: "50 min", titulo: "2. Interrogatório no 3D", texto: "Entreviste Roberto (DDS), Helena (Qualidade), Carlos (Fase 2) e olhe o Analytics [O] separando Fato × Opinião no T08." },
+      { tempo: "85 min", titulo: "3. Ishikawa 6M & 5 Porquês", texto: "Monte o Ishikawa destacando causas críticas, faça os 5 Porquês com prova reversa ('Portanto...') e resolva os 2 mini-casos." },
+      { tempo: "60 min", titulo: "4. Banca CSI & PDF AVA", texto: "Passe pela Auditoria Cruzada da Banca de Peritos, ajuste sua causa raiz sistêmica e envie o PDF Oficial no AVA." }
+    ],
+    checklist: [
+      "Entrevistas com Roberto, Helena e Carlos registradas separando Fato × Opinião",
+      "Ishikawa (6M) e 5 Porquês com Prova Reversa ('Portanto...') completos",
+      "2 Mini-Casos CSI extras resolvidos sem culpar o operador",
+      "Auditoria Banca CSI concluída, PDF Oficial gerado e enviado no AVA"
+    ],
+    jotaDica: "Teste de ouro do CSI: leia seus 5 Porquês de baixo para cima usando a palavra 'PORTANTO'. Se o seu 5º Por quê terminou em 'falta de atenção do operador', pare e cave mais fundo até achar a falha no gabarito ou processo!"
+  },
+  8: {
+    passos: [
+      { tempo: "25 min", titulo: "1. Controle × Advertência", texto: "Revise na Biblioteca por que um cartaz de 'Atenção!' não é Poka-Yoke de bloqueio físico." },
+      { tempo: "85 min", titulo: "2. Protótipo Físico em Sala", texto: "Construa um dispositivo à prova de erros (gabarito assimétrico + gestão visual OK/NOK) com materiais de bancada." },
+      { tempo: "60 min", titulo: "3. Estresse Cruzado + 3D", texto: "Troque o protótipo com um colega tentando errar de propósito; valide 0% escape na bancada B2_POKAYOKE (com Luva NR-12)." },
+      { tempo: "50 min", titulo: "4. Ficha SP2 & PDF AVA", texto: "Anexe foto do protótipo físico no ERP (T09), registre os resultados dos ensaios e suba o PDF Oficial no AVA." }
+    ],
+    checklist: [
+      "Protótipo físico Poka-Yoke construído e testado sob estresse cruzado",
+      "Bancada B2_POKAYOKE validada no Simulador 3D (0% de escape)",
+      "Fotos do protótipo anexadas e Ficha SP2 (T09) preenchida",
+      "PDF Oficial gerado e enviado no AVA"
+    ],
+    jotaDica: "Poka-Yoke de verdade impede fisicamente o encaixe invertido mesmo se o operador estiver cansado no fim do turno! Lembre de equipar a Luva Anticorte NR-12 (CA 35412) ao testar no simulador."
+  },
+  9: {
+    passos: [
+      { tempo: "25 min", titulo: "1. NR-17, NR-11 & CNV", texto: "Revise Zona Neutra (90–102 cm), limite de carga manual (≤ 20 kg) e os 4 passos da Comunicação Não Violenta." },
+      { tempo: "45 min", titulo: "2. Estação NR-17 no 3D", texto: "Ajuste a Fase 2 (B3_ERGO) até bater ≥ 30% de redução ergonômica dentro do orçamento e converse com Roberto e Camila." },
+      { tempo: "85 min", titulo: "3. Dinâmica & Roleplay CNV", texto: "Participe do 'Telefone sem Fio Industrial' e pratique uma passagem de turno respeitosa em CNV sem acusações." },
+      { tempo: "65 min", titulo: "4. Checklist T10 & AVA", texto: "Preencha o comparativo ergonômico e o Checklist Padrão de Turno no ERP (T10), gere o PDF e envie no AVA." }
+    ],
+    checklist: [
+      "Estação B3_ERGO validada no Simulador 3D (redução ≥ 30%)",
+      "Tabela ergonômica NR-11/NR-17 preenchida no PRAXIS ERP (T10)",
+      "Checklist Padrão de Turno e fala em 4 passos CNV redigidos",
+      "PDF Oficial gerado e enviado no AVA"
+    ],
+    jotaDica: "Na passagem de turno com CNV, nunca comece acusando o turno anterior ('vocês sempre deixam bagunça!'). Descreva o fato neutro, o impacto na segurança/meta e faça um pedido claro e combinável."
+  },
+  10: {
+    passos: [
+      { tempo: "40 min", titulo: "1. LOTO 380V no 3D", texto: "Retire Luvas Isolantes NR-10 (CA 28910), saia pela Porta Oeste até a Subestação Externa e execute os 4 passos de Energia Zero." },
+      { tempo: "45 min", titulo: "2. Preparação do Júri", texto: "Organize sua bancada (Acusação, Defesa, Testemunha ou Conselho) e consulte a Perita Fernanda sobre NR-10/12 e CAT." },
+      { tempo: "85 min", titulo: "3. Sessão do Júri Simulado", texto: "Conduza a sustentação oral, réplica/tréplica e votação fundamentada diferenciando imprudência, imperícia e negligência." },
+      { tempo: "50 min", titulo: "4. Ata SP3 & PDF AVA", texto: "Registre os 4 passos LOTO, a fundamentação legal e o Protocolo Anti-Burla (T11) no ERP e suba o PDF no AVA." }
+    ],
+    checklist: [
+      "Bloqueio LOTO (4 passos de Energia Zero) concluído na Subestação Externa 380V",
+      "Diferença entre Imprudência, Imperícia e Negligência fundamentada no T11",
+      "Veredito do Júri + Protocolo Anti-Burla e Direito de Recusa redigidos",
+      "PDF Oficial gerado e enviado no AVA"
+    ],
+    jotaDica: "O Passo 4 do LOTO (Testar Energia Zero) é o que separa um bloqueio seguro de um acidente fatal! Nunca confie apenas na chave desligada — teste ausência de tensão e use seu cadeado individual."
+  },
+  11: {
+    passos: [
+      { tempo: "20 min", titulo: "1. Takt & Lei de Little", texto: "Calcule o Takt-Time do pedido e organize as 3 bancadas físicas + Mini-Supermercado FIFO + bandeja Milk Run." },
+      { tempo: "45 min", titulo: "2. Rodada 1 (Empurrado)", texto: "Produza sem limite de estoque e anote no ERP (T12) o aumento de WIP, atrasos e peças paradas entre postos." },
+      { tempo: "55 min", titulo: "3. Rodada 2 (Puxado)", texto: "Ative os cartões Kanban e a rota Milk Run, compare WIP e Lead Time pela Lei de Little na calculadora do ERP." },
+      { tempo: "100 min", titulo: "4. Galpão 2 (3D) & AVA", texto: "Calibre a estação B4_KANBAN no 3D até zerar rupturas em 8h, preencha sua tabela FIFO real (T12) e envie o PDF no AVA." }
+    ],
+    checklist: [
+      "Calculadora Empurrado × Puxado (Lei de Little) preenchida com dados da dinâmica",
+      "Estação B4_KANBAN validada no Simulador 3D (0 rupturas em 8h)",
+      "Tabela de dimensionamento FIFO, Kanban e Milk Run preenchida no T12",
+      "PDF Oficial gerado e enviado no AVA"
+    ],
+    jotaDica: "Pela Lei de Little (Lead Time = WIP ÷ Taxa de Saída), encher a linha de estoque em processo NÃO entrega mais rápido — só faz cada peça esperar muito mais! Abasteça FIFO sempre por trás e consuma pela frente."
+  },
+  12: {
+    passos: [
+      { tempo: "20 min", titulo: "1. Briefing NR-12 & SMED", texto: "Alinhe as regras de segurança e EPIs do Lab. de Plásticos e prepare o cronômetro para separar Setup Interno × Externo." },
+      { tempo: "85 min", titulo: "2. Visita Lab. Plásticos", texto: "Acompanhe a troca de molde real no laboratório, cronometre cada etapa e anote deslocamentos na tabela T13." },
+      { tempo: "65 min", titulo: "3. SMED 3D (150s → ≤55s)", texto: "Equipe Luva NR-12, use a Talha SMED e a Ferramentaria na Fase 1 (B4_SMED) para bater ≤ 55 s sem burlar NR-12." },
+      { tempo: "50 min", titulo: "4. Relatório T13 & AVA", texto: "Lance o Antes × Depois no módulo SMED do ERP, anexe foto/CSV se disponível, gere o PDF Oficial e envie no AVA." }
+    ],
+    checklist: [
+      "Cronoanálise real do Lab. de Plásticos registrada na tabela SMED (T13)",
+      "Estação B4_SMED validada no Simulador 3D (≤ 55 s sem violar NR-12)",
+      "Comparativo de ganho em Disponibilidade OEE preenchido no ERP",
+      "PDF Oficial gerado e enviado no AVA"
+    ],
+    jotaDica: "O segredo do SMED é converter Setup Interno em Externo (pré-aquecer o molde na Ferramentaria e trazer ferramentas antes de parar a máquina) — jamais burle a porta NR-12 para ganhar segundos!"
+  },
+  13: {
+    passos: [
+      { tempo: "25 min", titulo: "1. CONAMA 275 & NR-25", texto: "Revise as cores oficiais e o perigo da contaminação cruzada (resíduo com óleo/graxa vira Laranja Classe I!)." },
+      { tempo: "45 min", titulo: "2. Ecoponto no 3D", texto: "Retire Respirador PFF2 + Luva Química (CA 38944) no Dispenser e valide a Central Ambiental no Galpão 2 (B4_RESIDUOS)." },
+      { tempo: "95 min", titulo: "3. Roteiro & Rádio da Fábrica", texto: "Preencha a matriz CONAMA (T14), escreva o roteiro e grave seu áudio/vídeo educativo de 1m30s a 2m00s." },
+      { tempo: "55 min", titulo: "4. Mostra & PDF AVA", texto: "Apresente o episódio para a turma, gere o PDF Oficial (T14) e poste junto com a mídia no AVA." }
+    ],
+    checklist: [
+      "Central Ambiental CONAMA 275 validada no Galpão 2 (com EPI CA 38944)",
+      "Matriz CONAMA / NR-25 e Logística Reversa (KLT/Paletes) preenchida no T14",
+      "Roteiro e mídia 'Rádio da Fábrica' (1m30–2m00) finalizados",
+      "PDF Oficial + áudio/vídeo enviados no AVA"
+    ],
+    jotaDica: "Pegadinha clássica: estopa ou embalagem plástica contaminada com óleo NÃO vai no Vermelho — vai no LARANJA (Resíduo Perigoso Classe I, NR-25)! E caixas KLT retornam pela Logística Reversa."
+  },
+  14: {
+    passos: [
+      { tempo: "25 min", titulo: "1. SIPOC, Teto & Payback", texto: "Revise na Biblioteca o fluxo SIPOC, a Matriz Impacto × Esforço (teto R$ 5.000) e a fórmula de Payback Simples." },
+      { tempo: "45 min", titulo: "2. Consultoria 2º Andar (3D)", texto: "Suba ao Mezanino 2º Andar, leia os 3 Painéis 4K ao vivo e entreviste Juliana (PCP), Patrícia (Financeiro) e Lucas (Marketing)." },
+      { tempo: "95 min", titulo: "3. T15 + Payback + Dilemas", texto: "Monte o SIPOC do PV-400, selecione projetos dentro dos R$ 5.000, calcule o Payback e resolva os 2 dilemas orçamentários." },
+      { tempo: "55 min", titulo: "4. Comitê Financeiro & AVA", texto: "Passe pela Auditoria Cruzada (saldo positivo + responsáveis 5W2H), gere o PDF Oficial e protocole no AVA." }
+    ],
+    checklist: [
+      "Consultoria com os 3 gerentes do 2º Andar + leitura dos Painéis 4K registrada",
+      "SIPOC do PV-400 + Plano 5W2H dentro do teto R$ 5.000 (saldo positivo)",
+      "Payback Simples calculado e 2 Dilemas Orçamentários respondidos",
+      "Auditoria Comitê Financeiro feita, PDF Oficial gerado e enviado no AVA"
+    ],
+    jotaDica: "Nunca estoure o teto de R$ 5.000 e nunca corte item obrigatório de NR para sobrar dinheiro! Use a conta Payback = Investimento ÷ Economia Mensal para convencer a Patrícia (Financeiro)."
+  },
+  15: {
+    passos: [
+      { tempo: "20 min", titulo: "1. Sensores, CLP & LGPD", texto: "Revise na Biblioteca a diferença entre sensores Indutivo, Óptico e Capacitivo e o uso de códigos anônimos (LGPD)." },
+      { tempo: "85 min", titulo: "2. Visita Lab. Smart 4.0", texto: "Observe no laboratório do SENAI sensores em operação, leitura no CLP, torres Andon e rastreabilidade digital." },
+      { tempo: "65 min", titulo: "3. Lab. Smart 4.0 & CCO (3D)", texto: "Explore o Lab. Smart 4.0 e o CCO no Simulador 3D e valide parâmetros + 3 ciclos PDCA na estação B5_SMART40." },
+      { tempo: "50 min", titulo: "4. Relatório T16 & AVA", texto: "Preencha a tabela de sensores/CLP e diretrizes LGPD no ERP (T16), gere o PDF Oficial e envie no AVA." }
+    ],
+    checklist: [
+      "Estação B5_SMART40 validada no Simulador 3D (sensores + 3 ciclos PDCA)",
+      "Tabela de tecnologias 4.0 (Indutivo, Óptico, Capacitivo, CLP, SCADA) preenchida",
+      "Lógica Andon e diretrizes LGPD fundamentadas no T16",
+      "PDF Oficial gerado e enviado no AVA"
+    ],
+    jotaDica: "Atenção ao escolher o sensor: Indutivo detecta SOMENTE metais (eixo/parafuso Aço SAE 1020); para caixa plástica KLT ou nível de resina PA66 no funil, use sensor Óptico ou Capacitivo!"
+  },
+  16: {
+    passos: [
+      { tempo: "20 min", titulo: "1. Alerta de Crise Total", texto: "Entenda os 3 alertas simultâneos no CCO (Subestação 380V, Falha CLP e Ruptura Milk Run) e a ordem de prioridade." },
+      { tempo: "75 min", titulo: "2. Contenção no CCO (3D)", texto: "Coordene a resposta sem burlar NRs nem misturar lotes e preencha o Diário de Bordo da Crise no ERP (T17)." },
+      { tempo: "75 min", titulo: "3. POP Visual NBR 9050", texto: "Crie um POP de 1 página em alto contraste, verbos no infinitivo, pictogramas e altura/recursos acessíveis (Lei 13.146)." },
+      { tempo: "50 min", titulo: "4. Teste < 2 min & AVA", texto: "Peça para um colega executar a rotina em menos de 2 min só pelo seu POP, faça ajustes e envie o PDF T17 no AVA." }
+    ],
+    checklist: [
+      "Diário de Bordo da Crise Total (3 alertas simultâneos) preenchido no T17",
+      "POP Visual Acessível de 1 página (NBR 9050 / Lei 13.146) estruturado",
+      "Teste de usabilidade cruzado (< 2 min) registrado com ajustes",
+      "PDF Oficial gerado e enviado no AVA"
+    ],
+    jotaDica: "Em crise simultânea, a hierarquia é inegociável: 1º Vidas e Segurança (LOTO/NR-10/12), 2º Qualidade/Contenção, 3º Fluxo! No POP acessível, comece cada passo com verbo no infinitivo e alto contraste."
+  },
+  17: {
+    passos: [
+      { tempo: "15 min", titulo: "1. Setup LGPD Individual", texto: "Confira seu código individual, inicie sessão limpa no 3D (B5_AUDIT) e visualize as 9 estações no Minimapa." },
+      { tempo: "60 min", titulo: "2. Circuito 9 Estações (3D)", texto: "Execute individualmente as 9 estações (C1 a C6) usando os EPIs corretos de cada setor e baixe seu .simlab SHA-256." },
+      { tempo: "85 min", titulo: "3. Relatório T18 + Auditoria", texto: "Importe o .simlab no ERP, justifique C1–C6 e resolva os 2 cenários da Auditoria Integrada de 2ª Parte." },
+      { tempo: "60 min", titulo: "4. Validação & Recuperação", texto: "Professor audita os .simlab em lote (Recuperação Paralela se pendente); aprovados fazem o Pré-Diagnóstico Hackathon (Bônus)." }
+    ],
+    checklist: [
+      "Circuito individual 9/9 concluído no 3D e arquivo .simlab (SHA-256) validado no ERP",
+      "Tabela justificativa dos 6 Critérios Críticos (C1 a C6) preenchida no T18",
+      "2 Cenários da Auditoria Integrada de 2ª Parte respondidos",
+      "PDF Oficial + arquivo .simlab enviados no AVA"
+    ],
+    jotaDica: "Na prova individual, atenção redobrada aos EPIs específicos da Aba 2 do Dispenser antes de entrar na Subestação 380V (NR-10), Empilhadeiras (NR-11), SMED/Robô (NR-12) e CONAMA (PFF2) — e encerre devolvendo o EPI!"
+  },
+  18: {
+    passos: [
+      { tempo: "25 min", titulo: "1. Escolha da Dor Real", texto: "Selecione um problema real da Planta PRAXIS (ou da empresa parceira) apoiado em números dos Blocos 1–5." },
+      { tempo: "55 min", titulo: "2. Canvas T19 + Viabilidade", texto: "Preencha a Parte 1 do Canvas Hackathon no ERP e valide custo, payback e NRs com Patrícia/Carlos no 3D." },
+      { tempo: "100 min", titulo: "3. Protótipo Tangível", texto: "Construa a 1ª versão funcional do seu protótipo (físico em sala/SENAI LAB ou digital) e tire fotos do progresso." },
+      { tempo: "40 min", titulo: "4. Checkpoint & PDF AVA", texto: "Valide rapidamente na bancada com o professor, anexe as fotos do protótipo no T19 e suba o PDF no AVA." }
+    ],
+    checklist: [
+      "Dor real com dados quantitativos e meta definidos no Canvas (T19)",
+      "Viabilidade financeira (custo/payback) e conformidade NR verificadas",
+      "1ª versão tangível do protótipo construída e fotografada no ERP",
+      "PDF Oficial do Sprint Hackathon (T19 Parte 1) enviado no AVA"
+    ],
+    jotaDica: "Inovação industrial não precisa ser cara — precisa resolver uma dor real medida em números! Foque em um protótipo simples que você consiga demonstrar funcionando na mão ou na tela."
+  },
+  19: {
+    passos: [
+      { tempo: "20 min", titulo: "1. Roteiro Pitch (2–3 min)", texto: "Estruture o roteiro na Parte 2 do T19: Dor com dados → Protótipo ao vivo → Ganho/Payback → Fechamento." },
+      { tempo: "95 min", titulo: "2. Acabamento & Gravação", texto: "Finalize o protótipo e grave o vídeo ou podcast demonstrativo (2–3 min) com áudio limpo e cenas do 3D/protótipo." },
+      { tempo: "65 min", titulo: "3. Sabatina dos Tubarões", texto: "Enfrente 3 perguntas difíceis (custo, adesão do 3º turno e NRs) e registre as respostas blindadas na Parte 3 do T19." },
+      { tempo: "40 min", titulo: "4. Ensaio & Entrega AVA", texto: "Cronometre sua apresentação final, gere o PDF atualizado do T19 e suba junto com o vídeo/podcast no AVA." }
+    ],
+    checklist: [
+      "Protótipo finalizado e vídeo/podcast demonstrativo (2–3 min) gravado",
+      "Roteiro de Pitch (Parte 2) e 3 respostas da Sabatina (Parte 3) preenchidos no T19",
+      "Ensaio cronometrado realizado dentro do tempo da banca",
+      "PDF Oficial T19 completo + vídeo/áudio enviados no AVA"
+    ],
+    jotaDica: "As 3 perguntas que toda banca faz: Quanto custa e em quantos meses se paga? Como evitar que o 3º turno abandone a ideia? Ela respeita 100% as NRs? Deixe essas 3 respostas na ponta da língua!"
+  },
+  20: {
+    passos: [
+      { tempo: "110 min", titulo: "1. Grande Final (Shark Tank)", texto: "Exiba seu vídeo de 2–3 min, demonstre o protótipo ao vivo (com Tour 3D opcional) e responda à arguição da banca." },
+      { tempo: "35 min", titulo: "2. Conferência do Dossiê", texto: "Revise na tabela do T20 se todos os 5 Blocos (T01–T19, CSVs e .simlab) estão completos e protocolados no AVA." },
+      { tempo: "50 min", titulo: "3. Autoavaliação & Portfólio", texto: "Preencha as competências socioemocionais (CS1–CS8) e escreva seu resumo técnico para Currículo/LinkedIn." },
+      { tempo: "25 min", titulo: "4. Fechamento da UC", texto: "Receba a devolutiva formativa do Prof. Fabio Aguiar, gere o PDF Oficial T20 e finalize sua entrega no AVA!" }
+    ],
+    checklist: [
+      "Pitch Final apresentado e defendido na Auditoria ao Vivo (Shark Tank)",
+      "Dossiê Operacional Consolidado (Blocos 1 a 5) conferido na tabela T20",
+      "Autoavaliação CS1–CS8 e Resumo de Portfólio/Currículo redigidos",
+      "PDF Oficial T20 gerado e enviado no AVA"
+    ],
+    jotaDica: "No seu resumo para Currículo e LinkedIn, troque frases genéricas por resultados concretos: cite as NRs, ferramentas (5S, Pareto, Ishikawa, Poka-Yoke, LOTO, Kanban, SMED, CLP/4.0) e os ganhos percentuais comprovados!"
+  }
+};

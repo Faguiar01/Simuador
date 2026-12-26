@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PRAXIS ERP Industrial — Gestão de Operações &amp; Dossiê do Aprendiz | SENAI/SC</title>
+  <title>PRAXIS ERP Industrial — Gestão de Operações &amp; Dossiê do Aprendiz | Prof. Fabio Aguiar ®</title>
   <link rel="stylesheet" href="css/erp.css" />
 </head>
 <body>
@@ -14,8 +14,8 @@
       <a class="erp-brand" href="erp.html" title="PRAXIS ERP Industrial">
         <div class="erp-logo-hex">PRX</div>
         <div>
-          <h1>PRAXIS ERP INDUSTRIAL · SENAI/SC</h1>
-          <p>Sistema Corporativo de Ordens de Serviço, Biblioteca Técnica &amp; Dossiê PDF (AVA)</p>
+          <h1>PRAXIS ERP INDUSTRIAL ®</h1>
+          <p>Sistema Corporativo de Ordens de Serviço, Biblioteca Técnica &amp; Dossiê PDF • © 2027 Prof. Fabio Aguiar</p>
         </div>
       </a>
 
@@ -43,16 +43,11 @@
   <!-- CONTEÚDO PRINCIPAL -->
   <div class="erp-shell">
 
-    <!-- SIDEBAR DE MÓDULOS / 20 ENCONTROS -->
+    <!-- SIDEBAR DE MÓDULOS / 20 ENCONTROS (MENU SANFONA POR BLOCO) -->
     <aside class="erp-sidebar no-print" aria-label="Módulos e Encontros do ERP">
-      <div class="erp-uc-box">
-        <label for="erp-uc-select">Unidade Curricular (Multi-UC)</label>
-        <select id="erp-uc-select">
-          <option value="aprimoramento-profissional">AIAP · Aprimoramento Profissional (20 Enc.)</option>
-        </select>
+      <div class="erp-sidebar-search-wrap">
+        <input type="search" id="erp-nav-filter" class="erp-sidebar-search" placeholder="Filtrar encontro, NR ou ferramenta..." />
       </div>
-
-      <input type="search" id="erp-nav-filter" class="erp-sidebar-search" placeholder="Filtrar encontro, NR ou ferramenta..." />
 
       <div id="erp-sidebar-nav"></div>
 
@@ -147,9 +142,17 @@
     </main>
   </div>
 
+  <!-- MODAL MODO FOCO (TELA CHEIA PARA TABELAS E GUIAS DA BIBLIOTECA PRAXIS) -->
+  <div id="kb-focus-modal" class="kb-modal-overlay no-print" style="display:none;" role="dialog" aria-modal="true"></div>
+
+  <footer class="erp-footer no-print">
+    © 2027 Prof. Fabio Aguiar — Todos os direitos reservados. Marca Registrada ®
+  </footer>
+
   <script src="js/praxis-pass.js"></script>
   <script src="templates-ava/templates-catalog.js"></script>
   <script src="js/praxis-knowledge.js"></script>
+  <script src="js/praxis-erp-ux-data.js"></script>
   <script src="js/praxis-erp.js"></script>
 </body>
 </html>

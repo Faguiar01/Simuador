@@ -8,8 +8,8 @@
   "use strict";
 
   const SALT = "PRAXIS-SENAI-SC-JOINVILLE-AIAP-2027-V1";
-  // PIN Docente padrão: SENAI2027 (armazenado apenas como hash SHA-256 com salt)
-  const TEACHER_PIN_HASH = "7cd9b63ba28b6ffb352b8f180b58971a4c2637ff487471914f42676c08e23c20";
+  // PIN Docente armazenado exclusivamente como hash SHA-256 com salt
+  const TEACHER_PIN_HASH = "8e7a3d8265f965ebd4ac3d2a187fd5662f9dc0102b0a2cba184920c07fcf376b";
   const ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"; // 31 caracteres sem ambiguidade (0/O/1/I/L removidos)
   const SESSION_KEY = "praxis_pass_session_v1";
 
@@ -629,7 +629,7 @@
     wrap.innerHTML = `
       <div class="prx-tgate-card">
         <span class="badge amber">🔐 ÁREA RESTRITA AO PROFESSOR</span>
-        <h2>Portal Docente SENAI/SC</h2>
+        <h2>Portal Docente · PRAXIS Industrial</h2>
         <p>Digite o <b>PIN Docente</b> uma única vez nesta sessão para acessar Cursos, Trilha de Encontros, Passes da Aula, Auditoria <code>.simlab</code> e Kit de Templates AVA.</p>
         <form id="prx-tgate-form" autocomplete="off">
           <input class="prx-tgate-in" id="prx-tgate-in" type="password" placeholder="Digite o PIN Docente" required autofocus />

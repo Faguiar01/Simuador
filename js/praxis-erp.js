@@ -7,16 +7,52 @@
   "use strict";
 
   const PROFILE_KEY = "praxis_erp_profile_v1";
+  const KB_PINS_KEY = "praxis_erp_kb_pins_v1";
   const TRILHA_URL = "dados/aprendizagem/assistente-producao/aprimoramento-profissional.json";
-  const CATALOGO_URL = "dados/catalogo.json";
 
   let trilha = null;
   let currentEncId = 1;
   let currentTab = "os";
   let kbShowAll = false;
   let kbQuery = "";
+  let kbCategory = "todos";
+  let kbCalcOpen = false;
+  let openBlockIds = new Set([1]);
+  let formOpenSections = {};
+  let lastSavedTime = "";
+  let isSpeakingMission = false;
   let profile = loadProfile();
   let riskCanvasDataUrl = null;
+  let activeProgressRefresher = null;
+
+  function nowTimeHM() {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  }
+
+  function loadKbPins() {
+    try { return JSON.parse(localStorage.getItem(KB_PINS_KEY) || "[]"); } catch { return []; }
+  }
+
+  function toggleKbPin(id) {
+    const pins = loadKbPins();
+    const idx = pins.indexOf(id);
+    if (idx >= 0) pins.splice(idx, 1);
+    else pins.unshift(id);
+    try { localStorage.setItem(KB_PINS_KEY, JSON.stringify(pins)); } catch (_) {}
+  }
+
+  function stopMissionSpeech() {
+    isSpeakingMission = false;
+    try {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    } catch (_) {}
+    const btn = document.getElementById("os-listen-btn");
+    if (btn) {
+      btn.textContent = "🔊 Ouvir a Missão (30s)";
+      btn.classList.remove("is-speaking");
+    }
+  }
 
   // ==================== UTILITÁRIOS ====================
   function esc(v) {
@@ -109,8 +145,10 @@
   function saveEncState(encId, state) {
     try {
       localStorage.setItem(encStorageKey(encId), JSON.stringify(state));
-      setSaveStatus(`Encontro ${pad2(encId)} salvo automaticamente ✓`);
+      lastSavedTime = nowTimeHM();
+      setSaveStatus(`✓ Rascunho salvo às ${lastSavedTime}`);
       updateSidebarDots();
+      if (typeof activeProgressRefresher === "function") activeProgressRefresher();
     } catch (err) {
       setSaveStatus("Aviso: limite de espaço no navegador — reduza fotos grandes ou salve rascunho .json");
     }
@@ -119,6 +157,8 @@
   function setSaveStatus(msg) {
     const el = document.getElementById("erp-save-status");
     if (el) el.textContent = msg;
+    const formPill = document.getElementById("form-autosave-pill");
+    if (formPill && lastSavedTime) formPill.textContent = `✓ Rascunho salvo às ${lastSavedTime}`;
   }
 
   function hasEncContent(encId) {
@@ -128,6 +168,7 @@
       const st = JSON.parse(raw);
       if (st.simlab) return true;
       if (Array.isArray(st.photos) && st.photos.length > 0) return true;
+      if (st.exitChecklist && Object.values(st.exitChecklist).some(Boolean)) return true;
       if (st.checklist && Object.values(st.checklist).some(Boolean)) return true;
       if (st.templates) {
         for (const t of Object.values(st.templates)) {
@@ -275,15 +316,6 @@
     bindTopActions();
     bindTabs();
 
-    // Carrega catálogo Multi-UC
-    try {
-      const cRes = await fetch(CATALOGO_URL);
-      if (cRes.ok) {
-        const cat = await cRes.json();
-        populateUcSelector(cat);
-      }
-    } catch (_) {}
-
     // Carrega trilha oficial dos 20 encontros
     try {
       const res = await fetch(TRILHA_URL);
@@ -309,29 +341,11 @@
       }
     }
 
+    const initEnc = trilha.encontros.find((e) => e.id === currentEncId) || trilha.encontros[0];
+    openBlockIds = new Set([initEnc.temporada]);
+
     renderSidebar();
     selectEncounter(currentEncId, currentTab, false);
-  }
-
-  function populateUcSelector(cat) {
-    const sel = document.getElementById("erp-uc-select");
-    if (!sel || !cat?.etapas) return;
-    sel.innerHTML = "";
-    const optActive = document.createElement("option");
-    optActive.value = "aprimoramento-profissional";
-    optActive.textContent = "AIAP · Aprimoramento Profissional (20 Enc. — Ativa)";
-    sel.appendChild(optActive);
-
-    cat.etapas.forEach((et) => {
-      (et.cursos || []).forEach((c) => {
-        if (c.id === "assistente-producao") return;
-        const opt = document.createElement("option");
-        opt.value = c.id;
-        opt.disabled = true;
-        opt.textContent = `${et.nome} · ${c.nome} (Em expansão Multi-UC)`;
-        sel.appendChild(opt);
-      });
-    });
   }
 
   function bindProfileInputs() {
@@ -450,6 +464,7 @@
   }
 
   function switchTab(tab) {
+    stopMissionSpeech();
     currentTab = tab;
     document.querySelectorAll(".erp-tab-btn").forEach((b) => {
       b.classList.toggle("active", b.dataset.tab === tab);
@@ -472,42 +487,70 @@
     } catch (_) {}
   }
 
-  // ==================== SIDEBAR ====================
+  // ==================== SIDEBAR (MENU SANFONA POR BLOCO + TRAVA DE ENCONTROS) ====================
   function renderSidebar(filter = "") {
     const wrap = document.getElementById("erp-sidebar-nav");
     if (!wrap || !trilha) return;
     wrap.innerHTML = "";
 
+    const activeFilter = String(filter || "").trim().toLowerCase();
+
     trilha.temporadas.forEach((temp) => {
       const encs = trilha.encontros.filter((e) => {
         if (e.temporada !== temp.id) return false;
-        if (!filter) return true;
-        const hay = `${e.id} ${e.titulo} ${e.nr} ${e.formato} ${e.objetivo}`.toLowerCase();
-        return hay.includes(filter);
+        if (!activeFilter) return true;
+        const hay = `${e.id} e${pad2(e.id)} ${e.titulo} ${e.nr} ${e.formato} ${e.objetivo}`.toLowerCase();
+        return hay.includes(activeFilter);
       });
       if (!encs.length) return;
 
+      const hasUnlockedInBlock = encs.some((e) => !window.PraxisPass || window.PraxisPass.isUnlocked(e.id));
+      const isExpanded = Boolean(activeFilter) || openBlockIds.has(temp.id);
+
       const grp = document.createElement("div");
-      grp.className = "erp-block-group";
+      grp.className = "erp-block-group" + (isExpanded ? " is-open" : "");
       const shortTitle = temp.nome.split("—")[0].trim();
-      grp.innerHTML = `<div class="erp-block-title" style="border-left-color:${esc(temp.cor)}">${esc(shortTitle)}</div>`;
+
+      const hdrBtn = document.createElement("button");
+      hdrBtn.type = "button";
+      hdrBtn.className = "erp-block-acc-btn";
+      hdrBtn.style.borderLeftColor = temp.cor || "#0284c7";
+      hdrBtn.setAttribute("aria-expanded", String(isExpanded));
+      hdrBtn.innerHTML = `
+        <span class="erp-block-acc-title">${esc(shortTitle)}</span>
+        <span class="erp-block-acc-meta">
+          ${hasUnlockedInBlock ? `<span class="erp-block-mini-tag" title="Contém encontro liberado">🔓</span>` : `<span class="erp-block-mini-tag locked" title="Bloco trancado">🔒</span>`}
+          <span class="erp-block-chevron">${isExpanded ? "▾" : "▸"}</span>
+        </span>
+      `;
+      hdrBtn.onclick = () => {
+        if (openBlockIds.has(temp.id)) openBlockIds.delete(temp.id);
+        else openBlockIds.add(temp.id);
+        renderSidebar(document.getElementById("erp-nav-filter")?.value || "");
+      };
+      grp.appendChild(hdrBtn);
+
+      const listWrap = document.createElement("div");
+      listWrap.className = "erp-block-items";
+      listWrap.style.display = isExpanded ? "grid" : "none";
 
       encs.forEach((e) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "erp-nav-item" + (e.id === currentEncId ? " active" : "");
+        const unlocked = !window.PraxisPass || window.PraxisPass.isUnlocked(e.id);
+        btn.className = "erp-nav-item" + (e.id === currentEncId ? " active" : "") + (!unlocked ? " is-locked" : "");
         btn.dataset.encId = String(e.id);
         const filled = hasEncContent(e.id);
-        const unlocked = !window.PraxisPass || window.PraxisPass.isUnlocked(e.id);
         btn.innerHTML = `
           <span class="erp-nav-code">E${pad2(e.id)}</span>
           <span style="flex:1;">${esc(e.titulo)}</span>
-          <span class="erp-lock-ico" title="${unlocked ? "Encontro liberado nesta sessão" : "Bloqueado — solicite o passe ao professor"}">${unlocked ? "🔓" : "🔒"}</span>
+          <span class="erp-lock-ico" title="${unlocked ? "Encontro liberado nesta sessão" : "Trancado — solicite o passe ao professor"}">${unlocked ? "🔓" : "🔒"}</span>
           <span class="erp-nav-dot ${filled ? "filled" : ""}" title="${filled ? "Em andamento / preenchido" : "Ainda sem lançamentos"}"></span>
         `;
         btn.onclick = () => selectEncounter(e.id, currentTab, true);
-        grp.appendChild(btn);
+        listWrap.appendChild(btn);
       });
+      grp.appendChild(listWrap);
       wrap.appendChild(grp);
     });
   }
@@ -515,14 +558,15 @@
   function updateSidebarDots() {
     document.querySelectorAll(".erp-nav-item").forEach((btn) => {
       const id = Number(btn.dataset.encId);
+      const unlocked = !window.PraxisPass || window.PraxisPass.isUnlocked(id);
       btn.classList.toggle("active", id === currentEncId);
+      btn.classList.toggle("is-locked", !unlocked);
       const dot = btn.querySelector(".erp-nav-dot");
       if (dot) dot.classList.toggle("filled", hasEncContent(id));
       const lock = btn.querySelector(".erp-lock-ico");
       if (lock && window.PraxisPass) {
-        const unlocked = window.PraxisPass.isUnlocked(id);
         lock.textContent = unlocked ? "🔓" : "🔒";
-        lock.title = unlocked ? "Encontro liberado nesta sessão" : "Bloqueado — solicite o passe ao professor";
+        lock.title = unlocked ? "Encontro liberado nesta sessão" : "Trancado — solicite o passe ao professor";
       }
     });
   }
@@ -587,10 +631,15 @@
 
   // ==================== SELECIONAR ENCONTRO ====================
   function selectEncounter(encId, tab, scrollTop) {
+    stopMissionSpeech();
     currentEncId = encId;
     riskCanvasDataUrl = null;
     kbShowAll = false;
+    kbCategory = "todos";
+    formOpenSections = {};
     const enc = trilha.encontros.find((e) => e.id === encId) || trilha.encontros[0];
+    openBlockIds = new Set([enc.temporada]);
+    renderSidebar(document.getElementById("erp-nav-filter")?.value || "");
     const temp = trilha.temporadas.find((t) => t.id === enc.temporada);
     const num = pad2(enc.id);
     const cen = enc.simulador?.cenario || "B1_DIAG";
@@ -660,238 +709,701 @@
     if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // ==================== ABA 1: ORDEM DE SERVIÇO ====================
+  // ==================== ABA 1: ORDEM DE SERVIÇO (LIMPA, DIRETA E ACIONÁVEL) ====================
   function renderOsTab(enc) {
-    const num = pad2(enc.id);
     const state = loadEncState(enc.id);
+    state.exitChecklist = state.exitChecklist || {};
     const wrap = document.getElementById("tab-os");
-    const epis = enc.episNecessarios || ["Kit Básico NR-06 (Circulação)"];
-    const setores = enc.setoresPlanta || [enc.simulador?.ambiente || "Planta PRAXIS"];
     const cen = enc.simulador?.cenario || "B1_DIAG";
+    const ux = (window.PRAXIS_ERP_UX && window.PRAXIS_ERP_UX[enc.id]) || null;
 
-    const etapasHtml = (enc.etapasTurno || []).map((st) => `
-      <div class="erp-step-row">
-        <span class="erp-step-time">${esc(st.tempo)}</span>
-        <div><b>${esc(st.titulo)}:</b> ${esc(st.texto)}</div>
+    const passos = (ux && ux.passos && ux.passos.length)
+      ? ux.passos
+      : (enc.etapasTurno || []).map((st, i) => ({
+          tempo: st.tempo,
+          titulo: `${i + 1}. ${st.titulo}`,
+          texto: st.texto
+        }));
+
+    const checklistItems = (ux && ux.checklist && ux.checklist.length)
+      ? ux.checklist
+      : [
+          "Missão prática no Simulador 3D / Oficina concluída",
+          "Lançamentos e evidências preenchidos na Aba 3",
+          "PDF Oficial gerado e enviado no AVA"
+        ];
+
+    const jotaDica = (ux && ux.jotaDica)
+      ? ux.jotaDica
+      : `Foque em coletar evidências reais no Simulador 3D (${cen}) e justificar cada decisão com base na Biblioteca PRAXIS (${enc.nr}) antes de emitir o PDF Oficial!`;
+
+    const timelineHtml = passos.map((p, idx) => `
+      <div class="erp-tl-card">
+        <div class="erp-tl-top">
+          <span class="erp-tl-num">0${idx + 1}</span>
+          <span class="erp-tl-time">${esc(p.tempo)}</span>
+        </div>
+        <h4>${esc(p.titulo)}</h4>
+        <p>${esc(p.texto)}</p>
       </div>
     `).join("");
 
-    let idx = 0;
-    const critHtml = (enc.criteriosCriticos || []).map((c) => {
-      idx++;
-      const k = `c_${idx}`;
+    const exitChkHtml = checklistItems.map((item, idx) => {
+      const k = `ex_${idx + 1}`;
+      const checked = Boolean(state.exitChecklist[k]);
       return `
-        <li class="crit">
+        <li class="exit-item ${checked ? "done" : ""}">
           <label>
-            <input type="checkbox" data-chk="${k}" ${state.checklist[k] ? "checked" : ""} />
-            <span><b style="color:#b91c1c;">[CRÍTICO]</b> ${esc(c)}</span>
+            <input type="checkbox" data-exit-chk="${k}" ${checked ? "checked" : ""} />
+            <span>${esc(item)}</span>
           </label>
         </li>`;
     }).join("");
 
-    const desHtml = (enc.criteriosDesejaveis || []).map((d) => {
-      idx++;
-      const k = `c_${idx}`;
-      return `
-        <li class="des">
-          <label>
-            <input type="checkbox" data-chk="${k}" ${state.checklist[k] ? "checked" : ""} />
-            <span><b style="color:#0369a1;">[DESEJÁVEL]</b> ${esc(d)}</span>
-          </label>
-        </li>`;
-    }).join("");
+    const doneCount = checklistItems.filter((_, idx) => Boolean(state.exitChecklist[`ex_${idx + 1}`])).length;
 
     wrap.innerHTML = `
-      <div class="erp-grid-2">
-        <article class="erp-panel">
-          <h3><span>🏭 Cenário Industrial &amp; Situação-Problema</span><span class="erp-badge light-blue">PV-400</span></h3>
-          <p style="font-size:0.87rem;color:#1e293b;margin-bottom:10px;">${esc(enc.cenario)}</p>
-          <div class="erp-callout">
-            <b>Missão Prática (Simulador + Mundo Real):</b> ${esc(enc.dinamica)}
-          </div>
-        </article>
-
-        <article class="erp-panel">
-          <h3><span>🦺 EPIs Obrigatórios &amp; Setores no Simulador 3D</span><span class="erp-badge light-amber">${esc(cen)}</span></h3>
-          <p style="font-size:0.80rem;font-weight:700;color:#475569;margin-bottom:4px;">EPIs exigidos no Dispenser Automático NR-06:</p>
-          <div class="erp-chip-list">
-            ${epis.map((e) => `<span class="erp-chip epi">🦺 ${esc(e)}</span>`).join("")}
-          </div>
-          <p style="font-size:0.80rem;font-weight:700;color:#475569;margin:12px 0 4px;">Setores da Planta PRAXIS envolvidos:</p>
-          <div class="erp-chip-list">
-            ${setores.map((s) => `<span class="erp-chip">📍 ${esc(s)}</span>`).join("")}
-          </div>
-          <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;">
-            <a class="erp-btn erp-btn-blue" id="os-open-sim" href="${esc(buildSimUrl(enc))}" target="_blank" rel="noopener noreferrer">🚀 Abrir Simulador 3D (${esc(cen)})</a>
-            <button class="erp-btn erp-btn-light" type="button" id="os-go-kb">📚 Consultar Biblioteca PRAXIS</button>
-            <button class="erp-btn erp-btn-emerald" type="button" id="os-go-form">📝 Ir para Lançamentos →</button>
-          </div>
-        </article>
-      </div>
-
+      <!-- 1. CENÁRIO & MISSÃO + AÇÕES RÁPIDAS -->
       <article class="erp-panel">
-        <h3>⏱️ Roteiro do Encontro de 4 Horas (Simulador 3D ↔ Oficina SENAI ↔ PRAXIS ERP)</h3>
-        <div class="erp-step-list">${etapasHtml}</div>
+        <h3>
+          <span>🏭 Cenário Industrial &amp; Missão de Hoje</span>
+          <span class="erp-badge light-blue">Produto PV-400 · ${esc(cen)}</span>
+        </h3>
+        <p style="font-size:0.89rem;color:#1e293b;margin-bottom:10px;line-height:1.55;">${esc(enc.cenario)}</p>
+        <div class="erp-callout" style="margin-bottom:14px;">
+          <b>Seu objetivo prático hoje:</b> ${esc(enc.objetivo)}
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:9px;align-items:center;">
+          <a class="erp-btn erp-btn-blue" id="os-open-sim" href="${esc(buildSimUrl(enc))}" target="_blank" rel="noopener noreferrer">🚀 Abrir Simulador 3D (${esc(cen)})</a>
+          <button class="erp-btn erp-btn-light" type="button" id="os-go-kb">📚 Consultar Biblioteca PRAXIS</button>
+          <button class="erp-btn erp-btn-emerald" type="button" id="os-go-form">📝 Ir para Lançamentos &amp; Evidências →</button>
+        </div>
       </article>
 
+      <!-- 2. DICA DO MENTOR JOTA + BOTÃO OUVIR A MISSÃO (30s) -->
+      <article class="erp-jota-box">
+        <div class="erp-jota-head">
+          <div class="erp-jota-id">
+            <span class="erp-jota-avatar">🤖</span>
+            <div>
+              <strong>Dica do Mentor JOTA — Resumo em 30s &amp; Alerta de Erro Comum</strong>
+              <div style="font-size:0.75rem;color:#0369a1;">Ouça o briefing rápido ou leia o ponto de atenção antes de começar</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="erp-btn erp-btn-blue erp-btn-sm" id="os-listen-btn">🔊 Ouvir a Missão (30s)</button>
+            <button type="button" class="erp-btn erp-btn-light erp-btn-sm" id="os-jota-toggle">Recolher ▴</button>
+          </div>
+        </div>
+        <div class="erp-jota-body" id="os-jota-body">
+          <p>${esc(jotaDica)}</p>
+        </div>
+      </article>
+
+      <!-- 3. LINHA DO TEMPO HORIZONTAL EM 4 CARTÕES (2ª PESSOA) -->
+      <article class="erp-panel">
+        <h3>
+          <span>⏱️ Seu Passo a Passo nas 4 Horas de Aula</span>
+          <span class="erp-badge light-emerald">Simulador 3D ↔ Oficina ↔ PRAXIS ERP</span>
+        </h3>
+        <div class="erp-timeline-4">${timelineHtml}</div>
+      </article>
+
+      <!-- 4. CHECKLIST DE SAÍDA + ENTREGÁVEL AVA ENXUTO -->
       <div class="erp-grid-2">
         <article class="erp-panel">
-          <h3>✅ Conferência de Critérios MSEP (Marque ao Concluir)</h3>
-          <ul class="erp-checklist">${critHtml}${desHtml}</ul>
+          <h3>
+            <span>🎯 O que você precisa entregar hoje</span>
+            <span class="erp-badge ${doneCount === checklistItems.length ? "light-emerald" : "light-amber"}" id="os-exit-count">${doneCount}/${checklistItems.length} concluídos</span>
+          </h3>
+          <ul class="erp-checklist erp-exit-list">${exitChkHtml}</ul>
         </article>
 
-        <article class="erp-panel">
-          <h3>🎓 Capacidades, Conhecimentos &amp; Entrega no AVA</h3>
-          <div class="erp-callout emerald" style="margin-bottom:10px;">
-            <b>Entregável Oficial no AVA:</b> ${esc(enc.entrega)}
+        <article class="erp-panel" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+          <div>
+            <h3><span>📦 Entrega Oficial no AVA</span><span class="erp-badge light-blue">${esc(enc.nr)}</span></h3>
+            <div class="erp-callout emerald">
+              <b>Entregável Oficial no AVA:</b> ${esc(enc.entrega)}
+            </div>
           </div>
-          <p style="font-size:0.78rem;font-weight:800;color:#0f172a;margin-bottom:4px;">Capacidades Desenvolvidas:</p>
-          <ul style="padding-left:18px;font-size:0.82rem;color:#334155;margin-bottom:10px;">
-            ${(enc.capacidades || []).map((c) => `<li>${esc(c)}</li>`).join("")}
-          </ul>
-          <p style="font-size:0.78rem;font-weight:800;color:#0f172a;margin-bottom:4px;">Conhecimentos Abrangidos:</p>
-          <ul style="padding-left:18px;font-size:0.82rem;color:#334155;">
-            ${(enc.conhecimentos || []).map((c) => `<li>${esc(c)}</li>`).join("")}
-          </ul>
+
+          <details class="erp-pedag-details">
+            <summary>🎓 Ver matriz pedagógica da aula (Capacidades &amp; Conhecimentos)</summary>
+            <div class="erp-pedag-content">
+              <p style="font-size:0.78rem;font-weight:800;color:#0f172a;margin-bottom:4px;">Capacidades Desenvolvidas:</p>
+              <ul style="padding-left:18px;font-size:0.81rem;color:#334155;margin-bottom:10px;">
+                ${(enc.capacidades || []).map((c) => `<li>${esc(c)}</li>`).join("")}
+              </ul>
+              <p style="font-size:0.78rem;font-weight:800;color:#0f172a;margin-bottom:4px;">Conhecimentos Abrangidos:</p>
+              <ul style="padding-left:18px;font-size:0.81rem;color:#334155;">
+                ${(enc.conhecimentos || []).map((c) => `<li>${esc(c)}</li>`).join("")}
+              </ul>
+            </div>
+          </details>
         </article>
       </div>
     `;
 
-    wrap.querySelectorAll("input[data-chk]").forEach((cb) => {
+    wrap.querySelectorAll("input[data-exit-chk]").forEach((cb) => {
       cb.addEventListener("change", () => {
         const st = loadEncState(enc.id);
-        st.checklist[cb.dataset.chk] = cb.checked;
+        st.exitChecklist = st.exitChecklist || {};
+        st.exitChecklist[cb.dataset.exitChk] = cb.checked;
         saveEncState(enc.id, st);
+        const li = cb.closest("li");
+        if (li) li.classList.toggle("done", cb.checked);
+        const cnt = checklistItems.filter((_, i) => Boolean(st.exitChecklist[`ex_${i + 1}`])).length;
+        const badge = document.getElementById("os-exit-count");
+        if (badge) {
+          badge.textContent = `${cnt}/${checklistItems.length} concluídos`;
+          badge.className = `erp-badge ${cnt === checklistItems.length ? "light-emerald" : "light-amber"}`;
+        }
       });
     });
+
+    const jotaToggle = document.getElementById("os-jota-toggle");
+    const jotaBody = document.getElementById("os-jota-body");
+    if (jotaToggle && jotaBody) {
+      jotaToggle.onclick = () => {
+        const hidden = jotaBody.style.display === "none";
+        jotaBody.style.display = hidden ? "block" : "none";
+        jotaToggle.textContent = hidden ? "Recolher ▴" : "Mostrar dica ▾";
+      };
+    }
+
+    const listenBtn = document.getElementById("os-listen-btn");
+    if (listenBtn) {
+      listenBtn.onclick = () => {
+        if (!("speechSynthesis" in window)) {
+          alert("Seu navegador não suporta síntese de voz. Leia a Dica do Mentor JOTA abaixo!");
+          return;
+        }
+        if (isSpeakingMission) {
+          stopMissionSpeech();
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const resumoFalado = `Encontro ${enc.id}, ${enc.titulo}. ${enc.objetivo} Dica do Mentor Jota: ${jotaDica}`;
+        const utt = new SpeechSynthesisUtterance(resumoFalado);
+        utt.lang = "pt-BR";
+        utt.rate = 1.05;
+        utt.onend = () => stopMissionSpeech();
+        utt.onerror = () => stopMissionSpeech();
+        isSpeakingMission = true;
+        listenBtn.textContent = "⏹ Parar Áudio";
+        listenBtn.classList.add("is-speaking");
+        window.speechSynthesis.speak(utt);
+      };
+    }
 
     document.getElementById("os-go-kb").onclick = () => { kbShowAll = false; switchTab("kb"); };
     document.getElementById("os-go-form").onclick = () => switchTab("form");
   }
 
-  // ==================== ABA 2: BIBLIOTECA TÉCNICA PRAXIS ====================
+  // ==================== ABA 2: BIBLIOTECA TÉCNICA PRAXIS (2 COLS, FILTROS, PIN, MODAL FOCO & CALCULADORAS) ====================
+  function openKbFocusModal(title, badgeText, innerHtml, cuidado) {
+    const modal = document.getElementById("kb-focus-modal");
+    if (!modal) return;
+    modal.style.display = "flex";
+    modal.innerHTML = `
+      <div class="kb-modal-card">
+        <div class="kb-modal-head">
+          <div>
+            <span class="erp-badge light-blue">${esc(badgeText || "Biblioteca PRAXIS")}</span>
+            <h3>${esc(title)}</h3>
+          </div>
+          <button type="button" class="erp-btn erp-btn-light erp-btn-sm" id="kb-modal-close">✕ Fechar [ESC]</button>
+        </div>
+        <div class="kb-modal-body">
+          ${innerHtml}
+          ${cuidado ? `<div class="kb-cuidado" style="margin-top:14px;">⚠️ <b>Atenção na prova/relatório:</b> ${esc(cuidado)}</div>` : ""}
+        </div>
+      </div>
+    `;
+    const closeFn = () => {
+      modal.style.display = "none";
+      modal.innerHTML = "";
+    };
+    modal.querySelector("#kb-modal-close").onclick = closeFn;
+    modal.onclick = (ev) => { if (ev.target === modal) closeFn(); };
+    const onEsc = (ev) => {
+      if (ev.key === "Escape") {
+        closeFn();
+        document.removeEventListener("keydown", onEsc);
+      }
+    };
+    document.addEventListener("keydown", onEsc);
+  }
+
+  function renderKbCalculators(container) {
+    container.innerHTML = `
+      <div class="kb-calc-panel">
+        <div class="kb-calc-head">
+          <strong>🧮 Calculadoras Rápidas PRAXIS — Teste as Fórmulas na Hora</strong>
+          <button type="button" class="erp-btn erp-btn-light erp-btn-sm" id="kb-calc-hide">Fechar Calculadoras ▴</button>
+        </div>
+        <div class="kb-calc-grid">
+          <div class="kb-calc-card">
+            <h5>1. OEE (D × P × Q)</h5>
+            <div class="kb-calc-inputs">
+              <label>Disp. (%)<input type="number" id="kc-oee-d" value="85" min="0" max="100" /></label>
+              <label>Perf. (%)<input type="number" id="kc-oee-p" value="90" min="0" max="100" /></label>
+              <label>Qual. (%)<input type="number" id="kc-oee-q" value="96" min="0" max="100" /></label>
+            </div>
+            <div class="kb-calc-res" id="kc-oee-out">OEE Global = <b>73,4%</b></div>
+          </div>
+          <div class="kb-calc-card">
+            <h5>2. Takt-Time</h5>
+            <div class="kb-calc-inputs">
+              <label>Tempo (s)<input type="number" id="kc-tk-t" value="28800" min="1" /></label>
+              <label>Demanda (pç)<input type="number" id="kc-tk-d" value="480" min="1" /></label>
+            </div>
+            <div class="kb-calc-res" id="kc-tk-out">Takt = <b>60,0 s/peça</b></div>
+          </div>
+          <div class="kb-calc-card">
+            <h5>3. Lei de Little (W = WIP ÷ λ)</h5>
+            <div class="kb-calc-inputs">
+              <label>WIP (pç)<input type="number" id="kc-lt-w" value="12" min="0" /></label>
+              <label>Saída λ (pç/min)<input type="number" id="kc-lt-l" value="2" min="0.1" step="0.1" /></label>
+            </div>
+            <div class="kb-calc-res" id="kc-lt-out">Lead Time = <b>6,00 min</b></div>
+          </div>
+          <div class="kb-calc-card">
+            <h5>4. Ganho SMED (%)</h5>
+            <div class="kb-calc-inputs">
+              <label>Antes (s)<input type="number" id="kc-sm-a" value="150" min="1" /></label>
+              <label>Depois (s)<input type="number" id="kc-sm-d" value="50" min="0" /></label>
+            </div>
+            <div class="kb-calc-res" id="kc-sm-out">Redução = <b>-66,7%</b> (-100 s)</div>
+          </div>
+        </div>
+      </div>
+    `;
+    const recalc = () => {
+      const d = Number(container.querySelector("#kc-oee-d").value) || 0;
+      const p = Number(container.querySelector("#kc-oee-p").value) || 0;
+      const q = Number(container.querySelector("#kc-oee-q").value) || 0;
+      const oee = (d / 100) * (p / 100) * (q / 100) * 100;
+      container.querySelector("#kc-oee-out").innerHTML = `OEE Global = <b>${oee.toFixed(1).replace(".", ",")}%</b> ${oee >= 85 ? "(Classe Mundial ✓)" : "(Meta ≥ 85%)"}`;
+
+      const t = Number(container.querySelector("#kc-tk-t").value) || 0;
+      const dem = Number(container.querySelector("#kc-tk-d").value) || 1;
+      container.querySelector("#kc-tk-out").innerHTML = `Takt = <b>${(t / dem).toFixed(1).replace(".", ",")} s/peça</b>`;
+
+      const wip = Number(container.querySelector("#kc-lt-w").value) || 0;
+      const lam = Number(container.querySelector("#kc-lt-l").value) || 0.1;
+      container.querySelector("#kc-lt-out").innerHTML = `Lead Time = <b>${(wip / lam).toFixed(2).replace(".", ",")} min</b>`;
+
+      const sa = Number(container.querySelector("#kc-sm-a").value) || 1;
+      const sd = Number(container.querySelector("#kc-sm-d").value) || 0;
+      const red = ((sa - sd) / sa) * 100;
+      container.querySelector("#kc-sm-out").innerHTML = `Redução = <b>-${red.toFixed(1).replace(".", ",")}%</b> (${sa - sd} s ganhos)`;
+    };
+    container.querySelectorAll("input").forEach((inp) => inp.addEventListener("input", recalc));
+    container.querySelector("#kb-calc-hide").onclick = () => { kbCalcOpen = false; renderKbTab(); };
+    recalc();
+  }
+
+  function jumpToFormTarget(targetKey) {
+    switchTab("form");
+    setTimeout(() => {
+      if (!targetKey || targetKey === "form-top") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      const el = document.querySelector(`[data-step-key="${CSS.escape(targetKey)}"]`);
+      if (el) {
+        const key = el.dataset.stepKey;
+        formOpenSections[key] = true;
+        const body = el.querySelector(".erp-acc-body");
+        const chev = el.querySelector(".erp-acc-chev");
+        if (body) body.style.display = "grid";
+        if (chev) chev.textContent = "▾";
+        el.classList.add("is-open");
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }, 60);
+  }
+
   function renderKbTab() {
     const wrap = document.getElementById("tab-kb");
     const allItems = window.PRAXIS_KNOWLEDGE || [];
+    const pins = loadKbPins();
     const q = kbQuery.trim().toLowerCase();
 
     const filtered = allItems.filter((item) => {
-      const inEnc = kbShowAll || (item.encontros && item.encontros.includes(currentEncId));
-      if (!inEnc && !q) return false;
+      const byCat = kbCategory === "todos" || item.grupoFiltro === kbCategory;
+      if (!byCat) return false;
+      const inEnc = kbShowAll || kbCategory !== "todos" || Boolean(q) || (item.encontros && item.encontros.includes(currentEncId));
+      if (!inEnc) return false;
       if (!q) return true;
-      const hay = `${item.titulo} ${item.categoria} ${item.resumo} ${item.html}`.toLowerCase();
+      const hay = `${item.titulo} ${item.categoria} ${item.resumo} ${item.cuidado || ""} ${item.html}`.toLowerCase();
       return hay.includes(q);
     });
 
+    // Guias fixados (Pin) sobem para o topo automaticamente!
+    filtered.sort((a, b) => {
+      const pa = pins.includes(a.id) ? 0 : 1;
+      const pb = pins.includes(b.id) ? 0 : 1;
+      return pa - pb;
+    });
+
+    const catChips = [
+      { id: "todos", label: "Todos" },
+      { id: "sst", label: "🦺 SST / NRs" },
+      { id: "qualidade", label: "🔍 Qualidade" },
+      { id: "lean", label: "📊 Lean & Produção" },
+      { id: "formulas", label: "🧮 Fórmulas" },
+      { id: "produto", label: "⚙️ Produto PV-400" }
+    ];
+
+    const showCalcNow = kbCalcOpen || kbCategory === "formulas";
+
     wrap.innerHTML = `
-      <h3><span>📚 Biblioteca Técnica PRAXIS — Intranet de Consulta &amp; Normas</span><span class="erp-badge light-emerald">${filtered.length} guias técnicos</span></h3>
-      <p style="font-size:0.84rem;color:#475569;margin-bottom:12px;">Consulte conceitos oficiais, tabelas de cores (Mapa de Riscos, NR-26, CONAMA 275), fórmulas (OEE, Takt, Lei de Little) e a ficha técnica do <b>Atuador PV-400</b> enquanto preenche o relatório do seu encontro.</p>
+      <h3>
+        <span>📚 Biblioteca Técnica PRAXIS — Intranet de Consulta &amp; Normas</span>
+        <span class="erp-badge light-emerald">${filtered.length} guias técnicos</span>
+      </h3>
+      <p style="font-size:0.84rem;color:#475569;margin-bottom:12px;">Clique em qualquer tabela ou em <b>⛶ Expandir</b> para ler em tela cheia no PC ou celular da oficina. Use o alfinete <b>📌</b> para fixar seus guias favoritos no topo.</p>
+
       <div class="kb-toolbar">
-        <input type="search" id="kb-search-input" class="kb-search" value="${esc(kbQuery)}" placeholder="Pesquisar na Biblioteca PRAXIS (ex.: perigo, NR-06, CA, PA66, Pareto, LOTO, SMED, CONAMA, NBR 9050)..." />
-        <button type="button" class="erp-btn ${!kbShowAll ? "erp-btn-blue" : "erp-btn-light"} erp-btn-sm" id="kb-mode-enc">Guias do Encontro ${pad2(currentEncId)}</button>
-        <button type="button" class="erp-btn ${kbShowAll ? "erp-btn-blue" : "erp-btn-light"} erp-btn-sm" id="kb-mode-all">Ver Toda a Biblioteca (${allItems.length})</button>
+        <div class="kb-search-box">
+          <input type="search" id="kb-search-input" class="kb-search" value="${esc(kbQuery)}" placeholder="Pesquisar na Biblioteca PRAXIS (ex.: perigo, NR-06, CA, PA66, Pareto, LOTO, SMED, CONAMA)..." />
+          ${q ? `<button type="button" class="kb-search-clear" id="kb-search-clear" title="Limpar busca">×</button>` : ""}
+        </div>
+        <button type="button" class="erp-btn ${!kbShowAll && kbCategory === "todos" ? "erp-btn-blue" : "erp-btn-light"} erp-btn-sm" id="kb-mode-enc">Guias do E${pad2(currentEncId)}</button>
+        <button type="button" class="erp-btn ${kbShowAll && kbCategory === "todos" ? "erp-btn-blue" : "erp-btn-light"} erp-btn-sm" id="kb-mode-all">Toda a Biblioteca (${allItems.length})</button>
+        <button type="button" class="erp-btn ${showCalcNow ? "erp-btn-emerald" : "erp-btn-light"} erp-btn-sm" id="kb-calc-toggle">🧮 Calculadoras Rápidas</button>
       </div>
-      <div class="kb-grid">
-        ${filtered.length ? filtered.map((item) => `
-          <article class="kb-card" style="border-top-color:${esc(item.cor || "#0284c7")}">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-              <span class="erp-badge light-blue">${esc(item.categoria)}</span>
-              <small style="color:#64748b;font-weight:700;">Enc. ${(item.encontros || []).length > 6 ? "Geral" : item.encontros.map(pad2).join(", ")}</small>
-            </div>
-            <h4>${esc(item.titulo)}</h4>
-            <p>${esc(item.resumo)}</p>
-            <div>${item.html}</div>
-          </article>
-        `).join("") : `<p style="color:#64748b;padding:16px;">Nenhum guia encontrado para "${esc(kbQuery)}". Tente outro termo técnico.</p>`}
+
+      <div class="kb-cat-chips">
+        ${catChips.map((c) => `
+          <button type="button" class="kb-chip-btn ${kbCategory === c.id ? "active" : ""}" data-kb-cat="${c.id}">${c.label}</button>
+        `).join("")}
+      </div>
+
+      <div id="kb-calc-slot"></div>
+
+      <div class="kb-grid kb-grid-2">
+        ${filtered.length ? filtered.map((item) => {
+          const isPinned = pins.includes(item.id);
+          return `
+            <article class="kb-card ${isPinned ? "is-pinned" : ""}" style="border-top-color:${esc(item.cor || "#0284c7")}" data-kb-id="${esc(item.id)}">
+              <div class="kb-card-top">
+                <span class="kb-theme-tag" style="color:${esc(item.cor || "#0284c7")};border-color:${esc(item.cor || "#0284c7")}44;background:${esc(item.cor || "#0284c7")}12;">
+                  <span>${esc(item.icone || "📘")}</span> ${esc(item.categoria)}
+                </span>
+                <div class="kb-card-actions">
+                  <button type="button" class="kb-icon-btn ${isPinned ? "active" : ""}" data-kb-pin="${esc(item.id)}" title="${isPinned ? "Desafixar do topo" : "Fixar no topo da Biblioteca"}">📌${isPinned ? " Fixado" : ""}</button>
+                  <button type="button" class="kb-icon-btn" data-kb-expand="${esc(item.id)}" title="Abrir em tela cheia (Modo Foco)">⛶ Expandir</button>
+                </div>
+              </div>
+              <h4>${esc(item.titulo)}</h4>
+              <p>${esc(item.resumo)}</p>
+              <div class="kb-card-body">${item.html}</div>
+              ${item.cuidado ? `<div class="kb-cuidado">⚠️ <b>Atenção:</b> ${esc(item.cuidado)}</div>` : ""}
+              ${item.linkLancamento ? `
+                <div class="kb-card-foot">
+                  <button type="button" class="kb-jump-btn" data-kb-jump="${esc(item.linkLancamento.target)}">${esc(item.linkLancamento.texto)}</button>
+                </div>
+              ` : ""}
+            </article>
+          `;
+        }).join("") : `<p style="color:#64748b;padding:16px;grid-column:1/-1;">Nenhum guia encontrado para "${esc(kbQuery)}". Clique em <b>×</b> para limpar a busca.</p>`}
       </div>
     `;
 
+    if (showCalcNow) {
+      renderKbCalculators(document.getElementById("kb-calc-slot"));
+    }
+
     const sIn = document.getElementById("kb-search-input");
     if (sIn) {
-      sIn.focus();
-      sIn.setSelectionRange(sIn.value.length, sIn.value.length);
+      if (q) {
+        sIn.focus();
+        sIn.setSelectionRange(sIn.value.length, sIn.value.length);
+      }
       sIn.addEventListener("input", (e) => {
         kbQuery = e.target.value;
         renderKbTab();
       });
     }
-    document.getElementById("kb-mode-enc").onclick = () => { kbShowAll = false; renderKbTab(); };
-    document.getElementById("kb-mode-all").onclick = () => { kbShowAll = true; renderKbTab(); };
+    const clearBtn = document.getElementById("kb-search-clear");
+    if (clearBtn) {
+      clearBtn.onclick = () => { kbQuery = ""; renderKbTab(); };
+    }
+
+    document.getElementById("kb-mode-enc").onclick = () => { kbShowAll = false; kbCategory = "todos"; kbQuery = ""; renderKbTab(); };
+    document.getElementById("kb-mode-all").onclick = () => { kbShowAll = true; kbCategory = "todos"; renderKbTab(); };
+    document.getElementById("kb-calc-toggle").onclick = () => { kbCalcOpen = !showCalcNow; if (!kbCalcOpen && kbCategory === "formulas") kbCategory = "todos"; renderKbTab(); };
+
+    wrap.querySelectorAll("[data-kb-cat]").forEach((btn) => {
+      btn.onclick = () => { kbCategory = btn.dataset.kbCat; renderKbTab(); };
+    });
+    wrap.querySelectorAll("[data-kb-pin]").forEach((btn) => {
+      btn.onclick = () => { toggleKbPin(btn.dataset.kbPin); renderKbTab(); };
+    });
+    wrap.querySelectorAll("[data-kb-expand]").forEach((btn) => {
+      btn.onclick = () => {
+        const it = allItems.find((x) => x.id === btn.dataset.kbExpand);
+        if (it) openKbFocusModal(it.titulo, it.categoria, `<p style="margin-bottom:10px;color:#334155;">${esc(it.resumo)}</p>${it.html}`, it.cuidado);
+      };
+    });
+    // Clicar em qualquer tabela dentro dos cards da Biblioteca abre direto em Modo Foco!
+    wrap.querySelectorAll(".kb-card .kb-mini-table").forEach((tbl) => {
+      tbl.title = "Clique para ampliar a tabela em tela cheia";
+      tbl.style.cursor = "zoom-in";
+      tbl.addEventListener("click", () => {
+        const cardEl = tbl.closest(".kb-card");
+        const it = allItems.find((x) => x.id === cardEl?.dataset.kbId);
+        if (it) openKbFocusModal(it.titulo, it.categoria, it.html, it.cuidado);
+      });
+    });
+    wrap.querySelectorAll("[data-kb-jump]").forEach((btn) => {
+      btn.onclick = () => jumpToFormTarget(btn.dataset.kbJump);
+    });
   }
 
-  // ==================== ABA 3: LANÇAMENTOS, CALCULADORAS, SIMLAB & FOTOS ====================
+  // ==================== HELPERS DE PROGRESSO & PENDÊNCIAS (ABA 3 + ABA 4) ====================
+  function countTableFilledRows(campo, rows) {
+    const locked = new Set(campo.lockedCols || []);
+    let filled = 0;
+    (rows || []).forEach((r) => {
+      const hasInput = (r || []).some((cell, ci) => !locked.has(ci) && String(cell || "").trim().length > 0);
+      if (hasInput) filled++;
+    });
+    return { filled, total: (rows || []).length };
+  }
+
+  function computeEncounterProgress(enc, tpls, st) {
+    const steps = [];
+    const pendingNames = [];
+
+    tpls.forEach((tpl) => {
+      const ts = (st.templates && st.templates[tpl.id]) || {};
+
+      if (tpl.special === "risk-map") {
+        const dots = Array.isArray(ts.riskDots) ? ts.riskDots : [];
+        const ok = dots.length >= 8;
+        steps.push({ key: "risk-map", label: "Mapa de Riscos 2D", done: ok, badge: `${dots.length}/8 pts` });
+        if (!ok) pendingNames.push(`Mapa de Riscos (${dots.length}/8 pontos)`);
+      }
+
+      (tpl.campos || []).forEach((campo) => {
+        if (campo.tipo === "table") {
+          const rows = Array.isArray(ts[campo.id]) ? ts[campo.id] : campo.rows;
+          const { filled, total } = countTableFilledRows(campo, rows);
+          const minTarget = Math.min(total, campo.id === "riscos_setor" ? 6 : Math.max(1, Math.ceil(total * 0.6)));
+          const ok = filled >= minTarget;
+          steps.push({ key: campo.id, label: campo.label.split("(")[0].trim(), done: ok, badge: `${filled}/${total}` });
+          if (!ok) pendingNames.push(campo.label.split("(")[0].trim());
+        } else if (campo.tipo === "textarea") {
+          const ok = String(ts[campo.id] || "").trim().length >= 20;
+          steps.push({ key: campo.id, label: campo.label.split("(")[0].trim(), done: ok, badge: ok ? "OK" : "0/1" });
+          if (!ok) pendingNames.push(campo.label.split("(")[0].trim());
+        }
+      });
+
+      if (Array.isArray(tpl.casosPraticos) && tpl.casosPraticos.length) {
+        const cSaved = ts.casos || {};
+        const doneC = tpl.casosPraticos.filter((c) => String(cSaved[c.id] || "").trim().length >= 15).length;
+        const ok = doneC === tpl.casosPraticos.length;
+        steps.push({ key: `casos_${tpl.id}`, label: "Casos Práticos PRAXIS", done: ok, badge: `${doneC}/${tpl.casosPraticos.length}` });
+        if (!ok) pendingNames.push(`Casos Práticos (${doneC}/${tpl.casosPraticos.length})`);
+      }
+
+      if (tpl.auditoriaCruzada) {
+        const a = ts.auditoria || {};
+        const ok = Boolean((a.auditor || "").trim() && ((a.pontosFortes || "").trim() || (a.melhorias || "").trim()));
+        steps.push({ key: `audit_${tpl.id}`, label: "Auditoria Cruzada", done: ok, badge: ok ? "OK" : "Pendente" });
+        if (!ok) pendingNames.push("Auditoria Cruzada entre Pares");
+      }
+    });
+
+    const total = Math.max(steps.length, 1);
+    const doneCount = steps.filter((x) => x.done).length;
+    const pct = Math.round((doneCount / total) * 100);
+    return { steps, pendingNames, doneCount, total, pct };
+  }
+
+  function buildAccordionStep(parent, opts) {
+    const isOpen = Boolean(opts.defaultOpen);
+    formOpenSections[opts.key] = isOpen;
+    const step = document.createElement("div");
+    step.className = "erp-acc-step" + (isOpen ? " is-open" : "") + (opts.extraClass ? " " + opts.extraClass : "");
+    step.dataset.stepKey = opts.key;
+
+    const head = document.createElement("button");
+    head.type = "button";
+    head.className = "erp-acc-head";
+    head.innerHTML = `
+      <span class="erp-acc-left">
+        <span class="erp-acc-status" data-acc-icon>${opts.done ? "✅" : (opts.optional ? "⭐" : "⏳")}</span>
+        <span class="erp-acc-title">${esc(opts.title)}</span>
+      </span>
+      <span class="erp-acc-right">
+        <span class="erp-acc-badge ${opts.done ? "done" : (opts.optional ? "bonus" : "pending")}" data-acc-badge>${esc(opts.badge || "")}</span>
+        <span class="erp-acc-chev">${isOpen ? "▾" : "▸"}</span>
+      </span>
+    `;
+
+    const body = document.createElement("div");
+    body.className = "erp-acc-body";
+    body.style.display = isOpen ? "grid" : "none";
+
+    head.onclick = () => {
+      const nowOpen = body.style.display === "none";
+      body.style.display = nowOpen ? "grid" : "none";
+      step.classList.toggle("is-open", nowOpen);
+      formOpenSections[opts.key] = nowOpen;
+      const ch = head.querySelector(".erp-acc-chev");
+      if (ch) ch.textContent = nowOpen ? "▾" : "▸";
+    };
+
+    step.appendChild(head);
+    step.appendChild(body);
+    parent.appendChild(step);
+    return { step, body };
+  }
+
+  // ==================== ABA 3: LANÇAMENTOS EM ETAPAS (SANFONA + SELECTS + PROGRESSO) ====================
   function renderFormTab(enc) {
     const wrap = document.getElementById("tab-form");
     const tpls = getTemplatesForEncounter(enc.id);
     const state = loadEncState(enc.id);
     const allowSimlab = tpls.some((t) => t.allowSimlab) || enc.simulador?.ativo;
     const allowPhotos = tpls.some((t) => t.allowPhotos);
-    const photoHint = (tpls.find((t) => t.photoHint) || {}).photoHint || "Anexe fotos reais da oficina, protótipo físico ou capturas do simulador 3D (máx. 4 imagens).";
+    const photoHint = (tpls.find((t) => t.photoHint) || {}).photoHint || "Máx. 4 imagens no PDF (ex.: até 2 fotos reais da oficina + até 2 prints do simulador 3D).";
+    const prog0 = computeEncounterProgress(enc, tpls, state);
 
     wrap.innerHTML = `
-      <h3>
-        <span>📝 Lançamento Operacional no ERP — Encontro ${pad2(enc.id)} (${tpls.map((t) => t.id).join(" + ")})</span>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          ${tpls.map((t) => `<a class="erp-btn erp-btn-light erp-btn-sm" href="templates-ava/${esc(t.arquivo)}" download>Baixar ${esc(t.id)} (.${esc(t.tipo)})</a>`).join("")}
+      <div class="erp-form-topbar">
+        <div>
+          <h3 style="margin:0;border:none;padding:0;">📝 Lançamentos &amp; Evidências — Encontro ${pad2(enc.id)} (${tpls.map((t) => t.id).join(" + ")})</h3>
+          <div class="erp-progress-row">
+            <span id="form-progress-txt" class="erp-progress-txt">Progresso da entrega: <b>${prog0.pct}% concluído</b> (${prog0.doneCount}/${prog0.total} etapas)</span>
+            <div class="erp-progress-track"><div class="erp-progress-fill" id="form-progress-fill" style="width:${prog0.pct}%;"></div></div>
+          </div>
+        </div>
+        <div class="erp-form-top-actions">
+          <span class="erp-autosave-mini" id="form-autosave-pill">${lastSavedTime ? `✓ Rascunho salvo às ${lastSavedTime}` : "✓ Auto-save ativo"}</span>
+          <button class="erp-btn erp-btn-light erp-btn-sm" type="button" id="form-toggle-all">Expandir tudo</button>
           <button class="erp-btn erp-btn-emerald erp-btn-sm" type="button" id="form-go-pdf">📄 Ver Prévia &amp; Gerar PDF →</button>
         </div>
-      </h3>
+      </div>
       <div class="erp-form-box" id="erp-form-body"></div>
     `;
 
     const body = document.getElementById("erp-form-body");
+    let stepNum = 0;
+    let openedFirstPending = false;
+    const shouldOpenByDefault = (key, isDone) => {
+      if (Object.prototype.hasOwnProperty.call(formOpenSections, key)) return formOpenSections[key];
+      if (!isDone && !openedFirstPending) { openedFirstPending = true; return true; }
+      return false;
+    };
 
-    // 1. IMPORTADOR DE TELEMETRIA .SIMLAB v3 (OPCIONAL MAS RECOMENDADO)
+    // 1. IMPORTADOR DE TELEMETRIA .SIMLAB v3 (SEMPRE VISÍVEL / DESTAQUE VERDE AO ANEXAR)
     if (allowSimlab) {
       const simSec = document.createElement("div");
-      simSec.className = "evidence-box";
+      simSec.className = "evidence-box simlab-box-card" + (state.simlab ? " is-attached" : "");
       simSec.id = "simlab-box";
       body.appendChild(simSec);
       renderSimlabBox(simSec, enc.id);
     }
 
-    // 2. RENDERIZA CADA TEMPLATE ASSOCIADO AO ENCONTRO (EX: T04 + T05 NO ENC 04!)
+    // 2. RENDERIZA CADA ETAPA DOS TEMPLATES EM SANFONA NUMERADA
     tpls.forEach((tpl) => {
       state.templates[tpl.id] = state.templates[tpl.id] || {};
       const tSaved = state.templates[tpl.id];
 
-      const card = document.createElement("div");
-      card.style.display = "grid";
-      card.style.gap = "14px";
-      if (tpls.length > 1) {
-        const hdr = document.createElement("div");
-        hdr.className = "erp-callout";
-        hdr.innerHTML = `<b>Módulo ${esc(tpl.id)} — ${esc(tpl.titulo)}:</b> ${esc(tpl.resumo)}`;
-        card.appendChild(hdr);
+      // Módulos especiais
+      if (tpl.special === "risk-map") {
+        stepNum++;
+        const dots = Array.isArray(tSaved.riskDots) ? tSaved.riskDots : [];
+        const ok = dots.length >= 8;
+        const acc = buildAccordionStep(body, {
+          key: "risk-map",
+          title: `${stepNum}. Mapa de Riscos Interativo sobre a Planta Baixa 2D`,
+          done: ok,
+          badge: `${dots.length}/8 pts`,
+          defaultOpen: shouldOpenByDefault("risk-map", ok)
+        });
+        buildRiskMapModule(acc.body, enc.id, tpl.id);
+      } else if (tpl.special) {
+        stepNum++;
+        const specTitleMap = {
+          "stops-antes": "Importador de Paradas Antes (CSV)",
+          "pareto": "Calculadora & Gráfico de Pareto (80/20)",
+          "rnc-import": "Importador Opcional Espelho RNC (CSV)",
+          "fabrica-puxada": "Calculadora Fábrica Puxada & Lei de Little",
+          "smed-setup": "Calculadora SMED — Lab. Plásticos & Injetora PA66",
+          "budget-5w2h": "Priorização Orçamentária (Teto R$ 5.000) & 5W2H"
+        };
+        const acc = buildAccordionStep(body, {
+          key: tpl.special,
+          title: `${stepNum}. ${specTitleMap[tpl.special] || tpl.titulo}`,
+          done: false,
+          badge: "Ferramenta",
+          defaultOpen: shouldOpenByDefault(tpl.special, false)
+        });
+        if (tpl.special === "stops-antes") buildStopsImportModule(acc.body, enc.id, tpl.id);
+        if (tpl.special === "pareto") buildParetoModule(acc.body, enc.id, tpl.id);
+        if (tpl.special === "rnc-import") buildRncImportModule(acc.body, enc.id, tpl.id);
+        if (tpl.special === "fabrica-puxada") buildFabricaPuxadaModule(acc.body, enc.id, tpl.id);
+        if (tpl.special === "smed-setup") buildSmedModule(acc.body, enc.id, tpl.id);
+        if (tpl.special === "budget-5w2h") buildBudget5w2hModule(acc.body, enc.id, tpl.id);
       }
 
-      // Módulos especiais (Mapa de Riscos, CSV Paradas, Pareto, RNC, Fábrica Puxada, SMED, Orçamento)
-      if (tpl.special === "risk-map") buildRiskMapModule(card, enc.id, tpl.id);
-      if (tpl.special === "stops-antes") buildStopsImportModule(card, enc.id, tpl.id);
-      if (tpl.special === "pareto") buildParetoModule(card, enc.id, tpl.id);
-      if (tpl.special === "rnc-import") buildRncImportModule(card, enc.id, tpl.id);
-      if (tpl.special === "fabrica-puxada") buildFabricaPuxadaModule(card, enc.id, tpl.id);
-      if (tpl.special === "smed-setup") buildSmedModule(card, enc.id, tpl.id);
-      if (tpl.special === "budget-5w2h") buildBudget5w2hModule(card, enc.id, tpl.id);
-
-      // Campos padrão (tabelas dinâmicas + textareas)
+      // Campos padrão (tabelas inteligentes + textareas) dentro de sanfona
       (tpl.campos || []).forEach((campo) => {
-        const sec = document.createElement("div");
-        const titleRow = document.createElement("div");
-        titleRow.className = "erp-section-title";
-        titleRow.innerHTML = `<span>${esc(campo.label)}</span>`;
+        stepNum++;
+        const info = prog0.steps.find((s) => s.key === campo.id) || { done: false, badge: "" };
+        const acc = buildAccordionStep(body, {
+          key: campo.id,
+          title: `${stepNum}. ${campo.label}`,
+          done: info.done,
+          badge: info.badge,
+          defaultOpen: shouldOpenByDefault(campo.id, info.done)
+        });
 
         if (campo.tipo === "table") {
-          const addBtn = document.createElement("button");
-          addBtn.type = "button";
-          addBtn.className = "erp-btn erp-btn-light erp-btn-sm";
-          addBtn.textContent = "+ Adicionar Linha";
-          titleRow.appendChild(addBtn);
-          sec.appendChild(titleRow);
+          if (campo.syncWithRiskMap) {
+            const syncBar = document.createElement("div");
+            syncBar.className = "erp-map-sync-bar";
+            syncBar.id = "risk-matrix-sync-bar";
+            acc.body.appendChild(syncBar);
+          }
+
+          if (campo.allowAddRow === true) {
+            const addRowWrap = document.createElement("div");
+            addRowWrap.style.cssText = "display:flex;justify-content:flex-end;";
+            const addBtn = document.createElement("button");
+            addBtn.type = "button";
+            addBtn.className = "erp-btn erp-btn-light erp-btn-sm";
+            addBtn.textContent = "+ Adicionar Linha";
+            addRowWrap.appendChild(addBtn);
+            acc.body.appendChild(addRowWrap);
+
+            addBtn.onclick = () => {
+              const st = loadEncState(enc.id);
+              st.templates[tpl.id] = st.templates[tpl.id] || {};
+              const rows = Array.isArray(st.templates[tpl.id][campo.id])
+                ? st.templates[tpl.id][campo.id]
+                : campo.rows.map((r) => [...r]);
+              rows.push(campo.cols.map(() => ""));
+              st.templates[tpl.id][campo.id] = rows;
+              saveEncState(enc.id, st);
+              renderDynamicTable();
+            };
+          }
 
           const wrapTbl = document.createElement("div");
           wrapTbl.className = "erp-table-wrap";
-          sec.appendChild(wrapTbl);
+          acc.body.appendChild(wrapTbl);
+
+          const lockedSet = new Set(campo.lockedCols || []);
+          const baseRowCount = (campo.rows || []).length;
 
           const renderDynamicTable = () => {
             const st = loadEncState(enc.id);
@@ -905,19 +1417,53 @@
             tbl.className = "erp-edit-table";
             tbl.innerHTML = `<thead><tr>${campo.cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead>`;
             const tb = document.createElement("tbody");
+
             rows.forEach((row, rIdx) => {
               const tr = document.createElement("tr");
               row.forEach((val, cIdx) => {
                 const td = document.createElement("td");
-                const inp = document.createElement("input");
-                inp.type = "text";
-                inp.value = val ?? "";
-                inp.addEventListener("input", () => {
-                  const cur = loadEncState(enc.id);
-                  cur.templates[tpl.id][campo.id][rIdx][cIdx] = inp.value;
-                  saveEncState(enc.id, cur);
-                });
-                td.appendChild(inp);
+                const isStaticCell = lockedSet.has(cIdx) && rIdx < baseRowCount && String(val || "").trim().length > 0;
+                const selectOpts = campo.colSelects && campo.colSelects[cIdx];
+
+                if (isStaticCell) {
+                  const div = document.createElement("div");
+                  div.className = "erp-cell-static";
+                  div.textContent = val;
+                  td.appendChild(div);
+                } else if (Array.isArray(selectOpts)) {
+                  const sel = document.createElement("select");
+                  sel.className = "erp-cell-select";
+                  selectOpts.forEach((optVal) => {
+                    const o = document.createElement("option");
+                    o.value = optVal;
+                    o.textContent = optVal || "— Selecionar —";
+                    if (optVal === (val || "")) o.selected = true;
+                    sel.appendChild(o);
+                  });
+                  const applyRiskTint = () => {
+                    const v = sel.value;
+                    sel.dataset.riskTint = v.startsWith("Verde") ? "green" : v.startsWith("Vermelho") ? "red" : v.startsWith("Marrom") ? "brown" : v.startsWith("Amarelo") ? "yellow" : v.startsWith("Azul") ? "blue" : "";
+                  };
+                  applyRiskTint();
+                  sel.addEventListener("change", () => {
+                    const cur = loadEncState(enc.id);
+                    cur.templates[tpl.id][campo.id][rIdx][cIdx] = sel.value;
+                    applyRiskTint();
+                    saveEncState(enc.id, cur);
+                  });
+                  td.appendChild(sel);
+                } else {
+                  const inp = document.createElement("textarea");
+                  inp.className = "erp-cell-ta";
+                  inp.rows = 2;
+                  inp.value = val ?? "";
+                  inp.addEventListener("input", () => {
+                    const cur = loadEncState(enc.id);
+                    cur.templates[tpl.id][campo.id][rIdx][cIdx] = inp.value;
+                    saveEncState(enc.id, cur);
+                  });
+                  td.appendChild(inp);
+                }
                 tr.appendChild(td);
               });
               tb.appendChild(tr);
@@ -926,22 +1472,10 @@
             wrapTbl.innerHTML = "";
             wrapTbl.appendChild(tbl);
           };
-
-          addBtn.onclick = () => {
-            const st = loadEncState(enc.id);
-            st.templates[tpl.id] = st.templates[tpl.id] || {};
-            const rows = Array.isArray(st.templates[tpl.id][campo.id])
-              ? st.templates[tpl.id][campo.id]
-              : campo.rows.map((r) => [...r]);
-            rows.push(campo.cols.map(() => ""));
-            st.templates[tpl.id][campo.id] = rows;
-            saveEncState(enc.id, st);
-            renderDynamicTable();
-          };
           renderDynamicTable();
         } else if (campo.tipo === "textarea") {
-          sec.appendChild(titleRow);
           const ta = document.createElement("textarea");
+          ta.rows = 4;
           ta.placeholder = campo.placeholder || "";
           ta.value = tSaved[campo.id] || "";
           ta.addEventListener("input", () => {
@@ -950,34 +1484,153 @@
             st.templates[tpl.id][campo.id] = ta.value;
             saveEncState(enc.id, st);
           });
-          sec.appendChild(ta);
+          acc.body.appendChild(ta);
         }
-        card.appendChild(sec);
       });
 
-      // Módulos Turbinados 4h: Estudos de Caso Práticos + Auditoria Cruzada entre Pares + Desafio Bônus de Excelência
+      // Estudos de Caso Práticos (Sanfona)
       if (Array.isArray(tpl.casosPraticos) && tpl.casosPraticos.length) {
-        buildPracticalCasesModule(card, enc.id, tpl);
-      }
-      if (tpl.auditoriaCruzada) {
-        buildPeerAuditModule(card, enc.id, tpl);
-      }
-      if (tpl.desafioBonus) {
-        buildBonusChallengeModule(card, enc.id, tpl);
+        stepNum++;
+        const key = `casos_${tpl.id}`;
+        const info = prog0.steps.find((s) => s.key === key) || { done: false, badge: `0/${tpl.casosPraticos.length}` };
+        const acc = buildAccordionStep(body, {
+          key,
+          title: `${stepNum}. Estudos de Caso Práticos PRAXIS (${tpl.casosPraticos.length} Ocorrências)`,
+          done: info.done,
+          badge: info.badge,
+          defaultOpen: shouldOpenByDefault(key, info.done)
+        });
+        buildPracticalCasesModule(acc.body, enc.id, tpl);
       }
 
-      body.appendChild(card);
+      // Evidências Fotográficas (antes da Auditoria Cruzada para espelhar a ordem do PDF!)
+      if (allowPhotos && tpl === tpls[tpls.length - 1]) {
+        stepNum++;
+        const phCount = (state.photos || []).length;
+        const acc = buildAccordionStep(body, {
+          key: "fotos_evidencia",
+          title: `${stepNum}. Evidências Fotográficas / Prints da Oficina e 3D`,
+          done: phCount > 0,
+          badge: `${phCount}/4 fotos`,
+          optional: true,
+          defaultOpen: shouldOpenByDefault("fotos_evidencia", phCount > 0)
+        });
+        const phSec = document.createElement("div");
+        phSec.className = "evidence-box";
+        phSec.style.border = "none";
+        phSec.style.padding = "0";
+        phSec.style.background = "transparent";
+        acc.body.appendChild(phSec);
+        renderPhotoUploader(phSec, enc.id, photoHint);
+      }
+
+      // Auditoria Cruzada entre Pares (Sanfona)
+      if (tpl.auditoriaCruzada) {
+        stepNum++;
+        const key = `audit_${tpl.id}`;
+        const info = prog0.steps.find((s) => s.key === key) || { done: false, badge: "Pendente" };
+        const acc = buildAccordionStep(body, {
+          key,
+          title: `${stepNum}. Auditoria Cruzada entre Pares — ${tpl.auditoriaCruzada.papel}`,
+          done: info.done,
+          badge: info.badge,
+          defaultOpen: shouldOpenByDefault(key, info.done)
+        });
+        buildPeerAuditModule(acc.body, enc.id, tpl);
+      }
+
+      // Desafio Extra do Supervisor (Selo Bônus de Excelência)
+      if (tpl.desafioBonus) {
+        const bSaved = (tSaved.bonus && tSaved.bonus.resposta) || "";
+        const earned = bSaved.trim().length >= 30;
+        const acc = buildAccordionStep(body, {
+          key: `bonus_${tpl.id}`,
+          title: `🔥 Bônus de Excelência — ${tpl.desafioBonus.titulo}`,
+          done: earned,
+          badge: earned ? "⭐ Selo Ativado" : "Opcional ⭐",
+          optional: true,
+          extraClass: "is-bonus-step",
+          defaultOpen: earned
+        });
+        buildBonusChallengeModule(acc.body, enc.id, tpl);
+      }
     });
 
-    // 3. ANEXADOR DE FOTOS REAIS / PRINTS (OFICINA SENAI, PROTÓTIPO, ESPAGUETE)
-    if (allowPhotos) {
-      const phSec = document.createElement("div");
-      phSec.className = "evidence-box";
-      body.appendChild(phSec);
-      renderPhotoUploader(phSec, enc.id, photoHint);
+    // Atualizador ao vivo da barra de progresso, badges de cada sanfona e contador Mapa ↔ Matriz!
+    activeProgressRefresher = () => {
+      if (currentEncId !== enc.id) return;
+      const cur = loadEncState(enc.id);
+      const p = computeEncounterProgress(enc, tpls, cur);
+      const txt = document.getElementById("form-progress-txt");
+      const fill = document.getElementById("form-progress-fill");
+      if (txt) txt.innerHTML = `Progresso da entrega: <b>${p.pct}% concluído</b> (${p.doneCount}/${p.total} etapas)`;
+      if (fill) fill.style.width = `${p.pct}%`;
+
+      p.steps.forEach((s) => {
+        const stepEl = body.querySelector(`[data-step-key="${CSS.escape(s.key)}"]`);
+        if (!stepEl) return;
+        const ic = stepEl.querySelector("[data-acc-icon]");
+        const bd = stepEl.querySelector("[data-acc-badge]");
+        if (ic) ic.textContent = s.done ? "✅" : "⏳";
+        if (bd) {
+          bd.textContent = s.badge;
+          bd.className = `erp-acc-badge ${s.done ? "done" : "pending"}`;
+        }
+      });
+
+      const phStep = body.querySelector('[data-step-key="fotos_evidencia"]');
+      if (phStep) {
+        const n = (cur.photos || []).length;
+        const ic = phStep.querySelector("[data-acc-icon]");
+        const bd = phStep.querySelector("[data-acc-badge]");
+        if (ic) ic.textContent = n > 0 ? "✅" : "⭐";
+        if (bd) { bd.textContent = `${n}/4 fotos`; bd.className = `erp-acc-badge ${n > 0 ? "done" : "bonus"}`; }
+      }
+
+      const syncBar = document.getElementById("risk-matrix-sync-bar");
+      if (syncBar && tpls[0]) {
+        const ts0 = (cur.templates && cur.templates[tpls[0].id]) || {};
+        const mapPts = Array.isArray(ts0.riskDots) ? ts0.riskDots.length : 0;
+        const cMat = (tpls[0].campos || []).find((c) => c.id === "riscos_setor");
+        const matRows = Array.isArray(ts0.riscos_setor) ? ts0.riscos_setor : (cMat ? cMat.rows : []);
+        const matFilled = cMat ? countTableFilledRows(cMat, matRows).filled : 0;
+        syncBar.innerHTML = `🗺️ <b>${mapPts} ponto(s) marcados no Mapa 2D</b> — <b>${matFilled} setor(es) registrados na Matriz</b> ${mapPts >= 8 && matFilled >= 6 ? '<span class="erp-sync-ok">✓ Sincronizado</span>' : '<span class="erp-sync-hint">Meta: ≥ 8 pontos no mapa e todos os setores na matriz</span>'}`;
+      }
+    };
+    activeProgressRefresher();
+
+    let allExpanded = false;
+    const toggleAllBtn = document.getElementById("form-toggle-all");
+    if (toggleAllBtn) {
+      toggleAllBtn.onclick = () => {
+        allExpanded = !allExpanded;
+        body.querySelectorAll(".erp-acc-step").forEach((stEl) => {
+          const b = stEl.querySelector(".erp-acc-body");
+          const ch = stEl.querySelector(".erp-acc-chev");
+          if (b) b.style.display = allExpanded ? "grid" : "none";
+          if (ch) ch.textContent = allExpanded ? "▾" : "▸";
+          stEl.classList.toggle("is-open", allExpanded);
+          formOpenSections[stEl.dataset.stepKey] = allExpanded;
+        });
+        toggleAllBtn.textContent = allExpanded ? "Recolher tudo" : "Expandir tudo";
+      };
     }
 
     document.getElementById("form-go-pdf").onclick = () => switchTab("pdf");
+  }
+
+  function formatNumberedQuestionsHtml(text) {
+    const raw = String(text || "").trim();
+    const parts = raw.split(/(?=\b\d+\)\s*)/).map((s) => s.trim()).filter(Boolean);
+    if (parts.length <= 1) return `<p class="erp-case-q"><b>Questões Técnicas:</b> ${esc(raw)}</p>`;
+    return `
+      <div class="erp-case-q-wrap">
+        <b>Responda aos pontos abaixo:</b>
+        <ol class="erp-case-q-list">
+          ${parts.map((p) => `<li>${esc(p.replace(/^\d+\)\s*/, ""))}</li>`).join("")}
+        </ol>
+      </div>
+    `;
   }
 
   function buildPracticalCasesModule(parent, encId, tpl) {
@@ -986,19 +1639,13 @@
     const st = loadEncState(encId);
     const savedCasos = (st.templates[tpl.id] && st.templates[tpl.id].casos) || {};
 
-    wrap.innerHTML = `
-      <div class="erp-section-title">
-        <span>🏭 Estudos de Caso Práticos da Planta PRAXIS (${tpl.casosPraticos.length} Ocorrências — Pesquise na Biblioteca &amp; NPCs 3D)</span>
-      </div>
-    `;
-
     tpl.casosPraticos.forEach((caso) => {
       const card = document.createElement("div");
       card.className = "erp-case-card";
       card.innerHTML = `
         <div class="erp-case-head"><b>${esc(caso.titulo)}</b></div>
         <p class="erp-case-ctx"><b>Cenário:</b> ${esc(caso.contexto)}</p>
-        <p class="erp-case-q"><b>Questões Técnicas:</b> ${esc(caso.perguntas)}</p>
+        ${formatNumberedQuestionsHtml(caso.perguntas)}
       `;
       const ta = document.createElement("textarea");
       ta.rows = 3;
@@ -1025,10 +1672,10 @@
     box.className = "erp-audit-box";
     box.innerHTML = `
       <div class="erp-audit-head">
-        <strong>🔍 Auditoria Cruzada entre Pares — ${esc(cfg.papel)}</strong>
-        <span class="erp-badge violet">Dinâmica de Sala (30–40 min)</span>
+        <strong>🔍 ${esc(cfg.papel)}</strong>
+        <span class="erp-audit-badge">Dinâmica de Sala (30–40 min)</span>
       </div>
-      <p style="font-size:0.81rem;color:#334155;margin-bottom:10px;">${esc(cfg.instrucao)}</p>
+      <p style="font-size:0.82rem;color:#1e293b;margin-bottom:10px;">${esc(cfg.instrucao)}</p>
       <div class="erp-audit-grid">
         <div class="erp-field">
           <label>Nome do Colega Auditor (Papel de Auditor)
@@ -1096,6 +1743,13 @@
         pill.classList.toggle("earned", ok);
         pill.textContent = ok ? "⭐ Selo Bônus de Excelência Ativado no PDF!" : "Concluiu cedo? Vale Selo Bônus no PDF ⭐";
       }
+      const stepEl = parent.closest(".erp-acc-step");
+      if (stepEl) {
+        const ic = stepEl.querySelector("[data-acc-icon]");
+        const bd = stepEl.querySelector("[data-acc-badge]");
+        if (ic) ic.textContent = ok ? "✅" : "⭐";
+        if (bd) { bd.textContent = ok ? "⭐ Selo Ativado" : "Opcional ⭐"; bd.className = `erp-acc-badge ${ok ? "done" : "bonus"}`; }
+      }
     });
     box.appendChild(ta);
     parent.appendChild(box);
@@ -1104,15 +1758,22 @@
   function renderSimlabBox(container, encId) {
     const st = loadEncState(encId);
     const s = st.simlab;
+    const isOk = Boolean(s && s.integrityOk);
+    container.classList.toggle("is-attached", isOk);
+    container.classList.toggle("is-warn", Boolean(s && !s.integrityOk));
     container.innerHTML = `
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
         <div>
-          <strong style="font-size:0.88rem;color:#0b192c;">📡 Integrar Evidência do Simulador 3D (.simlab v3)</strong>
-          <p style="font-size:0.79rem;color:#475569;">Importe o arquivo <code>.simlab</code> exportado no PraxisVirtual para anexar automaticamente seu OEE, EPIs, critérios C1–C6 e assinatura SHA-256 ao PDF oficial.</p>
+          <strong style="font-size:0.90rem;color:${isOk ? "#065f46" : "#0b192c"};">
+            ${isOk ? "✅ Arquivo anexado — Assinatura SHA-256 validada" : (s ? "⚠️ Arquivo .simlab anexado com alerta de integridade" : "📡 Integrar Evidência do Simulador 3D (.simlab v3)")}
+          </strong>
+          <p style="font-size:0.79rem;color:#475569;margin-top:2px;">
+            ${s ? `<b>${esc(s.filename)}</b> — ${esc(s.hashInfo)} · Seed: <code>${esc(s.seed)}</code>` : "Importe o arquivo <code>.simlab</code> exportado no PraxisVirtual para anexar automaticamente seu OEE, EPIs, critérios C1–C6 e assinatura SHA-256 ao PDF oficial."}
+          </p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <label class="erp-btn erp-btn-blue erp-btn-sm" style="cursor:pointer;">
-            📂 Importar .simlab
+          <label class="erp-btn ${isOk ? "erp-btn-light" : "erp-btn-blue"} erp-btn-sm" style="cursor:pointer;">
+            ${s ? "🔄 Substituir arquivo" : "📂 Importar .simlab"}
             <input type="file" id="in-simlab-enc" accept=".simlab,.json" hidden />
           </label>
           ${s ? `<button type="button" class="erp-btn erp-btn-danger-light erp-btn-sm" id="btn-rm-simlab">Remover</button>` : ""}
@@ -1126,7 +1787,6 @@
           <div class="kpi-card"><small>OEE GLOBAL</small><strong>${s.oee ? Number(s.oee.oee || 0).toFixed(1).replace(".", ",") + "%" : "—"}</strong></div>
           <div class="kpi-card"><small>5S / MISSÕES</small><strong>${s.insp}/8 insp · ${s.corr}/8 corr</strong></div>
         </div>
-        <p style="font-size:0.75rem;color:#475569;margin-top:6px;"><b>${esc(s.filename)}</b> — ${esc(s.hashInfo)} · Seed: <code>${esc(s.seed)}</code></p>
       ` : ""}
     `;
 
@@ -1171,11 +1831,11 @@
     container.innerHTML = `
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
         <div>
-          <strong style="font-size:0.88rem;color:#0b192c;">📸 Anexar Evidências Fotográficas / Prints (Máx. 4 — entram no PDF)</strong>
+          <strong style="font-size:0.88rem;color:#0b192c;">📸 Evidências Fotográficas / Prints (Máx. 4 imagens no PDF)</strong>
           <p style="font-size:0.79rem;color:#475569;">${esc(hint)}</p>
         </div>
         <label class="erp-btn erp-btn-amber erp-btn-sm" style="cursor:pointer;">
-          ➕ Adicionar Foto / PNG
+          ➕ Adicionar Foto / PNG (${photos.length}/4)
           <input type="file" id="in-photo-enc" accept="image/*" multiple hidden />
         </label>
       </div>
@@ -1184,12 +1844,12 @@
           ${photos.map((p, idx) => `
             <div class="photo-card">
               <img src="${p.dataUrl}" alt="${esc(p.caption || "Foto " + (idx + 1))}" />
-              <input type="text" data-ph-cap="${idx}" value="${esc(p.caption || "")}" placeholder="Legenda técnica da foto (ex.: Oficina SENAI — Seiton)" />
-              <button type="button" class="erp-btn erp-btn-danger-light erp-btn-sm" data-ph-del="${idx}" style="justify-content:center;">Remover Foto</button>
+              <input type="text" data-ph-cap="${idx}" value="${esc(p.caption || "")}" placeholder="Legenda técnica da foto (ex.: Oficina SENAI — CA EPI)" />
+              <button type="button" class="erp-btn erp-btn-danger-light erp-btn-sm" data-ph-del="${idx}" style="justify-content:center;">🗑 Remover Foto</button>
             </div>
           `).join("")}
         </div>
-      ` : ""}
+      ` : `<p style="font-size:0.78rem;color:#64748b;margin-top:8px;">Nenhuma imagem anexada ainda. As miniaturas aparecerão aqui imediatamente após o envio.</p>`}
     `;
 
     const inp = container.querySelector("#in-photo-enc");
@@ -1237,15 +1897,14 @@
   function buildRiskMapModule(parent, encId, tplId) {
     const sec = document.createElement("div");
     sec.innerHTML = `
-      <div class="erp-section-title"><span>1. Mapa de Riscos Interativo sobre a Planta Baixa 2D (2 Galpões PRAXIS)</span></div>
       <div class="risk-controls">
         <label style="font-size:0.78rem;font-weight:700;">Grupo / Cor:
           <select id="rm-group" style="width:auto;">
-            <option value="#16a34a|Físico">Verde — Físico (Ruído / Calor)</option>
-            <option value="#dc2626|Químico">Vermelho — Químico (PA66 / Óleo)</option>
-            <option value="#78350f|Biológico">Marrom — Biológico (Vestiário/Úmido)</option>
-            <option value="#eab308|Ergonômico">Amarelo — Ergonômico (Peso / Postura)</option>
-            <option value="#2563eb|Acidentes">Azul — Acidentes (Choque / Máq. / Empilh.)</option>
+            <option value="#16a34a|Físico">🟢 Verde — Físico (Ruído / Calor)</option>
+            <option value="#dc2626|Químico">🔴 Vermelho — Químico (PA66 / Óleo)</option>
+            <option value="#78350f|Biológico">🟤 Marrom — Biológico (Vestiário/Úmido)</option>
+            <option value="#eab308|Ergonômico">🟡 Amarelo — Ergonômico (Peso / Postura)</option>
+            <option value="#2563eb|Acidentes">🔵 Azul — Acidentes (Choque / Máq. / Empilh.)</option>
           </select>
         </label>
         <label style="font-size:0.78rem;font-weight:700;">Intensidade:
@@ -1256,21 +1915,23 @@
           </select>
         </label>
         <label class="erp-btn erp-btn-blue erp-btn-sm" style="cursor:pointer;">
-          🗺️ Carregar Planta_2D_Limpa.png (Unity)
+          🗺️ Carregar Planta 2D (.png)
           <input type="file" id="rm-bg-upload" accept="image/*" hidden />
         </label>
         <button type="button" class="erp-btn erp-btn-light erp-btn-sm" id="rm-undo">Desfazer</button>
         <button type="button" class="erp-btn erp-btn-danger-light erp-btn-sm" id="rm-clear">Limpar Círculos</button>
       </div>
-      <p style="font-size:0.79rem;color:#475569;margin-bottom:8px;">Clique em qualquer setor da planta abaixo para posicionar círculos proporcionais (P/M/G). Você pode usar o esquema padrão de 2 Galpões ou carregar a imagem <b>Planta_2D_Limpa.png</b> baixada no Minimapa [M] do simulador.</p>
+      <div class="risk-counter-bar" id="rm-counter-bar"></div>
+      <p style="font-size:0.79rem;color:#475569;margin-bottom:8px;"><b>Dica interativa:</b> clique em qualquer setor da planta para adicionar um círculo — ou <b>clique sobre um círculo existente para apagá-lo</b>. Você pode usar o esquema padrão de 2 Galpões ou carregar a imagem <b>Planta_2D_Limpa.png</b> baixada no Minimapa [M] do Simulador 3D.</p>
       <div class="risk-canvas-wrap">
-        <canvas id="risk-canvas" width="960" height="520"></canvas>
+        <canvas id="risk-canvas" width="960" height="520" title="Clique na planta para marcar risco ou clique sobre um círculo para remover"></canvas>
       </div>
     `;
     parent.appendChild(sec);
 
     const canvas = sec.querySelector("#risk-canvas");
     const ctx = canvas.getContext("2d");
+    const counterBar = sec.querySelector("#rm-counter-bar");
     let bgImg = null;
 
     const getDots = () => {
@@ -1278,6 +1939,30 @@
       st.templates[tplId] = st.templates[tplId] || {};
       return Array.isArray(st.templates[tplId].riskDots) ? st.templates[tplId].riskDots : [];
     };
+
+    function updateCounterBar(dots) {
+      if (!counterBar) return;
+      const counts = { Físico: 0, Químico: 0, Biológico: 0, Ergonômico: 0, Acidentes: 0 };
+      dots.forEach((d) => {
+        if (d.color === "#16a34a" || (d.tag || "").startsWith("F")) counts.Físico++;
+        else if (d.color === "#dc2626" || (d.tag || "").startsWith("Q")) counts.Químico++;
+        else if (d.color === "#78350f" || (d.tag || "").startsWith("B")) counts.Biológico++;
+        else if (d.color === "#eab308" || (d.tag || "").startsWith("E")) counts.Ergonômico++;
+        else counts.Acidentes++;
+      });
+      const covered = Object.values(counts).filter((n) => n > 0).length;
+      const metOk = dots.length >= 8 && covered >= 4;
+      counterBar.className = "risk-counter-bar" + (metOk ? " ok" : "");
+      counterBar.innerHTML = `
+        <span><b>Pontos no mapa: ${dots.length}/8</b></span>
+        <span>🟢 Físico: <b>${counts.Físico}</b></span>
+        <span>🔴 Químico: <b>${counts.Químico}</b></span>
+        <span>🟤 Biológico: <b>${counts.Biológico}</b></span>
+        <span>🟡 Ergonômico: <b>${counts.Ergonômico}</b></span>
+        <span>🔵 Acidentes: <b>${counts.Acidentes}</b></span>
+        <span style="margin-left:auto;font-weight:800;">${metOk ? "✓ Meta atingida" : `(${covered}/5 grupos cobertos)`}</span>
+      `;
+    }
 
     const stInit = loadEncState(encId);
     const savedBg = stInit.templates[tplId]?.riskBgDataUrl;
@@ -1346,7 +2031,8 @@
       } else {
         drawTwoHallSchematic();
       }
-      getDots().forEach((d) => {
+      const dots = getDots();
+      dots.forEach((d) => {
         ctx.beginPath();
         ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
         ctx.fillStyle = d.color + "bb";
@@ -1359,6 +2045,7 @@
         ctx.textAlign = "center";
         ctx.fillText(d.tag, d.x, d.y + 4);
       });
+      updateCounterBar(dots);
       try { riskCanvasDataUrl = canvas.toDataURL("image/png"); } catch (_) {}
     }
 
@@ -1366,12 +2053,26 @@
       const rect = canvas.getBoundingClientRect();
       const x = Math.round(((e.clientX - rect.left) / rect.width) * canvas.width);
       const y = Math.round(((e.clientY - rect.top) / rect.height) * canvas.height);
-      const [color, nome] = sec.querySelector("#rm-group").value.split("|");
-      const [rStr, szTag] = sec.querySelector("#rm-size").value.split("|");
       const st = loadEncState(encId);
       st.templates[tplId] = st.templates[tplId] || {};
       st.templates[tplId].riskDots = Array.isArray(st.templates[tplId].riskDots) ? st.templates[tplId].riskDots : [];
-      st.templates[tplId].riskDots.push({ x, y, r: Number(rStr), color, tag: `${nome[0]}-${szTag}` });
+      const arr = st.templates[tplId].riskDots;
+
+      // Se clicou sobre um círculo existente, remove apenas aquele ponto!
+      for (let i = arr.length - 1; i >= 0; i--) {
+        const dx = x - arr[i].x;
+        const dy = y - arr[i].y;
+        if (Math.hypot(dx, dy) <= (arr[i].r || 20) + 5) {
+          arr.splice(i, 1);
+          saveEncState(encId, st);
+          redraw();
+          return;
+        }
+      }
+
+      const [color, nome] = sec.querySelector("#rm-group").value.split("|");
+      const [rStr, szTag] = sec.querySelector("#rm-size").value.split("|");
+      arr.push({ x, y, r: Number(rStr), color, tag: `${nome[0]}-${szTag}` });
       saveEncState(encId, st);
       redraw();
     });
@@ -1991,7 +2692,7 @@
         }
       });
 
-      // Estudos de Caso Práticos no PDF
+      // Estudos de Caso Práticos no PDF (cada caso com break-inside: avoid)
       if (Array.isArray(tpl.casosPraticos) && tpl.casosPraticos.length) {
         const cSaved = ts.casos || {};
         sectionsHtml.push(`
@@ -2000,7 +2701,7 @@
             ${tpl.casosPraticos.map((caso) => {
               const resp = (cSaved[caso.id] || "").trim();
               return `
-                <div style="margin-bottom:8px;">
+                <div class="pdf-case-item">
                   <div style="font-size:0.81rem;font-weight:800;color:#0f172a;margin-bottom:3px;">${esc(caso.titulo)}</div>
                   <div style="font-size:0.74rem;color:#475569;margin-bottom:4px;">${esc(caso.contexto)}</div>
                   <div class="pdf-text-block">${resp ? esc(resp) : "<em style='color:#94a3b8;'>(Caso não respondido)</em>"}</div>
@@ -2010,8 +2711,38 @@
           </div>
         `);
       }
+    });
 
-      // Parecer de Auditoria Cruzada entre Pares no PDF
+    // 3) Evidências Fotográficas Anexadas (posicionadas logo ACIMA da Auditoria Cruzada!)
+    const allowPhotos = tpls.some((t) => t.allowPhotos);
+    if (allowPhotos || (st.photos && st.photos.length)) {
+      if (st.photos && st.photos.length) {
+        sectionsHtml.push(`
+          <div class="pdf-sec">
+            <h2>Evidências Fotográficas / Capturas Anexadas (${st.photos.length})</h2>
+            <div class="pdf-photo-grid">
+              ${st.photos.map((p, i) => `
+                <figure class="pdf-photo-item">
+                  <img src="${p.dataUrl}" alt="${esc(p.caption || "Foto " + (i + 1))}" />
+                  <figcaption>Fig. ${i + 1} — ${esc(p.caption || "Evidência prática")}</figcaption>
+                </figure>
+              `).join("")}
+            </div>
+          </div>
+        `);
+      } else {
+        sectionsHtml.push(`
+          <div class="pdf-sec">
+            <h2>Evidências Fotográficas / Capturas</h2>
+            <p style="font-size:0.78rem;color:#64748b;font-style:italic;padding:4px 2px;">Nenhuma imagem anexada.</p>
+          </div>
+        `);
+      }
+    }
+
+    // 4) Parecer de Auditoria Cruzada entre Pares + 5) Selo Bônus (somente se respondido!)
+    tpls.forEach((tpl) => {
+      const ts = st.templates[tpl.id] || {};
       if (tpl.auditoriaCruzada) {
         const a = ts.auditoria || {};
         sectionsHtml.push(`
@@ -2029,7 +2760,6 @@
         `);
       }
 
-      // Desafio Extra do Supervisor (Selo Bônus de Excelência)
       if (tpl.desafioBonus && ts.bonus && (ts.bonus.resposta || "").trim().length >= 30) {
         sectionsHtml.push(`
           <div class="pdf-sec">
@@ -2045,40 +2775,41 @@
       return b && (b.resposta || "").trim().length >= 30;
     });
 
-    // 3) Evidências Fotográficas Anexadas
-    if (st.photos && st.photos.length) {
-      sectionsHtml.push(`
-        <div class="pdf-sec">
-          <h2>Evidências Fotográficas / Capturas Anexadas (${st.photos.length})</h2>
-          <div class="pdf-photo-grid">
-            ${st.photos.map((p, i) => `
-              <figure class="pdf-photo-item">
-                <img src="${p.dataUrl}" alt="${esc(p.caption || "Foto " + (i + 1))}" />
-                <figcaption>Fig. ${i + 1} — ${esc(p.caption || "Evidência prática")}</figcaption>
-              </figure>
-            `).join("")}
-          </div>
-        </div>
-      `);
-    }
+    const prog = computeEncounterProgress(enc, tpls, st);
+    const hasPending = prog.pendingNames.length > 0;
+    const simStatusLabel = st.simlab
+      ? (st.simlab.integrityOk ? ".simlab Validado (SHA-256) ✓" : ".simlab com Alerta ⚠")
+      : "Pendente";
 
-    // 4) Auto-Checklist MSEP
-    const totalCrit = (enc.criteriosCriticos || []).length + (enc.criteriosDesejaveis || []).length;
-    const markedCrit = Object.values(st.checklist || {}).filter(Boolean).length;
+    const ux = (window.PRAXIS_ERP_UX && window.PRAXIS_ERP_UX[enc.id]) || null;
+    const exitTotal = ux && ux.checklist ? ux.checklist.length : 4;
+    const exitDone = Object.values(st.exitChecklist || {}).filter(Boolean).length;
+    const isRiskEnc = tpls.some((t) => t.special === "risk-map");
+    const riskPtsCount = isRiskEnc && st.templates[tpls[0].id] && Array.isArray(st.templates[tpls[0].id].riskDots)
+      ? st.templates[tpls[0].id].riskDots.length
+      : 0;
+    const thirdMetaCell = isRiskEnc
+      ? `<b>Pontos no Mapa de Riscos:</b> ${riskPtsCount}/8 &nbsp;|&nbsp; <b>Simulador:</b> ${esc(simStatusLabel)}`
+      : `<b>Status do Simulador:</b> ${esc(simStatusLabel)} &nbsp;|&nbsp; <b>Checklist:</b> ${exitDone}/${exitTotal}`;
 
     wrap.innerHTML = `
-      <div class="erp-callout emerald no-print" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
-        <div>
-          <b>Pronto para enviar ao AVA!</b> Confira seu relatório abaixo. Ao clicar em <b>Gerar PDF Oficial</b>, escolha <b>"Salvar como PDF"</b> na janela de impressão e suba o arquivo na tarefa do Encontro ${num} no AVA.
+      <div class="erp-callout ${hasPending ? "amber" : "emerald"} no-print" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+        <div style="flex:1;min-width:260px;">
+          ${hasPending
+            ? `<b>⚠️ Atenção: há campos pendentes (${prog.pct}% concluído):</b> ${esc(prog.pendingNames.slice(0, 5).join(", "))}${prog.pendingNames.length > 5 ? "…" : ""}. Volte à <b>Aba 3</b> para completar antes de enviar, ou clique ao lado para gerar o PDF mesmo assim.`
+            : `<b>✅ Relatório 100% preenchido e pronto para enviar ao AVA!</b> Ao clicar em <b>Gerar PDF Oficial</b>, escolha <b>"Salvar como PDF"</b> na janela de impressão e suba na tarefa do Encontro ${num}.`}
         </div>
-        <button type="button" class="erp-btn erp-btn-emerald" id="btn-pdf-print-now">🖨️ Gerar PDF Oficial do Encontro (AVA)</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${hasPending ? `<button type="button" class="erp-btn erp-btn-light" id="btn-pdf-back-form">← Completar Pendências</button>` : ""}
+          <button type="button" class="erp-btn ${hasPending ? "erp-btn-amber" : "erp-btn-emerald"}" id="btn-pdf-print-now">🖨️ Gerar PDF Oficial do Encontro (AVA)</button>
+        </div>
       </div>
 
       <article class="pdf-sheet" id="pdf-sheet-root">
         <div class="pdf-header">
           <div>
-            <h1>PRAXIS INDUSTRIAL · RELATÓRIO TÉCNICO DO ENCONTRO ${num}</h1>
-            <p>SENAI/SC Joinville Norte • ${esc(trilha.cursoNome)} • UC: ${esc(trilha.ucNome)} (80h)</p>
+            <h1>PRAXIS INDUSTRIAL ® · RELATÓRIO TÉCNICO DO ENCONTRO ${num}</h1>
+            <p>${esc(trilha.cursoNome)} • UC: ${esc(trilha.ucNome)} (80h)</p>
             <p style="color:#7dd3fc;font-weight:700;">${esc(enc.titulo)} (${tpls.map((t) => t.id).join(" + ")})</p>
           </div>
           <div class="pdf-proto">
@@ -2097,7 +2828,7 @@
           <tr>
             <td><b>Turno:</b> ${esc(profile.turno || "Matutino")}</td>
             <td><b>Código LGPD (Simulador):</b> ${esc(profile.codigo || "—")}</td>
-            <td><b>Critérios MSEP Conferidos:</b> ${markedCrit}/${totalCrit}</td>
+            <td>${thirdMetaCell}</td>
           </tr>
         </table>
 
@@ -2106,16 +2837,19 @@
         <div class="pdf-footer">
           <div>
             <div class="pdf-sign-line"><b>Assinatura / Identificação do Aprendiz:</b> ${esc(profile.nome || "")}</div>
-            <p style="margin-top:4px;font-size:0.72rem;">Emitido via PRAXIS ERP Industrial (100% client-side · LGPD) em ${new Date().toLocaleString("pt-BR")}</p>
+            <p style="margin-top:4px;font-size:0.71rem;">© 2027 Prof. Fabio Aguiar — Todos os direitos reservados. Marca Registrada ®</p>
+            <p style="margin-top:2px;font-size:0.68rem;color:#64748b;">Emitido em ${new Date().toLocaleString("pt-BR")} • Protocolo ${esc(protoCode)}</p>
           </div>
           <div>
-            <div class="pdf-sign-line"><b>Conferência Docente SENAI (MSEP):</b> Prof. Fabio</div>
-            <p style="margin-top:4px;font-size:0.72rem;">[ ] Atendido &nbsp;&nbsp; [ ] Recuperação Paralela &nbsp;&nbsp; Normas: ${esc(enc.nr)}</p>
+            <div class="pdf-sign-line"><b>Conferência Docente SENAI (MSEP):</b> Prof. Fabio Aguiar</div>
+            <p style="margin-top:4px;font-size:0.72rem;">[ &nbsp; ] Atendido &nbsp;&nbsp;&nbsp; [ &nbsp; ] Recuperação Paralela &nbsp;&nbsp;&nbsp; Normas: ${esc(enc.nr)}</p>
           </div>
         </div>
       </article>
     `;
 
+    const backBtn = document.getElementById("btn-pdf-back-form");
+    if (backBtn) backBtn.onclick = () => switchTab("form");
     document.getElementById("btn-pdf-print-now").onclick = () => triggerOfficialPdf();
   }
 
@@ -2130,6 +2864,20 @@
         const el = document.getElementById("id-nome");
         if (el) el.focus();
         return;
+      }
+    }
+    if (trilha) {
+      const enc = trilha.encontros.find((e) => e.id === currentEncId) || trilha.encontros[0];
+      const tpls = getTemplatesForEncounter(enc.id);
+      const st = loadEncState(enc.id);
+      const prog = computeEncounterProgress(enc, tpls, st);
+      if (prog.pendingNames.length > 0) {
+        const lista = prog.pendingNames.slice(0, 5).join(", ") + (prog.pendingNames.length > 5 ? "..." : "");
+        const go = confirm(`Atenção: há campos pendentes (${lista}). Deseja gerar o PDF mesmo assim?`);
+        if (!go) {
+          switchTab("form");
+          return;
+        }
       }
     }
     if (currentTab !== "pdf") {

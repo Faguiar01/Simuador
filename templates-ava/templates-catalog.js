@@ -12,14 +12,17 @@ window.AVA_TEMPLATES = [
     special: "risk-map",
     allowSimlab: true,
     allowPhotos: true,
-    photoHint: "Opcional/Recomendado: anexe até 2 fotos reais da Caça aos Riscos na oficina/corredor do SENAI ou do nº de CA gravado em um EPI físico (compare com a Planta PRAXIS).",
+    photoHint: "Máx. 4 imagens no PDF (ex.: até 2 fotos reais de riscos/CA na oficina do SENAI + até 2 prints do Simulador 3D).",
     campos: [
-      { id: "entrevista_fernanda", tipo: "table", label: "Entrevista Técnica de Integração na Recepção SST (Eng. Fernanda — 3 Perguntas Obrigatórias no 3D)", cols: ["Tema Perguntado à Eng. Fernanda", "Resumo Técnico da Resposta Obtida", "Aplicação Prática no Chão de Fábrica"], rows: [
+      { id: "entrevista_fernanda", tipo: "table", lockedCols: [0], allowAddRow: false, label: "Entrevista Técnica de Integração na Recepção SST (Eng. Fernanda — 3 Perguntas Obrigatórias no 3D)", cols: ["Tema Perguntado à Eng. Fernanda", "Resumo Técnico da Resposta Obtida", "Aplicação Prática no Chão de Fábrica"], rows: [
         ["1. Diferença prática entre Perigo × Risco (NR-01/GRO)", "", ""],
         ["2. Por que EPC vem antes do EPI na hierarquia de controles?", "", ""],
         ["3. Regra de CA vigente e EPIs específicos por setor (NR-06)", "", ""]
       ]},
-      { id: "riscos_setor", tipo: "table", label: "Matriz de Riscos por Setor da Planta PRAXIS (Mínimo 8 Setores — Perigo × Risco × EPC × EPI)", cols: ["Setor da Fábrica", "Grupo / Cor", "Intensidade (P/M/G)", "Perigo (Fonte) × Risco (Exposição)", "EPC Prioritário", "EPI (NR-06 / CA)"], rows: [
+      { id: "riscos_setor", tipo: "table", lockedCols: [0], allowAddRow: true, syncWithRiskMap: true, colSelects: {
+          1: ["", "Verde — Físico", "Vermelho — Químico", "Marrom — Biológico", "Amarelo — Ergonômico", "Azul — Acidentes"],
+          2: ["", "Pequeno (P)", "Médio (M)", "Grande (G)"]
+        }, label: "Matriz de Riscos por Setor da Planta PRAXIS (Mínimo 8 Setores — Perigo × Risco × EPC × EPI)", cols: ["Setor da Fábrica", "Grupo / Cor", "Intensidade (P/M/G)", "Perigo (Fonte) × Risco (Exposição)", "EPC Prioritário", "EPI (NR-06 / CA)"], rows: [
         ["Recepção SST / Vestiário / Hall EPIs", "", "", "", "", ""],
         ["Fase 1 · Injetora PA66 & Central de Polímeros", "", "", "", "", ""],
         ["Fase 2 · Submontagem & Supermercado Kanban", "", "", "", "", ""],
@@ -29,7 +32,7 @@ window.AVA_TEMPLATES = [
         ["Subestação Externa 380V & Compressores NR-13 (Fundos)", "", "", "", "", ""],
         ["Galpão 2 · Logística, Empilhadeiras NR-11 & CONAMA", "", "", "", "", ""]
       ]},
-      { id: "auditoria_epis_nr06", tipo: "table", label: "Auditoria Completa do Dispenser Automático NR-06 (3 Básicos + 4 Específicos da Aba 2 + 3 Distratores)", cols: ["Equipamento / Item", "Categoria (Básico / Específico / Reprovado)", "Nº CA / Validade", "Setor Exigido ou Motivo da Reprovação"], rows: [
+      { id: "auditoria_epis_nr06", tipo: "table", lockedCols: [0, 1, 2], allowAddRow: false, label: "Auditoria Completa do Dispenser Automático NR-06 (3 Básicos + 4 Específicos da Aba 2 + 3 Distratores)", cols: ["Equipamento / Item", "Categoria", "Nº CA / Validade", "Setor Exigido ou Motivo da Reprovação"], rows: [
         ["Botina c/ Biqueira Composite", "Básico (Circulação)", "CA 42108", ""],
         ["Óculos Policarbonato Antirrisco", "Básico (Circulação)", "CA 11268", ""],
         ["Protetor Auricular 19 dB", "Básico (Circulação)", "CA 14235", ""],
@@ -87,13 +90,13 @@ window.AVA_TEMPLATES = [
     allowPhotos: true,
     photoHint: "Anexe fotos reais tiradas na Oficina/Laboratório do SENAI (ex.: 3 conformidades 5S e 3 oportunidades de melhoria).",
     campos: [
-      { id: "conf_5s", tipo: "table", label: "Boas Práticas / Conformidades (Fábrica Modelo PRAXIS + Oficina SENAI)", cols: ["Local / Referência", "Senso 5S / Norma (NR-23/26)", "Por que é referência de conformidade?"], rows: [
+      { id: "conf_5s", tipo: "table", allowAddRow: true, label: "Boas Práticas / Conformidades (Fábrica Modelo PRAXIS + Oficina SENAI)", cols: ["Local / Referência", "Senso 5S / Norma (NR-23/26)", "Por que é referência de conformidade?"], rows: [
         ["Hidrante & Rota de Fuga (G1)", "Seiton / NR-23", ""],
         ["Faixa Exclusiva AGV & Pedestres", "Seiton / NR-26", ""],
         ["Oficina SENAI — Conformidade 1", "", ""],
         ["Oficina SENAI — Conformidade 2", "", ""]
       ]},
-      { id: "desvios_5s", tipo: "table", label: "Oportunidades de Melhoria Encontradas na Oficina Real SENAI", cols: ["Ponto / Foto Anexada", "Senso 5S / NR", "Impacto na Segurança/Fluxo", "Ação Corretiva e Sustentação (Shitsuke)"], rows: [
+      { id: "desvios_5s", tipo: "table", allowAddRow: true, label: "Oportunidades de Melhoria Encontradas na Oficina Real SENAI", cols: ["Ponto / Foto Anexada", "Senso 5S / NR", "Impacto na Segurança/Fluxo", "Ação Corretiva e Sustentação (Shitsuke)"], rows: [
         ["", "", "", ""],
         ["", "", "", ""],
         ["", "", "", ""]
@@ -119,20 +122,20 @@ window.AVA_TEMPLATES = [
     allowPhotos: true,
     photoHint: "Anexe a imagem 'Espaguete_Antes.png' exportada do PraxisVirtual e/ou print do Painel Analytics [O] mostrando OEE Inicial.",
     campos: [
-      { id: "apontamentos", tipo: "table", label: "Apontamento Real de Paradas da Rodada Antes (Colete no 3D ou importe o Paradas_Antes.csv acima)", cols: ["Minuto", "Fase / Linha", "Categoria da Parada", "Tempo (s)", "Desperdício Lean (7+1) / Observação"], rows: [
+      { id: "apontamentos", tipo: "table", allowAddRow: true, label: "Apontamento Real de Paradas da Rodada Antes (Colete no 3D ou importe o Paradas_Antes.csv acima)", cols: ["Minuto", "Fase / Linha", "Categoria da Parada", "Tempo (s)", "Desperdício Lean (7+1) / Observação"], rows: [
         ["", "", "", "", ""],
         ["", "", "", "", ""],
         ["", "", "", "", ""],
         ["", "", "", "", ""],
         ["", "", "", "", ""]
       ]},
-      { id: "calculo_oee", tipo: "table", label: "Cálculo Guiado de OEE Inicial (OEE = Disponibilidade × Performance × Qualidade)", cols: ["Componente do OEE", "Fórmula / Dados Coletados no Analytics [O]", "Valor Calculado (%)", "Principal Perda Identificada"], rows: [
+      { id: "calculo_oee", tipo: "table", lockedCols: [0, 1], allowAddRow: false, label: "Cálculo Guiado de OEE Inicial (OEE = Disponibilidade × Performance × Qualidade)", cols: ["Componente do OEE", "Fórmula / Dados Coletados no Analytics [O]", "Valor Calculado (%)", "Principal Perda Identificada"], rows: [
         ["Disponibilidade (D)", "Tempo Operando ÷ Tempo Planejado", "", ""],
         ["Performance (P)", "(Ciclo Ideal × Total Produzido) ÷ Tempo Operando", "", ""],
         ["Qualidade (Q)", "Peças Boas (OK) ÷ Total Produzido", "", ""],
         ["OEE Global (D × P × Q)", "D × P × Q (Meta Classe Mundial ≥ 85%)", "", ""]
       ]},
-      { id: "desperdicios_7_1", tipo: "table", label: "Mapeamento dos 7+1 Desperdícios Lean Observados na Planta PRAXIS (PV-400)", cols: ["Desperdício Lean", "Exemplo Real Observado no Turno Antes (Setor)", "Impacto em Tempo / Custo / Fadiga"], rows: [
+      { id: "desperdicios_7_1", tipo: "table", lockedCols: [0], allowAddRow: false, label: "Mapeamento dos 7+1 Desperdícios Lean Observados na Planta PRAXIS (PV-400)", cols: ["Desperdício Lean", "Exemplo Real Observado no Turno Antes (Setor)", "Impacto em Tempo / Custo / Fadiga"], rows: [
         ["1. Transporte", "", ""],
         ["2. Estoque Excessivo (WIP)", "", ""],
         ["3. Movimentação Desnecessária (Espaguete)", "", ""],
@@ -203,7 +206,7 @@ window.AVA_TEMPLATES = [
     resumo: "Análise Preliminar de Risco antes das intervenções da Rodada Depois (incluindo EPIs específicos NR-10/CONAMA) + síntese SP1.",
     allowSimlab: true,
     campos: [
-      { id: "apr_rows", tipo: "table", label: "Matriz de Análise Preliminar de Risco (APR) — Pré-Intervenção", cols: ["Etapa / Ponto de Intervenção", "Perigo", "Risco / Dano", "Severidade", "Medidas de Controle (EPC / Adm. / EPI Específico)"], rows: [
+      { id: "apr_rows", tipo: "table", lockedCols: [0], allowAddRow: true, label: "Matriz de Análise Preliminar de Risco (APR) — Pré-Intervenção", cols: ["Etapa / Ponto de Intervenção", "Perigo", "Risco / Dano", "Severidade", "Medidas de Controle (EPC / Adm. / EPI Específico)"], rows: [
         ["Inspeção de rota de fuga e hidrante (NR-23)", "", "", "", ""],
         ["Contenção/limpeza de óleo no piso (CONAMA)", "", "", "", ""],
         ["Movimentação de carrinhos e abastecimento (NR-11)", "", "", "", ""],
@@ -226,7 +229,10 @@ window.AVA_TEMPLATES = [
     allowPhotos: true,
     photoHint: "Opcional: anexe print da Gaiola de Quarentena ou do Lab. de Ensaios de Materiais no Simulador 3D.",
     campos: [
-      { id: "op_lotes", tipo: "table", label: "Auditoria dos 8 Lotes do Atuador PV-400 (OP-2026-408 | Rev. 03 | M6×20 Aço SAE 1020 | PA66-GF30 | 120 un)", cols: ["Lote", "Dados da Etiqueta / Amostra Recebida", "Classe Material (Ferroso/Não-F/Polím.)", "Decisão (Liberar/Quarentena)", "Divergência Encontrada"], rows: [
+      { id: "op_lotes", tipo: "table", lockedCols: [0, 1], allowAddRow: false, colSelects: {
+          2: ["", "Ferroso", "Não-Ferroso", "Polímero", "Não Identificado"],
+          3: ["", "Liberar (OK)", "Quarentena (NOK)"]
+        }, label: "Auditoria dos 8 Lotes do Atuador PV-400 (OP-2026-408 | Rev. 03 | M6×20 Aço SAE 1020 | PA66-GF30 | 120 un)", cols: ["Lote", "Dados da Etiqueta / Amostra Recebida", "Classe Material", "Decisão", "Divergência Encontrada"], rows: [
         ["Lote 01", "CJ-410 | Rev. 03 | L-882 | M6×20 Aço SAE 1020 | 120 un | Íntegra", "", "", ""],
         ["Lote 02", "CJ-410 | Rev. 02 (Obsoleta) | L-882 | M6×20 Aço | 120 un", "", "", ""],
         ["Lote 03", "Sem etiqueta de lote/revisão | Caixa avariada | 120 un", "", "", ""],
@@ -236,12 +242,12 @@ window.AVA_TEMPLATES = [
         ["Lote 07", "RES-PA66 | Rev. 03 | L-884 | Saco PA66 furado c/ umidade | Val. 08/2025", "", "", ""],
         ["Lote 08", "FIX-M6 | Rev. 03 | L-885 | M6×20 Aço | 120 un | Sem Certificado de Corrida", "", "", ""]
       ]},
-      { id: "materiais_pv400", tipo: "table", label: "Estudo de Materiais Industriais do Atuador PV-400 (Consulta Biblioteca PRAXIS + Lab. Materiais)", cols: ["Material", "Classe", "Propriedade-Chave (Resistência / Peso / Isolação)", "Onde entra no PV-400", "Risco se substituído sem engenharia"], rows: [
+      { id: "materiais_pv400", tipo: "table", lockedCols: [0, 1], allowAddRow: false, label: "Estudo de Materiais Industriais do Atuador PV-400 (Consulta Biblioteca PRAXIS + Lab. Materiais)", cols: ["Material", "Classe", "Propriedade-Chave (Resistência / Peso / Isolação)", "Onde entra no PV-400", "Risco se substituído sem engenharia"], rows: [
         ["Aço Carbono SAE 1020", "Ferroso", "", "", ""],
         ["Alumínio 6061", "Não-Ferroso", "", "", ""],
         ["Poliamida PA66-GF30 (30% Fibra)", "Polímero Termoplástico", "", "", ""]
       ]},
-      { id: "rnc_formais", tipo: "table", label: "Abertura de 2 Registros de Não Conformidade (RNC) Formais — Padrão Qualidade PRAXIS", cols: ["Nº RNC", "Lote Segregado", "Descrição Objetiva da Não Conformidade (Sem Achismo)", "Contenção Imediata (Quarentena)", "Responsável / Prazo"], rows: [
+      { id: "rnc_formais", tipo: "table", allowAddRow: true, label: "Abertura de 2 Registros de Não Conformidade (RNC) Formais — Padrão Qualidade PRAXIS", cols: ["Nº RNC", "Lote Segregado", "Descrição Objetiva da Não Conformidade (Sem Achismo)", "Contenção Imediata (Quarentena)", "Responsável / Prazo"], rows: [
         ["RNC-2026-01", "", "", "", ""],
         ["RNC-2026-02", "", "", "", ""]
       ]},
@@ -286,7 +292,7 @@ window.AVA_TEMPLATES = [
     allowPhotos: true,
     photoHint: "Anexe foto da Amostra-Padrão (OK × NOK) ou da bancada de triagem da Oficina SENAI.",
     campos: [
-      { id: "triagem", tipo: "table", label: "Inspeção Visual por Atributos (Critérios Objetivos entre Turnos)", cols: ["Atributo Avaliado", "Critério Padrão OK", "Critério Objetivo NOK", "Qtd OK", "Qtd NOK"], rows: [
+      { id: "triagem", tipo: "table", lockedCols: [0], allowAddRow: true, label: "Inspeção Visual por Atributos (Critérios Objetivos entre Turnos)", cols: ["Atributo Avaliado", "Critério Padrão OK", "Critério Objetivo NOK", "Qtd OK", "Qtd NOK"], rows: [
         ["Superfície (rebarbas, riscos, empeno)", "", "", "", ""],
         ["Cor / Acabamento / Identificação", "", "", "", ""],
         ["Mistura de componentes / fixadores", "", "", "", ""],
@@ -313,17 +319,17 @@ window.AVA_TEMPLATES = [
     allowPhotos: true,
     photoHint: "Opcional: anexe print do Painel Analytics [O] (gráfico de refugo) ou da Fase 2 Submontagem no Simulador 3D.",
     campos: [
-      { id: "csi_pistas", tipo: "table", label: "Pistas Coletadas nas Entrevistas 3D na Planta PRAXIS (Separe Fato Verificável × Opinião/Achismo)", cols: ["Testemunha / Fonte", "Evidência Factual Verificável (Fato)", "Ruído / Suposição a Descartar (Opinião)"], rows: [
+      { id: "csi_pistas", tipo: "table", lockedCols: [0], allowAddRow: false, label: "Pistas Coletadas nas Entrevistas 3D na Planta PRAXIS (Separe Fato Verificável × Opinião/Achismo)", cols: ["Testemunha / Fonte", "Evidência Factual Verificável (Fato)", "Ruído / Suposição a Descartar (Opinião)"], rows: [
         ["Roberto (Sala DDS / 2º Turno)", "", ""],
         ["Helena (Sala de Qualidade / Recebimento)", "", ""],
         ["Carlos (Supervisor / Fase 2 Submontagem)", "", ""],
         ["Painel Analytics [O] (Refugo & Paradas)", "", ""]
       ]},
-      { id: "ishikawa", tipo: "table", label: "Diagrama de Ishikawa (6M) — Efeito: Lotes PV-400 Devolvidos por Montagem Invertida / Mistura", cols: ["M (Categoria)", "Causas Prováveis Baseadas em Fatos (Sem Achismos)", "É Causa Crítica? (Sim/Não)"], rows: [
+      { id: "ishikawa", tipo: "table", lockedCols: [0], allowAddRow: false, colSelects: { 2: ["", "Sim — Causa Crítica", "Não — Secundária"] }, label: "Diagrama de Ishikawa (6M) — Efeito: Lotes PV-400 Devolvidos por Montagem Invertida / Mistura", cols: ["M (Categoria)", "Causas Prováveis Baseadas em Fatos (Sem Achismos)", "É Causa Crítica?"], rows: [
         ["Método", "", ""], ["Máquina / Dispositivo (Gabarito)", "", ""], ["Material", "", ""],
         ["Mão de Obra (Treinamento/Turno)", "", ""], ["Meio Ambiente (Iluminação/Layout)", "", ""], ["Medição / Inspeção", "", ""]
       ]},
-      { id: "cinco_porques", tipo: "table", label: "Cadeia dos 5 Porquês + Teste de Lógica Reversa ('Portanto...') — Proibido Parar em 'Culpa do Operador'", cols: ["Nível", "Por quê? (Baseado em Evidências)", "Prova Reversa (Leia de baixo p/ cima: 'Portanto...')"], rows: [
+      { id: "cinco_porques", tipo: "table", lockedCols: [0], allowAddRow: false, label: "Cadeia dos 5 Porquês + Teste de Lógica Reversa ('Portanto...') — Proibido Parar em 'Culpa do Operador'", cols: ["Nível", "Por quê? (Baseado em Evidências)", "Prova Reversa (Leia de baixo p/ cima: 'Portanto...')"], rows: [
         ["1º Por quê?", "", ""], ["2º Por quê?", "", ""], ["3º Por quê?", "", ""], ["4º Por quê?", "", ""],
         ["5º Por quê? (Causa Raiz Sistêmica)", "", ""], ["Contramedida Bloqueadora (Poka-Yoke E08)", "", ""]
       ]}
@@ -368,7 +374,7 @@ window.AVA_TEMPLATES = [
     photoHint: "Anexe fotos do seu protótipo físico Poka-Yoke construído em sala de aula!",
     campos: [
       { id: "pk_spec", tipo: "textarea", label: "Especificação do Poka-Yoke (Controle × Advertência) e Gestão Visual na Fase 2", placeholder: "Explique como o dispositivo impede fisicamente a montagem invertida ou mistura de peças do PV-400, materiais utilizados, custo estimado e gestão visual OK/NOK..." },
-      { id: "pk_teste", tipo: "table", label: "Resultados do Teste de Estresse Cruzado e Ensaio na Bancada PraxisVirtual", cols: ["Ensaio", "Tentativas de Erro Forçado", "Erros Bloqueados", "Ajustes Realizados"], rows: [
+      { id: "pk_teste", tipo: "table", lockedCols: [0], allowAddRow: false, label: "Resultados do Teste de Estresse Cruzado e Ensaio na Bancada PraxisVirtual", cols: ["Ensaio", "Tentativas de Erro Forçado", "Erros Bloqueados", "Ajustes Realizados"], rows: [
         ["Protótipo físico em bancada (Teste Cruzado)", "", "", ""],
         ["Bancada Poka-Yoke PraxisVirtual (10 peças — 0% escape)", "", "", ""]
       ]}
@@ -390,7 +396,7 @@ window.AVA_TEMPLATES = [
     resumo: "Adequação NR-11/NR-17 na Fase 2 (meta ≥ 30% dentro de R$ 3.500) + vivência com carrinhos [E] + Checklist Padrão de Turno e CNV na Sala DDS.",
     allowSimlab: true,
     campos: [
-      { id: "ergo_tab", tipo: "table", label: "Intervenções Ergonômicas NR-11 / NR-17 (Fase 2 · Linha B Submontagem)", cols: ["Fator Ergonômico", "Antes (Posto Baixo)", "Adequação Aplicada", "Custo (R$) / Redução %"], rows: [
+      { id: "ergo_tab", tipo: "table", lockedCols: [0], allowAddRow: false, label: "Intervenções Ergonômicas NR-11 / NR-17 (Fase 2 · Linha B Submontagem)", cols: ["Fator Ergonômico", "Antes (Posto Baixo)", "Adequação Aplicada", "Custo (R$) / Redução %"], rows: [
         ["Altura de trabalho (Zona Neutra 90–102 cm)", "", "", ""],
         ["Limite de carga manual (≤ 20 kg)", "", "", ""],
         ["Movimentação auxiliar (Carrinho / Paleteira)", "", "", ""]
@@ -414,10 +420,10 @@ window.AVA_TEMPLATES = [
     resumo: "Registro dos 4 passos LOTO na Subestação Externa 380V (com Luva NR-10) + qualificação de imprudência, imperícia e negligência + Ata do Júri.",
     allowSimlab: true,
     campos: [
-      { id: "loto_passos", tipo: "table", label: "Conferência dos 4 Passos de Energia Zero (LOTO — Subestação Externa 380V)", cols: ["Ordem", "Etapa Executada no Painel 380V", "EPI / Trava NR-10 / NR-12"], rows: [
+      { id: "loto_passos", tipo: "table", lockedCols: [0], allowAddRow: false, label: "Conferência dos 4 Passos de Energia Zero (LOTO — Subestação Externa 380V)", cols: ["Ordem", "Etapa Executada no Painel 380V", "EPI / Trava NR-10 / NR-12"], rows: [
         ["Passo 1", "", ""], ["Passo 2", "", ""], ["Passo 3", "", ""], ["Passo 4", "", ""]
       ]},
-      { id: "juri_conc", tipo: "table", label: "Fundamentação Técnico-Legal do Acidente (Parecer Perita Fernanda)", cols: ["Conceito", "Aplicação no Caso do Júri", "Normas (NR-01 / NR-10 / NR-12 / CAT)"], rows: [
+      { id: "juri_conc", tipo: "table", lockedCols: [0], allowAddRow: false, label: "Fundamentação Técnico-Legal do Acidente (Parecer Perita Fernanda)", cols: ["Conceito", "Aplicação no Caso do Júri", "Normas (NR-01 / NR-10 / NR-12 / CAT)"], rows: [
         ["Imprudência", "", ""], ["Imperícia", "", ""], ["Negligência", "", ""]
       ]},
       { id: "veredito", tipo: "textarea", label: "Veredito do Júri e Protocolo Preventivo Anti-Burla / Direito de Recusa (SP3)", placeholder: "Registre responsabilidades apuradas, medidas técnicas invioláveis NR-12/LOTO e como acionar o Direito de Recusa (NR-01) sob pressão por meta..." }
@@ -440,7 +446,7 @@ window.AVA_TEMPLATES = [
     special: "fabrica-puxada",
     allowSimlab: true,
     campos: [
-      { id: "fifo_cfg", tipo: "table", label: "Dimensionamento do Supermercado FIFO, e-Kanban e Milk Run (Calibre na Sala B4 e preencha seus valores)", cols: ["Setor / Fase PV-400", "Endereço FIFO (Rua-Mód-Nív)", "Cartões Kanban", "Ponto Pedido (Amarelo)", "Janela Milk Run / AGV (min)"], rows: [
+      { id: "fifo_cfg", tipo: "table", lockedCols: [0], allowAddRow: false, label: "Dimensionamento do Supermercado FIFO, e-Kanban e Milk Run (Calibre na Sala B4 e preencha seus valores)", cols: ["Setor / Fase PV-400", "Endereço FIFO (Rua-Mód-Nív)", "Cartões Kanban", "Ponto Pedido (Amarelo)", "Janela Milk Run / AGV (min)"], rows: [
         ["Fase 1 — Injetora PA66", "", "", "", ""],
         ["Fase 2 — Supermercado Submontagem", "", "", "", ""],
         ["Fase 3 — Embalagem & Paletização", "", "", "", ""]
@@ -467,7 +473,7 @@ window.AVA_TEMPLATES = [
     allowPhotos: true,
     photoHint: "Anexe foto da visita técnica ao Laboratório de Plásticos (quando permitida) ou print da troca de molde na Talha SMED 3D.",
     campos: [
-      { id: "visita_setup", tipo: "table", label: "Cronoanálise Real do Setup de Injetora — Laboratório de Plásticos (SENAI)", cols: ["Etapa Observada (Troca/Preparação de Molde)", "Tempo Real (s)", "Classificação Atual", "Ação SMED (Externar / Engate Rápido + NR-12)", "Tempo Projetado (s)"], rows: [
+      { id: "visita_setup", tipo: "table", lockedCols: [0], allowAddRow: true, colSelects: { 2: ["Interno", "Externo"] }, label: "Cronoanálise Real do Setup de Injetora — Laboratório de Plásticos (SENAI)", cols: ["Etapa Observada (Troca/Preparação de Molde)", "Tempo Real (s)", "Classificação Atual", "Ação SMED (Externar / Engate Rápido + NR-12)", "Tempo Projetado (s)"], rows: [
         ["Separação prévia de molde, ferramentas e resina PA66", "", "Interno", "", ""],
         ["Parada segura, bloqueio NR-12 e verificação térmica", "", "Interno", "", ""],
         ["Retirada do molde anterior com talha e limpeza", "", "Interno", "", ""],
@@ -494,7 +500,7 @@ window.AVA_TEMPLATES = [
     resumo: "Segregação na Central Ambiental do Galpão 2 (com Respirador PFF2 + Luva Química), combate à contaminação cruzada e Roteiro de Mídia (2 min).",
     allowSimlab: true,
     campos: [
-      { id: "conama_tab", tipo: "table", label: "Matriz CONAMA 275 / NR-25 e Logística Reversa (Galpão 2)", cols: ["Resíduo Industrial", "Cor / Classe", "Risco de Contaminação Cruzada", "Destino / Logística Reversa"], rows: [
+      { id: "conama_tab", tipo: "table", lockedCols: [0], allowAddRow: true, colSelects: { 1: ["", "Azul — Papel", "Vermelho — Plástico", "Amarelo — Metal", "Verde — Vidro", "Laranja — Perigoso Classe I (NR-25)", "Retornável (Logística Reversa)"] }, label: "Matriz CONAMA 275 / NR-25 e Logística Reversa (Galpão 2)", cols: ["Resíduo Industrial", "Cor / Classe", "Risco de Contaminação Cruzada", "Destino / Logística Reversa"], rows: [
         ["Papelão limpo (embalagens)", "", "", ""],
         ["Aparas/borras de PA66 limpas (Moagem)", "", "", ""],
         ["Sucata metálica (aço/alumínio)", "", "", ""],
@@ -523,17 +529,17 @@ window.AVA_TEMPLATES = [
     allowPhotos: true,
     photoHint: "Opcional: anexe print de um dos 3 Painéis 4K Dinâmicos do Mezanino 2º Andar (Financeiro, RH ou Marketing) ou do Analytics [O].",
     campos: [
-      { id: "consultoria_mezanino", tipo: "table", label: "Consultoria Corporativa Presencial no 2º Andar (Leitura dos Painéis 4K + Entrevista com os 3 Gerentes)", cols: ["Gerente / Sala (2º Andar)", "Indicador Lido no Painel 4K Ao Vivo", "Recomendação Coletada na Entrevista 3D"], rows: [
+      { id: "consultoria_mezanino", tipo: "table", lockedCols: [0], allowAddRow: false, label: "Consultoria Corporativa Presencial no 2º Andar (Leitura dos Painéis 4K + Entrevista com os 3 Gerentes)", cols: ["Gerente / Sala (2º Andar)", "Indicador Lido no Painel 4K Ao Vivo", "Recomendação Coletada na Entrevista 3D"], rows: [
         ["Juliana (Escritório PCP)", "", ""],
         ["Patrícia (Financeiro & Contabilidade)", "", ""],
         ["Lucas (Marketing & Comercial · PV-400)", "", ""]
       ]},
-      { id: "sipoc_resumo", tipo: "table", label: "Mapeamento SIPOC Completo do Fluxo Produtivo do Atuador PV-400", cols: ["Suppliers (Fornecedores)", "Inputs (Entradas)", "Process (Etapas Fases 1–3)", "Outputs (Saídas)", "Customers (Clientes / OTIF)"], rows: [
+      { id: "sipoc_resumo", tipo: "table", allowAddRow: true, label: "Mapeamento SIPOC Completo do Fluxo Produtivo do Atuador PV-400", cols: ["Suppliers (Fornecedores)", "Inputs (Entradas)", "Process (Etapas Fases 1–3)", "Outputs (Saídas)", "Customers (Clientes / OTIF)"], rows: [
         ["Recebimento / Forn. PA66 e Aço", "", "Fase 1 · Injeção PA66", "", ""],
         ["Almoxarifado MRO / Galpão 2", "", "Fase 2 · Submontagem NR-17", "", ""],
         ["Supermercado Kanban / Qualidade", "", "Fase 3 · Célula Robótica & Expedição", "", ""]
       ]},
-      { id: "payback_tab", tipo: "table", label: "Análise de Retorno Financeiro — Payback Simples (Investimento ÷ Economia Mensal)", cols: ["Melhoria Aprovada no Teto R$ 5.000", "Investimento (R$)", "Economia/Ganho Mensal Estimado (R$)", "Payback (Meses)", "Justificativa de Prioridade (Q1/Q2)"], rows: [
+      { id: "payback_tab", tipo: "table", allowAddRow: true, label: "Análise de Retorno Financeiro — Payback Simples (Investimento ÷ Economia Mensal)", cols: ["Melhoria Aprovada no Teto R$ 5.000", "Investimento (R$)", "Economia/Ganho Mensal Estimado (R$)", "Payback (Meses)", "Justificativa de Prioridade (Q1/Q2)"], rows: [
         ["", "", "", "", ""],
         ["", "", "", "", ""],
         ["", "", "", "", ""]
@@ -577,7 +583,7 @@ window.AVA_TEMPLATES = [
     resumo: "Mapeamento da visita ao Lab. Smart 4.0 SENAI + Sala de Instrumentação & CCO 4.0 (B5_SMART40) + 3 ciclos PDCA + política LGPD.",
     allowSimlab: true,
     campos: [
-      { id: "smart_tab", tipo: "table", label: "Tecnologias 4.0 Observadas no Lab. Smart 4.0 → Aplicação na Planta PRAXIS", cols: ["Componente / Instrumento", "Princípio de Funcionamento", "Onde Atua na Planta PV-400", "Ganho Operacional"], rows: [
+      { id: "smart_tab", tipo: "table", lockedCols: [0], allowAddRow: false, label: "Tecnologias 4.0 Observadas no Lab. Smart 4.0 → Aplicação na Planta PRAXIS", cols: ["Componente / Instrumento", "Princípio de Funcionamento", "Onde Atua na Planta PV-400", "Ganho Operacional"], rows: [
         ["Sensor Indutivo (M18)", "", "", ""],
         ["Sensor Óptico / Capacitivo", "", "", ""],
         ["Instrumentação (Pressão/Temp./4–20 mA)", "", "", ""],
@@ -605,12 +611,12 @@ window.AVA_TEMPLATES = [
     allowPhotos: true,
     photoHint: "Opcional: anexe foto ou print do seu POP Visual desenhado/diagramado em alto contraste.",
     campos: [
-      { id: "crise_tab", tipo: "table", label: "Diário de Bordo — Simulado de Crise Total no CCO 4.0", cols: ["Alerta Simultâneo", "Setor & EPI Exigido", "Ordem de Prioridade / Ação Executada", "Norma Preservada"], rows: [
+      { id: "crise_tab", tipo: "table", lockedCols: [0, 1], allowAddRow: false, label: "Diário de Bordo — Simulado de Crise Total no CCO 4.0", cols: ["Alerta Simultâneo", "Setor & EPI Exigido", "Ordem de Prioridade / Ação Executada", "Norma Preservada"], rows: [
         ["Sobretemperatura / Alarme Elétrico", "Subestação Externa 380V (Luva NR-10)", "", ""],
         ["Falha Sensor / CLP na Linha", "CCO 4.0 / Lab. Smart 4.0", "", ""],
         ["Ruptura de Abastecimento Milk Run", "Galpão 2 Kanban (Capacete+Colete NR-11)", "", ""]
       ]},
-      { id: "pop_passos", tipo: "table", label: "POP Visual Acessível de 1 Página (ABNT NBR 9050 / Lei 13.146/2015)", cols: ["Passo", "Pictograma / Cor Alto Contraste", "Instrução Curta (Verbo no Infinitivo)", "Recurso de Acessibilidade (PcD / Áudio / Altura)"], rows: [
+      { id: "pop_passos", tipo: "table", lockedCols: [0], allowAddRow: true, label: "POP Visual Acessível de 1 Página (ABNT NBR 9050 / Lei 13.146/2015)", cols: ["Passo", "Pictograma / Cor Alto Contraste", "Instrução Curta (Verbo no Infinitivo)", "Recurso de Acessibilidade (PcD / Áudio / Altura)"], rows: [
         ["01", "EPI Obrigatório (Azul)", "", ""],
         ["02", "Conferência de Segurança (Amarelo)", "", ""],
         ["03", "Operação Padrão (Verde)", "", ""],
@@ -637,7 +643,7 @@ window.AVA_TEMPLATES = [
     allowPhotos: true,
     photoHint: "Opcional (Pré-Hackathon E18): anexe print do setor-alvo escolhido na Planta PRAXIS ou do Painel Analytics [O] após sua prova individual.",
     campos: [
-      { id: "audit_tab", tipo: "table", label: "Justificativa Técnica Individual das Decisões (Critérios Críticos C1 a C6)", cols: ["Critério Crítico MSEP", "Ação Executada no Circuito B5_AUDIT", "Base Normativa / Resultado Obtido"], rows: [
+      { id: "audit_tab", tipo: "table", lockedCols: [0], allowAddRow: false, label: "Justificativa Técnica Individual das Decisões (Critérios Críticos C1 a C6)", cols: ["Critério Crítico MSEP", "Ação Executada no Circuito B5_AUDIT", "Base Normativa / Resultado Obtido"], rows: [
         ["C1 — SST / EPIs por Setor / 5S / NR-17 / LOTO 380V", "", ""],
         ["C2 — Conferência 6 Lotes PV-400 / Quarentena / Poka-Yoke", "", ""],
         ["C3 — Fluxo Kanban-FIFO (G2) / SMED Injetora PA66 (≤ 55 s)", "", ""],
@@ -687,7 +693,7 @@ window.AVA_TEMPLATES = [
     allowPhotos: true,
     photoHint: "Anexe fotos do protótipo físico/digital do Hackathon Inova+ e prints do setor-alvo na Planta PRAXIS!",
     campos: [
-      { id: "canvas_tab", tipo: "table", label: "Parte 1 (ENC 18) — Canvas Hackathon Inova+ & Análise de Viabilidade", cols: ["Bloco do Canvas", "Definição Técnica com Base em Dados"], rows: [
+      { id: "canvas_tab", tipo: "table", lockedCols: [0], allowAddRow: false, label: "Parte 1 (ENC 18) — Canvas Hackathon Inova+ & Análise de Viabilidade", cols: ["Bloco do Canvas", "Definição Técnica com Base em Dados"], rows: [
         ["1. Dor / Problema Real (com dados Antes × Depois)", ""],
         ["2. Solução Inovadora Proposta", ""],
         ["3. Protótipo Tangível (Físico ou Digital)", ""],
@@ -715,14 +721,14 @@ window.AVA_TEMPLATES = [
     resumo: "Fechamento da UC (80h): conferência dos 5 Blocos no AVA, autoavaliação socioemocional CS1–CS8 e resumo profissional pronto para Currículo/LinkedIn.",
     allowSimlab: true,
     campos: [
-      { id: "dossie_check", tipo: "table", label: "Conferência do Dossiê Operacional Consolidado (Blocos 1 a 5)", cols: ["Bloco", "Principais Ferramentas Dominadas", "Indicador / Ganho Comprovado", "Status AVA"], rows: [
+      { id: "dossie_check", tipo: "table", lockedCols: [0, 1], allowAddRow: false, colSelects: { 3: ["", "Postado no AVA ✓", "Em Revisão", "Pendente"] }, label: "Conferência do Dossiê Operacional Consolidado (Blocos 1 a 5)", cols: ["Bloco", "Principais Ferramentas Dominadas", "Indicador / Ganho Comprovado", "Status AVA"], rows: [
         ["Bloco 1 (ENC 01–04)", "NR-06, Mapa de Riscos, 5S, Espaguete, Pareto 80/20, APR", "", ""],
         ["Bloco 2 (ENC 05–08)", "OP×Lote PV-400, RNC, Quarentena, Ishikawa 6M, 5 Porquês, Poka-Yoke", "", ""],
         ["Bloco 3 (ENC 09–10)", "Ergonomia NR-17, Passagem de Turno CNV, LOTO 380V, Ética/Júri", "", ""],
         ["Bloco 4 (ENC 11–14)", "Kanban/FIFO, Lei de Little, SMED Injetora PA66, CONAMA 275, SIPOC/5W2H", "", ""],
         ["Bloco 5 (ENC 15–20)", "Smart 4.0/CLP/LGPD, Crise CCO, POP NBR 9050, Auditoria C1–C6, Hackathon", "", ""]
       ]},
-      { id: "autoaval", tipo: "table", label: "Autoavaliação Socioemocional (CS1–CS8)", cols: ["Competência Socioemocional", "Nota (1 a 5)", "Evidência Prática da Minha Trajetória na UC"], rows: [
+      { id: "autoaval", tipo: "table", lockedCols: [0], allowAddRow: false, colSelects: { 1: ["", "5 — Excelente", "4 — Bom", "3 — Adequado", "2 — Em Desenvolvimento", "1 — Inicial"] }, label: "Autoavaliação Socioemocional (CS1–CS8)", cols: ["Competência Socioemocional", "Nota (1 a 5)", "Evidência Prática da Minha Trajetória na UC"], rows: [
         ["Comunicação assertiva, escuta ativa e CNV (CS2/CS5)", "", ""],
         ["Autogestão, disciplina operacional e gestão do tempo (CS8)", "", ""],
         ["Ética, segurança em 1º lugar e postura crítica (CS6/CS7)", "", ""],
