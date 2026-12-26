@@ -131,10 +131,12 @@
       if (st.checklist && Object.values(st.checklist).some(Boolean)) return true;
       if (st.templates) {
         for (const t of Object.values(st.templates)) {
-          if (t && Object.keys(t).some((k) => {
+          if (!t || typeof t !== "object") continue;
+          if (Object.keys(t).some((k) => {
             const v = t[k];
             if (typeof v === "string") return v.trim().length > 0;
-            if (Array.isArray(v)) return v.length > 0;
+            if (Array.isArray(v)) return v.some((row) => Array.isArray(row) ? row.some((c) => String(c || "").trim().length > 0) : Boolean(row));
+            if (v && typeof v === "object") return Object.values(v).some((sub) => typeof sub === "string" && sub.trim().length > 0);
             return false;
           })) return true;
         }
@@ -953,6 +955,17 @@
         card.appendChild(sec);
       });
 
+      // Módulos Turbinados 4h: Estudos de Caso Práticos + Auditoria Cruzada entre Pares + Desafio Bônus de Excelência
+      if (Array.isArray(tpl.casosPraticos) && tpl.casosPraticos.length) {
+        buildPracticalCasesModule(card, enc.id, tpl);
+      }
+      if (tpl.auditoriaCruzada) {
+        buildPeerAuditModule(card, enc.id, tpl);
+      }
+      if (tpl.desafioBonus) {
+        buildBonusChallengeModule(card, enc.id, tpl);
+      }
+
       body.appendChild(card);
     });
 
@@ -965,6 +978,127 @@
     }
 
     document.getElementById("form-go-pdf").onclick = () => switchTab("pdf");
+  }
+
+  function buildPracticalCasesModule(parent, encId, tpl) {
+    const wrap = document.createElement("div");
+    wrap.className = "erp-cases-wrap";
+    const st = loadEncState(encId);
+    const savedCasos = (st.templates[tpl.id] && st.templates[tpl.id].casos) || {};
+
+    wrap.innerHTML = `
+      <div class="erp-section-title">
+        <span>🏭 Estudos de Caso Práticos da Planta PRAXIS (${tpl.casosPraticos.length} Ocorrências — Pesquise na Biblioteca &amp; NPCs 3D)</span>
+      </div>
+    `;
+
+    tpl.casosPraticos.forEach((caso) => {
+      const card = document.createElement("div");
+      card.className = "erp-case-card";
+      card.innerHTML = `
+        <div class="erp-case-head"><b>${esc(caso.titulo)}</b></div>
+        <p class="erp-case-ctx"><b>Cenário:</b> ${esc(caso.contexto)}</p>
+        <p class="erp-case-q"><b>Questões Técnicas:</b> ${esc(caso.perguntas)}</p>
+      `;
+      const ta = document.createElement("textarea");
+      ta.rows = 3;
+      ta.placeholder = caso.placeholder || "Digite sua análise técnica fundamentada nas normas e evidências da fábrica...";
+      ta.value = savedCasos[caso.id] || "";
+      ta.addEventListener("input", () => {
+        const cur = loadEncState(encId);
+        cur.templates[tpl.id] = cur.templates[tpl.id] || {};
+        cur.templates[tpl.id].casos = cur.templates[tpl.id].casos || {};
+        cur.templates[tpl.id].casos[caso.id] = ta.value;
+        saveEncState(encId, cur);
+      });
+      card.appendChild(ta);
+      wrap.appendChild(card);
+    });
+    parent.appendChild(wrap);
+  }
+
+  function buildPeerAuditModule(parent, encId, tpl) {
+    const cfg = tpl.auditoriaCruzada;
+    const st = loadEncState(encId);
+    const saved = (st.templates[tpl.id] && st.templates[tpl.id].auditoria) || {};
+    const box = document.createElement("div");
+    box.className = "erp-audit-box";
+    box.innerHTML = `
+      <div class="erp-audit-head">
+        <strong>🔍 Auditoria Cruzada entre Pares — ${esc(cfg.papel)}</strong>
+        <span class="erp-badge violet">Dinâmica de Sala (30–40 min)</span>
+      </div>
+      <p style="font-size:0.81rem;color:#334155;margin-bottom:10px;">${esc(cfg.instrucao)}</p>
+      <div class="erp-audit-grid">
+        <div class="erp-field">
+          <label>Nome do Colega Auditor (Papel de Auditor)
+            <input type="text" data-aud="auditor" value="${esc(saved.auditor || "")}" placeholder="Ex.: João Pedro (dupla de auditoria)" />
+          </label>
+        </div>
+        <div class="erp-field">
+          <label>2 Pontos Fortes Verificados no Relatório
+            <input type="text" data-aud="pontosFortes" value="${esc(saved.pontosFortes || "")}" placeholder="Ex.: Cores do Mapa corretas; CAs válidos conferidos..." />
+          </label>
+        </div>
+        <div class="erp-field">
+          <label>2 Erros Técnicos ou Oportunidades de Melhoria Apontadas
+            <input type="text" data-aud="melhorias" value="${esc(saved.melhorias || "")}" placeholder="Ex.: Faltou citar EPC na Fase 3; risco ergonômico estava azul..." />
+          </label>
+        </div>
+        <div class="erp-field">
+          <label>Ajuste Realizado pelo Autor após a Auditoria
+            <input type="text" data-aud="ajusteFeito" value="${esc(saved.ajusteFeito || "")}" placeholder="Ex.: Corrigi a cor para amarelo e incluí cortina de luz NR-12..." />
+          </label>
+        </div>
+      </div>
+    `;
+    box.querySelectorAll("input[data-aud]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        const cur = loadEncState(encId);
+        cur.templates[tpl.id] = cur.templates[tpl.id] || {};
+        cur.templates[tpl.id].auditoria = cur.templates[tpl.id].auditoria || {};
+        cur.templates[tpl.id].auditoria[inp.dataset.aud] = inp.value;
+        saveEncState(encId, cur);
+      });
+    });
+    parent.appendChild(box);
+  }
+
+  function buildBonusChallengeModule(parent, encId, tpl) {
+    const b = tpl.desafioBonus;
+    const st = loadEncState(encId);
+    const saved = (st.templates[tpl.id] && st.templates[tpl.id].bonus) || {};
+    const earned = (saved.resposta || "").trim().length >= 30;
+    const box = document.createElement("div");
+    box.className = "erp-bonus-box";
+    box.innerHTML = `
+      <div class="erp-bonus-head">
+        <div>
+          <strong>🔥 Desafio Extra do Supervisor — ${esc(b.titulo)}</strong>
+          <div style="font-size:0.76rem;color:#92400e;margin-top:2px;"><b>Setor / NPC sugerido:</b> ${esc(b.setorNpc)}</div>
+        </div>
+        <span class="erp-bonus-pill ${earned ? "earned" : ""}" data-bonus-pill>${earned ? "⭐ Selo Bônus de Excelência Ativado no PDF!" : "Concluiu cedo? Vale Selo Bônus no PDF ⭐"}</span>
+      </div>
+      <p style="font-size:0.82rem;color:#451a03;margin:8px 0;">${esc(b.descricao)}</p>
+    `;
+    const ta = document.createElement("textarea");
+    ta.rows = 3;
+    ta.placeholder = b.placeholder || "Registre sua investigação extra (mín. 30 caracteres para ativar o Selo Bônus de Excelência no PDF Oficial)...";
+    ta.value = saved.resposta || "";
+    const pill = box.querySelector("[data-bonus-pill]");
+    ta.addEventListener("input", () => {
+      const cur = loadEncState(encId);
+      cur.templates[tpl.id] = cur.templates[tpl.id] || {};
+      cur.templates[tpl.id].bonus = { resposta: ta.value };
+      saveEncState(encId, cur);
+      const ok = ta.value.trim().length >= 30;
+      if (pill) {
+        pill.classList.toggle("earned", ok);
+        pill.textContent = ok ? "⭐ Selo Bônus de Excelência Ativado no PDF!" : "Concluiu cedo? Vale Selo Bônus no PDF ⭐";
+      }
+    });
+    box.appendChild(ta);
+    parent.appendChild(box);
   }
 
   function renderSimlabBox(container, encId) {
@@ -1856,6 +1990,59 @@
           `);
         }
       });
+
+      // Estudos de Caso Práticos no PDF
+      if (Array.isArray(tpl.casosPraticos) && tpl.casosPraticos.length) {
+        const cSaved = ts.casos || {};
+        sectionsHtml.push(`
+          <div class="pdf-sec">
+            <h2>Estudos de Caso Práticos da Planta PRAXIS (${tpl.casosPraticos.length} Ocorrências)</h2>
+            ${tpl.casosPraticos.map((caso) => {
+              const resp = (cSaved[caso.id] || "").trim();
+              return `
+                <div style="margin-bottom:8px;">
+                  <div style="font-size:0.81rem;font-weight:800;color:#0f172a;margin-bottom:3px;">${esc(caso.titulo)}</div>
+                  <div style="font-size:0.74rem;color:#475569;margin-bottom:4px;">${esc(caso.contexto)}</div>
+                  <div class="pdf-text-block">${resp ? esc(resp) : "<em style='color:#94a3b8;'>(Caso não respondido)</em>"}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `);
+      }
+
+      // Parecer de Auditoria Cruzada entre Pares no PDF
+      if (tpl.auditoriaCruzada) {
+        const a = ts.auditoria || {};
+        sectionsHtml.push(`
+          <div class="pdf-sec">
+            <h2>Parecer de Auditoria Cruzada entre Pares — ${esc(tpl.auditoriaCruzada.papel)}</h2>
+            <table>
+              <tbody>
+                <tr><th style="width:28%;">Colega Auditor</th><td>${esc(a.auditor || "—")}</td></tr>
+                <tr><th>Pontos Fortes Verificados</th><td>${esc(a.pontosFortes || "—")}</td></tr>
+                <tr><th>Melhorias / Erros Apontados</th><td>${esc(a.melhorias || "—")}</td></tr>
+                <tr><th>Ajuste Executado pelo Autor</th><td>${esc(a.ajusteFeito || "—")}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `);
+      }
+
+      // Desafio Extra do Supervisor (Selo Bônus de Excelência)
+      if (tpl.desafioBonus && ts.bonus && (ts.bonus.resposta || "").trim().length >= 30) {
+        sectionsHtml.push(`
+          <div class="pdf-sec">
+            <h2 style="background:#fef3c7;color:#92400e;border-left-color:#d97706;">⭐ Desafio Extra do Supervisor (Bônus de Excelência) — ${esc(tpl.desafioBonus.titulo)}</h2>
+            <div class="pdf-text-block" style="border-color:#fcd34d;background:#fffbeb;">${esc(ts.bonus.resposta.trim())}</div>
+          </div>
+        `);
+      }
+    });
+
+    const bonusEarned = tpls.some((t) => {
+      const b = st.templates && st.templates[t.id] && st.templates[t.id].bonus;
+      return b && (b.resposta || "").trim().length >= 30;
     });
 
     // 3) Evidências Fotográficas Anexadas
@@ -1897,6 +2084,7 @@
           <div class="pdf-proto">
             PROTOCOLO ERP<br>${esc(protoCode)}<br>
             <span style="color:#6ee7b7;">Produto: PV-400 (24V)</span>
+            ${bonusEarned ? `<div class="pdf-bonus-badge">⭐ BÔNUS DE EXCELÊNCIA</div>` : ""}
           </div>
         </div>
 

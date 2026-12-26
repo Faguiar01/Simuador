@@ -57,27 +57,27 @@
       },
       "objetivo": "Diferenciar Perigo × Risco em contexto industrial real, validar EPIs e EPCs conforme a NR-06 no Vestiário do PraxisVirtual e construir o Mapa de Riscos sobre a Planta Baixa 2D da fábrica.",
       "cenario": "Você inicia sua jornada na Planta Industrial PRAXIS (SENAI/SC Joinville Norte), fabricante do Atuador Eletromecânico Industrial 24V (PV-400). Antes de acessar o chão de fábrica, passará pelo Centro de Treinamento SENAI com o Prof. Fabio (avaliação de integração da UC), pela Recepção de SST com a Eng. Fernanda, pela troca de uniforme no Vestiário e pela validação dos EPIs com CA válido (NR-06), para então mapear os riscos dos 2 galpões e emitir seu primeiro relatório no PRAXIS ERP.",
-      "dinamica": "Onboarding no Centro de Treinamento SENAI (slides da UC + avaliação de 5 questões no tablet) → Recepção SST (Fernanda) → Vestiário (uniforme) → Dispenser Automático NR-06 (Kit Básico com CA válido) → Ronda diagnóstica nos 2 galpões + exportação da Planta 2D Limpa → Retorno ao PRAXIS ERP para consultar a Biblioteca Técnica, construir o Mapa de Riscos interativo (T01) e emitir o PDF oficial para o AVA.",
+      "dinamica": "Abertura + Oficina física (EPI real com CA na mão + Caça aos Riscos na escola/oficina com 2 fotos) → Imersão 3D no Centro SENAI (slides + quiz), entrevista de 3 perguntas com Eng. Fernanda, Vestiário + Dispenser NR-06 (7 EPIs) e ronda nos 8 setores + Planta 2D Limpa → PRAXIS ERP (3 Casos Práticos + Mapa de Riscos + Matriz NR-06) → Auditoria Cruzada CIPA em duplas → PDF oficial no AVA (+ Desafio Bônus Marcos/Camila).",
       "etapasTurno": [
         {
-          "tempo": "Etapa 1 (25 min)",
-          "titulo": "Briefing no PRAXIS ERP — Perigo × Risco e NR-06",
-          "texto": "Acessar a Ordem de Serviço OS-01 no PRAXIS ERP, consultar a Biblioteca Técnica PRAXIS (5 grupos de riscos, EPC antes de EPI e validade de CA) e alinhar a identificação LGPD."
+          "tempo": "Etapa 1 (40 min)",
+          "titulo": "Abertura da UC + Oficina Física (EPI Real na Mão & Caça aos Riscos)",
+          "texto": "Apresentar a UC Aprimoramento Profissional, manusear EPIs reais do SENAI lendo o nº do CA gravado na peça e fazer uma ronda rápida (10 min) na oficina/corredor fotografando 2 riscos reais para comparar com a PRAXIS."
         },
         {
-          "tempo": "Etapa 2 (55 min)",
-          "titulo": "Chão de Fábrica 3D — Centro SENAI, Vestiário e Planta 2D (B1_DIAG)",
-          "texto": "Nascer na Praça Externa, assistir à integração com o Prof. Fabio e concluir a avaliação de 5 questões no tablet; destravar a SST (Fernanda), trocar de roupa no Vestiário, equipar o Kit Básico NR-06 no Dispenser, percorrer Galpão 1 e 2 e baixar a Planta 2D Limpa no Minimapa [M]. Encerrar devolvendo EPI."
+          "tempo": "Etapa 2 (40 min)",
+          "titulo": "Imersão Investigativa no Simulador 3D (B1_DIAG)",
+          "texto": "Assistir aos 5 slides do Prof. Fabio e concluir o quiz no tablet; entrevistar a Eng. Fernanda fazendo 3 perguntas obrigatórias; vestir o uniforme, conferir os 7 EPIs (kit básico + Aba 2) e os 3 distratores no Dispenser NR-06; percorrer os 8 setores dos 2 galpões + Subestação Externa e baixar a Planta 2D Limpa [M]."
         },
         {
-          "tempo": "Etapa 3 (90 min)",
-          "titulo": "PRAXIS ERP — Mapa de Riscos Interativo (T01) & Justificativa",
-          "texto": "No PRAXIS ERP, carregar a Planta 2D Limpa (PNG), posicionar círculos proporcionais (P/M/G) nas 5 cores, preencher a matriz Setor × EPC × EPI e validar argumentos com a Eng. Fernanda."
+          "tempo": "Etapa 3 (75 min)",
+          "titulo": "Oficina Técnica no PRAXIS ERP (T01 Turbinado)",
+          "texto": "Consultar a Biblioteca PRAXIS, resolver os 3 Casos Práticos (Injetora PA66, Célula Robótica e Empilhadeiras G2), posicionar mín. 8 pontos no Mapa de Riscos interativo (5 cores/grupos), preencher a Matriz dos 8 setores + Auditoria NR-06 e anexar as 2 fotos reais."
         },
         {
-          "tempo": "Etapa 4 (50 min)",
-          "titulo": "Emissão do PDF Oficial PRAXIS ERP e Protocolo AVA",
-          "texto": "Revisar os Critérios Críticos C1 no checklist do ERP, gerar o PDF oficial do Encontro 01 com 1 clique e protocolar na tarefa do AVA."
+          "tempo": "Etapa 4 (65 min)",
+          "titulo": "Auditoria Cruzada CIPA (40 min) + PDF Oficial AVA & Desafio Bônus (25 min)",
+          "texto": "Trocar de tela com um colega no papel de Auditor CIPA/SESMT para validar cores, intensidades e EPC antes de EPI; aplicar ajustes, emitir o PDF oficial no AVA e (para quem concluir cedo) realizar o Desafio Bônus com Marcos (Manutenção) e Camila (RH)."
         }
       ],
       "capacidades": [
@@ -274,27 +274,27 @@
       },
       "objetivo": "Operar o turno diagnóstico ('Antes') no PraxisVirtual registrando tempos e motivos de parada na Folha de Verificação, quantificando desperdícios no Diagrama Espaguete e analisando o impacto das paradas na Disponibilidade/OEE inicial.",
       "cenario": "Carlos (Supervisor de Produção) cobra explicações: as Linhas A, B e C acumularam mais de 18 minutos de paradas só na troca de turno, mas ninguém tem dados confiáveis. Sem medição real do estado 'Antes', nenhuma melhoria será aprovada pela gerência.",
-      "dinamica": "Execução cronometrada da Rodada 'Antes' no PraxisVirtual (B1_ANTES), preenchimento simultâneo da Folha de Verificação (Template T03), análise da distância percorrida no Diagrama Espaguete (PNG) e classificação dos 7+1 desperdícios do Lean com Carlos (JOTA).",
+      "dinamica": "Execução cronometrada da Rodada Antes no PraxisVirtual (B1_ANTES) com apontamento real de paradas (sem linhas pré-preenchidas no T03) + cálculo passo a passo de OEE (D×P×Q) + mapeamento completo dos 7+1 Desperdícios Lean + 2 Casos Práticos de gargalo/Espaguete + Auditoria Cruzada de Cronoanálise → PDF Oficial no AVA.",
       "etapasTurno": [
         {
-          "tempo": "Etapa 1 (25 min)",
-          "titulo": "Briefing de Cronoanálise e 7+1 Desperdícios",
-          "texto": "Definir funções no turno (quem opera o 3D, quem cronometra/aponta no T03, quem monitora distância) e revisar os 7+1 desperdícios do Lean."
+          "tempo": "Etapa 1 (30 min)",
+          "titulo": "Briefing de Cronoanálise, Fórmula OEE e 7+1 Desperdícios",
+          "texto": "Revisar a diferença entre Transporte × Movimentação, a fórmula OEE (Disponibilidade × Performance × Qualidade) e como ativar a Trilha Espaguete [T] e exportar o CSV de Paradas no simulador."
         },
         {
-          "tempo": "Etapa 2 (50 min)",
+          "tempo": "Etapa 2 (45 min)",
           "titulo": "Operação Cronometrada — Rodada Antes (B1_ANTES)",
-          "texto": "Rodar o turno completo no PraxisVirtual registrando cada evento de parada das Linhas A/B/C e exportar o CSV (Antes) + Diagrama Espaguete (PNG)."
+          "texto": "Executar o turno completo nas Fases 1–3 monitorando as paradas reais, anotando dados no Analytics [O] e exportando Paradas_Antes.csv + Espaguete_Antes.png."
         },
         {
-          "tempo": "Etapa 3 (95 min)",
-          "titulo": "Tabulação T03 e Análise de Desperdícios",
-          "texto": "Consolidar tempos por categoria na planilha T03, cruzar com o traçado do Espaguete e defender o diagnóstico preliminar diante do Supervisor Carlos (JOTA)."
+          "tempo": "Etapa 3 (90 min)",
+          "titulo": "Oficina de Dados T03 — Cálculo OEE, 7+1 Desperdícios e 2 Casos Práticos",
+          "texto": "Importar o CSV no PRAXIS ERP, preencher os apontamentos reais (sem dados pré-preenchidos), calcular D×P×Q, completar a matriz dos 7+1 Desperdícios Lean e resolver os 2 Casos Práticos (Gargalo Fase 2 e Espaguete)."
         },
         {
-          "tempo": "Etapa 4 (50 min)",
-          "titulo": "Comparação em pares com a turma e Protocolo AVA",
-          "texto": "Comparar metros caminhados em pares com a turma e subir no AVA a Folha T03, o PNG do Espaguete (Antes) e o CSV (Antes)."
+          "tempo": "Etapa 4 (55 min)",
+          "titulo": "Auditoria Cruzada de Cronoanálise + PDF Oficial AVA & Bônus",
+          "texto": "Trocar o relatório com um colega para conferir soma de paradas, cálculo de OEE e classificação Lean; corrigir eventuais divergências, postar o PDF + CSV + Espaguete no AVA e realizar o Desafio Bônus com Carlos/Juliana."
         }
       ],
       "capacidades": [
@@ -499,27 +499,27 @@
       },
       "objetivo": "Conferir lotes recebidos confrontando Ordem de Produção (OP), especificação de material/cota simplificada e etiquetas de rastreabilidade, bloqueando divergências e emitindo RNC mesmo sob pressão de produção.",
       "cenario": "Bloco 2 aberto! A Linha B voltou a parar por 'Peça Fora de Especificação' (120 s no Pareto do Bloco 1). Seis contêineres acabaram de chegar na doca da Sala B2. Carlos (Supervisor) está com pressa para rodar a linha, mas Helena (Qualidade) suspeita de revisão obsoleta, parafuso M8 misturado em lote M6 e material trocado.",
-      "dinamica": "Validação da estação B2_CONF e Quarentena no PraxisVirtual + auditoria prática do Pacote de 6 OPs/Etiquetas (Template T06) com classificação de materiais (ferroso, não-ferroso, polímero), abertura de RNC e negociação sob pressão com Carlos e Helena (JOTA).",
+      "dinamica": "Auditoria presencial na Sala B2 e Gaiola de Quarentena do PraxisVirtual (B2_CONF) + conferência dos 8 Lotes da OP-2026-408 (incluindo validade vencida e falta de certificado) + Estudo comparativo de Materiais do PV-400 (Aço SAE 1020 × Alumínio × PA66-GF30) + abertura de 2 RNCs formais + 2 Dilemas Éticos + Auditoria Cruzada Qualidade → PDF AVA.",
       "etapasTurno": [
         {
-          "tempo": "Etapa 1 (25 min)",
-          "titulo": "Briefing OP × Desenho Simplificado × Materiais",
-          "texto": "Revisar leitura de OP, revisão de engenharia, tolerâncias/cotas básicas (M6×20 vs M8×20) e classificação de materiais."
+          "tempo": "Etapa 1 (30 min)",
+          "titulo": "Briefing OP × Desenho Técnico × Materiais do PV-400",
+          "texto": "Revisar leitura de OP, revisão de engenharia, cotas M6×20 vs M8×20, certificado de corrida e diferenças entre materiais ferrosos, não-ferrosos e polímeros termoplásticos (Biblioteca PRAXIS)."
         },
         {
           "tempo": "Etapa 2 (45 min)",
-          "titulo": "Recebimento e Quarentena no PraxisVirtual (B2_CONF)",
-          "texto": "Percorrer a Sala B2, auditar os contêineres da OP-2026-408 e segregar os não conformes na Baia de Quarentena com Etiqueta Vermelha."
+          "titulo": "Recebimento, Lab. Materiais e Quarentena no 3D (B2_CONF)",
+          "texto": "Equipar NR-11, percorrer Sala B2, Gaiola de Quarentena, Lab. de Ensaios de Materiais e Docas (Paulo), entrevistando Carlos e Helena sobre pressão de produção e segregação."
         },
         {
-          "tempo": "Etapa 3 (95 min)",
-          "titulo": "Auditoria dos 6 Lotes e RNC (Template T06)",
-          "texto": "Analisar os 6 lotes do pacote T06 (revisão, sem etiqueta, M8×20, alumínio vs PA66), redigir as RNCs e responder à pressão de liberação no Mentor JOTA."
+          "tempo": "Etapa 3 (90 min)",
+          "titulo": "Auditoria dos 8 Lotes, 2 RNCs Formais e 2 Dilemas Éticos (T06)",
+          "texto": "Auditar os 8 lotes no PRAXIS ERP, preencher a tabela comparativa Aço SAE 1020 × Alumínio × PA66-GF30, redigir 2 RNCs completas com contenção/prazo e resolver os 2 casos de dilema ético."
         },
         {
           "tempo": "Etapa 4 (55 min)",
-          "titulo": "Plenária de Decisão e Protocolo AVA",
-          "texto": "Confrontar os vereditos em pares com a turma (quais lotes passaram e quais travaram) e postar o Template T06 no AVA."
+          "titulo": "Auditoria Cruzada Qualidade (30 min) + PDF Oficial AVA & Bônus",
+          "texto": "Trocar o relatório com um colega (Auditor Qualidade) para checar o veredito dos 8 lotes e a objetividade das RNCs; ajustar, emitir o PDF oficial no AVA e concluir o Desafio Bônus no Lab. de Materiais."
         }
       ],
       "capacidades": [
@@ -716,27 +716,27 @@
       },
       "objetivo": "Conduzir investigação investigativa ('CSI Chão de Fábrica') entrevistando testemunhas no Mentor JOTA, estruturando o Diagrama de Ishikawa (6M) e os 5 Porquês até provar a causa raiz sistêmica.",
       "cenario": "BOLETIM CSI CHÃO DE FÁBRICA: Três lotes montados na Linha B foram devolvidos pelo cliente com peças montadas invertidas e fixadores misturados. Se a resposta da fábrica for apenas 'pedir mais atenção ao operador', a falha vai se repetir no próximo turno.",
-      "dinamica": "Investigação investigativa em aprendiz: análise do boletim CSI, interrogatório às 3 testemunhas da fábrica no Mentor JOTA (Roberto do 2º turno, Helena do Recebimento e Carlos da Supervisão), montagem do Ishikawa (6M) e cadeia dos 5 Porquês no Template T08.",
+      "dinamica": "Investigação CSI em chão de fábrica: entrevista com 3 testemunhas no 3D (Roberto, Helena e Carlos) + Analytics [O] separando Fato × Opinião → Ishikawa (6M) + 5 Porquês com Teste de Lógica Reversa (Portanto...) + 2 Mini-Casos CSI Extras + Banca de Peritos com Auditoria Cruzada → PDF no AVA.",
       "etapasTurno": [
         {
           "tempo": "Etapa 1 (25 min)",
-          "titulo": "Abertura do Dossiê CSI — Sintoma × Causa Raiz",
-          "texto": "Ler o boletim de devolução do cliente e revisar por que 'erro humano' é sintoma e não causa raiz."
+          "titulo": "Abertura do Dossiê CSI — Fato × Opinião e Sintoma × Causa Raiz",
+          "texto": "Ler o boletim de devolução de lotes do PV-400 e revisar por que culpar o operador é sintoma e como aplicar o teste lógico reverso (Portanto...) nos 5 Porquês."
         },
         {
-          "tempo": "Etapa 2 (55 min)",
-          "titulo": "Interrogatório das Testemunhas no Mentor JOTA",
-          "texto": "Formular perguntas investigativas objetivas para Roberto (Turno 2), Helena (Recebimento) e Carlos (Produção) no JOTA para destravar pistas ocultas."
+          "tempo": "Etapa 2 (50 min)",
+          "titulo": "Coleta de Pistas e Interrogatório no Simulador 3D (B2_CSI)",
+          "texto": "Visitar Fase 2, Sala DDS (Roberto), Qualidade (Helena), Produção (Carlos) e Analytics [O], registrando evidências no T08 separadas entre Fato Verificável e Opinião."
         },
         {
-          "tempo": "Etapa 3 (90 min)",
-          "titulo": "Ishikawa (6M) + 5 Porquês (Template T08)",
-          "texto": "Organizar todas as pistas nos 6Ms, escolher a causa crítica baseada em evidência, aprofundar os 5 Porquês e definir a contramedida para o Poka-Yoke."
+          "tempo": "Etapa 3 (85 min)",
+          "titulo": "Ishikawa 6M, 5 Porquês Reverso e 2 Mini-Casos CSI (T08)",
+          "texto": "Construir o Ishikawa (6M) destacando causas críticas, fechar os 5 Porquês com prova reversa até a causa sistêmica (gabarito simétrico/gestão visual) e resolver os 2 mini-casos extras (PA66 e torque)."
         },
         {
-          "tempo": "Etapa 4 (50 min)",
-          "titulo": "Banca de Peritos CSI e Protocolo AVA",
-          "texto": "cada aprendiz defende sua causa raiz em 3 min respondendo questionamentos da turma; entrega do Dossiê T08 no AVA."
+          "tempo": "Etapa 4 (60 min)",
+          "titulo": "Banca de Peritos CSI (Auditoria Cruzada) + PDF AVA & Bônus CNQ",
+          "texto": "Revisar em duplas testando se a causa raiz resiste ao teste reverso; apresentar achados em plenária rápida, postar o PDF T08 no AVA e calcular o Custo da Não Qualidade no Desafio Bônus com Patrícia."
         }
       ],
       "capacidades": [
@@ -1470,27 +1470,27 @@
       },
       "objetivo": "Mapear o fluxo de abastecimento com Matriz SIPOC, priorizar melhorias sob teto orçamentário real (R$ 5.000,00) usando Matriz Impacto × Esforço e estruturar o Plano de Ação 5W2H.",
       "cenario": "A Diretoria aprovou um teto orçamentário estrito de R$ 5.000,00 para implantar as melhorias propostas pelos aprendizes nos Blocos 1 a 4. Helena (Controller/PCP) cortará automaticamente qualquer plano que estoure o orçamento ou não justifique retorno operacional.",
-      "dinamica": "Mapeamento SIPOC do abastecimento crítico + seleção de projetos na Matriz Impacto × Esforço respeitando o teto de R$ 5.000,00 + preenchimento do Plano 5W2H na Planilha T15 + defesa orçamentária com Helena (JOTA).",
+      "dinamica": "Consultoria corporativa presencial no Mezanino 2º Andar (leitura dos 3 painéis 4K ao vivo + entrevista com Juliana PCP, Patrícia Financeiro e Lucas Marketing) → SIPOC completo do PV-400 + Matriz Impacto × Esforço (teto R$ 5.000) + Cálculo de Payback Simples + 2 Dilemas Orçamentários + 5W2H → Auditoria Comitê Financeiro → PDF AVA.",
       "etapasTurno": [
         {
           "tempo": "Etapa 1 (25 min)",
-          "titulo": "SIPOC, Impacto × Esforço e Restrição Orçamentária",
-          "texto": "Revisar a leitura do SIPOC e os 4 quadrantes da Matriz Impacto × Esforço com teto de R$ 5.000,00."
+          "titulo": "Briefing SIPOC, Matriz Impacto × Esforço, Payback e 5W2H",
+          "texto": "Revisar a construção do SIPOC ponta a ponta, a trava de teto orçamentário de R$ 5.000,00 e o cálculo de Payback Simples (Investimento ÷ Economia Mensal)."
         },
         {
-          "tempo": "Etapa 2 (90 min)",
-          "titulo": "Construção da Planilha T15 (SIPOC + Matriz + 5W2H)",
-          "texto": "Preencher as 3 abas do Template T15 priorizando as melhorias de maior retorno (Q1/Q2) dentro do teto financeiro."
+          "tempo": "Etapa 2 (45 min)",
+          "titulo": "Consultoria Presencial no Mezanino 2º Andar (3 Gerentes + Painéis 4K)",
+          "texto": "Subir ao 2º Andar no PraxisVirtual (B4_FECHAMENTO), ler os indicadores dinâmicos dos painéis 4K e entrevistar Juliana (PCP), Patrícia (Financeiro) e Lucas (Marketing) registrando as recomendações no T15."
         },
         {
-          "tempo": "Etapa 3 (55 min)",
-          "titulo": "Banca de Orçamento com Helena (Controller no JOTA)",
-          "texto": "Submeter o plano à análise crítica da Helena no Mentor JOTA, ajustando custos, prazos e responsáveis (funções operacionais do turno)."
+          "tempo": "Etapa 3 (95 min)",
+          "titulo": "Construção T15 — SIPOC, Teto R$ 5.000, Payback e 2 Dilemas Orçamentários",
+          "texto": "Preencher o SIPOC do PV-400, selecionar ações na Matriz Impacto × Esforço respeitando R$ 5.000, calcular o Payback das ações e resolver os 2 dilemas (corte de 20% pela diretoria e quebra de OTIF)."
         },
         {
-          "tempo": "Etapa 4 (50 min)",
-          "titulo": "Fechamento do Bloco 4 e Protocolo AVA",
-          "texto": "Revisar se o saldo orçamentário está positivo e postar a Planilha T15 (SP4) no AVA."
+          "tempo": "Etapa 4 (55 min)",
+          "titulo": "Auditoria Cruzada Comitê Financeiro + PDF Oficial AVA & Bônus KPIs",
+          "texto": "Trocar o plano com um colega (Comitê Financeiro) para validar saldo positivo, coerência do Payback e responsáveis do 5W2H; ajustar, protocolar T15 no AVA e fazer o Desafio Bônus de Gestão à Vista."
         }
       ],
       "capacidades": [
@@ -1685,7 +1685,7 @@
       },
       "objetivo": "Gerenciar alertas simultâneos em um Simulado de Crise Total (Efeito Dominó) sem violar NRs ou qualidade e transformar o aprendizado em um POP Visual Acessível (1 página) alinhado à ABNT NBR 9050 e Lei 13.146/2015.",
       "cenario": "Parte 1 (Crise Total): A Central de Controle (CCO) dispara três alertas simultâneos na planta — ruptura na Linha A, alerta Andon/superaquecimento na Linha B e risco ergonômico no corredor. Parte 2 (Padronização Inclusiva): Para evitar recorrência e integrar novos colaboradores (incluindo PcD), o aprendiz precisa criar um POP Visual Acessível de 1 página.",
-      "dinamica": "1ª metade (1h45): Simulado de Crise Total em aprendiz negociando prioridades em tempo real com a CCO no Mentor JOTA e registrando o Diário de Bordo (T17). 2ª metade (2h): Construção do POP Visual Acessível (NBR 9050 / Lei 13.146) + Teste de Usabilidade Cruzado (< 2 min) em pares com a turma.",
+      "dinamica": "1ª metade (1h45): Simulado de Crise Total individual/em equipe negociando prioridades em tempo real com a CCO no Mentor JOTA e registrando o Diário de Bordo (T17). 2ª metade (2h): Construção do POP Visual Acessível (NBR 9050 / Lei 13.146) + Teste de Usabilidade Cruzado (< 2 min) em pares com a turma.",
       "etapasTurno": [
         {
           "tempo": "Etapa 1 (20 min)",
@@ -1795,27 +1795,27 @@
       },
       "objetivo": "Demonstrar autonomia técnica individual integrando todos os Blocos 1 a 5 (incluindo LOTO NR-10/12) sob cronômetro no PraxisVirtual (B5_AUDIT), justificando tecnicamente os critérios críticos C1 a C6 com integridade SHA-256.",
       "cenario": "AUDITORIA INDIVIDUAL: Hoje você assume sozinho o posto de Assistente de Produção Auditor nos 6 setores da Planta PraxisVirtual (EPIs NR-06, conferência 6 lotes OP, Poka-Yoke, ergonomia S4B, Kanban/FIFO, SMED, CONAMA 275 S6B, LOTO S5A e Smart 4.0 S5C), gerando prova digital auditável.",
-      "dinamica": "Fase 1 (60 min): Operação individual no PraxisVirtual (`B5_AUDIT`) com código LGPD individual (9/9 estações) e exportação do `.simlab` SHA-256. Fase 2 (90 min): Relatório Técnico Individual justificando cada Critério Crítico C1–C6 (Template T18) no AVA. Fase 3 (60 min): Consolidação docente em lote (`docente-auditoria.html`) + Recuperação Paralela MSEP imediata para eventuais pendências em Critério Crítico.",
+      "dinamica": "Fase 1 (60 min): Prova Prática Individual no PraxisVirtual (B5_AUDIT — 9/9 estações + .simlab SHA-256). Fase 2 (95 min): Relatório Individual C1–C6 + Estudo de Caso Integrador de Auditoria de 2ª Parte (T18). Fase 3 (65 min): Consolidação docente em lote (docente-auditoria.html) + Recuperação Paralela MSEP imediata + Pré-Diagnóstico Hackathon Inova+ (Desafio Bônus) para aprovados.",
       "etapasTurno": [
         {
           "tempo": "Etapa 1 (15 min)",
-          "titulo": "Setup LGPD e Regras da Avaliação Individual",
-          "texto": "Receber código individual anônimo, zerar sessão anterior ('Iniciar Novo aprendiz') e conferir as 9 estações obrigatórias no Minimapa."
+          "titulo": "Setup LGPD e Regras da Prova Prática Individual",
+          "texto": "Receber código individual anônimo, iniciar uma nova sessão limpa no simulador e conferir as 9 estações obrigatórias (C1–C6) no Minimapa."
         },
         {
-          "tempo": "Etapa 2 (65 min)",
-          "titulo": "Execução Individual no PraxisVirtual (B5_AUDIT — 9/9)",
-          "texto": "Concluir as 9 estações (incluindo LOTO na Ala Oeste e Smart 4.0 na Ala Sul), validar no Terminal de Fechamento e baixar o arquivo .simlab individual com assinatura SHA-256 íntegra."
+          "tempo": "Etapa 2 (60 min)",
+          "titulo": "Circuito Individual Completo no PraxisVirtual (B5_AUDIT — 9/9)",
+          "texto": "Concluir individualmente as 9 estações com os EPIs setoriais corretos (NR-06, NR-10, NR-11, NR-12, CONAMA), validar no Terminal de Fechamento e baixar o arquivo .simlab com assinatura SHA-256."
         },
         {
-          "tempo": "Etapa 3 (80 min)",
-          "titulo": "Relatório Técnico Individual C1–C6 (Template T18)",
-          "texto": "Redigir justificativa técnica para cada decisão tomada no turno e postar T18 + .simlab no AVA."
+          "tempo": "Etapa 3 (85 min)",
+          "titulo": "Relatório Individual C1–C6 + Auditoria Integrada de 2ª Parte (T18)",
+          "texto": "Importar o .simlab no ERP, justificar tecnicamente os 6 Critérios Críticos e resolver os 2 cenários da Auditoria Integrada de 2ª Parte (SST/SMED e Qualidade/Logística/CONAMA/4.0)."
         },
         {
           "tempo": "Etapa 4 (60 min)",
-          "titulo": "Auditoria Docente em Lote & Recuperação Paralela MSEP",
-          "texto": "Validação dos .simlab no Consolidador Docente, devolutiva imediata e ação de recuperação paralela para eventuais Critérios Críticos pendentes."
+          "titulo": "Auditoria Docente em Lote, Recuperação Paralela & Ponte Hackathon (Bônus)",
+          "texto": "Professor audita os .simlab no Consolidador Docente e conduz Recuperação Paralela MSEP com quem teve pendências; alunos aprovados fazem Revisão de Pares Pós-Prova e o Desafio Bônus (Pré-Diagnóstico do Hackathon E18)."
         }
       ],
       "capacidades": [
@@ -2030,7 +2030,7 @@
         {
           "tempo": "Etapa 4 (40 min)",
           "titulo": "Ensaio Cronometrado & Postagem no AVA",
-          "texto": "Testar o tempo de apresentação (5–10 min) dividindo falas entre o aprendiz e postar o vídeo + roteiro revisado no AVA."
+          "texto": "Testar o tempo de apresentação (5–10 min) organizando o ritmo das falas do aprendiz e postar o vídeo + roteiro revisado no AVA."
         }
       ],
       "capacidades": [
