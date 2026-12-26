@@ -436,12 +436,20 @@ namespace PraxisVirtual.Editor
                 new Vector3(0.32f, 6.80f, servMaxZ - servMinZ + 0.12f), upperMetal, false);
 
             // Porta de Serviço Metálica Abrível [E] ligando Manutenção diretamente ao lado de fora / Subestação 380V (Fundos)!
+            // Batente profundo (0,90m) + requadros internos cobrem 100% os recortes serrilhados da parede corrugada + piso sinalizado!
             var svcDoor = new GameObject("Porta_Servico_Manut_Subestacao_Oeste");
             svcDoor.transform.SetParent(clad.transform, false);
             svcDoor.transform.position = new Vector3(westX - 0.18f, 0f, (servMinZ + servMaxZ) * 0.5f);
-            Box("Svc_Bat_N", svcDoor.transform, new Vector3(0f, 1.28f, -0.72f), new Vector3(0.38f, 2.56f, 0.10f), p.DarkFrame, true);
-            Box("Svc_Bat_S", svcDoor.transform, new Vector3(0f, 1.28f,  0.72f), new Vector3(0.38f, 2.56f, 0.10f), p.DarkFrame, true);
-            Box("Svc_Bat_T", svcDoor.transform, new Vector3(0f, 2.54f,  0.00f), new Vector3(0.38f, 0.10f, 1.54f), p.DarkFrame, false);
+            Box("Svc_Bat_N",      svcDoor.transform, new Vector3(0.18f, 1.28f, -0.74f), new Vector3(0.92f, 2.58f, 0.14f), p.DarkFrame, true);
+            Box("Svc_Bat_S",      svcDoor.transform, new Vector3(0.18f, 1.28f,  0.74f), new Vector3(0.92f, 2.58f, 0.14f), p.DarkFrame, true);
+            Box("Svc_Bat_T",      svcDoor.transform, new Vector3(0.18f, 2.58f,  0.00f), new Vector3(0.92f, 0.16f, 1.62f), p.DarkFrame, false);
+            Box("Svc_Requadro_N", svcDoor.transform, new Vector3(0.45f, 1.60f, -1.06f), new Vector3(0.28f, 3.20f, 0.58f), p.OfficeWall, false);
+            Box("Svc_Requadro_S", svcDoor.transform, new Vector3(0.45f, 1.60f,  1.06f), new Vector3(0.28f, 3.20f, 0.58f), p.OfficeWall, false);
+            Box("Svc_Requadro_T", svcDoor.transform, new Vector3(0.45f, 2.92f,  0.00f), new Vector3(0.28f, 0.58f, 1.64f), p.OfficeWall, false);
+            // Passagem técnica demarcada com faixas amarelas NR-10 ligando Manutenção/MRO à Porta da Subestação 380V
+            Box("Corredor_Tecnico_Sub_Piso",   svcDoor.transform, new Vector3(3.85f, 0.010f, 0f),     new Vector3(7.10f, 0.010f, 1.26f), p.DarkFrame, false);
+            Box("Corredor_Tecnico_Sub_FaixaN", svcDoor.transform, new Vector3(3.85f, 0.014f, -0.60f), new Vector3(7.10f, 0.012f, 0.08f), p.Yellow, false);
+            Box("Corredor_Tecnico_Sub_FaixaS", svcDoor.transform, new Vector3(3.85f, 0.014f,  0.60f), new Vector3(7.10f, 0.012f, 0.08f), p.Yellow, false);
             var svcHinge = new GameObject("Pivot_Porta_Servico_Oeste");
             svcHinge.transform.SetParent(svcDoor.transform, false);
             svcHinge.transform.localPosition = new Vector3(-0.10f, 0f, -0.66f);
@@ -461,8 +469,8 @@ namespace PraxisVirtual.Editor
             svcInt.interactRadius = 2.8f;
             svcInt.mezzanineDoor = svcOp;
             IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(svcDoor.transform, "Placa_Porta_Servico_Sub",
-                new Vector3(0f, 2.86f, 0f), 90f, "SAÍDA DE SERVIÇO · SUBESTAÇÃO 380V (FUNDOS) [E]",
-                new Color(0.84f, 0.44f, 0.04f), 2.10f, 0.36f, false, p);
+                new Vector3(0.62f, 2.86f, 0f), 90f, "SAÍDA DE SERVIÇO · SUBESTAÇÃO 380V [E]",
+                new Color(0.84f, 0.44f, 0.04f), 2.10f, 0.34f, false, p);
 
             // 3) Parede Externa NORTE segmentada deixando EXATAMENTE livres as 2 portas reais:
             //    - Saída de Emergência NR-23: X ∈ [-29.60 .. -27.80] (altura 2,70m)

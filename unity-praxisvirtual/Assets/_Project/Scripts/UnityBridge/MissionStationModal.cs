@@ -356,7 +356,8 @@ namespace PraxisVirtual.Unity
                 fontSize = 14,
                 fontStyle = FontStyle.Bold,
                 wordWrap = true,
-                alignment = TextAnchor.UpperLeft,
+                clipping = TextClipping.Overflow,
+                alignment = TextAnchor.MiddleLeft,
                 padding = new RectOffset(14, 14, 10, 10)
             };
             _feedbackStyle.normal.background = _texFeedback;
@@ -390,11 +391,11 @@ namespace PraxisVirtual.Unity
             GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), _texVeil);
 
             float w = _activeStation.kind == InteractableKind.ChefiaNpc
-                ? Mathf.Min(920f, Screen.width - 40f)
-                : Mathf.Min(820f, Screen.width - 48f);
+                ? Mathf.Min(920f, Screen.width - 36f)
+                : Mathf.Min(860f, Screen.width - 40f);
             float h = _activeStation.kind == InteractableKind.ChefiaNpc
-                ? Mathf.Min(595f, Screen.height - 52f)
-                : Mathf.Min(560f, Screen.height - 64f);
+                ? Mathf.Min(630f, Screen.height - 44f)
+                : Mathf.Min(620f, Screen.height - 48f);
             Rect rect = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
 
             GUI.DrawTexture(new Rect(rect.x - 2, rect.y - 2, rect.width + 4, rect.height + 4), _texPrimary);
@@ -423,7 +424,13 @@ namespace PraxisVirtual.Unity
 
             GUILayout.Space(8);
 
-            _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.Height(h - 146f));
+            bool hasFeedback = !string.IsNullOrEmpty(_feedback);
+            float fbHeight = hasFeedback
+                ? Mathf.Max(52f, _feedbackStyle.CalcHeight(new GUIContent(_feedback), Mathf.Max(220f, w - 52f)) + 10f)
+                : 0f;
+            float scrollHeight = Mathf.Max(180f, h - 122f - (hasFeedback ? fbHeight + 10f : 0f));
+
+            _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.Height(scrollHeight));
             if (_activeStation != null)
             {
                 switch (_activeStation.kind)
@@ -443,9 +450,11 @@ namespace PraxisVirtual.Unity
             }
             GUILayout.EndScrollView();
 
-            if (!string.IsNullOrEmpty(_feedback))
+            if (hasFeedback)
             {
-                GUILayout.Box(_feedback, _feedbackStyle, GUILayout.MinHeight(34));
+                GUILayout.Space(4);
+                GUILayout.Box(_feedback, _feedbackStyle, GUILayout.Height(fbHeight), GUILayout.ExpandWidth(true));
+                GUILayout.Space(4);
             }
 
             GUILayout.BeginHorizontal();

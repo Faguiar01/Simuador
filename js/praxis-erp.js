@@ -61,10 +61,35 @@
     }
   }
 
+  function buildSimUrl(enc) {
+    const num = pad2(enc.id);
+    const cen = enc.simulador?.cenario || "B1_DIAG";
+    const learner = (profile.codigo || profile.nome || "").trim();
+    const passInfo = window.PraxisPass ? window.PraxisPass.getUnlockInfo(enc.id) : null;
+    let url = `simulador-unity/?enc=${num}&cenario=${encodeURIComponent(cen)}`;
+    if (learner) url += `&aluno=${encodeURIComponent(learner.slice(0, 32))}`;
+    if (passInfo && (passInfo.mode === "teacher" || passInfo.allUnlocked)) url += "&role=prof";
+    return window.PraxisPass ? window.PraxisPass.appendPassToUrl(url, enc.id) : url;
+  }
+
+  function refreshActiveSimLinks() {
+    if (!trilha) return;
+    const enc = trilha.encontros.find((e) => e.id === currentEncId);
+    if (!enc) return;
+    const passInfo = window.PraxisPass ? window.PraxisPass.getUnlockInfo(enc.id) : null;
+    if (!passInfo) return;
+    const href = buildSimUrl(enc);
+    const simBtn = document.getElementById("btn-top-sim");
+    if (simBtn && !simBtn.classList.contains("erp-btn-locked")) simBtn.href = href;
+    const osSimBtn = document.getElementById("os-open-sim");
+    if (osSimBtn) osSimBtn.href = href;
+  }
+
   function saveProfile() {
     try {
       localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
       setSaveStatus("Dados do aprendiz salvos ✓");
+      refreshActiveSimLinks();
     } catch (_) {}
   }
 
@@ -618,8 +643,7 @@
     if (tabsNav) tabsNav.style.display = "";
     if (pdfBtn) pdfBtn.disabled = false;
 
-    const baseSimHref = `simulador-unity/?enc=${num}&cenario=${encodeURIComponent(cen)}`;
-    simBtn.href = window.PraxisPass ? window.PraxisPass.appendPassToUrl(baseSimHref, enc.id) : baseSimHref;
+    simBtn.href = buildSimUrl(enc);
     simBtn.setAttribute("target", "_blank");
     simBtn.classList.remove("erp-btn-locked");
     simBtn.textContent = `🚀 Abrir Simulador 3D (${cen})`;
@@ -696,7 +720,7 @@
             ${setores.map((s) => `<span class="erp-chip">📍 ${esc(s)}</span>`).join("")}
           </div>
           <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;">
-            <a class="erp-btn erp-btn-blue" href="${esc(window.PraxisPass ? window.PraxisPass.appendPassToUrl(`simulador-unity/?enc=${num}&cenario=${encodeURIComponent(cen)}`, enc.id) : `simulador-unity/?enc=${num}&cenario=${encodeURIComponent(cen)}`)}" target="_blank" rel="noopener noreferrer">🚀 Abrir Simulador 3D (${esc(cen)})</a>
+            <a class="erp-btn erp-btn-blue" id="os-open-sim" href="${esc(buildSimUrl(enc))}" target="_blank" rel="noopener noreferrer">🚀 Abrir Simulador 3D (${esc(cen)})</a>
             <button class="erp-btn erp-btn-light" type="button" id="os-go-kb">📚 Consultar Biblioteca PRAXIS</button>
             <button class="erp-btn erp-btn-emerald" type="button" id="os-go-form">📝 Ir para Lançamentos →</button>
           </div>

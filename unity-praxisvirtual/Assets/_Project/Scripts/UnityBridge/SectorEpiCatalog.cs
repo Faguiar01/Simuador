@@ -12,6 +12,7 @@ namespace PraxisVirtual.Unity
     {
         public const string KeyUniformeVestido    = "VESTIARIO_UNIFORME_VESTIDO";
         public const string KeyEpiDevolvidoTurno  = "FIM_TURNO_EPI_DEVOLVIDO";
+        public const string KeySstBriefingDone    = "SST_BRIEFING_FERNANDA_OK";
         public const string KeyNr11HelmetVest     = "EPI_SPEC_NR11_CAPACETE_COLETE";
         public const string KeyNr10InsulatingGlv  = "EPI_SPEC_NR10_LUVA_ISOLANTE";
         public const string KeyNr12CutGloves      = "EPI_SPEC_NR12_LUVA_ANTICORTE";

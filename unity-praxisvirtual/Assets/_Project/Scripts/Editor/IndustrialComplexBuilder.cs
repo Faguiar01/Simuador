@@ -526,11 +526,11 @@ namespace PraxisVirtual.Editor
             // Vaso de Planta Botânico no canto Nordeste da Recepção
             BuildOfficePlant(s1.transform, "Vaso_Planta_Recepcao_NE", new Vector3(-14.12f, 0f, -13.45f), p);
 
-            // Placa sobre o portal interno Recepção SST (1A) <-> Vestiário Fechado (1B)
+            // Placa sobre o portal interno Recepção SST (1A) <-> Vestiário Fechado (1B) — elevada ACIMA do trilho da porta automática!
             IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(s1.transform, "Placa_Portal_1A_1B",
-                new Vector3(-18.00f, 2.54f, -11.90f), 90f,
-                "VESTIÁRIO (TROCA DE UNIFORME)  ·  RECEPÇÃO SST",
-                new Color(0.08f, 0.44f, 0.72f), 2.55f, 0.42f, false, p);
+                new Vector3(-18.00f, 2.82f, -11.90f), 90f,
+                "VESTIÁRIO · TROCA DE UNIFORME",
+                new Color(0.08f, 0.44f, 0.72f), 2.55f, 0.34f, false, p);
 
             // =========================================================
             // SALA 1B-SUL: VESTIÁRIO INDUSTRIAL FECHADO (X: -27.2 .. -18.0, Z: -14.2 .. -9.4)
@@ -550,7 +550,18 @@ namespace PraxisVirtual.Editor
             }
 
             // PORTAS AUTOMÁTICAS COM SENSOR DE PRESENÇA (abrem e fecham suavemente mantendo o Vestiário 100% privativo!)
-            BuildAutomaticSensorDoor(s1.transform, "Porta_Sensor_Recepcao_Vestiario", new Vector3(-18.00f, 0f, -11.90f), 90f, 2.55f, p);
+            // No Encontro 01, a porta Recepção -> Vestiário exige parar e ler/ouvir as orientações da Eng. Fernanda (SST)!
+            var recVestDoorGo = BuildAutomaticSensorDoor(s1.transform, "Porta_Sensor_Recepcao_Vestiario", new Vector3(-18.00f, 0f, -11.90f), 90f, 2.55f, p);
+            if (recVestDoorGo != null)
+            {
+                var sdVest = recVestDoorGo.GetComponent<SensorSlidingDoor>();
+                if (sdVest != null)
+                {
+                    sdVest.requiredSessionFlag = SectorEpiCatalog.KeySstBriefingDone;
+                    sdVest.unlockAfterEncounter1 = true;
+                    sdVest.customLockMessage = "RECEPÇÃO SST: Converse primeiro [E] com a Eng. Fernanda (SST) ao lado para ler/ouvir as orientações de segurança e liberar o Vestiário!";
+                }
+            }
             BuildAutomaticSensorDoor(s1.transform, "Porta_Sensor_Vestiario_EPI",      new Vector3(-22.50f, 0f,  -9.40f),  0f, 2.55f, p);
 
             // PORTA CORPORATIVA DE ENTRADA / SAÍDA DA FÁBRICA (Fim de Turno — deslocada p/ Z=-6.55 deixando o Túnel SENAI livre em Z=-10.0!)
@@ -589,26 +600,28 @@ namespace PraxisVirtual.Editor
                 "VESTIÁRIO INDUSTRIAL · TROCA DE UNIFORME [E]",
                 new Color(0.10f, 0.38f, 0.68f), 3.30f, 0.44f, p, 88);
 
-            // 2 Bancos de Troca Industriais sólidos e sentáveis [E] no centro do Vestiário
-            float[] benchXs = { -24.8f, -20.0f };
-            for (int b = 0; b < benchXs.Length; b++)
+            // 2 Bancos de Troca Industriais reposicionados para ampla circulação (1 central alinhado em X + 1 encostado ao canto Leste!)
+            Vector3[] benchPos = { new Vector3(-22.80f, 0f, -11.55f), new Vector3(-19.55f, 0f, -13.55f) };
+            float[] benchYaws  = { 90f, 90f };
+            for (int b = 0; b < benchPos.Length; b++)
             {
                 var bn = new GameObject($"Banco_Vestiario_0{b + 1}");
                 bn.transform.SetParent(s1.transform, false);
-                bn.transform.position = new Vector3(benchXs[b], 0f, -11.45f);
+                bn.transform.position = benchPos[b];
+                bn.transform.rotation = Quaternion.Euler(0f, benchYaws[b], 0f);
                 var bnCol = bn.AddComponent<BoxCollider>();
                 bnCol.center = new Vector3(0f, 0.45f, 0f);
-                bnCol.size = new Vector3(0.52f, 0.90f, 2.08f);
-                Box("Assento", bn.transform, new Vector3(0f, 0.44f, 0f),     new Vector3(0.46f, 0.07f, 2.05f), p.DeskWood, false);
-                Box("Pe_N",    bn.transform, new Vector3(0f, 0.21f, -0.82f), new Vector3(0.40f, 0.40f, 0.09f), p.DarkFrame, false);
-                Box("Pe_S",    bn.transform, new Vector3(0f, 0.21f,  0.82f), new Vector3(0.40f, 0.40f, 0.09f), p.DarkFrame, false);
-                Box("Long",    bn.transform, new Vector3(0f, 0.14f,  0f),    new Vector3(0.07f, 0.06f, 1.64f), p.Steel, false);
+                bnCol.size = new Vector3(0.52f, 0.90f, 1.88f);
+                Box("Assento", bn.transform, new Vector3(0f, 0.44f, 0f),     new Vector3(0.46f, 0.07f, 1.84f), p.DeskWood, false);
+                Box("Pe_N",    bn.transform, new Vector3(0f, 0.21f, -0.74f), new Vector3(0.40f, 0.40f, 0.09f), p.DarkFrame, false);
+                Box("Pe_S",    bn.transform, new Vector3(0f, 0.21f,  0.74f), new Vector3(0.40f, 0.40f, 0.09f), p.DarkFrame, false);
+                Box("Long",    bn.transform, new Vector3(0f, 0.14f,  0f),    new Vector3(0.07f, 0.06f, 1.48f), p.Steel, false);
 
                 var seat = bn.AddComponent<SittableSeat>();
                 seat.seatLabel = $"Banco do Vestiário 0{b + 1}";
-                seat.seatLocalOffset = new Vector3(b == 0 ? 0.05f : -0.05f, -0.22f, 0f);
-                seat.standLocalOffset = new Vector3(b == 0 ? 0.78f : -0.78f, 0.06f, 0f);
-                seat.seatFacingLocalYaw = b == 0 ? 90f : -90f;
+                seat.seatLocalOffset = new Vector3(0f, -0.22f, 0f);
+                seat.standLocalOffset = new Vector3(0.78f, 0.06f, 0f);
+                seat.seatFacingLocalYaw = 90f;
                 var sInt = bn.AddComponent<MvpInteractable>();
                 sInt.kind = InteractableKind.SitSeat;
                 sInt.itemId = $"Assento_Banco_Vestiario_0{b + 1}";
@@ -622,11 +635,11 @@ namespace PraxisVirtual.Editor
             // =========================================================
             BuildRestroomAndShowersArea(s1.transform, p);
 
-            // Placa sobre o portal ligando Vestiário Fechado (1B) -> Hall de Saída & Estação de EPIs (1C)
+            // Placa sobre o portal ligando Vestiário Fechado (1B) -> Hall de Saída & Estação de EPIs (1C) — ACIMA do trilho da porta automática!
             IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(s1.transform, "Placa_Portal_1B_1C",
-                new Vector3(-22.50f, 2.54f, -9.40f), 0f,
-                "ESTAÇÃO DE EPIs NR-06  ·  SAÍDA P/ FÁBRICA",
-                new Color(0.06f, 0.50f, 0.36f), 2.55f, 0.42f, false, p);
+                new Vector3(-22.50f, 2.82f, -9.40f), 0f,
+                "ESTAÇÃO DE EPIs NR-06 · SAÍDA",
+                new Color(0.06f, 0.50f, 0.36f), 2.55f, 0.34f, false, p);
 
             // =========================================================
             // SALA 1C: HALL DE SAÍDA & ESTAÇÃO MODERNA DE EPIs (X: -27.2 .. -18.0, Z: -9.4 .. -5.5)
@@ -1438,9 +1451,7 @@ namespace PraxisVirtual.Editor
             // Estação de Limpeza 5S realista na lateral Leste (X=-27.34, Z=-17.0 — 100% fora da frente da Porta de Emergência!)
             BuildRealisticCleaning5SStation(corr.transform, new Vector3(-27.34f, 0f, -17.0f), p);
 
-            // Espelho convexo de segurança no canto superior + Placa de Rota de Segurança
-            Cyl("Espelho_Convexo_Aro", corr.transform, new Vector3(-27.45f, 2.95f, -17.8f), new Vector3(0.68f, 0.06f, 0.68f), p.Red, false, Quaternion.Euler(45f, -45f, 0f));
-            Cyl("Espelho_Convexo_Vid", corr.transform, new Vector3(-27.48f, 2.93f, -17.77f), new Vector3(0.60f, 0.05f, 0.60f), p.Steel, false, Quaternion.Euler(45f, -45f, 0f));
+            // Placa de Rota de Segurança limpa (removido o antigo disco vermelho/preto flutuante!)
             IndustrialFactoryDetailsBuilder.BuildOverheadSectorSign(corr.transform, "Placa_Fim_Corredor_Norte",
                 new Vector3(-28.70f, 3.25f, -16.8f), 180f, "ROTA DE SEGURANÇA · SAÍDA DE EMERGÊNCIA",
                 new Color(0.08f, 0.44f, 0.24f), 2.85f, 0.44f, true, p);
@@ -1589,16 +1600,19 @@ namespace PraxisVirtual.Editor
             door.transform.SetParent(parent, false);
             door.transform.position = pos;
 
-            // Batente metálico grafite + paredes laterais/verga vedando 100% as frestas entre a porta, o pilar amarelo e o Vestiário!
-            Box("Batente_Esq",    door.transform, new Vector3(-0.68f, 1.12f, 0.06f), new Vector3(0.10f, 2.24f, 0.18f), p.DarkFrame, true);
-            Box("Batente_Dir",    door.transform, new Vector3( 0.68f, 1.12f, 0.06f), new Vector3(0.10f, 2.24f, 0.18f), p.DarkFrame, true);
-            Box("Batente_Sup",    door.transform, new Vector3( 0.00f, 2.22f, 0.06f), new Vector3(1.46f, 0.10f, 0.18f), p.DarkFrame, false);
-            Box("Parede_Emerg_O", door.transform, new Vector3(-1.12f, 1.62f, 0.04f), new Vector3(0.84f, 3.24f, 0.20f), p.OfficeWall, true);
-            Box("Parede_Emerg_L", door.transform, new Vector3( 1.12f, 1.62f, 0.04f), new Vector3(0.84f, 3.24f, 0.20f), p.OfficeWall, true);
-            Box("Parede_Emerg_S", door.transform, new Vector3( 0.00f, 2.76f, 0.04f), new Vector3(1.50f, 0.98f, 0.20f), p.OfficeWall, true);
-            Box("Tunel_Emerg_O",  door.transform, new Vector3(-0.74f, 1.18f, -1.45f), new Vector3(0.10f, 2.36f, 2.95f), p.DarkFrame, true);
-            Box("Tunel_Emerg_L",  door.transform, new Vector3( 0.74f, 1.18f, -1.45f), new Vector3(0.10f, 2.36f, 2.95f), p.DarkFrame, true);
-            Box("Tunel_Emerg_T",  door.transform, new Vector3( 0.00f, 2.32f, -1.45f), new Vector3(1.58f, 0.10f, 2.95f), p.DarkFrame, false);
+            // Batente metálico grafite + paredes laterais/verga + túnel selado vedando 100% as frestas sem qualquer artefato cinza!
+            Box("Batente_Esq",    door.transform, new Vector3(-0.68f, 1.12f, 0.06f), new Vector3(0.12f, 2.24f, 0.20f), p.DarkFrame, true);
+            Box("Batente_Dir",    door.transform, new Vector3( 0.68f, 1.12f, 0.06f), new Vector3(0.12f, 2.24f, 0.20f), p.DarkFrame, true);
+            Box("Batente_Sup",    door.transform, new Vector3( 0.00f, 2.22f, 0.06f), new Vector3(1.50f, 0.12f, 0.20f), p.DarkFrame, false);
+            Box("Parede_Emerg_O", door.transform, new Vector3(-1.18f, 1.62f, 0.04f), new Vector3(0.98f, 3.24f, 0.22f), p.OfficeWall, true);
+            Box("Parede_Emerg_L", door.transform, new Vector3( 1.18f, 1.62f, 0.04f), new Vector3(0.98f, 3.24f, 0.22f), p.OfficeWall, true);
+            Box("Parede_Emerg_S", door.transform, new Vector3( 0.00f, 2.76f, 0.04f), new Vector3(1.56f, 0.98f, 0.22f), p.OfficeWall, true);
+            Box("Tunel_Emerg_O",  door.transform, new Vector3(-0.77f, 1.18f, -1.42f), new Vector3(0.18f, 2.40f, 3.05f), p.DarkFrame, true);
+            Box("Tunel_Emerg_L",  door.transform, new Vector3( 0.77f, 1.18f, -1.42f), new Vector3(0.18f, 2.40f, 3.05f), p.DarkFrame, true);
+            Box("Tunel_Emerg_T",  door.transform, new Vector3( 0.00f, 2.34f, -1.42f), new Vector3(1.72f, 0.14f, 3.05f), p.DarkFrame, false);
+            Box("Moldura_Ext_O",  door.transform, new Vector3(-0.98f, 1.38f, -2.90f), new Vector3(0.32f, 2.76f, 0.14f), p.DarkFrame, false);
+            Box("Moldura_Ext_L",  door.transform, new Vector3( 0.98f, 1.38f, -2.90f), new Vector3(0.32f, 2.76f, 0.14f), p.DarkFrame, false);
+            Box("Moldura_Ext_T",  door.transform, new Vector3( 0.00f, 2.58f, -2.90f), new Vector3(2.28f, 0.36f, 0.14f), p.DarkFrame, false);
 
             // Pivô articulado da Folha Corta-Fogo (empurra 95° para FORA em -Z ao apertar [E] na Barra Antipânico!)
             var hinge = new GameObject("Folha_Emerg_Pivot");
@@ -1613,13 +1627,17 @@ namespace PraxisVirtual.Editor
             Box("Antipanico_BaseD",hinge.transform, new Vector3(1.08f, 1.02f,  0.07f),  new Vector3(0.08f, 0.14f, 0.08f), p.Red, false);
             Cyl("Antipanico_Barra",hinge.transform, new Vector3(0.62f, 1.02f,  0.11f),  new Vector3(0.045f, 0.48f, 0.045f), p.Steel, false, Quaternion.Euler(0f, 0f, 90f));
 
-            // Luminária de Emergência Dupla acima da porta + Placa Fotoluminescente NR-23
-            Box("Lum_Emerg_Caixa", door.transform, new Vector3(0f, 2.86f, 0.08f), new Vector3(0.42f, 0.18f, 0.12f), p.CeilingWhite, false);
-            Cyl("Lum_Emerg_FarolE",door.transform, new Vector3(-0.14f, 2.98f, 0.12f), new Vector3(0.10f, 0.06f, 0.10f), p.SkylightEmissive, false, Quaternion.Euler(90f, 0f, 0f));
-            Cyl("Lum_Emerg_FarolD",door.transform, new Vector3( 0.14f, 2.98f, 0.12f), new Vector3(0.10f, 0.06f, 0.10f), p.SkylightEmissive, false, Quaternion.Euler(90f, 0f, 0f));
+            // Luminária de Emergência Dupla 100% à frente da parede (Parede_Emerg_S vai até Z=+0.14 -> montada em Z=+0.21!)
+            Box("Lum_Emerg_Caixa",     door.transform, new Vector3( 0.00f, 2.88f, 0.20f), new Vector3(0.42f, 0.16f, 0.11f), p.CeilingWhite, false);
+            Box("Lum_Emerg_FaixaBase", door.transform, new Vector3( 0.00f, 2.81f, 0.258f),new Vector3(0.38f, 0.025f,0.012f),p.DarkFrame, false);
+            Box("Lum_Emerg_LedVerde",  door.transform, new Vector3( 0.00f, 2.88f, 0.260f),new Vector3(0.028f,0.028f,0.012f),p.Green, false);
+            Cyl("Lum_Emerg_AroE",      door.transform, new Vector3(-0.14f, 3.01f, 0.22f), new Vector3(0.11f, 0.045f,0.11f), p.DarkFrame, false, Quaternion.Euler(90f, 0f, 0f));
+            Cyl("Lum_Emerg_FarolE",    door.transform, new Vector3(-0.14f, 3.01f, 0.25f), new Vector3(0.09f, 0.025f,0.09f), p.SkylightEmissive, false, Quaternion.Euler(90f, 0f, 0f));
+            Cyl("Lum_Emerg_AroD",      door.transform, new Vector3( 0.14f, 3.01f, 0.22f), new Vector3(0.11f, 0.045f,0.11f), p.DarkFrame, false, Quaternion.Euler(90f, 0f, 0f));
+            Cyl("Lum_Emerg_FarolD",    door.transform, new Vector3( 0.14f, 3.01f, 0.25f), new Vector3(0.09f, 0.025f,0.09f), p.SkylightEmissive, false, Quaternion.Euler(90f, 0f, 0f));
             IndustrialFactoryDetailsBuilder.BuildWallSign(door.transform, "Placa_Porta_Saida_Emerg",
-                new Vector3(0f, 2.50f, 0.12f), 180f, "SAÍDA DE EMERGÊNCIA\nEMPURRE A BARRA ANTIPÂNICO [E]",
-                new Color(0.06f, 0.56f, 0.24f), 1.48f, 0.42f, p, 80);
+                new Vector3(0f, 2.52f, 0.17f), 180f, "SAÍDA DE EMERGÊNCIA\nEMPURRE A BARRA ANTIPÂNICO [E]",
+                new Color(0.06f, 0.56f, 0.24f), 1.48f, 0.40f, p, 80);
 
             var opener = door.AddComponent<MezzanineDoorOpener>();
             opener.hingePivot = hinge.transform;
@@ -1636,7 +1654,7 @@ namespace PraxisVirtual.Editor
             inter.mezzanineDoor = opener;
         }
 
-        private static void BuildRealisticFireExtinguisher(Transform parent, string name, Vector3 pos, float rotY, IndustrialFactoryDetailsBuilder.DetailPalette p)
+        internal static void BuildRealisticFireExtinguisher(Transform parent, string name, Vector3 pos, float rotY, IndustrialFactoryDetailsBuilder.DetailPalette p)
         {
             var ext = new GameObject(name);
             ext.transform.SetParent(parent, false);

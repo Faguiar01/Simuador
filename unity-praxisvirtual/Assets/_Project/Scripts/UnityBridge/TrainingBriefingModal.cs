@@ -551,18 +551,26 @@ namespace PraxisVirtual.Unity
         {
             if (_rootRt == null) return;
             Vector2 prevPos = _rootRt.anchoredPosition;
-            float w = _isExpanded ? 920f : 720f;
-            float h = _activeTabIdx == 0
-                ? (_isExpanded ? 640f : 475f)
-                : (_isExpanded ? 760f : 670f);
+            RectTransform canvasRt = _canvas != null ? _canvas.GetComponent<RectTransform>() : null;
+            float availW = canvasRt != null && canvasRt.rect.width > 100f ? (canvasRt.rect.width - 36f) : 1860f;
+            float availH = canvasRt != null && canvasRt.rect.height > 100f ? (canvasRt.rect.height - 96f) : 980f;
+            bool compactMobile = canvasRt != null && canvasRt.rect.width < 1180f;
+
+            float desiredW = compactMobile ? availW : (_isExpanded ? 1220f : 980f);
+            float desiredH = compactMobile
+                ? Mathf.Min(availH, _activeTabIdx == 0 ? 740f : 820f)
+                : (_activeTabIdx == 0 ? (_isExpanded ? 800f : 670f) : (_isExpanded ? 860f : 760f));
+
+            float w = Mathf.Min(desiredW, availW);
+            float h = Mathf.Min(desiredH, availH);
 
             if (!keepUserPosition)
             {
                 _rootRt.anchorMin = new Vector2(0.5f, 0.5f);
                 _rootRt.anchorMax = new Vector2(0.5f, 0.5f);
                 _rootRt.pivot     = new Vector2(0.5f, 0.5f);
-                // Posição inicial limpa à direita-centro (acima do minimapa inferior direito, sem cobrir o Telão 4K!)
-                _rootRt.anchoredPosition = _isExpanded ? new Vector2(0f, -12f) : new Vector2(210f, 58f);
+                // No celular centraliza ocupando bem a tela; no desktop fica confortável e amplo para leitura!
+                _rootRt.anchoredPosition = (compactMobile || _isExpanded) ? new Vector2(0f, -6f) : new Vector2(70f, 18f);
             }
             else
             {
@@ -598,7 +606,7 @@ namespace PraxisVirtual.Unity
             // Painel amplo, legível, redimensionável (Ampliar/Normal) e ARRASTÁVEL pelo cabeçalho (mouse ou toque!)
             _root = PraxisUiKit.MakeRoundedPanel("SenaiTraining_Card", cGo.transform, PraxisUiKit.ColBgFloat, useSmallRadius: false, raycast: true);
             _rootRt = _root.GetComponent<RectTransform>();
-            PraxisUiKit.SetRect(_root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(210f, 58f), new Vector2(720f, 475f));
+            PraxisUiKit.SetRect(_root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(140f, 34f), new Vector2(840f, 590f));
             PraxisUiKit.AddBorderOutline(_root.transform, new Color(0.14f, 0.78f, 0.90f, 0.78f));
 
             // Cabeçalho ARRASTÁVEL (clique/toque e arraste para reposicionar livremente!)
@@ -701,18 +709,18 @@ namespace PraxisVirtual.Unity
             vlg.childForceExpandWidth = true;
             vlg.childForceExpandHeight = false;
 
-            var spLbl = PraxisUiKit.MakeText("SpLbl", contentGo.transform, "PROF. FABIO (ACOMPANHE NO TELÃO 4K):", 12, FontStyle.Bold, PraxisUiKit.ColCyan, TextAnchor.UpperLeft);
+            var spLbl = PraxisUiKit.MakeText("SpLbl", contentGo.transform, "PROF. FABIO (ACOMPANHE NO TELÃO 4K):", 14, FontStyle.Bold, PraxisUiKit.ColCyan, TextAnchor.UpperLeft);
             spLbl.verticalOverflow = VerticalWrapMode.Overflow;
 
-            _txtSpeechQuote = PraxisUiKit.MakeText("SpTxt", contentGo.transform, "", 15, FontStyle.Normal, Color.white, TextAnchor.UpperLeft);
-            _txtSpeechQuote.lineSpacing = 1.24f;
+            _txtSpeechQuote = PraxisUiKit.MakeText("SpTxt", contentGo.transform, "", 18, FontStyle.Normal, Color.white, TextAnchor.UpperLeft);
+            _txtSpeechQuote.lineSpacing = 1.28f;
             _txtSpeechQuote.verticalOverflow = VerticalWrapMode.Overflow;
 
-            var bLbl = PraxisUiKit.MakeText("BulLbl", contentGo.transform, "PONTOS-CHAVE DO SLIDE:", 12, FontStyle.Bold, PraxisUiKit.ColEmerald, TextAnchor.UpperLeft);
+            var bLbl = PraxisUiKit.MakeText("BulLbl", contentGo.transform, "PONTOS-CHAVE DO SLIDE:", 14, FontStyle.Bold, PraxisUiKit.ColEmerald, TextAnchor.UpperLeft);
             bLbl.verticalOverflow = VerticalWrapMode.Overflow;
 
-            _txtSlideBullets = PraxisUiKit.MakeText("BulTxt", contentGo.transform, "", 14, FontStyle.Normal, new Color(0.84f, 0.92f, 0.98f, 1f), TextAnchor.UpperLeft);
-            _txtSlideBullets.lineSpacing = 1.22f;
+            _txtSlideBullets = PraxisUiKit.MakeText("BulTxt", contentGo.transform, "", 16, FontStyle.Normal, new Color(0.88f, 0.95f, 1.0f, 1f), TextAnchor.UpperLeft);
+            _txtSlideBullets.lineSpacing = 1.26f;
             _txtSlideBullets.verticalOverflow = VerticalWrapMode.Overflow;
 
             _lessonScroll = speechBox.AddComponent<ScrollRect>();

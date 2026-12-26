@@ -168,6 +168,61 @@ namespace PraxisVirtual.Editor
 
             // 7. NPC PROF. FABIO posicionado à DIREITA do Telão 4K (X = CenterX + 3.45 = -1.35) — 100% FORA da frente da tela!
             BuildProfessorFabioNpc(room.transform, new Vector3(CenterX + 3.45f, 0f, -16.45f), jota, acIdle);
+
+            // 8. MAQUETE DIDÁTICA EM ESCALA DA LINHA DE PRODUÇÃO PV-400 (canto panorâmico Sul-Leste da sala SENAI!)
+            BuildProductionLineScaleMaquette(room.transform, new Vector3(MaxX - 2.05f, 0f, MaxZ - 1.25f), p, senaiNavy, senaiBlue);
+        }
+
+        private static void BuildProductionLineScaleMaquette(Transform parent, Vector3 pos,
+            IndustrialFactoryDetailsBuilder.DetailPalette p, Material senaiNavy, Material senaiBlue)
+        {
+            var maq = new GameObject("Maquete_Linha_Producao_PV400");
+            maq.transform.SetParent(parent, false);
+            maq.transform.localPosition = pos;
+
+            var col = maq.AddComponent<BoxCollider>();
+            col.center = new Vector3(0f, 0.72f, 0f);
+            col.size = new Vector3(2.58f, 1.44f, 1.18f);
+
+            // Pedestal expositor moderno com filete ciano + mesa técnica
+            Box("Pedestal_Base",  maq.transform, new Vector3(0f, 0.42f, 0f), new Vector3(2.44f, 0.84f, 1.04f), senaiNavy, false);
+            Box("Pedestal_Tampo", maq.transform, new Vector3(0f, 0.86f, 0f), new Vector3(2.54f, 0.05f, 1.14f), p.DarkFrame, false);
+            Box("Pedestal_LED",   maq.transform, new Vector3(0f, 0.835f, 0.55f), new Vector3(2.46f, 0.025f, 0.02f), p.Cyan, false);
+            Box("Base_Chao_Maq",  maq.transform, new Vector3(0f, 0.895f, 0f), new Vector3(2.34f, 0.02f, 0.94f), p.OfficeFloor, false);
+
+            // Miniatura Fase 1: Injetora PA66 + Funil
+            Box("Mini_Injetora_Base",  maq.transform, new Vector3(-0.88f, 1.00f, 0f), new Vector3(0.42f, 0.18f, 0.28f), p.MachineBlue, false);
+            Box("Mini_Injetora_Cab",   maq.transform, new Vector3(-0.82f, 1.12f, 0f), new Vector3(0.24f, 0.14f, 0.24f), p.Yellow, false);
+            Cyl("Mini_Injetora_Funil", maq.transform, new Vector3(-1.00f, 1.15f, 0f), new Vector3(0.08f, 0.08f, 0.08f), p.Steel, false);
+
+            // Miniatura Esteira Contínua Fases 1 -> 2 -> 3 + 5 Mini Atuadores PV-400
+            Box("Mini_Esteira_Trilho", maq.transform, new Vector3(-0.02f, 0.97f, 0f), new Vector3(1.38f, 0.05f, 0.16f), p.DarkFrame, false);
+            Box("Mini_Esteira_Faixa",  maq.transform, new Vector3(-0.02f, 0.998f, 0f), new Vector3(1.34f, 0.01f, 0.12f), p.Green, false);
+            for (int k = 0; k < 5; k++)
+                Box($"Mini_Peca_PV400_{k}", maq.transform, new Vector3(-0.56f + k * 0.27f, 1.028f, 0f), new Vector3(0.08f, 0.045f, 0.07f), senaiBlue, false);
+
+            // Miniatura Fase 2: Portal Poka-Yoke + Torre Andon Verde
+            Box("Mini_Portal_E",   maq.transform, new Vector3(-0.08f, 1.08f, -0.14f), new Vector3(0.05f, 0.34f, 0.05f), p.Yellow, false);
+            Box("Mini_Portal_D",   maq.transform, new Vector3(-0.08f, 1.08f,  0.14f), new Vector3(0.05f, 0.34f, 0.05f), p.Yellow, false);
+            Box("Mini_Portal_Top", maq.transform, new Vector3(-0.08f, 1.24f,  0.00f), new Vector3(0.08f, 0.05f, 0.34f), p.Yellow, false);
+            Cyl("Mini_Andon",      maq.transform, new Vector3(-0.08f, 1.31f,  0.00f), new Vector3(0.03f, 0.06f, 0.03f), p.Green, false);
+
+            // Miniatura Fase 3: Célula Robótica 6-Eixos + Mini Palete de Expedição + Mini AGV
+            Cyl("Mini_Robo_Base",  maq.transform, new Vector3(0.68f, 0.96f, 0.10f), new Vector3(0.14f, 0.08f, 0.14f), p.MonitorDark, false);
+            var mArm1 = Box("Mini_Robo_A1", maq.transform, new Vector3(0.68f, 1.09f, 0.08f), new Vector3(0.05f, 0.22f, 0.05f), p.Yellow, false);
+            mArm1.transform.localRotation = Quaternion.Euler(-22f, 0f, 0f);
+            var mArm2 = Box("Mini_Robo_A2", maq.transform, new Vector3(0.68f, 1.18f, -0.02f), new Vector3(0.045f, 0.18f, 0.045f), p.Yellow, false);
+            mArm2.transform.localRotation = Quaternion.Euler(-78f, 0f, 0f);
+            Box("Mini_Palete",     maq.transform, new Vector3(0.95f, 0.93f, -0.18f), new Vector3(0.24f, 0.04f, 0.22f), p.DeskWood, false);
+            Box("Mini_Caixa_Exp1", maq.transform, new Vector3(0.95f, 1.00f, -0.18f), new Vector3(0.18f, 0.10f, 0.16f), p.DeskWood, false);
+            Box("Mini_AGV",        maq.transform, new Vector3(0.35f, 0.94f, -0.32f), new Vector3(0.22f, 0.06f, 0.15f), p.Cyan, false);
+
+            // Cúpula expositora transparente de acrílico + Placa frontal descritiva
+            Box("Cupula_Acrilico_Maq", maq.transform, new Vector3(0f, 1.18f, 0f), new Vector3(2.38f, 0.56f, 0.98f), p.AcrylicClear, false);
+            IndustrialFactoryDetailsBuilder.BuildWallSign(maq.transform, "Placa_Maquete_PV400",
+                new Vector3(0f, 0.52f, -0.54f), 0f,
+                "MAQUETE DIDÁTICA (1:15) · LINHA PV-400\nFASE 1 INJEÇÃO · FASE 2 POKA-YOKE · FASE 3 ROBÓTICA",
+                new Color(0.05f, 0.24f, 0.54f), 1.96f, 0.34f, p, 58);
         }
 
         private static void BuildPanoramicGlassWall(Transform parent, string name, Vector3 pos, float length, float rotY,
@@ -540,11 +595,11 @@ namespace PraxisVirtual.Editor
 
         private static void BuildProfessorFabioNpc(Transform parent, Vector3 pos, JotaRadioClient jota, RuntimeAnimatorController acIdle)
         {
-            // Prof. Fabio: Jaleco Azul Royal SENAI com patch vermelho SENAI (igual foto real!), posicionado FORA da frente do Telão 4K!
+            // Prof. Fabio: Jaleco Azul Royal SENAI (Worker.prefab do Factory -> UV exato: SENAI pequeno no peito + grande nas costas!)
             var fabioGo = MvpFactorySceneGenerator.SpawnStyledWorker(
                 "NPC_ProfFabio", parent, pos, Quaternion.Euler(0f, -24f, 0f),
                 Color.white, new Color(0.10f, 0.32f, 0.66f),
-                acIdle, false, false, false);
+                acIdle, false, true, false);
 
             if (fabioGo == null) return;
 

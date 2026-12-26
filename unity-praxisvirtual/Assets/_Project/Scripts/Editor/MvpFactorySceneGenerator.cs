@@ -1125,8 +1125,8 @@ namespace PraxisVirtual.Editor
 
             // 1. SALA DE QUALIDADE / METROLOGIA & QUARENTENA (agora construída como sala envidraçada fechada em BuildOfficeAndBlock2To5Stations!)
 
-            // 1B. Almoxarife MRO atendendo no balcão do novo Almoxarifado de Consumíveis (Canto Sudoeste X: -31, Z: 17.5!)
-            SpawnStyledWorker("Almoxarife_MRO_Paulo", props.transform, new Vector3(-30.65f, 0f, 15.85f),
+            // 1B. Almoxarife MRO atendendo atrás do novo Balcão em L (X: -28.92, ao lado da passagem de pedestre livre!)
+            SpawnStyledWorker("Almoxarife_MRO_Paulo", props.transform, new Vector3(-28.92f, 0f, 15.65f),
                 Quaternion.Euler(0f, 180f, 0f), new Color(0.14f, 0.36f, 0.68f), new Color(0.95f, 0.78f, 0.12f), acIdle, false, true, false);
 
             // 1C. Transferência Fase 1 -> Fase 2 automatizada via Buffer FIFO 1 (Esteira de Roletes Gravitacionais Acumuladora — Lean zero mão de obra de transferência!)
@@ -1459,6 +1459,24 @@ namespace PraxisVirtual.Editor
                 if (!isTrolley && !isCage && !isJack) continue;
                 // Evita anexar em sub-malhas internas
                 if (tr.parent != null && tr.parent.GetComponentInParent<PushCartInteractable>() != null) continue;
+
+                // CRÍTICO: Remove StaticEditorFlags (StaticBatching) de TODOS os filhos (ex.: Trolley.prefab vinha 100% static!)
+                // para que o mesh do carrinho se mova ao empurrar [E] e o colisor acompanhe o carrinho sem jamais atravessar!
+                foreach (var childTr in tr.GetComponentsInChildren<Transform>(true))
+                    GameObjectUtility.SetStaticEditorFlags(childTr.gameObject, 0);
+
+                // Garante BoxCollider sólido cobrindo a altura total do carrinho/gaiola (impede avatar entrar por dentro das barras!)
+                bool hasSolidTallCol = false;
+                foreach (var col in tr.GetComponentsInChildren<Collider>(true))
+                {
+                    if (col != null && !col.isTrigger && col.bounds.size.y >= 0.45f) { hasSolidTallCol = true; break; }
+                }
+                if (!hasSolidTallCol)
+                {
+                    foreach (var col in tr.GetComponentsInChildren<Collider>(true))
+                        if (col != null) UObject.DestroyImmediate(col);
+                    IndustrialFactoryDetailsBuilder.AddBoundsBoxCollider(tr.gameObject);
+                }
 
                 var pc = tr.gameObject.AddComponent<PushCartInteractable>();
                 pc.cartLabel = isJack ? "Paleteira Manual Hidráulica"

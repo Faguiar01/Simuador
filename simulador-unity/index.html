@@ -484,7 +484,7 @@
         }
 
         // Versão de cache-busting atômica: impede mistura entre .data em cache antigo e .wasm novo!
-        const BUILD_VER = "3.1.20261221";
+        const BUILD_VER = "3.1.202612260120";
         const basePrefix = /\/simulador-unity$/i.test(window.location.pathname) ? "/simulador-unity/" : "";
         const buildUrl = basePrefix + "Build";
         const vq = "?v=" + encodeURIComponent(BUILD_VER);
@@ -561,6 +561,17 @@
         if (urlRes && urlRes.ok && !urlRes.allUnlocked && urlRes.encId && !explicitEnc) {
           encNum = urlRes.encId;
         }
+        // Sincroniza ?role=prof na URL quando for Sessão Docente, liberando alternância de encontros dentro do Unity!
+        const unlockInfo = P.getUnlockInfo ? P.getUnlockInfo(encNum) : null;
+        if ((unlockInfo && unlockInfo.mode === "teacher") || (P.isTeacherSession && P.isTeacherSession())) {
+          try {
+            const u = new URL(window.location.href);
+            if (!u.searchParams.has("role")) {
+              u.searchParams.set("role", "prof");
+              window.history.replaceState({}, "", u.toString());
+            }
+          } catch (_) {}
+        }
       }
 
       updateNavLinks();
@@ -600,10 +611,11 @@
         }
         P.recordUnlock(res);
 
-        // Sincroniza ?enc=XX na URL ANTES do createUnityInstance para o Unity abrir no encontro certo!
+        // Sincroniza ?enc=XX (e ?role=prof se docente) na URL ANTES do createUnityInstance para o Unity abrir no encontro certo!
         try {
           const u = new URL(window.location.href);
           u.searchParams.set("enc", P.pad2(encNum));
+          if (res.mode === "teacher" || res.allUnlocked) u.searchParams.set("role", "prof");
           window.history.replaceState({}, "", u.toString());
         } catch (_) {}
 

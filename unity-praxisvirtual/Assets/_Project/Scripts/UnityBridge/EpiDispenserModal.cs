@@ -67,7 +67,6 @@ namespace PraxisVirtual.Unity
         private readonly Text[] _cardBadges = new Text[6];
         private readonly Image[] _chkBoxes = new Image[3];
         private readonly Text[] _chkMarks = new Text[3];
-        private InputField _inpJustificativa;
         private Text _txtPrimaryBtn;
         private GameObject _btnReturnShiftGo;
         private Text _txtReturnShiftBtn;
@@ -132,8 +131,6 @@ namespace PraxisVirtual.Unity
                 bool epiReturned = SectorEpiCatalog.HasSpecificEpi(runner.Session, SectorEpiCatalog.KeyEpiDevolvidoTurno);
                 for (int i = 0; i < Catalog.Length; i++) _selected[i] = Catalog[i].IsValidEpi;
                 for (int i = 0; i < _checked.Length; i++) _checked[i] = true;
-                if (_inpJustificativa != null && string.IsNullOrWhiteSpace(_inpJustificativa.text))
-                    _inpJustificativa.text = runner.Session.epiJustificativa ?? "";
 
                 if (epiReturned)
                 {
@@ -182,7 +179,6 @@ namespace PraxisVirtual.Unity
             _activeTab = 0;
             for (int i = 0; i < _selected.Length; i++) _selected[i] = false;
             for (int i = 0; i < _checked.Length; i++) _checked[i] = false;
-            if (_inpJustificativa != null) _inpJustificativa.text = "";
             SetFeedback("", isSuccess: true);
             RefreshAllVisuals();
         }
@@ -208,7 +204,7 @@ namespace PraxisVirtual.Unity
             _rootVeil.GetComponent<Image>().color = new Color(0.02f, 0.04f, 0.08f, 0.68f);
 
             var modal = PraxisUiKit.MakeRoundedPanel("DispenserModal", _rootVeil.transform, PraxisUiKit.ColBgDark, useSmallRadius: false, raycast: true);
-            PraxisUiKit.SetRect(modal, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1090f, 880f));
+            PraxisUiKit.SetRect(modal, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1090f, 840f));
             PraxisUiKit.AddBorderOutline(modal.transform, new Color(0.14f, 0.78f, 0.90f, 0.65f));
 
             // Cabeçalho
@@ -293,7 +289,7 @@ namespace PraxisVirtual.Unity
 
             // Checklist NR-06
             var chkCard = PraxisUiKit.MakeRoundedPanel("SafetyChecklistCard", _tabBasicRoot.transform, PraxisUiKit.ColCard, useSmallRadius: true, raycast: false);
-            PraxisUiKit.SetRect(chkCard, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -384), new Vector2(1040, 128));
+            PraxisUiKit.SetRect(chkCard, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -388), new Vector2(1040, 134));
             PraxisUiKit.AddBorderOutline(chkCard.transform, new Color(0.96f, 0.64f, 0.08f, 0.45f));
 
             var chkTitle = PraxisUiKit.MakeText("ChkHdr", chkCard.transform, "CHECKLIST DE VERIFICAÇÃO DE SEGURANÇA (OBRIGATÓRIO ANTES DE LIBERAR A MÁQUINA):", 14, FontStyle.Bold, PraxisUiKit.ColAmber, TextAnchor.MiddleLeft);
@@ -305,7 +301,7 @@ namespace PraxisVirtual.Unity
                 var rowGo = new GameObject($"CheckRow_{c}", typeof(RectTransform), typeof(Image));
                 rowGo.transform.SetParent(chkCard.transform, false);
                 rowGo.GetComponent<Image>().color = new Color(0, 0, 0, 0.001f);
-                PraxisUiKit.SetRect(rowGo, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -34 - c * 29), new Vector2(-24, 27));
+                PraxisUiKit.SetRect(rowGo, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -36 - c * 30), new Vector2(-24, 28));
                 rowGo.AddComponent<Button>().onClick.AddListener(() => ToggleSafetyCheck(idx));
 
                 var boxGo = PraxisUiKit.MakeRoundedPanel("Box", rowGo.transform, PraxisUiKit.ColInput, useSmallRadius: true, raycast: false);
@@ -318,12 +314,10 @@ namespace PraxisVirtual.Unity
                 PraxisUiKit.SetRect(lbl.gameObject, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0, 0.5f), new Vector2(36, 0), new Vector2(-40, 0));
             }
 
-            // Justificativa Técnica
-            var lblJust = PraxisUiKit.MakeText("LblJust", _tabBasicRoot.transform, "Justificativa Técnica NR-06 / Hierarquia EPC -> EPI (obrigatória, mín. 15 caracteres):", 14, FontStyle.Bold, PraxisUiKit.ColCyan, TextAnchor.MiddleLeft);
-            PraxisUiKit.SetRect(lblJust.gameObject, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -522), new Vector2(1040, 24));
-
-            _inpJustificativa = PraxisUiKit.MakeInputField("InpJustificativa", _tabBasicRoot.transform, "", "Ex.: Priorizamos EPC na fonte; os 3 EPIs com CA válido protegem contra impacto, partículas e ruído > 85 dB.", 15);
-            PraxisUiKit.SetRect(_inpJustificativa.gameObject, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -550), new Vector2(1040, 42));
+            var erpHint = PraxisUiKit.MakeText("ErpNote", _tabBasicRoot.transform,
+                "Dica: a justificativa técnica NR-06 e o Mapa de Riscos são registrados no PRAXIS ERP (Aba Lançamentos) para o relatório PDF do AVA.",
+                13, FontStyle.Italic, PraxisUiKit.ColTextMuted, TextAnchor.MiddleCenter);
+            PraxisUiKit.SetRect(erpHint.gameObject, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -532), new Vector2(1040, 24));
 
             // =========================================================================
             // ABA 2: EPIs ESPECÍFICOS POR SETOR / MÁQUINA (2x2 Cards HD)
@@ -620,8 +614,6 @@ namespace PraxisVirtual.Unity
             int checkCount = 0;
             for (int c = 0; c < _checked.Length; c++) if (_checked[c]) checkCount++;
 
-            string just = _inpJustificativa != null && _inpJustificativa.text != null ? _inpJustificativa.text.Trim() : "";
-
             if (anyTrap)
             {
                 Reject($"ITEM REPROVADO NR-06 ({trapNames})! Desmarque itens sem CA ou com CA vencido (ex.: Óculos Lente Riscada CA 09102 venceu em 03/2023)!", $"Item inválido/CA vencido selecionado: {trapNames}");
@@ -637,20 +629,17 @@ namespace PraxisVirtual.Unity
                 Reject($"CHECKLIST INCOMPLETO ({checkCount}/3)! Marque os 3 itens de verificação de segurança antes de liberar a gaveta.", $"Checklist de segurança incompleto ({checkCount}/3)");
                 return;
             }
-            if (just.Length < 15)
-            {
-                Reject("JUSTIFICATIVA MUITO CURTA! Escreva ao menos 15 caracteres relacionando EPC antes do EPI e proteção aos riscos da fábrica.", "Justificativa NR-06 curta (< 15 chars)");
-                return;
-            }
+
+            const string autoJust = "Kit Basico NR-06 validado no Dispenser 3D (Botina CA 42108, Oculos CA 11268, Protetor CA 14235 e checklist 3/3; justificativa tecnica detalhada no PRAXIS ERP T01).";
 
             // APROVADO! Troca roupa civil -> Uniforme + Botina Composite + Óculos 3D + Protetor Auricular 3D e abre Portão B1!
             var s = _runner.Session;
             s.epiEquipado = true;
-            s.epiJustificativa = just;
+            s.epiJustificativa = autoJust;
             SectorEpiCatalog.SetSpecificEpi(s, SectorEpiCatalog.KeyUniformeVestido, true);
             SectorEpiCatalog.SetSpecificEpi(s, SectorEpiCatalog.KeyEpiDevolvidoTurno, false);
             PraxisVirtual.Core.CriteriaEvaluator.Evaluate(s);
-            _runner.RecordAuditEvent("EPI_NR06_VALIDADO", $"Kit Básico NR-06 (Botina CA 42108, Óculos CA 11268, Protetor CA 14235) vestido no avatar + checklist 3/3. Justificativa: {just}");
+            _runner.RecordAuditEvent("EPI_NR06_VALIDADO", "Kit Básico NR-06 (Botina CA 42108, Óculos CA 11268, Protetor CA 14235) vestido no avatar + checklist 3/3.");
 
             if (_player != null) _player.ApplyEpiVisual(true);
             if (_activeStation != null)

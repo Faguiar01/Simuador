@@ -80,10 +80,10 @@ namespace PraxisVirtual.Unity
             scaler.matchWidthOrHeight = 0.5f;
             cGo.AddComponent<GraphicRaycaster>();
 
-            // Card amplo flutuante (~560x400 px, expansível para 720x540 px e ARRASTÁVEL pelo cabeçalho!) — SEM véu escuro!
+            // Card amplo flutuante responsivo (desktop + celular) e ARRASTÁVEL pelo cabeçalho — SEM véu escuro!
             _cardRoot = PraxisUiKit.MakeRoundedPanel("NpcDialog_Card", cGo.transform, PraxisUiKit.ColBgFloat, useSmallRadius: false, raycast: true);
             _cardRt = _cardRoot.GetComponent<RectTransform>();
-            PraxisUiKit.SetRect(_cardRoot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(260f, 55f), new Vector2(560f, 400f));
+            PraxisUiKit.SetRect(_cardRoot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(260f, 45f), new Vector2(700f, 500f));
             PraxisUiKit.AddBorderOutline(_cardRoot.transform, new Color(0.14f, 0.78f, 0.90f, 0.72f));
 
             // Barra superior ARRASTÁVEL (mouse ou toque)
@@ -167,8 +167,8 @@ namespace PraxisVirtual.Unity
             padLayout.childForceExpandWidth = true;
             padLayout.childForceExpandHeight = false;
 
-            _txtReply = PraxisUiKit.MakeText("ReplyText", contentGo.transform, "", 16, FontStyle.Normal, PraxisUiKit.ColTextMain, TextAnchor.UpperLeft);
-            _txtReply.lineSpacing = 1.28f;
+            _txtReply = PraxisUiKit.MakeText("ReplyText", contentGo.transform, "", 18, FontStyle.Normal, PraxisUiKit.ColTextMain, TextAnchor.UpperLeft);
+            _txtReply.lineSpacing = 1.32f;
             _txtReply.verticalOverflow = VerticalWrapMode.Overflow;
 
             _scrollRect = msgBox.AddComponent<ScrollRect>();
@@ -213,11 +213,22 @@ namespace PraxisVirtual.Unity
                 if (ph != null) ph.text = $"Pergunte para {info.FirstName}...";
             }
 
+            // Ao parar e ouvir/ler as orientações da Eng. Fernanda (SST), libera a porta automática da Recepção para o Vestiário (ENC 01)!
+            if (npc.itemId == "NPC_Fernanda" && runner.Session != null)
+            {
+                if (!SectorEpiCatalog.HasSpecificEpi(runner.Session, SectorEpiCatalog.KeySstBriefingDone))
+                {
+                    SectorEpiCatalog.SetSpecificEpi(runner.Session, SectorEpiCatalog.KeySstBriefingDone, true);
+                    runner.RecordAuditEvent("SST_BRIEFING_CONCLUIDO", "Aprendiz ouviu/leu as orientações iniciais de SST com a Eng. Fernanda na Recepção (acesso ao Vestiário liberado).");
+                }
+            }
+
             _currentReply = BuildObjectiveBriefing(npc.itemId, runner);
             SetReplyText(_currentReply);
             UpdateVoiceButtonLabel();
 
             if (_cardRoot != null) _cardRoot.SetActive(true);
+            ApplyResponsiveDialogSize();
             PositionCardBesideNpc(immediate: true);
             NpcVoiceSynthesizer.Speak(_currentReply, _isFemaleVoice);
         }
@@ -264,15 +275,23 @@ namespace PraxisVirtual.Unity
             }
         }
 
+        private void ApplyResponsiveDialogSize()
+        {
+            if (_cardRt == null || _canvasRt == null) return;
+            float availW = Mathf.Max(360f, _canvasRt.rect.width - 40f);
+            float availH = Mathf.Max(320f, _canvasRt.rect.height - 110f);
+            bool narrow = _canvasRt.rect.width < 1100f;
+            float targetW = narrow ? availW : (_isExpanded ? 920f : 700f);
+            float targetH = narrow ? Mathf.Min(availH, 600f) : (_isExpanded ? 650f : 500f);
+            _cardRt.sizeDelta = new Vector2(Mathf.Min(targetW, availW), Mathf.Min(targetH, availH));
+            if (_dragger != null) _dragger.ClampToViewport();
+        }
+
         private void ToggleExpandDialog()
         {
             _isExpanded = !_isExpanded;
             IndustrialAudioEngine.PlayUiClick();
-            if (_cardRt != null)
-            {
-                _cardRt.sizeDelta = _isExpanded ? new Vector2(720f, 540f) : new Vector2(560f, 400f);
-                if (_dragger != null) _dragger.ClampToViewport();
-            }
+            ApplyResponsiveDialogSize();
             if (_txtExpandBtn != null) _txtExpandBtn.text = _isExpanded ? "Normal" : "Ampliar";
         }
 

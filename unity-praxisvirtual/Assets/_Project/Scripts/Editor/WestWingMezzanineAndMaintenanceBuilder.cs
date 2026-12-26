@@ -47,10 +47,11 @@ namespace PraxisVirtual.Editor
             float midX  = (minX + maxX) * 0.5f;
             float midZ  = (minZ + maxZ) * 0.5f;
 
-            Material finTex   = LoadOrCreateAdmMat("Mat_Adm_Financeiro", "Assets/_Project/Textures/MezaninoAdm/Tex_Adm_Financeiro.jpg");
-            Material rhTex    = LoadOrCreateAdmMat("Mat_Adm_RH",         "Assets/_Project/Textures/MezaninoAdm/Tex_Adm_RH.jpg");
-            Material mktTex   = LoadOrCreateAdmMat("Mat_Adm_Marketing",  "Assets/_Project/Textures/MezaninoAdm/Tex_Adm_Marketing.jpg");
-            Material maintTex = LoadOrCreateAdmMat("Mat_Maint_Specs",    "Assets/_Project/Textures/MezaninoAdm/Tex_Maint_Specs.jpg");
+            Material maintTex = LoadOrCreateAdmMat("Mat_Maint_Specs", "Assets/_Project/Textures/MezaninoAdm/Tex_Maint_Specs.jpg");
+            Material aerialTex = LoadOrCreateAdmMat("Mat_Mez_FotoAerea", "Assets/_Project/Textures/MezaninoAdm/Tex_Mez_FotoAerea_Fabrica.jpg");
+            Material[] valorTexs = new Material[5];
+            for (int vi = 0; vi < 5; vi++)
+                valorTexs[vi] = LoadOrCreateAdmMat($"Mat_Valor_SENAI_0{vi + 1}", $"Assets/_Project/Textures/MezaninoAdm/Tex_Valor_SENAI_0{vi + 1}.jpg");
             Material esdMat   = MakeLit(new Color(0.14f, 0.36f, 0.62f, 1f), 0.25f);
             Material sofaMat  = MakeLit(new Color(0.12f, 0.20f, 0.34f, 1f), 0.22f);
             Material whiteGypsum = MakeLit(new Color(0.92f, 0.94f, 0.96f, 1f), 0.20f);
@@ -65,11 +66,9 @@ namespace PraxisVirtual.Editor
             Box("Teto_Mezanino_Adm",        wing.transform, new Vector3(midX, ceilY, midZ), new Vector3(spanX + 0.16f, 0.14f, spanZ + 0.16f), p.CeilingWhite, true);
             Box("Platibanda_Mez_Leste",     wing.transform, new Vector3(maxX + 0.04f, ceilY + 0.08f, midZ), new Vector3(0.16f, 0.22f, spanZ + 0.20f), p.DarkFrame, false);
 
-            // Ponte nivelada conectando o Patamar Superior da Escada PCP (Z = -3.74) direto ao Corredor Administrativo (Z = -2.40)!
-            Box("Ponte_Conexao_Patamar_Adm", wing.transform, new Vector3(-37.15f, floorY - 0.08f, -3.05f), new Vector3(2.45f, 0.16f, 1.55f), p.OfficeFloor, true);
-            // Guarda-corpo de vidro & aço na borda Leste da ponte (impede cair no vão da escada!)
-            Box("GuardaCorpo_Ponte_L",       wing.transform, new Vector3(-35.95f, floorY + 0.56f, -3.05f), new Vector3(0.06f, 1.12f, 1.45f), p.OfficeGlass, true);
-            Box("Corrimao_Ponte_L",          wing.transform, new Vector3(-35.95f, floorY + 1.12f, -3.05f), new Vector3(0.08f, 0.06f, 1.48f), p.Steel, false);
+            // Conexão superior entre os dois mezaninos (PCP + Ala Administrativa) agora é feita pelo
+            // Hall_Patamar_Duplo_2Andar + Escada Larga (1,86m) em IndustrialFactoryDetailsBuilder.cs —
+            // 100% livre de guarda-corpos bloqueando a passagem entre os dois mezaninos!
 
             // 4 Colunas metálicas H de sustentação na borda Leste (alinhadas às divisórias para não atrapalhar nenhuma oficina abaixo!)
             float[] colZs = { -2.30f, 2.80f, 8.00f, 13.10f };
@@ -79,11 +78,25 @@ namespace PraxisVirtual.Editor
                 Box($"Base_Am_Col_{c}",  wing.transform, new Vector3(maxX - 0.06f, 0.45f, colZs[c]), new Vector3(0.25f, 0.90f, 0.25f), p.Yellow, false);
             }
 
-            // Fechamento Norte (encostado no vão da escada) e Sul (final do mezanino) do 2º Andar + Parede Oeste interna branca!
-            Box("Parede_Adm_Oeste", wing.transform, new Vector3(minX + 0.06f, floorY + 1.35f, midZ), new Vector3(0.12f, 2.70f, spanZ), whiteGypsum, true);
+            // Fechamento Norte (encostado no vão da escada) e Sul (final do mezanino) do 2º Andar + Parede Oeste interna limpa em X=-37.90 (oculta 100% os perfis metálicos da estrutura!)
+            const float westWallX = -37.90f;
+            Box("Parede_Adm_Oeste", wing.transform, new Vector3(westWallX, floorY + 1.35f, midZ), new Vector3(0.14f, 2.70f, spanZ), whiteGypsum, true);
             Box("Parede_Adm_Sul",   wing.transform, new Vector3(midX, floorY + 1.35f, maxZ - 0.06f), new Vector3(spanX, 2.70f, 0.12f), whiteGypsum, true);
-            // Parede Norte das salas (deixando o corredor Oeste [-38.35..-36.10] 100% ABERTO para entrar da escada!)
+            // Parede Norte das salas (deixando o corredor Oeste [-37.83..-36.10] 100% ABERTO para entrar da escada!)
             Box("Parede_Adm_Norte_Sala1", wing.transform, new Vector3((corrX + maxX) * 0.5f, floorY + 1.35f, minZ + 0.06f), new Vector3(maxX - corrX, 2.70f, 0.12f), whiteGypsum, true);
+
+            // GALERIA INSTITUCIONAL NA PAREDE OESTE DO MEZANINO 2º ANDAR (bem distribuída ao longo dos 15,6m!):
+            // 5 Quadros emoldurados dos Valores Oficiais do SENAI + 1 Grande Quadro Central com Foto Aérea da Fábrica PRAXIS!
+            float galleryX = westWallX + 0.10f;
+            float[] valorZs = { -0.75f, 1.45f, 3.65f, 9.45f, 11.65f };
+            for (int vi = 0; vi < valorZs.Length; vi++)
+            {
+                Box($"Quadro_Valor_Mold_0{vi + 1}", wing.transform, new Vector3(galleryX, floorY + 1.54f, valorZs[vi]), new Vector3(0.045f, 0.94f, 1.24f), p.DarkFrame, false);
+                BuildQuad(wing.transform, $"Quadro_Valor_Arte_0{vi + 1}", new Vector3(galleryX + 0.026f, floorY + 1.54f, valorZs[vi]), -90f, 1.16f, 0.86f, valorTexs[vi]);
+            }
+            // Quadro Hero Central: Foto Aérea da Planta Industrial PRAXIS · SENAI (2,70m x 1,52m!)
+            Box("Quadro_FotoAerea_Mold", wing.transform, new Vector3(galleryX, floorY + 1.54f, 6.55f), new Vector3(0.055f, 1.62f, 2.80f), p.DarkFrame, false);
+            BuildQuad(wing.transform, "Quadro_FotoAerea_Fabrica", new Vector3(galleryX + 0.032f, floorY + 1.54f, 6.55f), -90f, 2.68f, 1.50f, aerialTex);
 
             // Fachada Panorâmica de Vidro Leste (X = maxX, olhando para todo o chão de fábrica!)
             Box("Mureta_Panoramica_L", wing.transform, new Vector3(maxX, floorY + 0.46f, midZ), new Vector3(0.12f, 0.92f, spanZ), whiteGypsum, true);
@@ -152,22 +165,26 @@ namespace PraxisVirtual.Editor
             // =========================================================================
             // --- SALA 1: FINANCEIRO & CONTABILIDADE (Z = -2.40 .. +2.80) ---
             BuildOfficeDeskUnit(wing.transform, "Mesa_Fin_01", new Vector3(-32.80f, floorY, -0.95f), 180f, p, acIdle, true, new Color(0.16f, 0.24f, 0.36f), true);
-            BuildOfficeDeskUnit(wing.transform, "Mesa_Fin_02", new Vector3(-32.80f, floorY,  1.25f),   0f, p, acIdle, false, new Color(0.20f, 0.32f, 0.44f), false);
-            Box("Armario_Contabil_1", wing.transform, new Vector3(-35.40f, floorY + 0.90f, -1.90f), new Vector3(0.95f, 1.80f, 0.48f), p.LockerSteel, true);
-            Box("Armario_Contabil_2", wing.transform, new Vector3(-34.30f, floorY + 0.90f, -1.90f), new Vector3(0.95f, 1.80f, 0.48f), p.LockerSteel, true);
-            Box("Impressora_Mesa",    wing.transform, new Vector3(-35.45f, floorY + 0.42f,  1.95f), new Vector3(0.68f, 0.84f, 0.56f), p.DarkFrame, true);
-            Box("Impressora_Corpo",   wing.transform, new Vector3(-35.45f, floorY + 1.04f,  1.95f), new Vector3(0.54f, 0.42f, 0.46f), whiteGypsum, false);
-            Box("TV_Fin_Mold",        wing.transform, new Vector3(-33.30f, floorY + 1.68f, -2.26f), new Vector3(2.50f, 1.38f, 0.06f), p.MonitorDark, false);
-            BuildQuad(wing.transform, "TV_Fin_Tela",  new Vector3(-33.30f, floorY + 1.68f, -2.22f), 180f, 2.38f, 1.28f, finTex);
+            BuildOfficeDeskUnit(wing.transform, "Mesa_Fin_02", new Vector3(-32.80f, floorY,  1.25f),   0f, p, acIdle, false, new Color(0.20f, 0.32f, 0.44f), false, reserveChairForManager: true);
+            // Armários reposicionados na divisória Sul da sala (Z = +2.44) para deixar o Painel ERP Financeiro 100% livre!
+            Box("Armario_Contabil_1", wing.transform, new Vector3(-35.25f, floorY + 0.90f,  2.42f), new Vector3(0.95f, 1.80f, 0.46f), p.LockerSteel, true);
+            Box("Armario_Contabil_2", wing.transform, new Vector3(-34.18f, floorY + 0.90f,  2.42f), new Vector3(0.95f, 1.80f, 0.46f), p.LockerSteel, true);
+            Box("Impressora_Mesa",    wing.transform, new Vector3(-35.45f, floorY + 0.42f, -1.82f), new Vector3(0.68f, 0.84f, 0.56f), p.DarkFrame, true);
+            Box("Impressora_Corpo",   wing.transform, new Vector3(-35.45f, floorY + 1.04f, -1.82f), new Vector3(0.54f, 0.42f, 0.46f), whiteGypsum, false);
+            // Painel Dinâmico 4K Financeiro (atualiza ao vivo conforme OEE, refugo, SMED e paradas de máquina!)
+            IndustrialFactoryDetailsBuilder.BuildCanvasIhmMonitor(wing.transform, "TV_Dinamica_Financeiro_ERP",
+                new Vector3(-33.15f, floorY + 1.66f, -2.22f), 180f, 2.75f, 1.38f, null, "FINANCEIRO_ERP", p);
 
             var patricia = MvpFactorySceneGenerator.SpawnStyledWorker("NPC_Financeiro", wing.transform,
-                new Vector3(-34.45f, floorY, 0.20f), Quaternion.Euler(0f, -85f, 0f),
-                new Color(0.10f, 0.36f, 0.30f), new Color(0.92f, 0.94f, 0.96f), acStand, false, false, true);
+                new Vector3(-32.80f, floorY - 0.22f, 0.65f), Quaternion.Euler(0f, 0f, 0f),
+                new Color(0.10f, 0.36f, 0.30f), new Color(0.92f, 0.94f, 0.96f), acIdle, false, false, true);
             ConfigureOfficeManagerNpc(patricia, "NPC_Financeiro", "Falar com Patrícia (Gerente Financeiro & Contabilidade)",
-                "Patrícia (Gerente Financeiro e Contabilidade · Custos Industriais PV-400, Margem EBITDA e Orçamento)", jota);
+                "Patrícia (Gerente Financeiro e Contabilidade · Custos Industriais PV-400, Margem EBITDA e Orçamento)", jota,
+                new Vector3(-32.80f, floorY - 0.22f, 0.65f), 0f,
+                new Vector3(-33.90f, floorY, 0.50f), -85f);
 
             // --- SALA 2: RH & GESTÃO DE PESSOAS (Z = +2.80 .. +8.00) ---
-            BuildOfficeDeskUnit(wing.transform, "Mesa_RH_01", new Vector3(-32.50f, floorY, 4.10f), 180f, p, acIdle, true, new Color(0.14f, 0.34f, 0.52f), true);
+            BuildOfficeDeskUnit(wing.transform, "Mesa_RH_01", new Vector3(-32.50f, floorY, 4.10f), 180f, p, acIdle, false, new Color(0.14f, 0.34f, 0.52f), true, reserveChairForManager: true);
             // Mesa de Entrevistas & Integração de Pessoas com 4 cadeiras sentáveis [E]!
             var rhTable = new GameObject("Mesa_Entrevistas_RH");
             rhTable.transform.SetParent(wing.transform, false);
@@ -179,20 +196,23 @@ namespace PraxisVirtual.Editor
             BuildSittableOfficeChair(rhTable.transform, "Cad_RH_2", new Vector3( 0.45f, 0f, -0.78f),   0f, p, "Cadeira Sala de RH");
             BuildSittableOfficeChair(rhTable.transform, "Cad_RH_3", new Vector3(-0.45f, 0f,  0.78f), 180f, p, "Cadeira Sala de RH");
             BuildSittableOfficeChair(rhTable.transform, "Cad_RH_4", new Vector3( 0.45f, 0f,  0.78f), 180f, p, "Cadeira Sala de RH");
-            Box("TV_RH_Mold", wing.transform, new Vector3(-33.40f, floorY + 1.68f, 2.94f), new Vector3(2.40f, 1.32f, 0.06f), p.MonitorDark, false);
-            BuildQuad(wing.transform, "TV_RH_Tela", new Vector3(-33.40f, floorY + 1.68f, 2.98f), 180f, 2.28f, 1.22f, rhTex);
+            // Painel Dinâmico 4K RH & Competências (atualiza ao vivo com EPIs, Centro SENAI, 5S e Critérios MSEP!)
+            IndustrialFactoryDetailsBuilder.BuildCanvasIhmMonitor(wing.transform, "TV_Dinamica_RH_Competencias",
+                new Vector3(-33.40f, floorY + 1.66f, 2.98f), 180f, 2.65f, 1.32f, null, "RH_COMPETENCIAS", p);
 
             var camila = MvpFactorySceneGenerator.SpawnStyledWorker("NPC_RH", wing.transform,
-                new Vector3(-34.65f, floorY, 5.10f), Quaternion.Euler(0f, -75f, 0f),
-                new Color(0.16f, 0.42f, 0.68f), new Color(0.92f, 0.94f, 0.96f), acStand, false, false, true);
+                new Vector3(-32.50f, floorY - 0.22f, 4.70f), Quaternion.Euler(0f, 180f, 0f),
+                new Color(0.16f, 0.42f, 0.68f), new Color(0.92f, 0.94f, 0.96f), acIdle, false, false, true);
             ConfigureOfficeManagerNpc(camila, "NPC_RH", "Falar com Camila (Coordenadora de RH & Gestão de Pessoas)",
-                "Camila (Coordenadora de Recursos Humanos · Treinamento SENAI, Matriz de Competências, NR-01 e Clima)", jota);
+                "Camila (Coordenadora de Recursos Humanos · Treinamento SENAI, Matriz de Competências, NR-01 e Clima)", jota,
+                new Vector3(-32.50f, floorY - 0.22f, 4.70f), 180f,
+                new Vector3(-33.75f, floorY, 4.75f), -80f);
 
             // --- SALA 3: MARKETING & COMERCIAL (Z = +8.00 .. +13.20) ---
-            BuildOfficeDeskUnit(wing.transform, "Mesa_Mkt_Estudio", new Vector3(-32.45f, floorY, 9.45f), 180f, p, acIdle, true, new Color(0.42f, 0.24f, 0.14f), false);
-            // TV Hero de Campanha Marketing na parede Sul (Z = 13.06)
-            Box("TV_Mkt_Mold", wing.transform, new Vector3(-33.40f, floorY + 1.68f, maxZ - 0.16f), new Vector3(2.70f, 1.48f, 0.06f), p.MonitorDark, false);
-            BuildQuad(wing.transform, "TV_Mkt_Tela", new Vector3(-33.40f, floorY + 1.68f, maxZ - 0.20f), 0f, 2.58f, 1.38f, mktTex);
+            BuildOfficeDeskUnit(wing.transform, "Mesa_Mkt_Estudio", new Vector3(-32.45f, floorY, 9.45f), 180f, p, acIdle, false, new Color(0.42f, 0.24f, 0.14f), false, reserveChairForManager: true);
+            // Painel Dinâmico 4K Marketing & Comercial PV-400 (OTIF, Lotes produzidos, Lead Time e Status Comercial ao vivo!)
+            IndustrialFactoryDetailsBuilder.BuildCanvasIhmMonitor(wing.transform, "TV_Dinamica_Marketing_PV400",
+                new Vector3(-33.40f, floorY + 1.66f, maxZ - 0.18f), 0f, 2.80f, 1.42f, null, "MARKETING_PV400", p);
 
             // Pedestal Vitrine iluminada exibindo o Atuador PV-400!
             Box("Vitrine_PV400_Base",   wing.transform, new Vector3(-31.65f, floorY + 0.50f, 11.75f), new Vector3(0.75f, 1.00f, 0.75f), p.DarkFrame, true);
@@ -221,10 +241,12 @@ namespace PraxisVirtual.Editor
             sfInt.sittableSeat = sfSeat;
 
             var lucas = MvpFactorySceneGenerator.SpawnStyledWorker("NPC_Marketing", wing.transform,
-                new Vector3(-34.65f, floorY, 9.85f), Quaternion.Euler(0f, -60f, 0f),
-                new Color(0.66f, 0.36f, 0.10f), new Color(0.92f, 0.94f, 0.96f), acStand, false, false, false);
+                new Vector3(-32.45f, floorY - 0.22f, 10.05f), Quaternion.Euler(0f, 180f, 0f),
+                new Color(0.66f, 0.36f, 0.10f), new Color(0.92f, 0.94f, 0.96f), acIdle, false, false, false);
             ConfigureOfficeManagerNpc(lucas, "NPC_Marketing", "Falar com Lucas (Gerente de Marketing & Comercial)",
-                "Lucas (Gerente de Marketing e Comercial · Posicionamento PV-400, NPS Clientes, OTIF e Marca PRAXIS)", jota);
+                "Lucas (Gerente de Marketing e Comercial · Posicionamento PV-400, NPS Clientes, OTIF e Marca PRAXIS)", jota,
+                new Vector3(-32.45f, floorY - 0.22f, 10.05f), 180f,
+                new Vector3(-33.75f, floorY, 10.10f), -65f);
 
             // =========================================================================
             // C) TÉRREO (EMBAIXO DO MEZANINO): SUPER MANUTENÇÃO INDUSTRIAL (ELÉTRICA/ELETRÔNICA · MECÂNICA · ROBÓTICA)!
@@ -474,7 +496,7 @@ namespace PraxisVirtual.Editor
 
         private static void BuildOfficeDeskUnit(Transform parent, string name, Vector3 pos, float rotY,
             IndustrialFactoryDetailsBuilder.DetailPalette p, RuntimeAnimatorController acIdle,
-            bool withSeatedAnalyst, Color shirtCol, bool isFemale)
+            bool withSeatedAnalyst, Color shirtCol, bool isFemale, bool reserveChairForManager = false)
         {
             var d = new GameObject(name);
             d.transform.SetParent(parent, false);
@@ -494,20 +516,23 @@ namespace PraxisVirtual.Editor
             }
             Box("Teclado", d.transform, new Vector3(0f, 0.79f, -0.14f), new Vector3(0.42f, 0.02f, 0.14f), p.MonitorDark, false);
 
-            // Cadeira giratória + Analista sentado (ou sentável [E] se vaga!)
-            if (withSeatedAnalyst)
+            // Cadeira giratória sólida (com Analista sentado, reservada para o Gerente que se levanta ao aproximar, ou sentável [E] se vaga!)
+            if (withSeatedAnalyst || reserveChairForManager)
             {
-                Box("Cad_Assento", d.transform, new Vector3(0f, 0.44f, -0.62f), new Vector3(0.48f, 0.07f, 0.46f), p.MonitorDark, false);
+                Box("Cad_Assento", d.transform, new Vector3(0f, 0.44f, -0.62f), new Vector3(0.48f, 0.07f, 0.46f), p.MonitorDark, true);
                 Box("Cad_Encosto", d.transform, new Vector3(0f, 0.80f, -0.84f), new Vector3(0.46f, 0.60f, 0.06f), p.Blue, false);
                 Cyl("Cad_Pistao",  d.transform, new Vector3(0f, 0.22f, -0.62f), new Vector3(0.06f, 0.22f, 0.06f), p.Steel, false);
-                var worker = MvpFactorySceneGenerator.SpawnStyledWorker($"Analista_{name}", d.transform,
-                    new Vector3(0f, -0.22f, -0.60f), Quaternion.identity, shirtCol, new Color(0.92f, 0.94f, 0.96f), acIdle, false, false, isFemale);
-                if (worker != null)
+                if (withSeatedAnalyst)
                 {
-                    foreach (var rr in worker.GetComponentsInChildren<Renderer>(true))
-                        if (rr.name.ToLowerInvariant().Contains("helmet") || rr.name.ToLowerInvariant().Contains("helnet"))
-                            rr.enabled = false;
-                    worker.AddComponent<SeatedNpcPose>();
+                    var worker = MvpFactorySceneGenerator.SpawnStyledWorker($"Analista_{name}", d.transform,
+                        new Vector3(0f, -0.22f, -0.60f), Quaternion.identity, shirtCol, new Color(0.92f, 0.94f, 0.96f), acIdle, false, false, isFemale);
+                    if (worker != null)
+                    {
+                        foreach (var rr in worker.GetComponentsInChildren<Renderer>(true))
+                            if (rr.name.ToLowerInvariant().Contains("helmet") || rr.name.ToLowerInvariant().Contains("helnet"))
+                                rr.enabled = false;
+                        worker.AddComponent<SeatedNpcPose>();
+                    }
                 }
             }
             else
@@ -540,17 +565,27 @@ namespace PraxisVirtual.Editor
             inter.sittableSeat = seat;
         }
 
-        private static void ConfigureOfficeManagerNpc(GameObject npc, string id, string label, string persona, JotaRadioClient jota)
+        private static void ConfigureOfficeManagerNpc(GameObject npc, string id, string label, string persona, JotaRadioClient jota,
+            Vector3 seatedPos, float seatedYaw, Vector3 standPos, float standYaw)
         {
             if (npc == null) return;
             foreach (var rr in npc.GetComponentsInChildren<Renderer>(true))
                 if (rr.name.ToLowerInvariant().Contains("helmet") || rr.name.ToLowerInvariant().Contains("helnet"))
                     rr.enabled = false;
+            npc.AddComponent<SeatedNpcPose>();
+            var seatBeh = npc.AddComponent<OfficeManagerSeatBehavior>();
+            seatBeh.seatedLocalPos = seatedPos;
+            seatBeh.seatedLocalRot = Quaternion.Euler(0f, seatedYaw, 0f);
+            seatBeh.standLocalPos = standPos;
+            seatBeh.standLocalRot = Quaternion.Euler(0f, standYaw, 0f);
+            seatBeh.greetRadius = 3.8f;
+            seatBeh.sitBackRadius = 5.1f;
+
             var inter = npc.AddComponent<MvpInteractable>();
             inter.kind = InteractableKind.ChefiaNpc;
             inter.itemId = id;
             inter.displayLabel = label;
-            inter.interactRadius = 3.2f;
+            inter.interactRadius = 3.8f;
             inter.npcPersona = persona;
             inter.jotaClient = jota;
         }

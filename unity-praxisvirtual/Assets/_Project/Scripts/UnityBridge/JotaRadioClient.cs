@@ -94,10 +94,10 @@ namespace PraxisVirtual.Unity
             var meta = s != null ? SimulationRunner.GetScenarioMeta(s.cenarioAtivo) : SimulationRunner.OfficialScenarios[0];
 
             string tel = (s != null && snap != null)
-                ? $"Aprendiz={s.equipe} | Encontro={meta.EncCode} ({s.cenarioAtivo}) | Rodada={s.rodadaAtual} | " +
+                ? $"Perfil=Aprendiz (trate sempre como 'aprendiz', ex.: 'Fala, aprendiz!', nunca chame de 'Fabio') | Encontro={meta.EncCode} ({s.cenarioAtivo}) | Rodada={s.rodadaAtual} | " +
                   $"EPIs={(s.epiEquipado ? "OK" : "PENDENTE")} | OEE={snap.Oee.GlobalPct:0.0}% (D:{snap.Oee.DisponibilidadePct:0}% P:{snap.Oee.PerformancePct:0}% Q:{snap.Oee.QualidadePct:0}%) | " +
                   $"Gargalo={snap.Gargalo} | WIP={snap.Little.Wip} pç | LeadTime={snap.Little.LeadTimeMin:0.0}m | SetupLinhaB={snap.SmedLinhaBSeg}s"
-                : "Aprendiz=Aprendiz_01 | Modo=Unity6";
+                : "Perfil=Aprendiz (trate sempre como 'aprendiz') | Modo=Unity6";
 
             return new ContextDto
             {
@@ -172,11 +172,19 @@ namespace PraxisVirtual.Unity
                     string ans = !string.IsNullOrWhiteSpace(res?.resposta) ? res.resposta : res?.reply;
                     if (!string.IsNullOrWhiteSpace(ans))
                     {
-                        // Garante que nenhum NPC da planta se apresente como "Mentor JOTA" (mesmo se o proxy antigo responder assim!)
+                        // Garante que nenhum NPC da planta se apresente como "Mentor JOTA" nem chame o aprendiz de "Fabio"!
                         string lowAns = ans.ToLowerInvariant();
                         if (lowAns.Contains("mentor jota") || lowAns.Contains("sou o jota") || lowAns.Contains("sou jota") || lowAns.Contains("jornada de aprendizagem"))
                         {
                             ans = BuildSmartOfflineFallback(key, userMsg);
+                        }
+                        if (key != "NPC_ProfFabio")
+                        {
+                            ans = System.Text.RegularExpressions.Regex.Replace(
+                                ans,
+                                @"\bF[aá]bio\b",
+                                "aprendiz",
+                                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
                         }
                         hist.Add(new HistoryEntryDto { role = "model", text = ans });
                         onReply?.Invoke(ans);
