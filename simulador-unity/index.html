@@ -562,7 +562,7 @@
           encNum = urlRes.encId;
         }
         // Sincroniza ?role=prof na URL quando for Sessão Docente, liberando alternância de encontros dentro do Unity!
-        const unlockInfo = P.getUnlockInfo ? P.getUnlockInfo(encNum) : null;
+        const unlockInfo = P.getActivePassFor ? P.getActivePassFor(encNum) : null;
         if ((unlockInfo && unlockInfo.mode === "teacher") || (P.isTeacherSession && P.isTeacherSession())) {
           try {
             const u = new URL(window.location.href);

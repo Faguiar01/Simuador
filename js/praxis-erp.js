@@ -65,7 +65,7 @@
     const num = pad2(enc.id);
     const cen = enc.simulador?.cenario || "B1_DIAG";
     const learner = (profile.codigo || profile.nome || "").trim();
-    const passInfo = window.PraxisPass ? window.PraxisPass.getUnlockInfo(enc.id) : null;
+    const passInfo = window.PraxisPass ? window.PraxisPass.getActivePassFor(enc.id) : null;
     let url = `simulador-unity/?enc=${num}&cenario=${encodeURIComponent(cen)}`;
     if (learner) url += `&aluno=${encodeURIComponent(learner.slice(0, 32))}`;
     if (passInfo && (passInfo.mode === "teacher" || passInfo.allUnlocked)) url += "&role=prof";
@@ -76,7 +76,7 @@
     if (!trilha) return;
     const enc = trilha.encontros.find((e) => e.id === currentEncId);
     if (!enc) return;
-    const passInfo = window.PraxisPass ? window.PraxisPass.getUnlockInfo(enc.id) : null;
+    const passInfo = window.PraxisPass ? window.PraxisPass.getActivePassFor(enc.id) : null;
     if (!passInfo) return;
     const href = buildSimUrl(enc);
     const simBtn = document.getElementById("btn-top-sim");
