@@ -1211,6 +1211,14 @@ table.erp-edit-table td input { padding: 5px 7px; font-size: 0.82rem; border-col
   font-size: 0.75rem; font-weight: 800;
 }
 
+.erp-field-guide {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 13px; border-radius: 9px;
+  background: #eff6ff; border: 1px solid #93c5fd; border-left: 4px solid #0284c7;
+  font-size: 0.81rem; color: #0c4a6e; line-height: 1.48;
+}
+.erp-field-guide-ico { font-size: 1rem; line-height: 1.3; flex-shrink: 0; }
+
 /* ==================== RESPONSIVIDADE ==================== */
 @media (max-width: 1180px) {
   .erp-timeline-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }

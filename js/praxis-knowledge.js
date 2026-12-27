@@ -91,26 +91,78 @@ window.PRAXIS_KNOWLEDGE = [
   {
     id: "kb-5s-nr23-nr26",
     encontros: [2, 4, 17],
-    categoria: "Lean & SST · 5S / NR-23 / NR-26",
-    grupoFiltro: "sst",
+    categoria: "Lean & 5S · 5 Sensos",
+    grupoFiltro: "lean",
     icone: "🧹",
     cor: "#16a34a",
-    titulo: "Os 5 Sensos (5S), NR-23 (Incêndio) e Cores de Segurança (NR-26)",
-    resumo: "Não confunda Seiri com Seiton nem Seiso com Seiketsu ao auditar a oficina ou a planta modelo.",
-    cuidado: "Não troque Seiri (descartar o inútil) por Seiton (organizar lugar definido); extintor/hidrante exige área vermelha 100% livre (NR-23).",
-    linkLancamento: { texto: "Ir para Relatório 5S →", target: "conf_5s" },
+    titulo: "Os 5 Sensos (5S) na Prática — Fábrica Modelo × Oficina SENAI",
+    resumo: "Não confunda Seiri com Seiton nem Seiso com Seiketsu ao auditar os 8 pontos da Planta PRAXIS ou a Oficina do SENAI.",
+    cuidado: "Cuidado clássico: Seiri é DESCARTAR/REMANEJAR o que não serve; Seiton é ORGANIZAR com lugar definido; Seiso é LIMPAR inspecionando vazamentos e falhas!",
+    linkLancamento: { texto: "Abrir Auditoria 5S (T02) →", target: "conf_5s" },
     html: `
       <table class="kb-mini-table">
-        <thead><tr><th>Senso</th><th>Nome</th><th>Significado Prático no Chão de Fábrica</th></tr></thead>
+        <thead><tr><th>Senso</th><th>Nome</th><th>Exemplo Prático (Planta PRAXIS / Oficina SENAI)</th></tr></thead>
         <tbody>
-          <tr><td><b>1S · Seiri</b></td><td>Utilização</td><td>Separar o necessário do desnecessário (descartar/remanejar o que não pertence ao posto).</td></tr>
-          <tr><td><b>2S · Seiton</b></td><td>Ordenação</td><td>Um lugar para cada coisa e cada coisa no seu lugar (faixas de piso, quadro sombra, endereçamento).</td></tr>
-          <tr><td><b>3S · Seiso</b></td><td>Limpeza</td><td>Limpar e inspecionar para eliminar fontes de sujeira/vazamentos (limpeza é inspeção!).</td></tr>
-          <tr><td><b>4S · Seiketsu</b></td><td>Padronização</td><td>Criar normas visuais, cores padrão NR-26 e checklists para manter os 3 primeiros sensos.</td></tr>
-          <tr><td><b>5S · Shitsuke</b></td><td>Autodisciplina</td><td>Cumprir e auditar continuamente o padrão sem precisar de cobrança constante.</td></tr>
+          <tr><td><b>1S · Seiri</b></td><td>Utilização</td><td>Retirar caixas vazias, sucatas e peças quebradas da bancada; destinar corretamente nos coletores CONAMA 275.</td></tr>
+          <tr><td><b>2S · Seiton</b></td><td>Ordenação</td><td>Quadro Sombra de ferramentas na Manutenção Mecânica, Supermercado Kanban com endereço fixo e faixas no piso.</td></tr>
+          <tr><td><b>3S · Seiso</b></td><td>Limpeza</td><td>Estação de Limpeza 5S no ponto de uso; limpar piso e máquinas para detectar imediatamente qualquer vazamento de óleo.</td></tr>
+          <tr><td><b>4S · Seiketsu</b></td><td>Padronização</td><td>Eletrocalhas aéreas com cabos identificados (NR-10), cores padrão NR-26 e etiquetas visuais iguais em todos os turnos.</td></tr>
+          <tr><td><b>5S · Shitsuke</b></td><td>Autodisciplina</td><td>Sala DDS &amp; Quadro Kaizen atualizados todo turno; equipe devolve ferramentas nos 5 min finais sem precisar de cobrança.</td></tr>
         </tbody>
       </table>
-      <p style="margin-top:6px;"><b>NR-23 (Incêndio):</b> hidrantes, extintores e saídas de emergência exigem área demarcada em <b>vermelho</b> 100% desobstruída. <b>NR-26 (Cores):</b> Vermelho (incêndio/parada), Amarelo (atenção/faixas), Verde (segurança/corredor pedestres/lava-olhos), Azul (EPI obrigatório), Laranja (partes móveis/perigo elétrico).</p>
+    `
+  },
+  {
+    id: "kb-nrs-praticas",
+    encontros: [1, 2, 4, 9, 10, 13, 17],
+    categoria: "SST · Resumo Geral das NRs",
+    grupoFiltro: "sst",
+    icone: "📘",
+    cor: "#0284c7",
+    titulo: "Resumo Prático das Principais NRs da Indústria (Com Exemplos Reais)",
+    resumo: "Guia de bolso das Normas Regulamentadoras cobradas nas auditorias da Fábrica Modelo PRAXIS e da Oficina SENAI.",
+    cuidado: "Na auditoria, nunca escreva só 'NR violada' — sempre cite o número da NR (ex.: NR-23, NR-10, NR-26) e o fato físico observado!",
+    linkLancamento: { texto: "Ir para Lançamentos →", target: "desvios_5s" },
+    html: `
+      <table class="kb-mini-table">
+        <thead><tr><th>Norma</th><th>O que regula</th><th>Exemplo Prático na Fábrica / Oficina</th></tr></thead>
+        <tbody>
+          <tr><td><b>NR-01</b></td><td>Disposições Gerais &amp; GRO/PGR</td><td>Identificar Perigo × Risco, treinar integração SST e garantir o Direito de Recusa diante de risco grave.</td></tr>
+          <tr><td><b>NR-06</b></td><td>Equipamentos de Proteção Individual</td><td>Usar apenas EPI com <b>CA válido</b> (óculos, protetor auricular, botina) após priorizar EPC; boné e tênis não são EPI.</td></tr>
+          <tr><td><b>NR-10</b></td><td>Segurança em Eletricidade</td><td>Cabos protegidos em <b>eletrocalha aérea</b> na Manutenção Elétrica, sem extensão jogada em piso úmido, e LOTO 380V.</td></tr>
+          <tr><td><b>NR-11</b></td><td>Transporte e Movimentação de Cargas</td><td>Empilhadeira com operador habilitado, buzina/giroflex, faixa exclusiva AGV separada de pedestres e carga manual ≤ 20 kg.</td></tr>
+          <tr><td><b>NR-12</b></td><td>Segurança em Máquinas e Equipamentos</td><td>Porta intertravada na Injetora PA66, cortina de luz/grade no Robô 6-Eixos e botão de emergência acessível.</td></tr>
+          <tr><td><b>NR-17</b></td><td>Ergonomia</td><td>Bancada na altura da cintura (90–102 cm), uso de carrinho/paleteira em vez de carregar caixas no chão, pausas.</td></tr>
+          <tr><td><b>NR-23</b></td><td>Proteção Contra Incêndios</td><td>Extintores com manômetro no verde, hidrantes com área vermelha no piso 100% livre e Porta Corta-Fogo destravada.</td></tr>
+          <tr><td><b>NR-25 / CONAMA 275</b></td><td>Resíduos Industriais &amp; Coleta Seletiva</td><td>Separar papel (Azul), plástico (Vermelho), metal (Amarelo), vidro (Verde) e estopa c/ óleo no <b>Laranja (Perigoso)</b>.</td></tr>
+          <tr><td><b>NR-26</b></td><td>Sinalização de Segurança &amp; Cores</td><td>Faixas de piso, placas de EPI obrigatório (Azul), rotas de fuga (Verde), incêndio (Vermelho) e rotulagem química (GHS).</td></tr>
+        </tbody>
+      </table>
+    `
+  },
+  {
+    id: "kb-nr23-nr26-guia",
+    encontros: [2, 4, 17],
+    categoria: "SST · NR-23 & NR-26 Visual",
+    grupoFiltro: "sst",
+    icone: "🧯",
+    cor: "#dc2626",
+    titulo: "Guia Visual NR-23 (Incêndio / Extintores) e NR-26 (Cores na Fábrica)",
+    resumo: "Como auditar rapidamente rotas de fuga, extintores e demarcações de piso pelo padrão oficial de cores.",
+    cuidado: "Erro comum na oficina: encostar carrinho, caixa ou banco 'só por 5 minutos' na faixa vermelha do extintor ou na frente da saída de emergência — é infração direta à NR-23!",
+    linkLancamento: { texto: "Registrar Oportunidade na Oficina →", target: "desvios_5s" },
+    html: `
+      <table class="kb-mini-table">
+        <thead><tr><th>Cor NR-26</th><th>Significado Oficial</th><th>Exemplo Prático (Certo × Errado)</th></tr></thead>
+        <tbody>
+          <tr><td><span class="swatch" style="background:#dc2626"></span><b>Vermelho</b></td><td>Combate a incêndio &amp; parada de emergência</td><td><b>Certo:</b> quadro vermelho livre sob extintor/hidrante. <b>Errado:</b> palete ou caixa bloqueando o acesso.</td></tr>
+          <tr><td><span class="swatch" style="background:#eab308"></span><b>Amarelo</b></td><td>Cuidado / Atenção / Contorno de áreas</td><td><b>Certo:</b> guarda-corpos, escadas, bordas de células e pilares pintados. <b>Errado:</b> faixa apagada sem manutenção.</td></tr>
+          <tr><td><span class="swatch" style="background:#16a34a"></span><b>Verde</b></td><td>Segurança, corredores pedestres, primeiros socorros</td><td><b>Certo:</b> faixa verde pedestre limpa, placa Saída de Emergência e Chuveiro/Lava-Olhos desobstruídos.</td></tr>
+          <tr><td><span class="swatch" style="background:#2563eb"></span><b>Azul</b></td><td>Ação obrigatória (uso de EPI)</td><td><b>Certo:</b> placa "NR-26 · EPI Obrigatório" visível na entrada de cada galpão e máquina.</td></tr>
+          <tr><td><span class="swatch" style="background:#ea580c"></span><b>Laranja</b></td><td>Perigo de partes móveis / elétrico / resíduo Classe I</td><td><b>Certo:</b> faces internas de proteções mecânicas e coletor de estopas contaminadas com óleo.</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:6px;"><b>Classes de Extintores (NR-23):</b> <b>Classe A</b> (papel, madeira, papelão → Água/PQS) · <b>Classe B</b> (óleo, solvente, graxa → PQS/CO₂) · <b>Classe C</b> (painel elétrico 380V energizado → <b>CO₂ ou PQS — NUNCA água!</b>).</p>
     `
   },
   {

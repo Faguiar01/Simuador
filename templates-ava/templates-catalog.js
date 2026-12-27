@@ -82,26 +82,99 @@ window.AVA_TEMPLATES = [
     id: "T02",
     bloco: 1,
     encontro: "02",
-    titulo: "Relatório Fotográfico 5S, NR-23 e NR-26 (Oficina SENAI × Fábrica Modelo)",
+    titulo: "Relatório Fotográfico 5S, NR-23 e NR-26 (Fábrica Modelo 3D × Oficina Real SENAI)",
     tipo: "docx",
     arquivo: "arquivos/T02_Relatorio_Fotografico_5S.docx",
-    resumo: "Auditoria combinada da Oficina Real SENAI (com fotos anexadas) contrastada com os 8 pontos exemplares da Fábrica Modelo 5S (PraxisVirtual).",
+    resumo: "Auditoria comparativa em 2 etapas: primeiro registre as boas práticas observadas nos 8 pontos da Fábrica Modelo 3D + 2 conformidades reais da Oficina SENAI; depois documente 3 oportunidades de melhoria encontradas na Oficina SENAI com plano de ação 5S e fotos.",
     allowSimlab: true,
     allowPhotos: true,
-    photoHint: "Anexe fotos reais tiradas na Oficina/Laboratório do SENAI (ex.: 3 conformidades 5S e 3 oportunidades de melhoria).",
+    photoHint: "Máx. 4 imagens no PDF: anexe 2 fotos de Boas Práticas (conformidades) + 2 fotos de Oportunidades de Melhoria tiradas na Oficina/Laboratório real do SENAI.",
     campos: [
-      { id: "conf_5s", tipo: "table", allowAddRow: true, label: "Boas Práticas / Conformidades (Fábrica Modelo PRAXIS + Oficina SENAI)", cols: ["Local / Referência", "Senso 5S / Norma (NR-23/26)", "Por que é referência de conformidade?"], rows: [
-        ["Hidrante & Rota de Fuga (G1)", "Seiton / NR-23", ""],
-        ["Faixa Exclusiva AGV & Pedestres", "Seiton / NR-26", ""],
-        ["Oficina SENAI — Conformidade 1", "", ""],
-        ["Oficina SENAI — Conformidade 2", "", ""]
-      ]},
-      { id: "desvios_5s", tipo: "table", allowAddRow: true, label: "Oportunidades de Melhoria Encontradas na Oficina Real SENAI", cols: ["Ponto / Foto Anexada", "Senso 5S / NR", "Impacto na Segurança/Fluxo", "Ação Corretiva e Sustentação (Shitsuke)"], rows: [
-        ["", "", "", ""],
-        ["", "", "", ""],
-        ["", "", "", ""]
-      ]}
+      {
+        id: "conf_5s",
+        tipo: "table",
+        allowAddRow: true,
+        label: "Boas Práticas / Conformidades (Fábrica Modelo 3D + Oficina Real SENAI)",
+        instrucao: "PASSO 1 — O que fazer aqui: Nas 4 primeiras linhas, registre o que você viu nos 8 pontos auditados no Simulador 3D (Fábrica Modelo PRAXIS). Nas 2 últimas linhas, substitua o texto pelo setor real da Oficina do SENAI onde você fotografou algo bem organizado (ex.: painel de ferramentas, extintor livre ou bancada limpa) e explique por que é um bom exemplo.",
+        colSelects: {
+          1: [
+            "",
+            "1S Seiri (Utilização / Descarte)",
+            "2S Seiton (Organização / Local Fixo)",
+            "3S Seiso (Limpeza / Inspeção)",
+            "4S Seiketsu (Padronização / Visual)",
+            "5S Shitsuke (Disciplina / Rotina)",
+            "2S Seiton + NR-23 (Incêndio / Rota)",
+            "2S Seiton + NR-26 (Cores / Faixas)",
+            "4S Seiketsu + NR-10 (Eletrocalha / Elétrica)",
+            "1S Seiri + CONAMA 275 / NR-25 (Resíduos)"
+          ]
+        },
+        colPlaceholders: [
+          "Ex.: Oficina SENAI · Bancada de Usinagem (Foto 1)",
+          "Selecione o Senso / NR",
+          "Ex.: Extintor com manômetro verde, piso vermelho livre e placa visível...",
+          "Ex.: Garante acesso em segundos numa emergência e evita acidente..."
+        ],
+        cols: [
+          "Origem / Local Auditado",
+          "Senso 5S / Norma Aplicada",
+          "O que você observou na prática (evidência visual)",
+          "Por que isso protege pessoas ou melhora o fluxo?"
+        ],
+        rows: [
+          ["PRAXIS 3D · Hidrante, Extintores & Rota de Fuga (Corredor Norte)", "2S Seiton + NR-23 (Incêndio / Rota)", "", ""],
+          ["PRAXIS 3D · Quadro Sombra (Mecânica) & Eletrocalha NR-10 (Elétrica)", "4S Seiketsu + NR-10 (Eletrocalha / Elétrica)", "", ""],
+          ["PRAXIS 3D · Estação Limpeza 5S, Supermercado Kanban & Sala DDS/Kaizen", "5S Shitsuke (Disciplina / Rotina)", "", ""],
+          ["PRAXIS 3D · Faixa Pedestres/AGV & Central Ambiental CONAMA 275 (G2)", "1S Seiri + CONAMA 275 / NR-25 (Resíduos)", "", ""],
+          ["Oficina SENAI (Real) · Boa Prática #1 — [escreva o local / Foto 1]", "", "", ""],
+          ["Oficina SENAI (Real) · Boa Prática #2 — [escreva o local / Foto 2]", "", "", ""]
+        ]
+      },
+      {
+        id: "desvios_5s",
+        tipo: "table",
+        allowAddRow: true,
+        label: "Oportunidades de Melhoria Encontradas na Oficina Real SENAI (Plano de Ação 5S)",
+        instrucao: "PASSO 2 — O que fazer aqui: Percorra a Oficina/Laboratório real do SENAI comparando com a Fábrica Modelo 3D. Escolha 3 pontos que podem melhorar hoje (ex.: ferramentas misturadas, cabo solto no piso, lixeira sem separação, faixa desgastada ou área de extintor obstruída), fotografe, anexe em 'Evidências Fotográficas' abaixo e preencha como corrigir e manter no dia a dia.",
+        colSelects: {
+          1: [
+            "",
+            "1S Seiri (Excesso / Sem Uso)",
+            "2S Seiton (Desorganização / Sem Local)",
+            "3S Seiso (Sujeira / Vazamento)",
+            "4S Seiketsu (Falta de Padrão Visual)",
+            "5S Shitsuke (Falta de Rotina/Disciplina)",
+            "NR-23 (Incêndio / Rota Obstruída)",
+            "NR-26 (Cor / Sinalização Inadequada)",
+            "NR-10 (Cabos / Risco Elétrico)",
+            "NR-11 / NR-12 (Tráfego / Proteção Máquina)",
+            "NR-25 / CONAMA 275 (Descarte Irregular)"
+          ]
+        },
+        colPlaceholders: [
+          "Ex.: Bancada 03 · Foto 3 — chaves soltas e sem etiqueta",
+          "Selecione o Senso / NR violada",
+          "Ex.: Operador perde tempo procurando chave + risco de queda/acidente",
+          "Ex.: Criar quadro sombra / etiquetas + checklist de 5 min no fim da aula"
+        ],
+        cols: [
+          "Local na Oficina SENAI + Nº da Foto",
+          "Senso 5S / NR Violada",
+          "O que está fora do padrão e qual o risco/perda?",
+          "Ação Corretiva Imediata + Como Manter (Shitsuke)"
+        ],
+        rows: [
+          ["", "", "", ""],
+          ["", "", "", ""],
+          ["", "", "", ""]
+        ]
+      }
     ],
+    auditoriaCruzada: {
+      papel: "Auditor 5S / NR-23 / NR-26 (Conferência Cruzada em Duplas)",
+      instrucao: "Troque o relatório com um colega: confira se ele não trocou Seiri (descarte) por Seiton (organização), se citou as NRs corretas (ex.: NR-23 incêndio, NR-26 cores, NR-10 elétrica) e se cada oportunidade na Oficina SENAI tem uma ação prática viável."
+    },
     desafioBonus: {
       titulo: "Checklist de Auditoria Relâmpago 5S (Nota 0 a 100)",
       setorNpc: "Sala DDS/Kaizen (Roberto) + Almoxarifado MRO (Paulo)",

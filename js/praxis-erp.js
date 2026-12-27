@@ -1165,14 +1165,55 @@
   }
 
   // ==================== HELPERS DE PROGRESSO & PENDÊNCIAS (ABA 3 + ABA 4) ====================
+  function normalizeTableRows(campo, savedRows) {
+    const colCount = (campo.cols || []).length;
+    const baseRows = (campo.rows || []).map((r) => [...r]);
+    if (!Array.isArray(savedRows) || !savedRows.length) return baseRows;
+
+    const sameCols = savedRows.every((r) => Array.isArray(r) && r.length === colCount);
+    if (sameCols) return savedRows;
+
+    // Se o esquema da tabela foi atualizado (ex.: T02 passou de 3 -> 4 colunas),
+    // reinicializa para o novo modelo caso o aluno ainda não tenha escrito respostas no rascunho antigo;
+    // se já houver texto digitado nas colunas editáveis, preserva cada resposta ajustando o tamanho da linha.
+    const hasUserTyped = savedRows.some((r) => {
+      if (!Array.isArray(r)) return false;
+      const lastCell = String(r[r.length - 1] || "").trim();
+      return lastCell.length >= 4;
+    });
+    if (!hasUserTyped) return baseRows;
+
+    return savedRows.map((r) => {
+      const copy = Array.isArray(r) ? [...r] : [];
+      while (copy.length < colCount) copy.push("");
+      return copy.slice(0, colCount);
+    });
+  }
+
   function countTableFilledRows(campo, rows) {
+    const list = normalizeTableRows(campo, rows);
+    const baseRows = campo.rows || [];
     const locked = new Set(campo.lockedCols || []);
     let filled = 0;
-    (rows || []).forEach((r) => {
-      const hasInput = (r || []).some((cell, ci) => !locked.has(ci) && String(cell || "").trim().length > 0);
+    list.forEach((r, rIdx) => {
+      const base = baseRows[rIdx];
+      let hasInput = false;
+      if (Array.isArray(base)) {
+        const initiallyEmptyCols = [];
+        base.forEach((bv, ci) => {
+          if (!locked.has(ci) && String(bv || "").trim().length === 0) initiallyEmptyCols.push(ci);
+        });
+        if (initiallyEmptyCols.length > 0) {
+          hasInput = initiallyEmptyCols.some((ci) => String((r || [])[ci] || "").trim().length > 0);
+        } else {
+          hasInput = (r || []).some((cell, ci) => !locked.has(ci) && String(cell || "").trim().length > 0);
+        }
+      } else {
+        hasInput = (r || []).some((cell, ci) => !locked.has(ci) && String(cell || "").trim().length > 0);
+      }
       if (hasInput) filled++;
     });
-    return { filled, total: (rows || []).length };
+    return { filled, total: list.length };
   }
 
   function computeEncounterProgress(enc, tpls, st) {
@@ -1367,6 +1408,13 @@
           defaultOpen: shouldOpenByDefault(campo.id, info.done)
         });
 
+        if (campo.instrucao) {
+          const guide = document.createElement("div");
+          guide.className = "erp-field-guide";
+          guide.innerHTML = `<span class="erp-field-guide-ico">🧭</span><div>${esc(campo.instrucao)}</div>`;
+          acc.body.appendChild(guide);
+        }
+
         if (campo.tipo === "table") {
           if (campo.syncWithRiskMap) {
             const syncBar = document.createElement("div");
@@ -1408,8 +1456,9 @@
           const renderDynamicTable = () => {
             const st = loadEncState(enc.id);
             st.templates[tpl.id] = st.templates[tpl.id] || {};
-            if (!Array.isArray(st.templates[tpl.id][campo.id])) {
-              st.templates[tpl.id][campo.id] = campo.rows.map((r) => [...r]);
+            const normalized = normalizeTableRows(campo, st.templates[tpl.id][campo.id]);
+            if (normalized !== st.templates[tpl.id][campo.id]) {
+              st.templates[tpl.id][campo.id] = normalized;
               saveEncState(enc.id, st);
             }
             const rows = st.templates[tpl.id][campo.id];
@@ -1457,6 +1506,9 @@
                   inp.className = "erp-cell-ta";
                   inp.rows = 2;
                   inp.value = val ?? "";
+                  if (Array.isArray(campo.colPlaceholders) && campo.colPlaceholders[cIdx]) {
+                    inp.placeholder = campo.colPlaceholders[cIdx];
+                  }
                   inp.addEventListener("input", () => {
                     const cur = loadEncState(enc.id);
                     cur.templates[tpl.id][campo.id][rIdx][cIdx] = inp.value;
@@ -2669,7 +2721,7 @@
       // Campos padrão
       (tpl.campos || []).forEach((campo) => {
         if (campo.tipo === "table") {
-          const rows = Array.isArray(ts[campo.id]) ? ts[campo.id] : campo.rows;
+          const rows = normalizeTableRows(campo, ts[campo.id]);
           sectionsHtml.push(`
             <div class="pdf-sec">
               <h2>${esc(campo.label)}</h2>

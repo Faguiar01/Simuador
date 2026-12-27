@@ -20,18 +20,18 @@ window.PRAXIS_ERP_UX = {
   },
   2: {
     passos: [
-      { tempo: "25 min", titulo: "1. Briefing 5S & NR-23/26", texto: "Revise os 5 Sensos (Seiri a Shitsuke), áreas vermelhas de incêndio (NR-23) e cores de segurança (NR-26) na Biblioteca." },
-      { tempo: "55 min", titulo: "2. Auditoria Real SENAI", texto: "Percorra a oficina real da escola fotografando 3 boas práticas 5S e 3 oportunidades concretas de melhoria." },
-      { tempo: "90 min", titulo: "3. Planta Modelo 3D + T02", texto: "Inspecione os 8 pontos exemplares no Simulador 3D (B1_5S), suba suas fotos no ERP e monte o comparativo T02." },
-      { tempo: "50 min", titulo: "4. Revisão & PDF AVA", texto: "Faça a conferência cruzada dos sensos 5S com um colega, gere o PDF Oficial e protocole no AVA." }
+      { tempo: "30 min", titulo: "1. Biblioteca 5S & NRs", texto: "Consulte na Biblioteca Técnica os 5 Sensos, o Resumo Prático das NRs (NR-01 a NR-26) e o Guia Visual NR-23/NR-26." },
+      { tempo: "60 min", titulo: "2. Simulador 3D (B1_5S)", texto: "Equipe EPIs, audite os 8 anéis dourados [E] na Fábrica Modelo (incluindo Quadro Sombra e Eletrocalha NR-10) e valide com a Eng. Fernanda." },
+      { tempo: "95 min", titulo: "3. Oficina Real + ERP (T02)", texto: "Fotografe na oficina do SENAI 2 boas práticas + 2–3 oportunidades de melhoria, anexe as fotos e preencha as 2 tabelas guiadas do T02." },
+      { tempo: "55 min", titulo: "4. Auditoria & PDF AVA", texto: "Faça a conferência cruzada dos sensos 5S e NRs com um colega, emita o PDF Oficial e protocole no AVA." }
     ],
     checklist: [
-      "8/8 pontos inspecionados na Fábrica Modelo 5S no Simulador 3D",
-      "Fotos reais da oficina do SENAI (conformidades + oportunidades) anexadas",
-      "Tabelas 5S / NR-23 / NR-26 preenchidas no PRAXIS ERP (T02)",
-      "PDF Oficial gerado e enviado no AVA"
+      "8/8 pontos auditados no Simulador 3D + validação dos 5 Sensos concluída com a Eng. Fernanda",
+      "Tabela 1 (Boas Práticas: 4 da Planta 3D + 2 da Oficina SENAI) preenchida",
+      "Tabela 2 (3 Oportunidades de Melhoria na Oficina SENAI com plano Shitsuke) + fotos anexadas",
+      "Auditoria Cruzada feita, PDF Oficial gerado e enviado no AVA"
     ],
-    jotaDica: "Atenção na classificação 5S: Seiri é descartar o inútil; Seiton é organizar com lugar definido; Seiso é limpar inspecionando! E na NR-23, extintor e hidrante precisam ter área vermelha 100% desobstruída."
+    jotaDica: "Atenção na classificação 5S: Seiri é descartar o inútil; Seiton é organizar com lugar definido; Seiso é limpar inspecionando vazamentos! Na Tabela 1 você registra o que está BOM (3D + oficina); na Tabela 2 você registra o que precisa MELHORAR na oficina real com fotos."
   },
   3: {
     passos: [
