@@ -31,8 +31,9 @@ namespace PraxisVirtual.Unity
         public MvpPlayerController player;
         public PraxisMinimapAndExporter minimapExporter;
 
-        private const string TeacherPinA = "SENAI2027";
-        private const string TeacherPinB = "DOCENTE";
+        private const string TeacherPinA = "SENAI@2027JW";
+        private const string TeacherPinB = "SENAI2027";
+        private const string TeacherPinC = "DOCENTE";
 
         private static readonly string[] MissionKeys =
         {
@@ -164,6 +165,8 @@ namespace PraxisVirtual.Unity
                 gameObject.AddComponent<InjectionMachineModal>();
             if (ProductionStationsModal.Instance == null && FindFirstObjectByType<ProductionStationsModal>() == null)
                 gameObject.AddComponent<ProductionStationsModal>();
+            if (Audit5SModal.Instance == null && FindFirstObjectByType<Audit5SModal>() == null)
+                gameObject.AddComponent<Audit5SModal>();
             if (minimapExporter == null)
             {
                 minimapExporter = FindFirstObjectByType<PraxisMinimapAndExporter>();
@@ -231,6 +234,7 @@ namespace PraxisVirtual.Unity
                            || (_helpRoot != null && _helpRoot.activeSelf)
                            || NpcDialogOverlay.IsOpen
                            || EpiDispenserModal.IsOpen
+                           || Audit5SModal.IsOpen
                            || TrainingBriefingModal.IsOpen;
             IsUiBlockingMovement = anyOverlay;
 
@@ -280,7 +284,7 @@ namespace PraxisVirtual.Unity
             }
 
             // Não dispara atalhos de letra enquanto digita em campos de texto ou modal aberto
-            if (MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || TrainingBriefingModal.IsOpen || MaintenancePcmModal.IsAnyOpen || InstrumentationLabModal.IsAnyOpen || InjectionMachineModal.IsAnyOpen || ProductionStationsModal.IsAnyOpen || (_loginRoot != null && _loginRoot.activeSelf)) return;
+            if (MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || Audit5SModal.IsOpen || TrainingBriefingModal.IsOpen || MaintenancePcmModal.IsAnyOpen || InstrumentationLabModal.IsAnyOpen || InjectionMachineModal.IsAnyOpen || ProductionStationsModal.IsAnyOpen || (_loginRoot != null && _loginRoot.activeSelf)) return;
             if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null
                 && EventSystem.current.currentSelectedGameObject.GetComponent<InputField>() != null)
                 return;
@@ -932,6 +936,7 @@ namespace PraxisVirtual.Unity
             bool Has(string k) => mb.TryGetValue(k, out var v) && v is bool b && b;
             if (idx == 0 && (cen.StartsWith("B1_") || cen == "B2_CONF" || cen == "B2_RNC_MET" || cen == "S5A_LOTO")) return s.epiEquipado;
             if ((cen == "B1_5S" || cen == "B1_ANTES") && idx == 1) return insp >= 8;
+            if (cen == "B1_5S" && idx == 2) return insp >= 8 && Has("B1_5S_FERNANDA_OK");
             if (cen == "B1_DEPOIS" && idx == 0) return corr >= 8;
             if ((cen == "B2_CONF" || cen == "B2_RNC_MET") && idx == 1) return Has("B2_CONF_OP");
             if (cen == "B2_POKAYOKE" && idx == 1) return Has("B2_POKAYOKE");
@@ -994,7 +999,7 @@ namespace PraxisVirtual.Unity
 
         private void UpdateToastAndPrompt()
         {
-            bool modalOpen = MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || TrainingBriefingModal.IsOpen || MaintenancePcmModal.IsAnyOpen || InstrumentationLabModal.IsAnyOpen || InjectionMachineModal.IsAnyOpen || ProductionStationsModal.IsAnyOpen || IsUiBlockingMovement;
+            bool modalOpen = MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || Audit5SModal.IsOpen || TrainingBriefingModal.IsOpen || MaintenancePcmModal.IsAnyOpen || InstrumentationLabModal.IsAnyOpen || InjectionMachineModal.IsAnyOpen || ProductionStationsModal.IsAnyOpen || IsUiBlockingMovement;
 
             bool showToast = !modalOpen && player != null && player.ToastTimer > 0f && !string.IsNullOrEmpty(player.LastToastMessage);
             if (_toastRoot != null)
@@ -1073,6 +1078,7 @@ namespace PraxisVirtual.Unity
             InstrumentationLabModal.ResetLabState();
             if (InjectionMachineModal.Instance != null) InjectionMachineModal.Instance.Close();
             if (ProductionStationsModal.Instance != null) ProductionStationsModal.Instance.ResetState();
+            if (Audit5SModal.Instance != null) Audit5SModal.Instance.Close();
             if (TrainingScreenController.Instance != null) TrainingScreenController.Instance.ShowSlide(0);
 
             // 3. Configura nova sessão individual + Uniforme padrão Operador Azul SENAI
@@ -1174,7 +1180,7 @@ namespace PraxisVirtual.Unity
         private void TryUnlockTeacher()
         {
             string val = _inpTeacherPin != null ? _inpTeacherPin.text.Trim().ToUpperInvariant() : "";
-            if (val == TeacherPinA || val == TeacherPinB)
+            if (val == TeacherPinA || val == TeacherPinB || val == TeacherPinC)
             {
                 _teacherUnlocked = true;
                 if (_teacherLockBox != null) _teacherLockBox.SetActive(false);

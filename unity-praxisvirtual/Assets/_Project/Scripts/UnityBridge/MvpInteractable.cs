@@ -160,6 +160,13 @@ namespace PraxisVirtual.Unity
 
             if (kind == InteractableKind.Obstacle5S)
             {
+                var auditModal = Audit5SModal.Instance;
+                if (auditModal != null)
+                {
+                    auditModal.Open(this, player, runner);
+                    return;
+                }
+                // Fallback seguro caso a cena ainda não tenha Audit5SModal instanciado
                 bool firstInspect = !s.obstaculosInspecionados.TryGetValue(itemId, out bool prevI) || !prevI;
                 s.obstaculosInspecionados[itemId] = true;
                 s.obstaculosCorrigidos[itemId] = true;

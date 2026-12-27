@@ -94,6 +94,7 @@ namespace PraxisVirtual.Editor
             simMgrGo.AddComponent<InstrumentationLabModal>();
             simMgrGo.AddComponent<InjectionMachineModal>();
             simMgrGo.AddComponent<ProductionStationsModal>();
+            simMgrGo.AddComponent<Audit5SModal>();
             var hud = simMgrGo.AddComponent<MvpIndustrialHud>();
             hud.runner = runner;
             var audioEngine = simMgrGo.AddComponent<IndustrialAudioEngine>();
@@ -1330,21 +1331,22 @@ namespace PraxisVirtual.Editor
 
         private static void BuildObstacles5S(Transform root, ArchMaterials m)
         {
-            // FÁBRICA MODELO 5S (Auditoria Positiva dos 5 Sensos — ZERO lixo ou obstáculo espalhado nos corredores!):
-            // O aprendiz percorre a fábrica e registra em [E] os 8 pontos reais onde o 5S está aplicado em excelência!
+            // FÁBRICA MODELO 5S (Auditoria Positiva dos 5 Sensos — ZERO lixo, bloco ou quadrado verde sobreposto!):
+            // O aprendiz percorre Galpão 1 e Galpão 2, posiciona-se no anel luminoso discreto (dourado -> verde)
+            // diretamente diante do equipamento real e pressiona [E] para responder a vistoria interativa (Audit5SModal)!
             var obsParent = new GameObject("Auditoria_Modelo_5S_NR23");
             obsParent.transform.SetParent(root);
 
             (string id, string lbl, float x, float z)[] obsList =
             {
-                ("Obs_Hidrante_01",          "5S Seiton + NR-23 · Hidrante & Rota de Fuga Desobstruídos",    -27.8f, -8.2f),
-                ("Obs_CaixaCorredor_01",     "5S Seiton · Faixa Exclusiva AGV & Corredor Pedestres Limpo",    -6.8f, -4.05f),
-                ("Obs_OleoPiso_01",          "5S Seiso · Estação de Limpeza 5S & Piso Sem Vazamentos",       -29.0f, -15.5f),
-                ("Obs_DescarteIrregular_01", "5S Seiri + CONAMA · Central Ambiental de Coleta Seletiva",      49.5f, 14.2f),
-                ("Obs_CarrinhoTravado_01",   "5S Seiton + NR-11 · Supermercado Kanban & Abastecimento",        0.5f,  9.15f),
-                ("Obs_FerramentaSolta_01",   "5S Seiton · Quadro Sombra de Ferramentas & LOTO Manutenção",   -27.8f,  2.2f),
-                ("Obs_FioExposto_01",        "5S Seiketsu + NR-10 · Eletrocalhas Aéreas & Cabos Protegidos",  -16.5f, 12.4f),
-                ("Obs_QuadroGestao_01",      "5S Shitsuke · Lounge DDS & Quadro Gestão à Vista Atualizado",   -6.6f, 13.4f)
+                ("Obs_Hidrante_01",          "Vistoriar 5S · Hidrante, Extintores & Rota de Fuga (NR-23)",        -28.70f,  -7.55f),
+                ("Obs_CaixaCorredor_01",     "Vistoriar 5S · Faixa Exclusiva AGV & Corredor Pedestres",            -6.80f,  -4.05f),
+                ("Obs_OleoPiso_01",          "Vistoriar 5S · Estação de Limpeza 5S & Piso Sem Vazamentos",        -28.55f, -17.00f),
+                ("Obs_DescarteIrregular_01", "Vistoriar 5S · Central Ambiental Coleta Seletiva (CONAMA 275)",      49.50f,  13.95f),
+                ("Obs_CarrinhoTravado_01",   "Vistoriar 5S · Supermercado Kanban & Pista Milk-Run",                 0.65f,   9.45f),
+                ("Obs_FerramentaSolta_01",   "Vistoriar 5S · Quadro Sombra de Ferramentas (Manut. Mecânica)",     -34.15f,   5.15f),
+                ("Obs_FioExposto_01",        "Vistoriar 5S · Eletrocalhas Aéreas & Cabos NR-10 (Manut. Elétrica)",-34.25f,  -1.35f),
+                ("Obs_QuadroGestao_01",      "Vistoriar 5S · Lounge DDS, Quadro Kaizen & Gestão à Vista",          -5.85f,  18.65f)
             };
 
             foreach (var (oid, olbl, ox, oz) in obsList)
@@ -1359,14 +1361,20 @@ namespace PraxisVirtual.Editor
 
                 var fix = new GameObject("Corrigido_Depois");
                 fix.transform.SetParent(oGo.transform, false);
-                // Demarcação discreta verde de ponto de auditoria 5S modelo (zero obstáculo ou bloco no caminho!)
-                BuildFloorFrame(fix.transform, "Ponto_Auditoria_5S", new Vector3(0f, 0.015f, 0f), 1.15f, 1.15f, m.SafetyGreen);
+
+                // Anel circular diegético fino no piso (dourado enquanto pendente -> verde esmeralda após auditado!)
+                // Sem quadrados verdes espessos sobrepostos aos quadros vermelhos NR-23 ou faixas de pedestres!
+                var marker = oGo.AddComponent<DiegeticStationMarker>();
+                marker.ringRadius = 0.66f;
+                marker.localOffset = new Vector3(0f, 0.032f, 0f);
+                marker.activeColor = new Color(0.98f, 0.72f, 0.14f, 0.90f);
+                marker.doneColor   = new Color(0.06f, 0.76f, 0.50f, 0.80f);
 
                 var inter = oGo.AddComponent<MvpInteractable>();
                 inter.kind = InteractableKind.Obstacle5S;
                 inter.itemId = oid;
                 inter.displayLabel = olbl;
-                inter.interactRadius = 2.8f;
+                inter.interactRadius = 2.4f;
                 inter.problemVisual = prob;
                 inter.fixedVisual = fix;
             }

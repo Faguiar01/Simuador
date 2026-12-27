@@ -1,4 +1,5 @@
 using System;
+using PraxisVirtual.Core;
 using UnityEngine;
 using UnityEngine.UI;
 #if ENABLE_INPUT_SYSTEM
@@ -213,13 +214,28 @@ namespace PraxisVirtual.Unity
                 if (ph != null) ph.text = $"Pergunte para {info.FirstName}...";
             }
 
-            // Ao parar e ouvir/ler as orientações da Eng. Fernanda (SST), libera a porta automática da Recepção para o Vestiário (ENC 01)!
+            // Ao parar e ouvir/ler as orientações da Eng. Fernanda (SST):
+            // 1) Libera a porta automática da Recepção para o Vestiário (ENC 01)
+            // 2) Se os 8/8 pontos da Fábrica Modelo 5S já foram auditados, valida oficialmente os 5 Sensos no HUD e no .simlab (ENC 02)!
             if (npc.itemId == "NPC_Fernanda" && runner.Session != null)
             {
-                if (!SectorEpiCatalog.HasSpecificEpi(runner.Session, SectorEpiCatalog.KeySstBriefingDone))
+                var s = runner.Session;
+                if (!SectorEpiCatalog.HasSpecificEpi(s, SectorEpiCatalog.KeySstBriefingDone))
                 {
-                    SectorEpiCatalog.SetSpecificEpi(runner.Session, SectorEpiCatalog.KeySstBriefingDone, true);
+                    SectorEpiCatalog.SetSpecificEpi(s, SectorEpiCatalog.KeySstBriefingDone, true);
                     runner.RecordAuditEvent("SST_BRIEFING_CONCLUIDO", "Aprendiz ouviu/leu as orientações iniciais de SST com a Eng. Fernanda na Recepção (acesso ao Vestiário liberado).");
+                }
+
+                int audited5S = CountAudited5S(s);
+                bool alreadyValidated = s.missoesBlocos != null
+                    && s.missoesBlocos.TryGetValue("B1_5S_FERNANDA_OK", out var valObj)
+                    && valObj is bool bVal && bVal;
+                if (audited5S >= 8 && !alreadyValidated)
+                {
+                    s.missoesBlocos["B1_5S_FERNANDA_OK"] = true;
+                    CriteriaEvaluator.Evaluate(s);
+                    runner.RecordAuditEvent("5S_VALIDADO_FERNANDA", "Eng. Fernanda validou a auditoria positiva 8/8 da Fábrica Modelo 5S (Seiri, Seiton, Seiso, Seiketsu e Shitsuke) e liberou a montagem do Relatório Fotográfico T02 no PRAXIS ERP.");
+                    IndustrialAudioEngine.PlayChime(true);
                 }
             }
 
@@ -417,6 +433,14 @@ namespace PraxisVirtual.Unity
             return ("Líder Roberto", "Roberto", "2º Turno · DDS & NR-17", false);
         }
 
+        private static int CountAudited5S(SimSessionState s)
+        {
+            if (s == null || s.obstaculosInspecionados == null) return 0;
+            int n = 0;
+            foreach (var kv in s.obstaculosInspecionados) if (kv.Value) n++;
+            return n;
+        }
+
         private static string BuildObjectiveBriefing(string npcId, SimulationRunner runner)
         {
             var s = runner != null ? runner.Session : null;
@@ -426,9 +450,14 @@ namespace PraxisVirtual.Unity
 
             if (npcId == "NPC_Fernanda")
             {
-                return (s != null && !s.epiEquipado)
-                    ? "Olá! Bem-vindo à Recepção de SST.\n\nVocê chegou com roupa civil (sem EPI). Siga pelo portal ao lado para o Vestiário fechado, guarde suas roupas nos armários [E] para vestir o uniforme da empresa e depois vá até a Estação Moderna de EPIs logo na saída [E] retirar seu Kit Básico NR-06!\n\nSempre que um setor exigir um EPI específico (NR-10/11/12/CONAMA), basta voltar à máquina na Aba 2!"
-                    : $"Perfeito, seus EPIs NR-06 já estão validados e o acesso à fábrica está aberto! Com o OEE atual em {oee}, siga para inspecionar os desvios 5S, o LOTO 380V (Manutenção) ou a Central CONAMA 275 (Galpão 2). Qual dúvida você quer tirar?";
+                if (s != null && !s.epiEquipado)
+                    return "Olá! Bem-vindo à Recepção de SST.\n\nVocê chegou com roupa civil (sem EPI). Siga pelo portal ao lado para o Vestiário fechado, guarde suas roupas nos armários [E] para vestir o uniforme da empresa e depois vá até a Estação Moderna de EPIs logo na saída [E] retirar seu Kit Básico NR-06!\n\nSempre que um setor exigir um EPI específico (NR-10/11/12/CONAMA), basta voltar à máquina na Aba 2!";
+
+                int audited5S = CountAudited5S(s);
+                if (audited5S >= 8)
+                    return $"Excelente trabalho, aprendiz! Validei sua auditoria dos 8/8 pontos da Fábrica Modelo 5S (Seiri, Seiton, Seiso, Seiketsu e Shitsuke) no seu registro .simlab e concluí o checklist deste encontro!\n\nPróximo passo no PRAXIS ERP (T02): clique em 'Exportar .simlab v3' no canto direito, compare os 8 padrões modelo que você auditou aqui com as fotos reais da Oficina SENAI e gere seu PDF oficial para o AVA.\n\nQuer tirar alguma dúvida sobre os 5 Sensos, NR-23 ou NR-26?";
+
+                return $"Perfeito, seus EPIs NR-06 já estão validados e o acesso à fábrica está aberto! Com o OEE atual em {oee}, percorra os Galpões 1 e 2 para auditar os 8 pontos modelo de 5S / NR-23 / NR-26 (você já concluiu {audited5S}/8 — aproxime-se dos anéis dourados no piso e pressione [E] para responder cada vistoria).\n\nQuando completar 8/8, volte aqui comigo para validar os 5 Sensos! Qual dúvida você quer tirar agora?";
             }
             if (npcId == "NPC_Carlos")
                 return $"Olá! Aqui nas Linhas A, B e C estamos com OEE em {oee} e gargalo na {garg}.\n\nInspecione os 8 pontos de 5S, teste o Poka-Yoke na Linha A e reduza o setup SMED da Linha B para <= 55 s. Sobre qual linha ou indicador você quer perguntar?";

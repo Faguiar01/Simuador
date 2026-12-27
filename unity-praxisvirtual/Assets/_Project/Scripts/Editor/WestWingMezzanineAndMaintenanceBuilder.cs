@@ -278,11 +278,15 @@ namespace PraxisVirtual.Editor
             // Painel Didático de Testes CLP & Inversor de Frequência (Controller_1 real!) + Quadro Esquemático
             IndustrialFactoryDetailsBuilder.SpawnCenteredFactoryPrefab($"{UfBgPref}/Controller_1.prefab", "Painel_Teste_CLP_Inversor",
                 elec.transform, new Vector3(-2.15f, 0f, -1.95f), 90f, 1.50f, true);
+
+            // ELETROCALHA AÉREA NR-10 REALISTA (Ponto 5S Seiketsu + NR-10 — cabos separados por cor + descidas em eletroduto!)
+            BuildOverheadCableTrayNr10(elec.transform, p);
+
             Box("Quadro_Elet_Mold", elec.transform, new Vector3(-2.60f, 1.85f, 0.30f), new Vector3(0.06f, 1.25f, 2.20f), p.MonitorDark, false);
             BuildQuad(elec.transform, "Quadro_Elet_Tela", new Vector3(-2.55f, 1.85f, 0.30f), -90f, 2.08f, 1.15f, maintTex);
             IndustrialFactoryDetailsBuilder.BuildWallSign(elec.transform, "Placa_Manut_Eletrica",
-                new Vector3(-2.60f, 2.66f, 0f), -90f, "MANUTENÇÃO ELÉTRICA & ELETRÔNICA · ESD · CLP · INVERSORES",
-                new Color(0.08f, 0.36f, 0.68f), 3.60f, 0.38f, p, 72);
+                new Vector3(-2.60f, 2.66f, 0.30f), -90f, "MANUTENÇÃO ELÉTRICA & ELETRÔNICA · ESD · CLP · INVERSORES",
+                new Color(0.08f, 0.36f, 0.68f), 3.30f, 0.36f, p, 72);
 
             MvpFactorySceneGenerator.SpawnStyledWorker("Tecnico_Eletrica_Diego", elec.transform,
                 new Vector3(-0.35f, 0f, 0.25f), Quaternion.Euler(0f, -90f, 0f),
@@ -322,6 +326,10 @@ namespace PraxisVirtual.Editor
             IndustrialFactoryDetailsBuilder.BuildWallSign(mech.transform, "Placa_Manut_Mecanica",
                 new Vector3(-2.60f, 2.66f, 0f), -90f, "MANUTENÇÃO MECÂNICA · PRENSA 20t · USINAGEM & LUBRIFICAÇÃO",
                 new Color(0.76f, 0.24f, 0.06f), 3.60f, 0.38f, p, 72);
+
+            // QUADRO SOMBRA 5S REALISTA DE FERRAMENTAS (Ponto 5S Seiton — silhuetas escuras + 10 ferramentas 3D organizadas!)
+            BuildShadowToolBoard5S(mech.transform, new Vector3(-2.57f, 1.72f, -0.35f), p);
+
             MvpFactorySceneGenerator.SpawnStyledWorker("Tecnico_Mecanica_Paulo", mech.transform,
                 new Vector3(-0.30f, 0f, -0.35f), Quaternion.Euler(0f, -90f, 0f),
                 new Color(0.30f, 0.34f, 0.40f), new Color(0.92f, 0.20f, 0.16f), acIdle, false, true, false);
@@ -661,6 +669,118 @@ namespace PraxisVirtual.Editor
             if (!collider) UObject.DestroyImmediate(go.GetComponent<Collider>());
             if (mat != null) go.GetComponent<Renderer>().sharedMaterial = mat;
             return go;
+        }
+
+        private static void BuildOverheadCableTrayNr10(Transform elecRoot, IndustrialFactoryDetailsBuilder.DetailPalette p)
+        {
+            var tray = new GameObject("Eletrocalha_NR10_Auditoria");
+            tray.transform.SetParent(elecRoot, false);
+
+            Material galvMat = MakeLit(new Color(0.74f, 0.77f, 0.80f, 1f), 0.52f);
+            Material darkCable = MakeLit(new Color(0.11f, 0.12f, 0.14f, 1f), 0.30f);
+
+            // Bandeja metálica galvanizada aérea suspensa por tirantes do teto do mezanino (X=-2.08, Y=2.62, Z=-2.25..+1.75)
+            float tx = -2.08f, ty = 2.60f, tzMid = -0.25f, tLen = 4.00f;
+            Box("Calha_Fundo",   tray.transform, new Vector3(tx, ty, tzMid),          new Vector3(0.34f, 0.024f, tLen), galvMat, false);
+            Box("Calha_Aba_O",   tray.transform, new Vector3(tx - 0.16f, ty + 0.045f, tzMid), new Vector3(0.022f, 0.095f, tLen), galvMat, false);
+            Box("Calha_Aba_L",   tray.transform, new Vector3(tx + 0.16f, ty + 0.045f, tzMid), new Vector3(0.022f, 0.095f, tLen), galvMat, false);
+
+            // 4 Tirantes de sustentação + travessas metálicas até a laje (Y=2.98)
+            for (int i = 0; i < 4; i++)
+            {
+                float sz = Mathf.Lerp(-2.05f, 1.55f, i / 3f);
+                Box($"Suporte_Trav_{i}", tray.transform, new Vector3(tx, ty - 0.022f, sz), new Vector3(0.42f, 0.026f, 0.05f), p.DarkFrame, false);
+                Cyl($"Tirante_O_{i}",    tray.transform, new Vector3(tx - 0.18f, ty + 0.18f, sz), new Vector3(0.014f, 0.20f, 0.014f), galvMat, false);
+                Cyl($"Tirante_L_{i}",    tray.transform, new Vector3(tx + 0.18f, ty + 0.18f, sz), new Vector3(0.014f, 0.20f, 0.014f), galvMat, false);
+            }
+
+            // 4 Feixes de cabos NR-10 / NBR 5410 organizados dentro da calha (Preto 380V, Azul Neutro, Verde Terra, Ciano Dados 24V)
+            Box("Cabo_380V_Fase",  tray.transform, new Vector3(tx - 0.10f, ty + 0.032f, tzMid), new Vector3(0.036f, 0.032f, tLen - 0.08f), darkCable, false);
+            Box("Cabo_Azul_Neutro",tray.transform, new Vector3(tx - 0.03f, ty + 0.032f, tzMid), new Vector3(0.032f, 0.030f, tLen - 0.08f), p.Blue, false);
+            Box("Cabo_Verde_Terra",tray.transform, new Vector3(tx + 0.04f, ty + 0.032f, tzMid), new Vector3(0.030f, 0.028f, tLen - 0.08f), p.Green, false);
+            Box("Cabo_Ciano_24V",  tray.transform, new Vector3(tx + 0.10f, ty + 0.032f, tzMid), new Vector3(0.028f, 0.026f, tLen - 0.08f), p.Cyan, false);
+
+            // Descida vertical em eletroduto rígido galvanizado entrando direto no Painel CLP (local X=-2.15, Z=-1.95)
+            Cyl("Eletroduto_CLP_A", tray.transform, new Vector3(-2.12f, 2.04f, -1.90f), new Vector3(0.050f, 0.56f, 0.050f), galvMat, false);
+            Cyl("Eletroduto_CLP_B", tray.transform, new Vector3(-2.02f, 2.04f, -1.90f), new Vector3(0.042f, 0.56f, 0.042f), galvMat, false);
+            Box("Caixa_Passagem_CLP", tray.transform, new Vector3(-2.08f, 2.58f, -1.90f), new Vector3(0.22f, 0.14f, 0.22f), p.Yellow, false);
+            Box("Abracadeira_CLP_1",  tray.transform, new Vector3(-2.07f, 2.25f, -1.90f), new Vector3(0.20f, 0.035f, 0.06f), p.DarkFrame, false);
+            Box("Abracadeira_CLP_2",  tray.transform, new Vector3(-2.07f, 1.78f, -1.90f), new Vector3(0.20f, 0.035f, 0.06f), p.DarkFrame, false);
+
+            // Descida secundária protegida para alimentação da Bancada ESD (local Z=+1.35)
+            Cyl("Eletroduto_ESD", tray.transform, new Vector3(-2.05f, 1.98f, 1.35f), new Vector3(0.042f, 0.62f, 0.042f), galvMat, false);
+            Box("Tomada_Ind_ESD", tray.transform, new Vector3(-2.05f, 1.44f, 1.35f), new Vector3(0.14f, 0.18f, 0.12f), p.Blue, false);
+
+            // Placa amarela/azul nítida NR-10 acima do Painel CLP (100% visível ao ficar no ponto Obs_FioExposto_01!)
+            IndustrialFactoryDetailsBuilder.BuildWallSign(tray.transform, "Placa_Eletrocalha_NR10",
+                new Vector3(-2.58f, 2.04f, -1.78f), -90f,
+                "ELETROCALHA AÉREA NR-10\nCABOS 380V / 24V PROTEGIDOS · 5S SEIKETSU",
+                new Color(0.84f, 0.56f, 0.04f), 1.48f, 0.44f, p, 64);
+        }
+
+        private static void BuildShadowToolBoard5S(Transform mechRoot, Vector3 localPos, IndustrialFactoryDetailsBuilder.DetailPalette p)
+        {
+            var sb = new GameObject("Quadro_Sombra_Ferramentas_5S");
+            sb.transform.SetParent(mechRoot, false);
+            sb.transform.localPosition = localPos;
+
+            Material boardBg = MakeLit(new Color(0.13f, 0.22f, 0.34f, 1f), 0.25f);
+            Material shadowMat = MakeLit(new Color(0.04f, 0.06f, 0.09f, 1f), 0.10f);
+            Material chromeMat = MakeLit(new Color(0.84f, 0.87f, 0.90f, 1f), 0.72f);
+            Material orangeGrip = MakeLit(new Color(0.92f, 0.42f, 0.08f, 1f), 0.35f);
+
+            // Moldura amarela NR-26 + chapa perfurada azul-aço
+            Box("SB_Moldura", sb.transform, new Vector3(0f, 0f, 0f),       new Vector3(0.04f, 1.18f, 2.26f), p.Yellow, false);
+            Box("SB_Chapa",   sb.transform, new Vector3(0.022f, 0f, 0f),   new Vector3(0.03f, 1.10f, 2.18f), boardBg, false);
+
+            // Cabeçalho legível no topo do Quadro Sombra
+            IndustrialFactoryDetailsBuilder.BuildWallSign(sb.transform, "SB_Header",
+                new Vector3(0.045f, 0.42f, 0f), -90f,
+                "QUADRO SOMBRA 5S · SEITON — CADA FERRAMENTA NO SEU LUGAR",
+                new Color(0.07f, 0.16f, 0.28f), 2.12f, 0.24f, p, 62);
+
+            // 4 Chaves Combinadas escalonadas (com silhueta escura ligeiramente maior logo atrás!)
+            float[] wrenchLens = { 0.44f, 0.38f, 0.32f, 0.26f };
+            for (int i = 0; i < wrenchLens.Length; i++)
+            {
+                float wz = -0.84f + i * 0.22f;
+                float wy = 0.02f - (0.44f - wrenchLens[i]) * 0.35f;
+                // Sombra desenhada na chapa
+                Box($"Sombra_Chave_{i}", sb.transform, new Vector3(0.039f, wy, wz), new Vector3(0.004f, wrenchLens[i] + 0.05f, 0.065f), shadowMat, false);
+                // Chave metálica 3D pendurada na frente da sombra
+                Box($"Chave_Haste_{i}", sb.transform, new Vector3(0.060f, wy, wz), new Vector3(0.014f, wrenchLens[i], 0.032f), chromeMat, false);
+                Box($"Chave_BocaT_{i}", sb.transform, new Vector3(0.060f, wy + wrenchLens[i] * 0.48f, wz), new Vector3(0.016f, 0.055f, 0.058f), chromeMat, false);
+                Box($"Chave_BocaB_{i}", sb.transform, new Vector3(0.060f, wy - wrenchLens[i] * 0.48f, wz), new Vector3(0.016f, 0.052f, 0.052f), chromeMat, false);
+            }
+
+            // 2 Chaves de Fenda / Phillips (cabo vermelho e azul + haste cromada + sombra atrás)
+            Material[] sdMats = { p.Red, p.Blue };
+            for (int i = 0; i < 2; i++)
+            {
+                float sz = 0.08f + i * 0.22f;
+                Box($"Sombra_Fenda_{i}", sb.transform, new Vector3(0.039f, -0.02f, sz), new Vector3(0.004f, 0.42f, 0.068f), shadowMat, false);
+                Cyl($"Fenda_Cabo_{i}",   sb.transform, new Vector3(0.062f,  0.10f, sz), new Vector3(0.038f, 0.09f, 0.038f), sdMats[i], false);
+                Cyl($"Fenda_Haste_{i}",  sb.transform, new Vector3(0.062f, -0.09f, sz), new Vector3(0.012f, 0.11f, 0.012f), chromeMat, false);
+            }
+
+            // 2 Alicates com cabo isolado laranja NR-10 + sombra atrás
+            for (int i = 0; i < 2; i++)
+            {
+                float az = 0.52f + i * 0.24f;
+                Box($"Sombra_Alic_{i}", sb.transform, new Vector3(0.039f, -0.03f, az), new Vector3(0.004f, 0.34f, 0.11f), shadowMat, false);
+                Box($"Alic_CaboE_{i}",  sb.transform, new Vector3(0.062f, -0.10f, az - 0.024f), new Vector3(0.018f, 0.18f, 0.024f), orangeGrip, false);
+                Box($"Alic_CaboD_{i}",  sb.transform, new Vector3(0.062f, -0.10f, az + 0.024f), new Vector3(0.018f, 0.18f, 0.024f), orangeGrip, false);
+                Box($"Alic_Bico_{i}",   sb.transform, new Vector3(0.062f,  0.04f, az),          new Vector3(0.020f, 0.11f, 0.054f), chromeMat, false);
+            }
+
+            // Martelo de Mecânico (cabo madeira + cabeça aço + sombra em T na chapa!)
+            Box("Sombra_Mart_Cabo", sb.transform, new Vector3(0.039f, -0.05f, 0.94f), new Vector3(0.004f, 0.44f, 0.060f), shadowMat, false);
+            Box("Sombra_Mart_Cab",  sb.transform, new Vector3(0.039f,  0.14f, 0.94f), new Vector3(0.004f, 0.090f, 0.22f), shadowMat, false);
+            Box("Mart_Cabo",        sb.transform, new Vector3(0.062f, -0.05f, 0.94f), new Vector3(0.024f, 0.38f, 0.036f), p.DeskWood, false);
+            Box("Mart_Cabeca",      sb.transform, new Vector3(0.065f,  0.14f, 0.94f), new Vector3(0.040f, 0.060f, 0.18f), p.DarkFrame, false);
+
+            // Etiqueta inferior explicando controle visual 5S
+            Box("SB_Faixa_Rodape", sb.transform, new Vector3(0.040f, -0.44f, 0f), new Vector3(0.01f, 0.10f, 2.08f), p.Green, false);
         }
 
         private static GameObject Cyl(string name, Transform parent, Vector3 pos, Vector3 scale, Material mat, bool collider, Quaternion? rot = null)

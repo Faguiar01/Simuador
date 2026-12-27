@@ -300,8 +300,8 @@ namespace PraxisVirtual.Unity
         {
             if (ToastTimer > 0f) ToastTimer -= Time.deltaTime;
 
-            // Pausa movimentação WASD quando um painel de missão, Diálogo NPC, Dispenser EPI, Login/Analytics/Docente está aberto ou dirigindo veículo!
-            if (MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || MaintenancePcmModal.IsAnyOpen || InstrumentationLabModal.IsAnyOpen || InjectionMachineModal.IsAnyOpen || ProductionStationsModal.IsAnyOpen || MvpIndustrialHud.IsUiBlockingMovement || ForkliftDrivable.ActiveDriver != null || GolfCartDrivable.ActiveDriver != null)
+            // Pausa movimentação WASD quando um painel de missão, Diálogo NPC, Dispenser EPI, Vistoria 5S, Login/Analytics/Docente está aberto ou dirigindo veículo!
+            if (MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || Audit5SModal.IsOpen || MaintenancePcmModal.IsAnyOpen || InstrumentationLabModal.IsAnyOpen || InjectionMachineModal.IsAnyOpen || ProductionStationsModal.IsAnyOpen || MvpIndustrialHud.IsUiBlockingMovement || ForkliftDrivable.ActiveDriver != null || GolfCartDrivable.ActiveDriver != null)
             {
                 if (mouseLookLocked)
                 {
