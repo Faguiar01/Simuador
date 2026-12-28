@@ -1,13 +1,14 @@
 using PraxisVirtual.Core;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace PraxisVirtual.Unity
 {
     /// <summary>
-    /// Marcador espacial diegético 3D no piso (inspirado em Factory I/O e Visual Components):
+    /// Marcador espacial diegético 3D no piso:
     /// - Exibe o anel luminoso APENAS nos encontros em que esta estação/ponto faz parte da aula ativa!
-    ///   (Mantém o chão de fábrica limpo, sem poluição visual de encontros futuros ou passados.)
-    /// - Alterna automaticamente para verde esmeralda quando a estação é concluída!
+    /// - Na Jornada Guiada do Encontro 03 (B1_ANTES), acende APENAS o anel da etapa atual em sequência
+    ///   e exibe o número grande (1..8) flutuando acima do anel para orientação imediata!
     /// </summary>
     public sealed class DiegeticStationMarker : MonoBehaviour
     {
@@ -17,11 +18,17 @@ namespace PraxisVirtual.Unity
         public Vector3 localOffset = Vector3.zero;
         public bool isCompleted;
 
+        [Header("Sequência Numerada Opcional (ex.: Etapas 1..8 do E03)")]
+        public int sequenceNumber;
+        public string sequenceShortTag;
+
         private LineRenderer _lr;
         private Transform _playerTf;
         private SimulationRunner _runner;
         private MvpInteractable _interactable;
         private Material _mat;
+        private GameObject _badgeGo;
+        private Image _badgeBg;
 
         private void Awake()
         {
@@ -33,8 +40,8 @@ namespace PraxisVirtual.Unity
             _lr.useWorldSpace = false;
             _lr.loop = true;
             _lr.positionCount = 32;
-            _lr.startWidth = 0.06f;
-            _lr.endWidth = 0.06f;
+            _lr.startWidth = 0.065f;
+            _lr.endWidth = 0.065f;
             _lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             _lr.receiveShadows = false;
 
@@ -57,6 +64,36 @@ namespace PraxisVirtual.Unity
             if (p != null) _playerTf = p.transform;
             _runner = FindFirstObjectByType<SimulationRunner>();
             _interactable = GetComponent<MvpInteractable>();
+            if (sequenceNumber > 0) BuildSequenceNumberBadge();
+        }
+
+        private void BuildSequenceNumberBadge()
+        {
+            _badgeGo = new GameObject($"Badge_Seq_{sequenceNumber}");
+            _badgeGo.transform.SetParent(transform, false);
+            _badgeGo.transform.localPosition = new Vector3(localOffset.x, 1.85f, localOffset.z);
+
+            var canvas = _badgeGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            var rt = _badgeGo.GetComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(240f, 110f);
+            rt.localScale = Vector3.one * 0.0052f;
+
+            var bgGo = new GameObject("Bg", typeof(RectTransform), typeof(Image));
+            bgGo.transform.SetParent(_badgeGo.transform, false);
+            PraxisUiKit.StretchFull(bgGo);
+            _badgeBg = bgGo.GetComponent<Image>();
+            _badgeBg.sprite = PraxisUiKit.CardSprite;
+            _badgeBg.type = Image.Type.Sliced;
+            _badgeBg.color = new Color(0.96f, 0.44f, 0.08f, 0.94f);
+            _badgeBg.raycastTarget = false;
+
+            var numTxt = PraxisUiKit.MakeText("Num", bgGo.transform, $"ETAPA {sequenceNumber}", 42, FontStyle.Bold, Color.white, TextAnchor.UpperCenter);
+            PraxisUiKit.SetRect(numTxt.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -8), new Vector2(-12, 52));
+
+            string sub = string.IsNullOrEmpty(sequenceShortTag) ? "PRESSIONE [E]" : sequenceShortTag;
+            var subTxt = PraxisUiKit.MakeText("Sub", bgGo.transform, sub, 22, FontStyle.Bold, new Color(1f, 0.95f, 0.80f), TextAnchor.LowerCenter);
+            PraxisUiKit.SetRect(subTxt.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(-12, 36));
         }
 
         private void Update()
@@ -66,12 +103,34 @@ namespace PraxisVirtual.Unity
             if (!IsRelevantForCurrentEncounter())
             {
                 _lr.enabled = false;
+                if (_badgeGo != null && _badgeGo.activeSelf) _badgeGo.SetActive(false);
                 return;
             }
 
+            float maxVisDist = sequenceNumber > 0 ? 75f : 18f;
             float dist = _playerTf != null ? Vector3.Distance(_playerTf.position, transform.position) : 8f;
-            bool visible = dist <= 18f;
+            bool visible = dist <= maxVisDist;
             _lr.enabled = visible;
+
+            if (_badgeGo != null)
+            {
+                bool showBadge = visible && !isCompleted;
+                if (_badgeGo.activeSelf != showBadge) _badgeGo.SetActive(showBadge);
+                if (showBadge)
+                {
+                    float bob = Mathf.Sin(Time.time * 3.0f) * 0.09f;
+                    _badgeGo.transform.localPosition = new Vector3(localOffset.x, 1.88f + bob, localOffset.z);
+                    Camera cam = Camera.main;
+                    if (cam != null)
+                    {
+                        Vector3 lookDir = _badgeGo.transform.position - cam.transform.position;
+                        lookDir.y = 0f;
+                        if (lookDir.sqrMagnitude > 0.001f)
+                            _badgeGo.transform.rotation = Quaternion.LookRotation(lookDir);
+                    }
+                }
+            }
+
             if (!visible) return;
 
             float pulse = 0.88f + Mathf.Sin(Time.time * 3.2f) * 0.12f;
@@ -93,7 +152,7 @@ namespace PraxisVirtual.Unity
             // Na Grande Final / Banca (Modo Cinema), oculta todos os anéis para apresentação limpa!
             if (cen == "B5_BANCA") return false;
 
-            // Pontos de Onboarding / Vestiário / EPI NR-06: aparecem quando ainda faltam ou no ENC 01!
+            // Pontos de Onboarding / Vestiário / EPI NR-06
             if (kind == InteractableKind.LockerUniformChange)
                 return !s.epiEquipado || cen == "B1_DIAG";
 
@@ -107,17 +166,23 @@ namespace PraxisVirtual.Unity
                 return false;
             }
 
-            // Centro de Treinamento SENAI: apenas ENC 01 (Integração)
+            // Centro de Treinamento SENAI: apenas ENC 01
             if (kind == InteractableKind.TrainingProfessor || kind == InteractableKind.TrainingScreen || kind == InteractableKind.TrainingDeskTablet)
                 return cen == "B1_DIAG";
 
-            // 8 Pontos de Auditoria Modelo 5S: apenas ENC 02 (B1_5S), ENC 04 (B1_DEPOIS) e ENC 17 (Prova Prática)
+            // 8 Pontos de Auditoria Modelo 5S: apenas ENC 02, ENC 04 e ENC 17
             if (kind == InteractableKind.Obstacle5S)
                 return cen == "B1_5S" || cen == "B1_DEPOIS" || cen == "B5_AUDIT";
 
-            // 4 Chamados de Ronda de Paradas & Desperdícios: EXCLUSIVO ENC 03 (B1_ANTES)
+            // Jornada Guiada de 8 Etapas (EXCLUSIVO ENC 03 · B1_ANTES):
+            // Acende APENAS o anel da etapa atual em sequência (1 por vez!) assim que o aprendiz equipa o EPI!
             if (kind == InteractableKind.DiagnosticStopE03)
-                return cen == "B1_ANTES";
+            {
+                if (cen != "B1_ANTES") return false;
+                if (!s.epiEquipado) return false;
+                int currentStepIdx = DiagnosticStopModal.GetCurrentStepNumber(s); // 1..8 (ou 9 se concluído)
+                return sequenceNumber == currentStepIdx;
+            }
 
             // Chefias (NPCs): destaca apenas os mentores ligados à aula do dia
             if (kind == InteractableKind.ChefiaNpc)
@@ -141,7 +206,6 @@ namespace PraxisVirtual.Unity
                 return cen == "B4_FECHAMENTO" || cen == "B5_HACKATHON" || cen == "B5_SABATINA";
             }
 
-            // Blocos 2, 3, 4 e 5: cada estação mostra seu anel apenas no(s) encontro(s) em que é utilizada!
             switch (kind)
             {
                 case InteractableKind.B2Conferencia:

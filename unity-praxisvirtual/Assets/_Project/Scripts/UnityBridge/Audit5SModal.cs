@@ -713,6 +713,7 @@ namespace PraxisVirtual.Unity
             _runner.Engine.SyncModifiers(s);
             CriteriaEvaluator.Evaluate(s);
             _runner.SyncSessionOee();
+            _runner.SyncStateDirectlyToErp(FindFirstObjectByType<PraxisMinimapAndExporter>());
             if (firstInspect)
             {
                 _runner.RecordAuditEvent("5S_AUDITORIA_APLICADA",

@@ -186,110 +186,89 @@ window.AVA_TEMPLATES = [
     id: "T03",
     bloco: 1,
     encontro: "03",
-    titulo: "Diagnóstico Inicial — Ronda de Paradas, OEE, Espaguete & Desperdícios",
+    titulo: "Diagnóstico Inicial — Jornada 3D Automática & Análise Real na Oficina SENAI",
     tipo: "xlsx",
     arquivo: "arquivos/T03_Folha_Verificacao_Paradas.xlsx",
-    resumo: "Radiografia prática da fábrica (nível Aprendizagem Industrial): importe o .simlab v3 da Ronda de 4 Paradas no 3D, anexe a foto do Espaguete PNG, confira os 3 pilares do OEE (D × P × Q) e registre os desperdícios vistos no 3D e na Dinâmica da Oficina SENAI.",
-    special: "stops-antes",
+    resumo: "Sem precisar subir arquivos manualmente: sua Jornada de 8 Etapas no Simulador 3D sincroniza direto aqui no relatório automático! Depois você usa o Checklist da Oficina Real do SENAI para desenhar o Espaguete real, identificar desperdícios Lean e avaliar o OEE de forma visual (sem cálculos).",
+    special: "e03-auto-oficina",
     allowSimlab: true,
     allowPhotos: true,
-    photoHint: "Anexe a imagem 'Espaguete_Antes.png' (baixada no botão Mapa [M] → Espaguete PNG no Simulador 3D) e, se quiser, uma foto do rascunho da Dinâmica Espaguete feita em sala/oficina!",
+    photoHint: "Opcional: anexe até 2 fotos reais da Oficina Mecânica do SENAI (ou foto do rascunho de Espaguete feito no papel). O Espaguete do Simulador 3D entra sozinho pela sincronização automática!",
     campos: [
       {
-        id: "apontamentos",
-        tipo: "table",
-        allowAddRow: true,
-        label: "Folha de Verificação — Os 4 Chamados de Parada da Ronda 3D",
-        instrucao: "O que fazer aqui: Assim que importar seu arquivo .simlab v3 no card verde acima, clique em '⚡ Preencher Paradas & OEE com os dados deste .simlab' — os 4 chamados atendidos no Simulador 3D (Fases 1, 2, 3 e Galpão 2) serão preenchidos automaticamente! Você também pode completar ou editar à mão.",
-        colSelects: {
-          3: [
-            "",
-            "Espera (máquina/linha parada)",
-            "Movimentação (pessoa andando demais)",
-            "Transporte (mover peças à toa)",
-            "Estoque Excessivo (peças paradas / WIP)",
-            "Defeitos / Retrabalho (peças NOK)",
-            "Superprodução (produzir antes da hora)",
-            "Superprocessamento (etapa extra)"
-          ]
-        },
-        colPlaceholders: [
-          "Ex.: Fase 1 · Injetora PA66",
-          "Ex.: Troca de molde demorada",
-          "Ex.: 150",
-          "Escolha o desperdício Lean",
-          "Ex.: Operador só buscou ferramentas depois de parar"
-        ],
-        cols: ["Local / Fase do Chamado", "Motivo da Parada", "Tempo (s)", "Desperdício Lean Principal", "O que você observou na ronda"],
-        rows: [
-          ["Chamado 1 · Fase 1 (Injetora PA66)", "", "", "", ""],
-          ["Chamado 2 · Fase 2 (Submontagem · Gargalo)", "", "", "", ""],
-          ["Chamado 3 · Fase 3 (Célula Robótica)", "", "", "", ""],
-          ["Chamado 4 · Galpão 2 (Logística / Picking)", "", "", "", ""]
-        ]
+        id: "analise_3d",
+        tipo: "textarea",
+        label: "Análise da sua Jornada 3D (Relatório Automático acima)",
+        instrucao: "Olhe o Relatório Automático sincronizado do Simulador 3D acima (suas 8 etapas, metros caminhados, 285 s de paradas e os números de OEE) e responda de forma direta: qual etapa gerou mais atraso/desvio no trajeto e qual dos 3 pilares do OEE (Disponibilidade, Performance ou Qualidade) ficou mais baixo?",
+        placeholder: "Ex.: A etapa que mais atrasou foi a Fase 1 (150 s na troca de molde) e subir/descer ao PCP aumentou muito o Espaguete (___ m). O pior pilar do OEE foi ___ (___%)."
       },
       {
-        id: "calculo_oee",
-        tipo: "table",
-        lockedCols: [0, 1],
-        allowAddRow: false,
-        label: "Leitura Simples do OEE Inicial (3 Perguntas + Conta D × P × Q)",
-        instrucao: "PASSO A PASSO FÁCIL: Ao clicar em '⚡ Preencher Paradas & OEE' no card do .simlab acima (ou lendo direto no botão OEE [O] do Simulador 3D), os 3 números prontos (D, P e Q) entram nas 3 primeiras linhas! Na 4ª linha (OEE Global), faça você mesmo a multiplicação em decimal (ex.: 0,80 × 0,90 × 0,95 = 68,4%) — pode testar na Calculadora da Biblioteca (Aba 2) — e escreva qual dos 3 pilares teve a pior nota!",
-        colPlaceholders: [
-          "",
-          "",
-          "Ex.: 78,5% (lido no 3D / .simlab)",
-          "Ex.: Foi a menor nota — muitas paradas na troca de molde"
-        ],
-        cols: ["Pilar do OEE", "Pergunta Simples na Prática", "Valor Lido / Calculado (%)", "Qual foi a principal perda ou menor nota?"],
-        rows: [
-          ["Disponibilidade (D)", "A máquina ficou LIGADA trabalhando ou ficou muito tempo PARADA?", "", ""],
-          ["Performance (P)", "Enquanto rodou, trabalhou na VELOCIDADE normal ou ficou lenta?", "", ""],
-          ["Qualidade (Q)", "Das peças feitas, quantas saíram BOAS (OK), sem defeito?", "", ""],
-          ["OEE Global (D × P × Q)", "Nota geral da fábrica! Multiplique D × P × Q em decimal e confira com o 3D (Meta: ≥ 85%)", "", ""]
-        ]
-      },
-      {
-        id: "desperdicios_7_1",
+        id: "desperdicios_oficina",
         tipo: "table",
         allowAddRow: true,
-        label: "Caça aos Desperdícios (Fábrica PRAXIS 3D + Dinâmica na Oficina SENAI)",
-        instrucao: "O que fazer aqui: Em vez de preencher teoria solta, escolha no seletor os 4 desperdícios que mais pesaram na sua ronda no Simulador 3D (linhas 1 a 4) e registre 2 desperdícios reais que sua dupla viu hoje na Dinâmica do Espaguete na sala/oficina do SENAI (linhas 5 e 6)!",
+        label: "Desperdícios Lean Identificados na Oficina Real do SENAI",
+        instrucao: "O que fazer aqui: Usando o Checklist de Campo na Oficina Mecânica real do SENAI (acima), anote 4 desperdícios reais que você presenciou hoje durante uma atividade na oficina (ex.: colega buscando chave longe, fila na máquina, peça fora de medida, material acumulado) e sugira 1 ideia simples para reduzir.",
         colSelects: {
           1: [
             "",
-            "1. Transporte (mover peças demais)",
-            "2. Estoque Excessivo (peças paradas / WIP)",
+            "1. Transporte (mover peças/materiais demais)",
+            "2. Estoque Excessivo (peças paradas / acúmulo)",
             "3. Movimentação (pessoas andando demais)",
-            "4. Espera (máquina ou pessoa parada)",
+            "4. Espera (máquina ou colega parado aguardando)",
             "5. Superprodução (produzir antes da hora)",
             "6. Superprocessamento (etapa desnecessária)",
-            "7. Defeitos / Retrabalho (peças NOK)",
+            "7. Defeitos / Retrabalho (peça errada/refugo)",
             "+1. Talento Não Aproveitado (ideias ignoradas)"
           ]
         },
         colPlaceholders: [
-          "Ex.: Oficina SENAI · Bancada / Dinâmica",
-          "Selecione o desperdício",
-          "Ex.: Colega deu 4 voltas na bancada para buscar 3 chaves",
-          "Ex.: Deixar kit de chaves num quadro perto do posto"
+          "Ex.: Torno / Bancada 02 da Oficina SENAI",
+          "Selecione o desperdício Lean",
+          "Ex.: Aluno foi 4 vezes ao armário longe buscar chaves e paquímetro",
+          "Ex.: Deixar kit básico de ferramentas identificado perto da bancada"
         ],
-        cols: ["Onde foi observado (3D ou Oficina SENAI)", "Desperdício Lean", "O que aconteceu na prática", "Ideia simples para reduzir no dia a dia"],
+        cols: ["Local / Posto na Oficina SENAI", "Desperdício Lean", "O que aconteceu na prática (Oficina Real)", "Ideia simples para reduzir na oficina"],
         rows: [
-          ["PRAXIS 3D · Fase 1 (Injetora PA66)", "", "", ""],
-          ["PRAXIS 3D · Fase 2 (Submontagem · Gargalo)", "", "", ""],
-          ["PRAXIS 3D · Fase 3 (Célula Robótica)", "", "", ""],
-          ["PRAXIS 3D · Galpão 2 (Logística / Picking)", "", "", ""],
-          ["Oficina / Sala SENAI · Dinâmica Espaguete #1", "", "", ""],
-          ["Oficina / Sala SENAI · Dinâmica Espaguete #2", "", "", ""]
+          ["", "", "", ""],
+          ["", "", "", ""],
+          ["", "", "", ""],
+          ["", "", "", ""]
+        ]
+      },
+      {
+        id: "oee_visual_oficina",
+        tipo: "table",
+        lockedCols: [0, 1],
+        allowAddRow: false,
+        label: "Análise Visual do OEE na Oficina Real do SENAI (Sem Cálculos!)",
+        instrucao: "O que fazer aqui: Você NÃO precisa fazer nenhuma conta! Avalie visualmente o que você observou hoje na Oficina Mecânica do SENAI escolhendo Alto, Médio ou Baixo para cada pilar do OEE e explicando em 1 frase o motivo real observado.",
+        colSelects: {
+          2: [
+            "",
+            "🟢 Alto (Quase sem perdas)",
+            "🟡 Médio (Algumas perdas visíveis)",
+            "🔴 Baixo (Muitas paradas / falhas)"
+          ]
+        },
+        colPlaceholders: [
+          "",
+          "",
+          "Escolha Alto / Médio / Baixo",
+          "Ex.: A máquina ficou parada esperando ferramenta ou ajuste do professor..."
+        ],
+        cols: ["Pilar do OEE", "O que observar na Oficina (sem conta!)", "Nível Observado", "Evidência real vista na Oficina SENAI"],
+        rows: [
+          ["Disponibilidade (D)", "A máquina / bancada ficou produzindo ou parou muito esperando algo?", "", ""],
+          ["Performance (P)", "O ritmo de trabalho na oficina foi fluido ou ficou travado/lento?", "", ""],
+          ["Qualidade (Q)", "As peças/atividades saíram certas de 1ª ou houve erro/retrabalho?", "", ""]
         ]
       },
       {
         id: "espaguete_obs",
         tipo: "textarea",
         label: "Resumo do Diagnóstico Inicial — Espaguete, Gargalo e Prioridades para o Encontro 04",
-        instrucao: "Responda em 4 frases curtas e diretas: (1) Quantos metros você caminhou no Simulador 3D (e o que a Dinâmica Espaguete na sala mostrou); (2) Qual foi o OEE Global inicial e o pior pilar; (3) Qual fase é o Gargalo; (4) Quais 2 problemas atacar primeiro no Encontro 04.",
-        placeholder: "1) Caminhei ___ m no 3D (na sala vimos ___). 2) OEE inicial: ___% (pior pilar: ___). 3) Gargalo: Fase ___. 4) Duas prioridades para melhorar no Encontro 04: ..."
+        instrucao: "Responda em 4 frases curtas unindo sua vivência no Simulador 3D e na Oficina Real do SENAI: (1) O que o Diagrama Espaguete revelou; (2) Qual foi o principal gargalo/ponto de parada; (3) Qual pilar do OEE merece atenção primeiro; (4) Quais 2 melhorias priorizar no Encontro 04.",
+        placeholder: "1) Nos Espaguetes (3D e Oficina) vimos muitas idas e vindas em ___. 2) Principal parada/gargalo: ___. 3) Pilar OEE prioritário: ___. 4) Duas melhorias para o Encontro 04: ..."
       }
     ],
     casosPraticos: [
@@ -310,12 +289,12 @@ window.AVA_TEMPLATES = [
     ],
     auditoriaCruzada: {
       papel: "Revisor de Dados & OEE (Conferência em Duplas)",
-      instrucao: "Troque a tela com um colega: confira se os 4 chamados do 3D e os 2 da Oficina SENAI estão preenchidos, se a conta D × P × Q do OEE foi multiplicada corretamente em decimal e se Transporte × Movimentação não foram trocados."
+      instrucao: "Troque a tela com um colega: confira se o Relatório Automático do 3D sincronizou (8/8 etapas), se o Espaguete e os desperdícios da Oficina Real do SENAI estão bem descritos e se Transporte × Movimentação não foram trocados."
     },
     desafioBonus: {
       titulo: "Simulação Rápida de Ganho no OEE + Conversa com Carlos (Produção)",
       setorNpc: "Supervisor Carlos (Produção) + Juliana (PCP 2º Andar)",
-      descricao: "Converse com o Supervisor Carlos no Simulador 3D após concluir os 4/4 chamados. Depois abra a Calculadora de OEE na Aba 2 (Biblioteca) e simule quanto ficaria o novo OEE se a Disponibilidade (D) subisse +15 pontos percentuais mantendo P e Q iguais!",
+      descricao: "Converse com o Supervisor Carlos no Simulador 3D após concluir a Jornada 8/8. Depois abra a Calculadora de OEE na Aba 2 (Biblioteca) e simule quanto ficaria o novo OEE se a Disponibilidade (D) subisse +15 pontos percentuais mantendo P e Q iguais!",
       placeholder: "Mostre o resultado da simulação (OEE antes ___% → OEE simulado ___%) e o que o Supervisor Carlos recomendou..."
     }
   },

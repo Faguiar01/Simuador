@@ -35,18 +35,18 @@ window.PRAXIS_ERP_UX = {
   },
   3: {
     passos: [
-      { tempo: "35 min", titulo: "1. Dinâmica Espaguete na Sala", texto: "Em dupla na oficina/sala SENAI, um colega monta um kit buscando 4 itens enquanto o outro desenha o trajeto (Espaguete real) e anota 2 desperdícios. Depois revise OEE na Aba 2." },
-      { tempo: "50 min", titulo: "2. Ronda de 4 Paradas no 3D", texto: "No Simulador 3D, vista o EPI, aperte a tecla T (ou Mapa [M] → Trilha) para ligar o rastro no chão e atenda os 4 anéis laranjas (Fases 1–3 e Galpão 2). Fale com Carlos, abra OEE [O] e baixe .simlab v3 + Espaguete PNG." },
-      { tempo: "95 min", titulo: "3. Preencher ERP (T03)", texto: "Na Aba 3, importe o .simlab v3 e clique em '⚡ Preencher Paradas & OEE'. Confira D × P × Q na 4ª linha, anexe o Espaguete PNG, lance os 2 desperdícios da sala/oficina e responda os 2 casos." },
-      { tempo: "60 min", titulo: "4. Conferência & PDF AVA", texto: "Troque a tela com um colega para conferir a conta D × P × Q e a diferença entre Transporte × Movimentação, gere o PDF Oficial e envie no AVA." }
+      { tempo: "55 min", titulo: "1. Jornada 8 Etapas no 3D", texto: "No Simulador 3D, vista o EPI, ligue a Trilha [T] e cumpra os 8 anéis numerados (Docas G2 → Baia WMS → Almoxarifado → PCP 2º Andar → Fase 1 → Manutenção → Qualidade → Expedição). Ao fechar 8/8, tudo sincroniza direto no seu ERP!" },
+      { tempo: "55 min", titulo: "2. Análise na Oficina Real SENAI", texto: "Vá até a Oficina Mecânica real do SENAI levando o Checklist de Campo (na Aba 3). Observe 10 min de uma atividade real, desenhe o Espaguete real, anote 4 desperdícios Lean e avalie o OEE visualmente (sem contas!)." },
+      { tempo: "75 min", titulo: "3. Completar Relatório ERP", texto: "Na Aba 3, confira o Relatório Automático vindo do 3D, desenhe/anexe o Espaguete da Oficina SENAI, preencha os desperdícios + OEE visual e responda o Resumo e os 2 Casos Práticos." },
+      { tempo: "55 min", titulo: "4. Conferência & PDF AVA", texto: "Troque a tela com um colega na Conferência em Duplas, confira o PDF Oficial na Aba 4 (já com os dois Espaguetes!) e envie no AVA." }
     ],
     checklist: [
-      "Dinâmica Espaguete na sala/oficina realizada em dupla (2 desperdícios anotados)",
-      "Trilha [T] ativada + 4/4 chamados de parada registrados no Simulador 3D",
-      "Arquivo .simlab v3 importado (Paradas + OEE D×P×Q conferidos) + Espaguete PNG anexado",
-      "2 Casos Práticos respondidos, Conferência em Duplas feita e PDF Oficial enviado no AVA"
+      "Jornada OP-408 (8/8 etapas) concluída no Simulador 3D e sincronizada automaticamente no ERP",
+      "Checklist de Campo + Diagrama Espaguete da Oficina Real do SENAI preenchidos",
+      "4 Desperdícios Lean + Análise Visual do OEE (sem contas) da Oficina SENAI completos",
+      "Resumo + 2 Casos Práticos + Conferência em Duplas concluídos e PDF enviado no AVA"
     ],
-    jotaDica: "Dica fácil para não travar: no Simulador 3D, os únicos círculos brilhando no chão são os 4 anéis laranjas da sua ronda (e o do Supervisor Carlos)! Ao importar o .simlab v3 na Aba 3, o ERP já puxa D, P, Q e as 4 paradas — você só confere a multiplicação D × P × Q e compara com a Dinâmica da oficina!"
+    jotaDica: "Hoje você não precisa subir nenhum arquivo manualmente do Simulador 3D! Conclua as 8 etapas numeradas (lembrando da aprovação na Baia de Controle WMS antes de sair do Galpão 2!) e seus dados + Espaguete 3D caem sozinhos no seu ERP. Na Oficina Real do SENAI, basta observar com olhar crítico usando o Checklist!"
   },
   4: {
     passos: [

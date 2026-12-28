@@ -240,6 +240,13 @@ namespace PraxisVirtual.Unity
 #endif
         }
 
+        public byte[] CaptureSpaghettiPngBytes()
+        {
+            if (LiveTexture == null) return null;
+            RedrawLiveMap(includeLiveActors: false);
+            return LiveTexture.EncodeToPNG();
+        }
+
         public string ExportSpaghettiPng(string folderPath = null)
         {
             RedrawLiveMap(includeLiveActors: false);

@@ -117,6 +117,8 @@ namespace PraxisVirtual.Unity
             }
             if (FindFirstObjectByType<MobileTouchControlsHud>() == null)
                 gameObject.AddComponent<MobileTouchControlsHud>();
+            if (GetComponent<PlayerCarryAndWristTablet>() == null)
+                gameObject.AddComponent<PlayerCarryAndWristTablet>();
             ShowToast("PraxisVirtual Pro (Unity 6)! Arraste o mouse (esq/dir) ou use Q/R para girar a câmera · [V] 1ª/3ª Pessoa · [T] Linha Espaguete · [E] Interagir.");
         }
 
@@ -280,6 +282,8 @@ namespace PraxisVirtual.Unity
 
         private void SetSelfVisible(bool visible)
         {
+            var carry = GetComponent<PlayerCarryAndWristTablet>();
+            if (carry != null) carry.SetHiddenForFirstPerson(!visible);
             if (_epiVisuals != null)
             {
                 _epiVisuals.SetHiddenForFirstPerson(!visible);
@@ -454,11 +458,18 @@ namespace PraxisVirtual.Unity
             float bestDist = float.MaxValue;
             Vector3 fromEye = transform.position + Vector3.up * 1.48f;
             string activeCen = (runner != null && runner.Session != null) ? runner.Session.cenarioAtivo : "";
+            int curE03Step = (activeCen == "B1_ANTES" && runner != null && runner.Session != null)
+                ? DiagnosticStopModal.GetCurrentStepNumber(runner.Session) : 0;
             foreach (var item in MvpInteractable.All)
             {
                 if (item == null || !item.isActiveAndEnabled) continue;
-                // Chamados exclusivos da Ronda E03 só ficam ativos durante o Encontro 03 (B1_ANTES)!
-                if (item.kind == InteractableKind.DiagnosticStopE03 && activeCen != "B1_ANTES") continue;
+                // Etapas da Jornada E03 só ficam ativas durante B1_ANTES e apenas para a etapa atual em sequência!
+                if (item.kind == InteractableKind.DiagnosticStopE03)
+                {
+                    if (activeCen != "B1_ANTES") continue;
+                    var mk = item.GetComponent<DiegeticStationMarker>();
+                    if (mk != null && mk.sequenceNumber > 0 && mk.sequenceNumber != curE03Step) continue;
+                }
                 float d = Vector3.Distance(transform.position, item.transform.position);
                 if (d <= item.interactRadius && d < bestDist)
                 {

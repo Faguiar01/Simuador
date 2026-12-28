@@ -235,6 +235,7 @@ namespace PraxisVirtual.Unity
                     s.missoesBlocos["B1_5S_FERNANDA_OK"] = true;
                     CriteriaEvaluator.Evaluate(s);
                     runner.RecordAuditEvent("5S_VALIDADO_FERNANDA", "Eng. Fernanda validou a auditoria positiva 8/8 da Fábrica Modelo 5S (Seiri, Seiton, Seiso, Seiketsu e Shitsuke) e liberou a montagem do Relatório Fotográfico T02 no PRAXIS ERP.");
+                    runner.SyncStateDirectlyToErp(FindFirstObjectByType<PraxisMinimapAndExporter>());
                     IndustrialAudioEngine.PlayChime(true);
                 }
             }
@@ -465,9 +466,10 @@ namespace PraxisVirtual.Unity
                 {
                     int stopsDone = DiagnosticStopModal.CountCompleted(s);
                     string distStr = $"{s.distanciaAntesM:0.0} m";
-                    if (stopsDone >= 4)
-                        return $"Excelente ronda, aprendiz! Você registrou os 4/4 chamados de parada e caminhou {distStr} no Diagrama Espaguete (OEE atual: {oee} | Gargalo: {garg}).\n\nAgora abra o botão OEE [O] no topo para conferir Disponibilidade, Performance e Qualidade, baixe o Espaguete PNG (no Mapa [M]) e clique em 'Exportar .simlab v3' para levar esses dados prontos ao PRAXIS ERP (T03)!";
-                    return $"Olá, aprendiz! Preciso da sua ajuda no Diagnóstico Inicial da produção (OEE atual: {oee} | Gargalo: {garg}).\n\n1º Aperte a tecla [T] para ligar sua Trilha Espaguete no piso.\n2º Caminhe até os 4 anéis laranjas nas Fases 1, 2, 3 e no Galpão 2 ({stopsDone}/4 atendidos) e pressione [E] para registrar cada parada.\n\nDepois volte para conferir o OEE [O] e exportar tudo para o PRAXIS ERP!";
+                    if (stopsDone >= 8)
+                        return $"Excelente jornada, aprendiz! Você cumpriu todas as 8/8 etapas do Lote OP-408 e caminhou {distStr} no Diagrama Espaguete (OEE atual: {oee} | Gargalo: {garg}).\n\nSeus dados e a foto do Espaguete já foram sincronizados AUTOMATICAMENTE no seu PRAXIS ERP (zero arquivo para subir!). Confira o botão OEE [O] e clique em 'Abrir PRAXIS ERP' para concluir a análise da Oficina SENAI!";
+                    int curStep = DiagnosticStopModal.GetCurrentStepNumber(s);
+                    return $"Olá, aprendiz! Hoje você vai vivenciar na pele a jornada completa de 1 lote do PV-400 (OP-408) do começo ao fim!\n\n1o Aperte a tecla [T] para ligar sua Trilha Espaguete no piso.\n2o Acompanhe o Card Guia no canto esquerdo e siga os anéis numerados 1 a 8 (você está na Etapa {curStep}/8 — lembre-se da aprovação obrigatória na Baia de Controle WMS antes de sair com material do Galpão 2!).\n\nSeu Tablet de Pulso mantém suas mãos livres para carregar as caixas!";
                 }
                 return $"Olá! Aqui nas Fases 1, 2 e 3 do PV-400 estamos com OEE em {oee} e gargalo na {garg}.\n\nQual fase, parada ou indicador você gostaria de analisar comigo agora?";
             }

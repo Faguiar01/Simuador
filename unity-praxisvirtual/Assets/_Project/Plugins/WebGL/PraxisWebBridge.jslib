@@ -127,5 +127,26 @@ mergeInto(LibraryManager.library, {
     } catch (e) {
       return 0;
     }
+  },
+
+  PraxisWeb_SaveSimSyncToErp: function (encId, simlabJsonPtr, spaghettiB64Ptr) {
+    try {
+      if (typeof window === "undefined" || !window.localStorage) return;
+      var num = parseInt(encId, 10) || 1;
+      var pad = (num < 10 ? "0" : "") + num;
+      var simlabJson = UTF8ToString(simlabJsonPtr) || "";
+      var spB64 = UTF8ToString(spaghettiB64Ptr) || "";
+      var payload = {
+        encId: num,
+        syncedAt: new Date().toISOString(),
+        simlabJson: simlabJson,
+        spaghettiDataUrl: spB64 ? ("data:image/png;base64," + spB64) : ""
+      };
+      var raw = JSON.stringify(payload);
+      window.localStorage.setItem("praxis_sim_sync_" + pad, raw);
+      window.localStorage.setItem("praxis_sim_sync_latest", JSON.stringify({ encId: num, syncedAt: payload.syncedAt }));
+    } catch (e) {
+      console.warn("[PraxisWebBridge] SaveSimSyncToErp error:", e);
+    }
   }
 });

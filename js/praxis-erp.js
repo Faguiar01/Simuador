@@ -8,7 +8,23 @@
 
   const PROFILE_KEY = "praxis_erp_profile_v1";
   const KB_PINS_KEY = "praxis_erp_kb_pins_v1";
-  const TRILHA_URL = "dados/aprendizagem/assistente-producao/aprimoramento-profissional.json?v=20261227d";
+  const TRILHA_URL = "dados/aprendizagem/assistente-producao/aprimoramento-profissional.json?v=20261228a";
+
+  const E03_JOURNEY_STEPS = [
+    { id: "E03_Step_1_DocasG2",     num: 1, nome: "Docas Recebimento (G2)",     acao: "Retirar Matéria-Prima (PA66 + Kits)",       parada: 0,   desp: "Transporte" },
+    { id: "E03_Step_2_BaiaWMS",     num: 2, nome: "Baia de Controle WMS (G2)",  acao: "Aprovação obrigatória p/ sair do Galpão 2", parada: 0,   desp: "Controle / Transporte" },
+    { id: "E03_Step_3_AlmoxMRO",    num: 3, nome: "Almoxarifado MRO (G1)",      acao: "Entregar MP e verificar OP-408",            parada: 0,   desp: "Movimentação + Espera" },
+    { id: "E03_Step_4_PCP2Andar",   num: 4, nome: "Escritório PCP (2º Andar)",  acao: "Programar OP-408 no Tablet de Pulso",       parada: 0,   desp: "Superprocessamento" },
+    { id: "E03_Step_5_Fase1Inj",    num: 5, nome: "Fase 1 · Injetora PA66",     acao: "Troca de molde demorada (sem preparo)",     parada: 150, desp: "Espera (Disponibilidade D)" },
+    { id: "E03_Step_6_Manutencao",  num: 6, nome: "Oficina de Manutenção",      acao: "Desvio por falta de chave (Fase 2 Gargalo)",parada: 45,  desp: "Movimentação (Gargalo)" },
+    { id: "E03_Step_7_Qualidade",   num: 7, nome: "Sala de Qualidade",          acao: "Inspeção de 3 carcaças c/ rebarba (NOK)",   parada: 30,  desp: "Defeitos (Qualidade Q)" },
+    { id: "E03_Step_8_ExpedicaoG2", num: 8, nome: "Docas Expedição Final (G2)", acao: "Entrega Lote PV-400 + pilha parada (WIP)",  parada: 60,  desp: "Estoque Excessivo (WIP)" }
+  ];
+
+  function countE03JourneyDone(simlab) {
+    if (!simlab || !simlab.missoesBlocos) return 0;
+    return E03_JOURNEY_STEPS.filter((s) => Boolean(simlab.missoesBlocos[s.id])).length;
+  }
 
   let trilha = null;
   let currentEncId = 1;
@@ -281,6 +297,53 @@
     };
   }
 
+  // ==================== AUTO-SYNC DIRETO DO SIMULADOR 3D (MESMA ORIGEM — ZERO UPLOAD!) ====================
+  async function syncFromSimulatorStorage(encId, opts = {}) {
+    try {
+      const key = `praxis_sim_sync_${pad2(encId)}`;
+      const raw = localStorage.getItem(key);
+      if (!raw) return false;
+      const payload = JSON.parse(raw);
+      if (!payload || !payload.simlabJson) return false;
+
+      const st = loadEncState(encId);
+      if (!opts.force && st.simSyncedAt && payload.syncedAt && st.simSyncedAt === payload.syncedAt && st.simlab) {
+        return false;
+      }
+
+      const parsed = await parseAndVerifySimlab(payload.simlabJson);
+      parsed.filename = "Sincronização Automática (Simulador 3D)";
+      st.simlab = parsed;
+      st.simSyncedAt = payload.syncedAt || new Date().toISOString();
+      st.simAutoSynced = true;
+      if (payload.spaghettiDataUrl && String(payload.spaghettiDataUrl).startsWith("data:image/")) {
+        st.spaghetti3dDataUrl = payload.spaghettiDataUrl;
+      }
+      saveEncState(encId, st);
+
+      if (!profile.codigo && parsed.equipe) {
+        profile.codigo = parsed.equipe;
+        saveProfile();
+        const cEl = document.getElementById("id-codigo");
+        if (cEl) cEl.value = profile.codigo;
+      }
+
+      setSaveStatus(`⚡ Simulador 3D sincronizado automaticamente às ${nowTimeHM()} ✓`);
+
+      if (!opts.skipRerender && trilha && encId === currentEncId) {
+        const enc = trilha.encontros.find((e) => e.id === encId);
+        if (enc) {
+          renderFormTab(enc);
+          if (currentTab === "pdf") renderPdfTab();
+        }
+      }
+      return true;
+    } catch (err) {
+      console.warn("[PRAXIS ERP] Falha ao ler auto-sync do Simulador 3D:", err);
+      return false;
+    }
+  }
+
   // ==================== COMPRESSÃO DE FOTOS REAIS (CLIENT-SIDE) ====================
   function compressPhotoFile(file) {
     return new Promise((resolve, reject) => {
@@ -347,6 +410,17 @@
 
     renderSidebar();
     selectEncounter(currentEncId, currentTab, false);
+
+    // Escuta em tempo real quando o Simulador 3D (outra aba) salva dados direto para o ERP!
+    window.addEventListener("storage", (ev) => {
+      if (!ev.key || !trilha) return;
+      if (ev.key === `praxis_sim_sync_${pad2(currentEncId)}` || ev.key === "praxis_sim_sync_latest") {
+        syncFromSimulatorStorage(currentEncId, { force: true });
+      }
+    });
+    window.addEventListener("focus", () => {
+      if (trilha) syncFromSimulatorStorage(currentEncId);
+    });
   }
 
   function bindProfileInputs() {
@@ -452,7 +526,11 @@
         return;
       }
       localStorage.removeItem(PROFILE_KEY);
-      for (let i = 1; i <= 20; i++) localStorage.removeItem(encStorageKey(i));
+      for (let i = 1; i <= 20; i++) {
+        localStorage.removeItem(encStorageKey(i));
+        localStorage.removeItem(`praxis_sim_sync_${pad2(i)}`);
+      }
+      localStorage.removeItem("praxis_sim_sync_latest");
       if (window.PraxisPass) window.PraxisPass.clearSession();
       location.reload();
     };
@@ -706,6 +784,7 @@
     renderFormTab(enc);
     updateSidebarDots();
     switchTab(tab || currentTab);
+    syncFromSimulatorStorage(enc.id);
 
     if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -1266,6 +1345,20 @@
         if (!ok) pendingNames.push(`Mapa de Riscos (${dots.length}/8 pontos)`);
       }
 
+      if (tpl.special === "e03-auto-oficina") {
+        const e03Done = countE03JourneyDone(st.simlab);
+        const ok3d = Boolean(st.simlab && e03Done >= 8);
+        steps.push({ key: "e03_auto_3d", label: "Jornada 3D (8 Etapas)", done: ok3d, badge: st.simlab ? `${e03Done}/8 etapas` : "Aguardando 3D" });
+        if (!ok3d) pendingNames.push(`Jornada 3D (${e03Done}/8 etapas)`);
+
+        const chk = ts.oficinaChecklist || {};
+        const chkDone = [1, 2, 3, 4, 5].filter((n) => Boolean(chk[`c${n}`])).length;
+        const hasMap = Boolean(ts.oficinaSpaghettiDataUrl);
+        const okOf = hasMap || chkDone >= 4;
+        steps.push({ key: "e03_oficina_campo", label: "Oficina SENAI (Espaguete)", done: okOf, badge: `${chkDone}/5 · ${hasMap ? "Mapa ✓" : "Desenhar"}` });
+        if (!okOf) pendingNames.push("Espaguete da Oficina Real SENAI");
+      }
+
       (tpl.campos || []).forEach((campo) => {
         if (campo.tipo === "table") {
           const rows = Array.isArray(ts[campo.id]) ? ts[campo.id] : campo.rows;
@@ -1407,6 +1500,32 @@
           defaultOpen: shouldOpenByDefault("risk-map", ok)
         });
         buildRiskMapModule(acc.body, enc.id, tpl.id);
+      } else if (tpl.special === "e03-auto-oficina") {
+        const e03Done = countE03JourneyDone(state.simlab);
+        const ok3d = Boolean(state.simlab && e03Done >= 8);
+        stepNum++;
+        const acc3d = buildAccordionStep(body, {
+          key: "e03_auto_3d",
+          title: `${stepNum}. Relatório Automático do Simulador 3D — Jornada OP-408 (8 Etapas + Espaguete)`,
+          done: ok3d,
+          badge: state.simlab ? `${e03Done}/8 etapas` : "Aguardando 3D",
+          defaultOpen: true
+        });
+        buildE03AutoReportModule(acc3d.body, enc, tpl.id);
+
+        const chk = tSaved.oficinaChecklist || {};
+        const chkDone = [1, 2, 3, 4, 5].filter((n) => Boolean(chk[`c${n}`])).length;
+        const hasMap = Boolean(tSaved.oficinaSpaghettiDataUrl);
+        const okOf = hasMap || chkDone >= 4;
+        stepNum++;
+        const accOf = buildAccordionStep(body, {
+          key: "e03_oficina_campo",
+          title: `${stepNum}. Oficina Real do SENAI — Checklist de Campo & Diagrama Espaguete`,
+          done: okOf,
+          badge: `${chkDone}/5 · ${hasMap ? "Mapa ✓" : "Desenhar"}`,
+          defaultOpen: shouldOpenByDefault("e03_oficina_campo", okOf)
+        });
+        buildE03OficinaModule(accOf.body, enc.id, tpl.id);
       } else if (tpl.special) {
         stepNum++;
         const specTitleMap = {
@@ -1847,24 +1966,33 @@
     const st = loadEncState(encId);
     const s = st.simlab;
     const isOk = Boolean(s && s.integrityOk);
+    const isAuto = Boolean(s && st.simAutoSynced);
+    const syncTimeTxt = st.simSyncedAt ? new Date(st.simSyncedAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "";
+    const e03Done = encId === 3 ? countE03JourneyDone(s) : 0;
+
     container.classList.toggle("is-attached", isOk);
     container.classList.toggle("is-warn", Boolean(s && !s.integrityOk));
     container.innerHTML = `
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
         <div>
           <strong style="font-size:0.90rem;color:${isOk ? "#065f46" : "#0b192c"};">
-            ${isOk ? "✅ Arquivo anexado — Assinatura SHA-256 validada" : (s ? "⚠️ Arquivo .simlab anexado com alerta de integridade" : "📡 Integrar Evidência do Simulador 3D (.simlab v3)")}
+            ${isOk
+              ? (isAuto ? `⚡ Simulador 3D sincronizado automaticamente${syncTimeTxt ? " às " + syncTimeTxt : ""} — SHA-256 validado!` : "✅ Evidência .simlab anexada — Assinatura SHA-256 validada")
+              : (s ? "⚠️ Evidência .simlab anexada com alerta de integridade" : "⚡ Sincronização Automática com o Simulador 3D (Sem Subir Arquivo!)")}
           </strong>
           <p style="font-size:0.79rem;color:#475569;margin-top:2px;">
-            ${s ? `<b>${esc(s.filename)}</b> — ${esc(s.hashInfo)} · Seed: <code>${esc(s.seed)}</code>` : "Importe o arquivo <code>.simlab</code> exportado no PraxisVirtual para anexar automaticamente seu OEE, EPIs, critérios C1–C6 e assinatura SHA-256 ao PDF oficial."}
+            ${s
+              ? `<b>${esc(s.filename || "Sincronização Automática")}</b> — ${esc(s.hashInfo)} · Seed: <code>${esc(s.seed)}</code>`
+              : "Ao concluir a missão ou clicar em <b>Salvar p/ ERP ✓</b> dentro do Simulador 3D (neste mesmo navegador), seus dados, OEE e Espaguete aparecem aqui <b>automaticamente</b> — zero trabalho de baixar e subir arquivo!"}
           </p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <label class="erp-btn ${isOk ? "erp-btn-light" : "erp-btn-blue"} erp-btn-sm" style="cursor:pointer;">
-            ${s ? "🔄 Substituir arquivo" : "📂 Importar .simlab"}
+          <button type="button" class="erp-btn ${isOk ? "erp-btn-light" : "erp-btn-blue"} erp-btn-sm" id="btn-check-autosync">🔄 Verificar Sync do 3D</button>
+          <label class="erp-btn erp-btn-light erp-btn-sm" style="cursor:pointer;" title="Use apenas se você fez a simulação em outro computador">
+            📂 Importar .simlab (outro PC)
             <input type="file" id="in-simlab-enc" accept=".simlab,.json" hidden />
           </label>
-          ${s ? `<button type="button" class="erp-btn erp-btn-danger-light erp-btn-sm" id="btn-rm-simlab">Remover</button>` : ""}
+          ${s ? `<button type="button" class="erp-btn erp-btn-danger-light erp-btn-sm" id="btn-rm-simlab">Limpar</button>` : ""}
         </div>
       </div>
       ${s ? `
@@ -1873,23 +2001,20 @@
           <div class="kpi-card"><small>CÓDIGO / CENÁRIO</small><strong>${esc(s.equipe)} · ${esc(s.cenarioAtivo)}</strong></div>
           <div class="kpi-card ${s.epiEquipado && s.violacoesEPI === 0 ? "ok" : "warn"}"><small>EPIs NR-06</small><strong>${s.epiEquipado ? `OK (${s.violacoesEPI} viol.)` : "PENDENTE"}</strong></div>
           <div class="kpi-card"><small>OEE GLOBAL</small><strong>${s.oee ? Number(s.oee.oee || 0).toFixed(1).replace(".", ",") + "%" : "—"}</strong></div>
-          <div class="kpi-card"><small>${encId === 3 ? "ESPAGUETE / RONDA" : "5S / MISSÕES"}</small><strong>${encId === 3 ? `${Number(s.distanciaAntesM || 0).toFixed(1).replace(".", ",")} m · ${["E03_Stop_Fase1", "E03_Stop_Fase2", "E03_Stop_Fase3", "E03_Stop_Galpao2"].filter((k) => Boolean(s.missoesBlocos && s.missoesBlocos[k])).length}/4` : `${s.insp}/8 insp · ${s.corr}/8 corr`}</strong></div>
+          <div class="kpi-card"><small>${encId === 3 ? "JORNADA OP-408" : "5S / MISSÕES"}</small><strong>${encId === 3 ? `${e03Done}/8 etapas · ${Number(s.distanciaAntesM || 0).toFixed(1).replace(".", ",")} m` : `${s.insp}/8 insp · ${s.corr}/8 corr`}</strong></div>
         </div>
-        ${encId === 3 && s.oee ? `
-          <div class="erp-field-guide" style="margin-top:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-            <div>
-              <b>📊 Dados lidos automaticamente do .simlab:</b>
-              Disponibilidade <b>${Number(s.oee.disponibilidade || 0).toFixed(1).replace(".", ",")}%</b> ·
-              Performance <b>${Number(s.oee.performance || 0).toFixed(1).replace(".", ",")}%</b> ·
-              Qualidade <b>${Number(s.oee.qualidade || 0).toFixed(1).replace(".", ",")}%</b> ·
-              Gargalo: <b>${esc(s.oee.gargalo || "Fase 2")}</b> ·
-              Espaguete: <b>${Number(s.distanciaAntesM || 0).toFixed(1).replace(".", ",")} m</b>
-            </div>
-            <button type="button" class="erp-btn erp-btn-emerald erp-btn-sm" id="btn-autofill-e03">⚡ Preencher Paradas &amp; OEE com este .simlab</button>
-          </div>
-        ` : ""}
       ` : ""}
     `;
+
+    const checkBtn = container.querySelector("#btn-check-autosync");
+    if (checkBtn) {
+      checkBtn.onclick = async () => {
+        const synced = await syncFromSimulatorStorage(encId, { force: true });
+        if (!synced) {
+          setSaveStatus("Nenhum salvamento novo do Simulador 3D encontrado neste navegador. Clique em 'Salvar p/ ERP ✓' no 3D!");
+        }
+      };
+    }
 
     const inp = container.querySelector("#in-simlab-enc");
     if (inp) {
@@ -1901,6 +2026,7 @@
           parsed.filename = f.name;
           const cur = loadEncState(encId);
           cur.simlab = parsed;
+          cur.simAutoSynced = false;
           saveEncState(encId, cur);
           if (!profile.codigo && parsed.equipe) {
             profile.codigo = parsed.equipe;
@@ -1908,7 +2034,7 @@
             const cEl = document.getElementById("id-codigo");
             if (cEl) cEl.value = profile.codigo;
           }
-          renderSimlabBox(container, encId);
+          renderFormTab(trilha.encontros.find((x) => x.id === encId));
         } catch (err) {
           alert("Arquivo .simlab inválido: " + err.message);
         }
@@ -1920,47 +2046,11 @@
       rm.onclick = () => {
         const cur = loadEncState(encId);
         delete cur.simlab;
-        saveEncState(encId, cur);
-        renderSimlabBox(container, encId);
-      };
-    }
-
-    const btnAutoE03 = container.querySelector("#btn-autofill-e03");
-    if (btnAutoE03 && s) {
-      btnAutoE03.onclick = () => {
-        const cur = loadEncState(encId);
-        cur.templates = cur.templates || {};
-        cur.templates.T03 = cur.templates.T03 || {};
-        const t3 = cur.templates.T03;
-        const mb = s.missoesBlocos || {};
-        const fmtPct = (v) => Number(v || 0).toFixed(1).replace(".", ",") + "%";
-
-        // 1) Preenche os 4 chamados da Ronda E03 (marcando os que foram concluídos no 3D)
-        const stopsCatalog = [
-          { key: "E03_Stop_Fase1",   fase: "Chamado 1 · Fase 1 (Injetora PA66)",         motivo: "Troca de molde demorada (sem preparo prévio)", seg: "150", desp: "Espera (máquina/linha parada)", obs: "Máquina desligada enquanto buscava ferramentas/molde (impacta Disponibilidade D)." },
-          { key: "E03_Stop_Fase2",   fase: "Chamado 2 · Fase 2 (Submontagem · Gargalo)", motivo: "Falta de parafusos M6 + caminhada longa",      seg: "45",  desp: "Movimentação (pessoa andando demais)", obs: "Operador saiu da bancada e linha gargalo ficou parada aguardando." },
-          { key: "E03_Stop_Fase3",   fase: "Chamado 3 · Fase 3 (Célula Robótica)",       motivo: "Microparada por 3 carcaças com rebarba (NOK)", seg: "30",  desp: "Defeitos / Retrabalho (peças NOK)", obs: "Peças NOK travaram a saída e derrubaram a Qualidade (Q)." },
-          { key: "E03_Stop_Galpao2", fase: "Chamado 4 · Galpão 2 (Logística / Picking)", motivo: "Pilha de caixas paradas + viagens extras",     seg: "60",  desp: "Estoque Excessivo (peças paradas / WIP)", obs: "Acúmulo de WIP e transporte desnecessário entre Galpão 1 e Galpão 2." }
-        ];
-        t3.apontamentos = stopsCatalog.map((it) => mb[it.key]
-          ? [it.fase, it.motivo, it.seg, it.desp, it.obs]
-          : [it.fase, "(Atenda este chamado no 3D ou preencha à mão)", "", "", ""]
-        );
-
-        // 2) Preenche D, P e Q na tabela de OEE (deixando a 4ª linha OEE Global para o aluno multiplicar e conferir!)
-        if (s.oee) {
-          const tpl3 = (window.AVA_TEMPLATES || []).find((x) => x.id === "T03");
-          const oeeField = tpl3 && tpl3.campos.find((c) => c.id === "calculo_oee");
-          const curOee = normalizeTableRows(oeeField, t3.calculo_oee);
-          curOee[0][2] = fmtPct(s.oee.disponibilidade);
-          curOee[1][2] = fmtPct(s.oee.performance);
-          curOee[2][2] = fmtPct(s.oee.qualidade);
-          t3.calculo_oee = curOee;
-        }
-
+        delete cur.simSyncedAt;
+        delete cur.simAutoSynced;
+        delete cur.spaghetti3dDataUrl;
         saveEncState(encId, cur);
         renderFormTab(trilha.encontros.find((x) => x.id === encId));
-        setSaveStatus("Paradas & OEE (D, P, Q) preenchidos do .simlab! Agora multiplique D × P × Q na 4ª linha ✓");
       };
     }
   }
@@ -2250,7 +2340,319 @@
     redraw();
   }
 
-  // ==================== MÓDULO ESPECIAL 2: IMPORTADOR PARADAS — DIAGNÓSTICO INICIAL (ENC 03) ====================
+  // ==================== MÓDULO ESPECIAL 2A: RELATÓRIO AUTOMÁTICO 3D (ENC 03 · ZERO UPLOAD) ====================
+  function buildE03AutoReportModule(parent, enc, tplId) {
+    const st = loadEncState(enc.id);
+    const s = st.simlab;
+    const sec = document.createElement("div");
+    sec.className = "e03-auto-report";
+
+    if (!s) {
+      sec.innerHTML = `
+        <div class="erp-field-guide" style="background:#fefce8;border-color:#fde047;border-left-color:#eab308;color:#713f12;">
+          <span class="erp-field-guide-ico">🎮</span>
+          <div>
+            <b>Seu Relatório 3D ainda não chegou aqui — e você NÃO precisa subir nenhum arquivo!</b><br/>
+            1) Clique em <b>Abrir Simulador 3D</b> e siga os <b>8 anéis numerados (1 → 8)</b> da Jornada OP-408 (lembre de aprovar na Baia WMS antes de sair do Galpão 2!).<br/>
+            2) Ao finalizar a Etapa 8 (ou clicar em <b>Salvar p/ ERP ✓</b> no 3D), volte para esta aba: seu <b>OEE, Paradas (285 s) e Diagrama Espaguete 3D</b> aparecerão preenchidos aqui sozinhos!
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="erp-btn erp-btn-blue erp-btn-sm" href="${esc(buildSimUrl(enc))}" target="_blank" rel="noopener noreferrer">🚀 Abrir Simulador 3D (Jornada OP-408)</a>
+          <button type="button" class="erp-btn erp-btn-light erp-btn-sm" id="e03-resync-btn">🔄 Já concluí no 3D — Sincronizar Agora</button>
+        </div>
+      `;
+      parent.appendChild(sec);
+      const btn = sec.querySelector("#e03-resync-btn");
+      if (btn) btn.onclick = async () => {
+        const ok = await syncFromSimulatorStorage(enc.id, { force: true });
+        if (!ok) alert("Ainda não encontramos um salvamento do Encontro 03 neste navegador. Conclua a Jornada ou clique em 'Salvar p/ ERP ✓' lá no Simulador 3D e tente novamente!");
+      };
+      return;
+    }
+
+    const mb = s.missoesBlocos || {};
+    const doneCnt = countE03JourneyDone(s);
+    const paradaTotal = E03_JOURNEY_STEPS.reduce((acc, it) => acc + (mb[it.id] ? it.parada : 0), 0);
+    const fmtPct = (v) => Number(v || 0).toFixed(1).replace(".", ",") + "%";
+    const oee = s.oee || {};
+
+    sec.innerHTML = `
+      <div class="erp-field-guide" style="background:#ecfdf5;border-color:#86efac;border-left-color:#10b981;color:#065f46;">
+        <span class="erp-field-guide-ico">⚡</span>
+        <div><b>Relatório Automático da Simulação 3D recebido!</b> Todos os dados abaixo vieram direto da sua jornada com o Tablet de Pulso na Fábrica PRAXIS 3D e <b>já entram prontos no seu PDF Oficial</b>. Leia com calma para responder à sua análise logo abaixo!</div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-card ${doneCnt >= 8 ? "ok" : "warn"}"><small>ETAPAS JORNADA OP-408</small><strong>${doneCnt} / 8 concluídas</strong></div>
+        <div class="kpi-card"><small>ESPAGUETE 3D CAMINHADO</small><strong>${Number(s.distanciaAntesM || 0).toFixed(1).replace(".", ",")} m</strong></div>
+        <div class="kpi-card warn"><small>PARADAS VIVENCIADAS</small><strong>${paradaTotal} s</strong></div>
+        <div class="kpi-card"><small>OEE GLOBAL (D × P × Q)</small><strong>${s.oee ? fmtPct(oee.oee) : "—"}</strong></div>
+      </div>
+
+      ${s.oee ? `
+        <div class="e03-oee-mini-strip">
+          <span><b>Disponibilidade (D):</b> ${fmtPct(oee.disponibilidade)}</span>
+          <span><b>Performance (P):</b> ${fmtPct(oee.performance)}</span>
+          <span><b>Qualidade (Q):</b> ${fmtPct(oee.qualidade)}</span>
+          <span><b>Gargalo da Linha:</b> ${esc(oee.gargalo || "Fase 2 (Submontagem)")}</span>
+        </div>
+      ` : ""}
+
+      <div class="e03-steps-mini">
+        ${E03_JOURNEY_STEPS.map((step) => {
+          const ok = Boolean(mb[step.id]);
+          return `
+            <div class="e03-step-pill ${ok ? "done" : "pending"}">
+              <div class="e03-step-pill-top">
+                <span>${ok ? "✅" : "⏳"} <b>Etapa ${step.num}</b> · ${esc(step.nome)}</span>
+                ${step.parada > 0 ? `<span class="e03-stop-tag">⏱ ${step.parada} s</span>` : `<span class="e03-ok-tag">Fluxo</span>`}
+              </div>
+              <div class="e03-step-pill-sub">${esc(step.acao)} · <i>${esc(step.desp)}</i></div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+
+      ${st.spaghetti3dDataUrl ? `
+        <div class="e03-spaghetti-box">
+          <div style="font-size:0.80rem;font-weight:800;color:#0f172a;margin-bottom:6px;">🧵 Diagrama Espaguete 3D (Capturado Automaticamente do Simulador)</div>
+          <img src="${st.spaghetti3dDataUrl}" alt="Espaguete 3D da Jornada OP-408" />
+        </div>
+      ` : `<p style="font-size:0.78rem;color:#64748b;">💡 Dica: no Simulador 3D, deixe a Trilha Espaguete <b>[T]</b> ligada e clique em <b>Salvar p/ ERP ✓</b> para a imagem do seu percurso 3D aparecer automaticamente aqui também!</p>`}
+    `;
+    parent.appendChild(sec);
+  }
+
+  // ==================== MÓDULO ESPECIAL 2B: OFICINA REAL DO SENAI — CHECKLIST & ESPAGUETE INTERATIVO (ENC 03) ====================
+  function buildE03OficinaModule(parent, encId, tplId) {
+    const checklistDefs = [
+      { id: "c1", titulo: "1. Escolher uma tarefa real (5 min)", texto: "Observe um colega ou professor realizando uma atividade prática na Oficina Mecânica do SENAI (ex.: medir/usinar peça, montar conjunto ou separar ferramentas)." },
+      { id: "c2", titulo: "2. Mapear os pontos da oficina (5 min)", texto: "Identifique no espaço físico onde ficam: Bancada, Máquina/Torno, Armário de Ferramentas, Estoque de Peças e Mesa do Professor/Inspeção." },
+      { id: "c3", titulo: "3. Desenhar o Espaguete real (10 min)", texto: "Use o quadro abaixo (com mouse ou dedo no celular) para posicionar os postos e riscar TODAS as idas e vindas feitas na tarefa — ou fotografe seu rascunho de papel na seção de Fotos!" },
+      { id: "c4", titulo: "4. Anotar 4 Desperdícios Lean (10 min)", texto: "Preencha na tabela logo abaixo 4 desperdícios reais observados na oficina (ex.: caminhada atrás de chave, fila na máquina, peça fora de medida)." },
+      { id: "c5", titulo: "5. Avaliar o OEE visualmente sem conta (5 min)", texto: "Na tabela visual de OEE abaixo, escolha Alto, Médio ou Baixo para Disponibilidade, Performance e Qualidade explicando o que você viu na oficina!" }
+    ];
+
+    const st0 = loadEncState(encId);
+    st0.templates[tplId] = st0.templates[tplId] || {};
+    const t0 = st0.templates[tplId];
+    const savedChk = t0.oficinaChecklist || {};
+
+    const sec = document.createElement("div");
+    sec.style.cssText = "display:grid;gap:14px;";
+    sec.innerHTML = `
+      <div class="oficina-checklist">
+        <div class="oficina-chk-head">
+          <strong>📋 Roteiro Prático de Campo — Análise na Oficina Mecânica do SENAI</strong>
+          <span class="erp-badge light-blue">Tudo aqui no ERP · sem folha extra!</span>
+        </div>
+        <div class="oficina-chk-list">
+          ${checklistDefs.map((c) => `
+            <label class="oficina-chk-item ${savedChk[c.id] ? "done" : ""}">
+              <input type="checkbox" data-of-chk="${c.id}" ${savedChk[c.id] ? "checked" : ""} />
+              <div><b>${esc(c.titulo)}:</b> ${esc(c.texto)}</div>
+            </label>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="oficina-canvas-wrap">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <strong style="font-size:0.86rem;color:#0b192c;">🗺️ Quadro Interativo — Diagrama Espaguete da Oficina Real do SENAI</strong>
+          <span style="font-size:0.75rem;color:#475569;">Funciona com mouse ou dedo no celular! Entra automático no PDF.</span>
+        </div>
+
+        <div class="risk-controls" style="margin-bottom:8px;">
+          <label style="font-size:0.77rem;font-weight:700;">Modo:
+            <select id="of-tool" style="width:auto;">
+              <option value="draw|#dc2626">✏️ Riscar Trajeto (Vermelho — Ida/Principal)</option>
+              <option value="draw|#0284c7">✏️ Riscar Trajeto (Azul — Retorno/Desvio)</option>
+              <option value="draw|#16a34a">✏️ Riscar Trajeto (Verde — Fluxo Ideal)</option>
+              <option value="stamp|Bancada|#0f172a">📍 Carimbar Posto: Bancada</option>
+              <option value="stamp|Máquina/Torno|#0369a1">📍 Carimbar Posto: Máquina / Torno</option>
+              <option value="stamp|Ferramentas|#b45309">📍 Carimbar Posto: Armário Ferramentas</option>
+              <option value="stamp|Estoque/Peças|#047857">📍 Carimbar Posto: Estoque / Peças</option>
+              <option value="stamp|Inspeção/Prof.|#6d28d9">📍 Carimbar Posto: Inspeção / Prof.</option>
+            </select>
+          </label>
+          <button type="button" class="erp-btn erp-btn-light erp-btn-sm" id="of-undo">↩ Desfazer</button>
+          <button type="button" class="erp-btn erp-btn-danger-light erp-btn-sm" id="of-clear">🗑 Limpar Quadro</button>
+        </div>
+
+        <canvas id="oficina-spaghetti-canvas" class="oficina-canvas" width="820" height="340"></canvas>
+        <p style="font-size:0.76rem;color:#64748b;margin-top:6px;">💡 Dica: comece carimbando os 4 ou 5 postos da oficina no quadro (ex.: Bancada, Torno, Armário de Ferramentas) e depois mude para <b>Riscar Trajeto</b> para traçar as idas e vindas reais! Se preferir fazer no papel, basta anexar a foto na seção de Fotos abaixo.</p>
+      </div>
+    `;
+    parent.appendChild(sec);
+
+    sec.querySelectorAll("input[data-of-chk]").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        const cur = loadEncState(encId);
+        cur.templates[tplId] = cur.templates[tplId] || {};
+        cur.templates[tplId].oficinaChecklist = cur.templates[tplId].oficinaChecklist || {};
+        cur.templates[tplId].oficinaChecklist[cb.dataset.ofChk] = cb.checked;
+        const lbl = cb.closest(".oficina-chk-item");
+        if (lbl) lbl.classList.toggle("done", cb.checked);
+        saveEncState(encId, cur);
+      });
+    });
+
+    const canvas = sec.querySelector("#oficina-spaghetti-canvas");
+    const ctx = canvas.getContext("2d");
+    const toolSel = sec.querySelector("#of-tool");
+
+    let items = Array.isArray(t0.oficinaSpaghettiItems) ? t0.oficinaSpaghettiItems : [
+      { kind: "stamp", x: 130, y: 170, label: "Bancada", color: "#0f172a" },
+      { kind: "stamp", x: 410, y: 95,  label: "Máquina/Torno", color: "#0369a1" },
+      { kind: "stamp", x: 690, y: 95,  label: "Ferramentas", color: "#b45309" },
+      { kind: "stamp", x: 690, y: 255, label: "Estoque/Peças", color: "#047857" },
+      { kind: "stamp", x: 410, y: 265, label: "Inspeção/Prof.", color: "#6d28d9" }
+    ];
+    let drawing = false;
+    let activeStroke = null;
+
+    function drawAll() {
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Grade leve estilo planta de oficina
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      for (let gx = 40; gx < canvas.width; gx += 40) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, canvas.height); ctx.stroke();
+      }
+      for (let gy = 40; gy < canvas.height; gy += 40) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke();
+      }
+
+      // Borda da oficina
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+      ctx.fillStyle = "#64748b";
+      ctx.font = "bold 11px Segoe UI, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("PLANTA ESQUEMÁTICA — OFICINA REAL DO SENAI (DIAGRAMA ESPAGUETE)", 20, 28);
+
+      // Traços primeiro
+      items.forEach((it) => {
+        if (it.kind !== "stroke" || !it.pts || it.pts.length < 2) return;
+        ctx.beginPath();
+        ctx.strokeStyle = it.color || "#dc2626";
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.moveTo(it.pts[0][0], it.pts[0][1]);
+        for (let i = 1; i < it.pts.length; i++) ctx.lineTo(it.pts[i][0], it.pts[i][1]);
+        ctx.stroke();
+
+        // Seta simples no final do traço
+        const last = it.pts[it.pts.length - 1];
+        const prev = it.pts[Math.max(0, it.pts.length - 3)];
+        const ang = Math.atan2(last[1] - prev[1], last[0] - prev[0]);
+        ctx.fillStyle = it.color || "#dc2626";
+        ctx.beginPath();
+        ctx.moveTo(last[0], last[1]);
+        ctx.lineTo(last[0] - 11 * Math.cos(ang - 0.45), last[1] - 11 * Math.sin(ang - 0.45));
+        ctx.lineTo(last[0] - 11 * Math.cos(ang + 0.45), last[1] - 11 * Math.sin(ang + 0.45));
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // Carimbos de postos por cima
+      items.forEach((it) => {
+        if (it.kind !== "stamp") return;
+        ctx.font = "bold 12px Segoe UI, sans-serif";
+        const tw = Math.max(96, ctx.measureText(it.label).width + 24);
+        const th = 30;
+        const rx = it.x - tw / 2;
+        const ry = it.y - th / 2;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(rx, ry, tw, th);
+        ctx.strokeStyle = it.color || "#0f172a";
+        ctx.lineWidth = 2.4;
+        ctx.strokeRect(rx, ry, tw, th);
+        ctx.fillStyle = it.color || "#0f172a";
+        ctx.textAlign = "center";
+        ctx.fillText(it.label, it.x, it.y + 4);
+      });
+    }
+
+    function persistCanvas() {
+      const cur = loadEncState(encId);
+      cur.templates[tplId] = cur.templates[tplId] || {};
+      cur.templates[tplId].oficinaSpaghettiItems = items;
+      const hasStrokes = items.some((x) => x.kind === "stroke");
+      try {
+        cur.templates[tplId].oficinaSpaghettiDataUrl = hasStrokes ? canvas.toDataURL("image/png") : "";
+      } catch (_) {}
+      saveEncState(encId, cur);
+    }
+
+    function canvasPt(ev) {
+      const rect = canvas.getBoundingClientRect();
+      return [
+        Math.round(((ev.clientX - rect.left) / rect.width) * canvas.width),
+        Math.round(((ev.clientY - rect.top) / rect.height) * canvas.height)
+      ];
+    }
+
+    canvas.addEventListener("pointerdown", (ev) => {
+      ev.preventDefault();
+      canvas.setPointerCapture(ev.pointerId);
+      const [x, y] = canvasPt(ev);
+      const parts = toolSel.value.split("|");
+      if (parts[0] === "stamp") {
+        items.push({ kind: "stamp", x, y, label: parts[1], color: parts[2] || "#0f172a" });
+        drawAll();
+        persistCanvas();
+      } else {
+        drawing = true;
+        activeStroke = { kind: "stroke", color: parts[1] || "#dc2626", pts: [[x, y]] };
+        items.push(activeStroke);
+        drawAll();
+      }
+    });
+
+    canvas.addEventListener("pointermove", (ev) => {
+      if (!drawing || !activeStroke) return;
+      const [x, y] = canvasPt(ev);
+      const last = activeStroke.pts[activeStroke.pts.length - 1];
+      if (Math.hypot(x - last[0], y - last[1]) >= 4) {
+        activeStroke.pts.push([x, y]);
+        drawAll();
+      }
+    });
+
+    const finishStroke = () => {
+      if (!drawing) return;
+      drawing = false;
+      if (activeStroke && activeStroke.pts.length < 2) items.pop();
+      activeStroke = null;
+      drawAll();
+      persistCanvas();
+    };
+    canvas.addEventListener("pointerup", finishStroke);
+    canvas.addEventListener("pointercancel", finishStroke);
+
+    sec.querySelector("#of-undo").onclick = () => {
+      if (items.length) {
+        items.pop();
+        drawAll();
+        persistCanvas();
+      }
+    };
+    sec.querySelector("#of-clear").onclick = () => {
+      items = [];
+      drawAll();
+      persistCanvas();
+    };
+
+    drawAll();
+  }
+
+  // ==================== MÓDULO ESPECIAL 2: IMPORTADOR PARADAS — DIAGNÓSTICO INICIAL (LEGADO) ====================
   function buildStopsImportModule(parent, encId, tplId) {
     const sec = document.createElement("div");
     sec.style.cssText = "display:grid;gap:10px;";
@@ -2713,6 +3115,52 @@
     tpls.forEach((tpl) => {
       const ts = st.templates[tpl.id] || {};
 
+      // Relatório Automático 3D + Oficina Real SENAI (Encontro 03)
+      if (tpl.special === "e03-auto-oficina") {
+        if (st.simlab) {
+          const mb = st.simlab.missoesBlocos || {};
+          const doneCnt = countE03JourneyDone(st.simlab);
+          const paradaTot = E03_JOURNEY_STEPS.reduce((a, it) => a + (mb[it.id] ? it.parada : 0), 0);
+          const oee = st.simlab.oee || {};
+          const fmtPct = (v) => Number(v || 0).toFixed(1).replace(".", ",") + "%";
+          sectionsHtml.push(`
+            <div class="pdf-sec">
+              <h2>Relatório Automático da Jornada 3D — OP-408 (${doneCnt}/8 Etapas · ${Number(st.simlab.distanciaAntesM || 0).toFixed(1).replace(".", ",")} m · ${paradaTot} s paradas)</h2>
+              ${st.simlab.oee ? `<p style="font-size:0.78rem;margin-bottom:6px;"><b>OEE Simulado:</b> Disponibilidade <b>${fmtPct(oee.disponibilidade)}</b> · Performance <b>${fmtPct(oee.performance)}</b> · Qualidade <b>${fmtPct(oee.qualidade)}</b> · <b>OEE Global: ${fmtPct(oee.oee)}</b> · Gargalo: <b>${esc(oee.gargalo || "Fase 2")}</b></p>` : ""}
+              <table>
+                <thead><tr><th>Etapa</th><th>Setor / Posto</th><th>Atividade &amp; Parada</th><th>Desperdício / Impacto</th><th>Status</th></tr></thead>
+                <tbody>
+                  ${E03_JOURNEY_STEPS.map((s) => {
+                    const ok = Boolean(mb[s.id]);
+                    return `<tr><td><b>${s.num}</b></td><td>${esc(s.nome)}</td><td>${esc(s.acao)}${s.parada > 0 ? ` <b>(${s.parada} s)</b>` : ""}</td><td>${esc(s.desp)}</td><td><b>${ok ? "✓ OK" : "Pendente"}</b></td></tr>`;
+                  }).join("")}
+                </tbody>
+              </table>
+              ${st.spaghetti3dDataUrl ? `
+                <div style="text-align:center;border:1px solid #cbd5e1;border-radius:6px;padding:6px;margin-top:8px;break-inside:avoid;">
+                  <img src="${st.spaghetti3dDataUrl}" alt="Espaguete 3D" style="width:100%;max-height:280px;object-fit:contain;" />
+                  <p style="font-size:0.72rem;color:#475569;margin-top:3px;">Diagrama Espaguete 3D capturado automaticamente na Fábrica PRAXIS (${Number(st.simlab.distanciaAntesM || 0).toFixed(1).replace(".", ",")} m caminhados)</p>
+                </div>
+              ` : ""}
+            </div>
+          `);
+        }
+
+        const chk = ts.oficinaChecklist || {};
+        const chkDone = [1, 2, 3, 4, 5].filter((n) => Boolean(chk[`c${n}`])).length;
+        sectionsHtml.push(`
+          <div class="pdf-sec">
+            <h2>Oficina Mecânica Real do SENAI — Checklist (${chkDone}/5) &amp; Diagrama Espaguete</h2>
+            ${ts.oficinaSpaghettiDataUrl
+              ? `<div style="text-align:center;border:1px solid #cbd5e1;border-radius:6px;padding:6px;break-inside:avoid;">
+                  <img src="${ts.oficinaSpaghettiDataUrl}" alt="Diagrama Espaguete da Oficina Real SENAI" style="width:100%;max-height:280px;object-fit:contain;" />
+                  <p style="font-size:0.72rem;color:#475569;margin-top:3px;">Diagrama Espaguete desenhado pelo aprendiz durante a análise real na Oficina do SENAI</p>
+                </div>`
+              : `<p style="font-size:0.77rem;color:#64748b;font-style:italic;">Quadro digital de Espaguete não desenhado (confira se foi anexada foto do rascunho em papel na seção de Evidências Fotográficas).</p>`}
+          </div>
+        `);
+      }
+
       // Mapa de Riscos snapshot
       if (tpl.special === "risk-map" && riskCanvasDataUrl) {
         sectionsHtml.push(`
@@ -2933,9 +3381,13 @@
     const riskPtsCount = isRiskEnc && st.templates[tpls[0].id] && Array.isArray(st.templates[tpls[0].id].riskDots)
       ? st.templates[tpls[0].id].riskDots.length
       : 0;
+    const isE03Enc = tpls.some((t) => t.special === "e03-auto-oficina");
+    const e03DonePdf = isE03Enc ? countE03JourneyDone(st.simlab) : 0;
     const thirdMetaCell = isRiskEnc
       ? `<b>Pontos no Mapa de Riscos:</b> ${riskPtsCount}/8 &nbsp;|&nbsp; <b>Simulador:</b> ${esc(simStatusLabel)}`
-      : `<b>Status do Simulador:</b> ${esc(simStatusLabel)} &nbsp;|&nbsp; <b>Checklist:</b> ${exitDone}/${exitTotal}`;
+      : isE03Enc
+        ? `<b>Jornada 3D OP-408:</b> ${e03DonePdf}/8 etapas &nbsp;|&nbsp; <b>Simulador:</b> ${esc(st.simAutoSynced ? "Auto-Sincronizado ✓" : simStatusLabel)}`
+        : `<b>Status do Simulador:</b> ${esc(simStatusLabel)} &nbsp;|&nbsp; <b>Checklist:</b> ${exitDone}/${exitTotal}`;
 
     wrap.innerHTML = `
       <div class="erp-callout ${hasPending ? "amber" : "emerald"} no-print" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">

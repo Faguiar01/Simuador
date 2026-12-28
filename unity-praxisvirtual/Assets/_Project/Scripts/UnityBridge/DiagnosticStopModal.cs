@@ -10,173 +10,273 @@ using UnityEngine.InputSystem;
 namespace PraxisVirtual.Unity
 {
     /// <summary>
-    /// Card interativo da "Ronda de Paradas & Desperdícios" exclusivo do Encontro 03 (B1_ANTES):
-    /// - Calibrado para Jovem Aprendiz (linguagem simples de chão de fábrica, sem jargão pesado!)
-    /// - 4 Chamados reais espalhados entre Galpão 1 (Fases 1, 2 e 3) e Galpão 2 (Logística),
-    ///   fazendo o aprendiz caminhar pela planta inteira para desenhar um Diagrama Espaguete real!
-    /// - Registra cada chamado em Session.missoesBlocos["E03_Stop_*"] para auto-importação no PRAXIS ERP (T03).
+    /// Jornada Guiada Completa de 1 Lote PV-400 (OP-408) — EXCLUSIVO Encontro 03 (B1_ANTES):
+    /// - 8 Etapas sequenciais (1 anel numerado acende por vez no piso!) atravessando toda a planta:
+    ///   1) Docas Recebimento (G2) -> 2) Baia de Controle WMS (aprovação saída G2!) -> 3) Almoxarifado MRO (G1)
+    ///   -> 4) PCP 2o Andar (OP-408) -> 5) Fase 1 Injetora (Parada 150s) -> 6) Desvio Manutenção (Parada 45s)
+    ///   -> 7) Desvio Sala Qualidade (NOK 30s) -> 8) Expedição Final (G2 · Pilha 60s)
+    /// - Exibe Card Guia Fixo compacto no canto esquerdo explicando o que o avatar está fazendo,
+    ///   por que isso importa, o que está carregando nas mãos e a distância ao próximo ponto!
+    /// - Sincroniza AUTOMATICAMENTE os dados + Espaguete PNG direto no PRAXIS ERP do aluno ao concluir!
     /// </summary>
     public sealed class DiagnosticStopModal : MonoBehaviour
     {
         public static DiagnosticStopModal Instance { get; private set; }
         public static bool IsOpen => Instance != null && Instance._activeTarget != null;
 
-        public static readonly string[] AllStopIds =
+        public static readonly string[] AllStepIds =
         {
-            "E03_Stop_Fase1",
-            "E03_Stop_Fase2",
-            "E03_Stop_Fase3",
-            "E03_Stop_Galpao2"
+            "E03_Step_1_DocasG2",
+            "E03_Step_2_BaiaWMS",
+            "E03_Step_3_AlmoxMRO",
+            "E03_Step_4_PCP2Andar",
+            "E03_Step_5_Fase1Inj",
+            "E03_Step_6_Manutencao",
+            "E03_Step_7_Qualidade",
+            "E03_Step_8_ExpedicaoG2"
         };
 
         public static int CountCompleted(SimSessionState s)
         {
             if (s == null || s.missoesBlocos == null) return 0;
             int n = 0;
-            for (int i = 0; i < AllStopIds.Length; i++)
+            for (int i = 0; i < AllStepIds.Length; i++)
             {
-                if (s.missoesBlocos.TryGetValue(AllStopIds[i], out var v) && v is bool b && b) n++;
+                if (s.missoesBlocos.TryGetValue(AllStepIds[i], out var v) && v is bool b && b) n++;
             }
             return n;
         }
 
-        private sealed class StopSpec
+        /// <summary>Retorna o número da etapa atual (1..8), ou 9 se todas as 8 já foram concluídas.</summary>
+        public static int GetCurrentStepNumber(SimSessionState s)
         {
-            public string ItemId;
-            public string Badge;
-            public string Title;
-            public string PhaseLocation;
-            public int DowntimeSec;
-            public string SceneStory;
-            public string Q1;
-            public string[] Q1Opts;
-            public int Q1Correct;
-            public string Q1Hint;
-            public string Q2;
-            public string[] Q2Opts;
-            public int Q2Correct;
-            public string Q2Hint;
-            public string ErpSummary;
+            if (s == null || s.missoesBlocos == null) return 1;
+            for (int i = 0; i < AllStepIds.Length; i++)
+            {
+                bool done = s.missoesBlocos.TryGetValue(AllStepIds[i], out var v) && v is bool b && b;
+                if (!done) return i + 1;
+            }
+            return 9;
         }
 
-        private static readonly Dictionary<string, StopSpec> Specs = new Dictionary<string, StopSpec>(StringComparer.OrdinalIgnoreCase)
+        private sealed class StepSpec
         {
-            ["E03_Stop_Fase1"] = new StopSpec
+            public int StepNum;
+            public string ItemId;
+            public string ShortTitle;
+            public string SectorLocation;
+            public int DowntimeSec;
+            public string GuideDoingNow;
+            public string GuideImportance;
+            public string GuideNextDest;
+            public string CardStory;
+            public string Question;
+            public string[] Options;
+            public int CorrectIdx;
+            public string WrongHint;
+            public CarryItemKind CarryAfterConfirm;
+            public bool TriggerWristBeep;
+        }
+
+        private static readonly StepSpec[] Steps =
+        {
+            new StepSpec
             {
-                ItemId = "E03_Stop_Fase1",
-                Badge = "CHAMADO 1 DE 4 · PARADA 150 s",
-                Title = "Troca de Molde Demorada na Fase 1 (Injetora PA66)",
-                PhaseLocation = "Fase 1 · Injetora Termoplástica PA66 (Linha A)",
+                StepNum = 1,
+                ItemId = "E03_Step_1_DocasG2",
+                ShortTitle = "Retirar Matéria-Prima (Docas G2)",
+                SectorLocation = "Galpão 2 · Área de Recebimento (Docas 01-02)",
+                DowntimeSec = 0,
+                GuideDoingNow = "Ir às Docas de Recebimento no Galpão 2 retirar a caixa de Matéria-Prima (PA66 + Kits).",
+                GuideImportance = "Toda produção começa no recebimento. Note no Espaguete a distância até a produção!",
+                GuideNextDest = "Ponto [1] · Docas Recebimento (Galpão 2)",
+                CardStory = "Você chegou às Docas de Recebimento no Galpão 2! A caixa azul de Matéria-Prima (Resina PA66 + Kits do Atuador PV-400) está pronta para ser levada ao Galpão 1.\n\nREGRA OBRIGATÓRIA DE LOGÍSTICA: nenhum material pode sair do Galpão 2 sem passar antes pela Baia de Controle WMS para aprovação no seu Tablet de Pulso!",
+                Question = "Antes de atravessar levando a caixa de Matéria-Prima do Galpão 2 para o Galpão 1, qual passo é obrigatório?",
+                Options = new[]
+                {
+                    "Sair correndo direto para a Fase 1 sem avisar o estoque",
+                    "Passar na Baia de Controle WMS (Etapa 2) e bipar a saída no Tablet de Pulso para liberação",
+                    "Deixar a caixa no meio do corredor do Galpão 2"
+                },
+                CorrectIdx = 1,
+                WrongHint = "Lembre a regra de rastreabilidade do Galpão 2: toda saída de material precisa ser aprovada na Baia de Controle WMS!",
+                CarryAfterConfirm = CarryItemKind.RawMaterialPA66,
+                TriggerWristBeep = true
+            },
+            new StepSpec
+            {
+                StepNum = 2,
+                ItemId = "E03_Step_2_BaiaWMS",
+                ShortTitle = "Aprovar Saída na Baia de Controle WMS",
+                SectorLocation = "Galpão 2 · Posto de Controle WMS (Saída para o Galpão 1)",
+                DowntimeSec = 0,
+                GuideDoingNow = "Carregando Caixa Azul (MP) nas mãos -> aprovar saída na Baia de Controle WMS.",
+                GuideImportance = "A Baia WMS garante estoque confiável. Seu Tablet de Pulso deixa as mãos livres p/ carregar!",
+                GuideNextDest = "Ponto [2] · Baia de Controle WMS (Galpão 2)",
+                CardStory = "BIP! Você aproximou o seu Tablet/Scanner de Pulso no Posto de Controle WMS! A Baia conferiu a nota e APROVOU a saída da Matéria-Prima do Galpão 2.\n\nAgora você precisa atravessar o Galpão 1 inteiro carregando a caixa até o Almoxarifado MRO (no fundo Sudoeste).",
+                Question = "Carregar matéria-prima por longas distâncias entre galpões é exemplo de qual Desperdício Lean?",
+                Options = new[]
+                {
+                    "Transporte (mover materiais/peças por longas distâncias)",
+                    "Defeitos (peça riscada)",
+                    "Superprocessamento"
+                },
+                CorrectIdx = 0,
+                WrongHint = "Dica fácil: mover MATERIAIS/CAIXAS de um lugar a outro = TRANSPORTE!",
+                CarryAfterConfirm = CarryItemKind.RawMaterialPA66,
+                TriggerWristBeep = true
+            },
+            new StepSpec
+            {
+                StepNum = 3,
+                ItemId = "E03_Step_3_AlmoxMRO",
+                ShortTitle = "Entregar MP no Almoxarifado MRO",
+                SectorLocation = "Galpão 1 (Sudoeste) · Balcão do Almoxarifado MRO",
+                DowntimeSec = 0,
+                GuideDoingNow = "Levando Caixa Azul (MP) até o Balcão do Almoxarifado MRO (Galpão 1 Sudoeste).",
+                GuideImportance = "Vivencie na prática o tempo e os passos de cruzar toda a fábrica levando material.",
+                GuideNextDest = "Ponto [3] · Almoxarifado MRO (Galpão 1 Oeste)",
+                CardStory = "Você entregou a caixa de Matéria-Prima no Balcão do Almoxarifado MRO! Porém, o almoxarife avisa: 'Ainda não posso liberar o kit para a Fase 1 porque a Ordem de Produção (OP-408) precisa ser programada lá em cima no PCP (2º Andar)!'",
+                Question = "Precisar largar tudo e subir a escada só para buscar uma liberação de papel gera quais desperdícios?",
+                Options = new[]
+                {
+                    "Movimentação (pessoa andando longe) + Espera (lote parado aguardando papel)",
+                    "Apenas Defeitos na peça",
+                    "Nenhum desperdício, andar bastante sempre ajuda"
+                },
+                CorrectIdx = 0,
+                WrongHint = "PESSOA andando/subindo escada à toa = MOVIMENTAÇÃO; material parado esperando papel = ESPERA!",
+                CarryAfterConfirm = CarryItemKind.None,
+                TriggerWristBeep = true
+            },
+            new StepSpec
+            {
+                StepNum = 4,
+                ItemId = "E03_Step_4_PCP2Andar",
+                ShortTitle = "Programar OP-408 no PCP (2º Andar)",
+                SectorLocation = "2º Andar Mezanino · Escritório PCP (Sup. Helena)",
+                DowntimeSec = 0,
+                GuideDoingNow = "Subir a escada (perto da Manutenção) até o PCP no 2º Andar para programar a OP-408.",
+                GuideImportance = "Observe no Espaguete como idas e vindas verticais consomem tempo que não agrega valor!",
+                GuideNextDest = "Ponto [4] · Escritório PCP (2º Andar · suba a escada!)",
+                CardStory = "Você subiu até o Escritório do PCP no 2º Andar! A Supervisora Helena programou a OP-408 (Atuador PV-400) e enviou a liberação direto para o seu Tablet de Pulso!\n\nAgora desça a escada, retire o Kit Liberado OP-408 (caixa âmbar) e leve até a Fase 1 (Injetora PA66)!",
+                Question = "Se o sistema fosse integrado (sem precisar subir escada atrás de papel), qual desperdício sumiria?",
+                Options = new[]
+                {
+                    "Superprocessamento (burocracia extra) e Movimentação desnecessária",
+                    "Apenas troca de molde",
+                    "Apenas estoque na doca"
+                },
+                CorrectIdx = 0,
+                WrongHint = "Etapas burocráticas extras = SUPERPROCESSAMENTO; caminhar até o 2º andar = MOVIMENTAÇÃO!",
+                CarryAfterConfirm = CarryItemKind.ReleasedKitOp408,
+                TriggerWristBeep = true
+            },
+            new StepSpec
+            {
+                StepNum = 5,
+                ItemId = "E03_Step_5_Fase1Inj",
+                ShortTitle = "Fase 1 Injetora — Parada de 150 s",
+                SectorLocation = "Galpão 1 · Fase 1 (Injetora Termoplástica PA66 · Linha A)",
                 DowntimeSec = 150,
-                SceneStory = "O operador precisou parar a Injetora PA66 por 150 segundos (2 min e meio!) para trocar o molde da carcaça PV-400, porque só começou a procurar as ferramentas e o molde reserva DEPOIS que desligou a máquina.",
-                Q1 = "1. Qual Desperdício Lean aparece mais forte quando a máquina fica parada esperando preparação?",
-                Q1Opts = new[]
+                GuideDoingNow = "Levando Kit OP-408 (Caixa Âmbar) nas mãos até a Fase 1 · Injetora PA66.",
+                GuideImportance = "Na Fase 1 você vai vivenciar a maior parada do turno: 150 s de troca de molde lenta!",
+                GuideNextDest = "Ponto [5] · Fase 1 Injetora PA66 (Linha A)",
+                CardStory = "Você entregou o Kit OP-408 na Fase 1, mas a Injetora PA66 está PARADA há 150 segundos! O operador só foi procurar ferramentas e o molde reserva DEPOIS de desligar a máquina.\n\nAlém disso, o Supervisor Carlos avisa pelo seu Tablet de Pulso: a Fase 2 (Gargalo) acabou de parar 45 s por falta de chave — vá até a Manutenção (Ponto 6) buscar a liberação!",
+                Question = "Quando a Injetora fica 150 s PARADA esperando troca de molde, qual pilar do OEE cai direto?",
+                Options = new[]
                 {
-                    "Espera (máquina parada aguardando troca e ferramentas)",
-                    "Defeitos (peça saiu riscada na esteira)",
-                    "Superprocessamento (fazer pintura extra)"
+                    "Disponibilidade (D) — menos tempo produzindo (Desperdício de Espera)",
+                    "Qualidade (Q) — peças com defeito",
+                    "Nenhum pilar do OEE muda"
                 },
-                Q1Correct = 0,
-                Q1Hint = "Dica: máquina desligada esperando ferramentas ou preparo é o clássico desperdício de ESPERA (tempo parado que não produz nenhuma peça!).",
-                Q2 = "2. Nos 3 pilares do OEE, qual nota cai direto quando a máquina fica muito tempo PARADA?",
-                Q2Opts = new[]
-                {
-                    "Qualidade (Q) — número de peças boas",
-                    "Disponibilidade (D) — quanto % do turno a máquina ficou ligada trabalhando",
-                    "Nenhuma, parar para procurar chave não muda o OEE"
-                },
-                Q2Correct = 1,
-                Q2Hint = "Dica fácil: Disponibilidade (D) responde à pergunta 'A máquina ficou LIGADA ou PARADA?'. Mais paradas = Disponibilidade menor!",
-                ErpSummary = "Anotado para o ERP (T03): Fase 1 (Injetora PA66) · 150 s parados · Motivo: Troca de molde lenta · Desperdício: Espera (impacta Disponibilidade D)."
+                CorrectIdx = 0,
+                WrongHint = "Lembre a pergunta simples: 'A máquina ficou LIGADA ou PARADA?' -> isso é DISPONIBILIDADE (D)!",
+                CarryAfterConfirm = CarryItemKind.None,
+                TriggerWristBeep = true
             },
-            ["E03_Stop_Fase2"] = new StopSpec
+            new StepSpec
             {
-                ItemId = "E03_Stop_Fase2",
-                Badge = "CHAMADO 2 DE 4 · PARADA 45 s",
-                Title = "Falta de Parafusos & Caminhada Longa na Fase 2 (Gargalo)",
-                PhaseLocation = "Fase 2 · Submontagem (Linha B · Gargalo da Fábrica)",
+                StepNum = 6,
+                ItemId = "E03_Step_6_Manutencao",
+                ShortTitle = "Desvio na Manutenção (Gargalo · 45 s)",
+                SectorLocation = "Galpão 1 (Oeste) · Oficina de Manutenção Industrial",
                 DowntimeSec = 45,
-                SceneStory = "A Fase 2 (que já é a fase mais lenta — o Gargalo da fábrica!) parou 45 segundos porque faltaram parafusos M6 no Supermercado. O operador precisou sair da bancada e caminhar longe para buscar uma caixa nova.",
-                Q1 = "1. Quando o OPERADOR sai andando longe pela fábrica atrás de parafusos, qual desperdício Lean é esse?",
-                Q1Opts = new[]
+                GuideDoingNow = "A Fase 2 (Gargalo) parou 45 s! Desvie até a Oficina de Manutenção buscar a ferramenta/liberação.",
+                GuideImportance = "Cada segundo perdido no Gargalo (Fase 2) atrasa a entrega de TODA a fábrica!",
+                GuideNextDest = "Ponto [6] · Oficina de Manutenção (Térreo Oeste)",
+                CardStory = "Você desviou até a Manutenção e conseguiu a ferramenta/ajuste para destravar a Fase 2 (45 s perdidos no Gargalo!).\n\nLogo em seguida, o alerta toca no seu Tablet de Pulso: na saída da Fase 3 (Robô) saíram 3 carcaças com rebarba (30 s de parada)! Pegue a Caixa Vermelha NOK e leve até a Sala de Qualidade (Ponto 7)!",
+                Question = "Como a Fase 2 é o GARGALO da fábrica, adianta acelerar a Fase 1 antes dela?",
+                Options = new[]
                 {
-                    "Movimentação (pessoa andando à toa) + Espera (linha parada)",
-                    "Apenas Superprodução",
-                    "Talento não aproveitado"
+                    "Sim, dobra a entrega final de atuadores prontos",
+                    "Não! Só acumula montanha de peças paradas (Estoque/WIP) antes da Fase 2",
+                    "Sim, porque elimina a falta de ferramenta"
                 },
-                Q1Correct = 0,
-                Q1Hint = "Dica de ouro: PESSOA andando/procurando = MOVIMENTAÇÃO (aparece no Diagrama Espaguete!). Linha parada aguardando = ESPERA.",
-                Q2 = "2. Como a Fase 2 é o GARGALO (funil) da fábrica, o que acontece se acelerarmos a Fase 1 antes dela?",
-                Q2Opts = new[]
-                {
-                    "A fábrica entrega o dobro de atuadores PV-400 prontos",
-                    "Apenas acumula uma montanha de carcaças paradas (Estoque/WIP) antes da Fase 2",
-                    "Elimina automaticamente a falta de parafusos"
-                },
-                Q2Correct = 1,
-                Q2Hint = "Pense num funil: jogar mais água em cima não faz sair mais rápido pela boca estreita — só enche o funil! Na fábrica, só cria pilha de estoque (WIP).",
-                ErpSummary = "Anotado para o ERP (T03): Fase 2 (Submontagem · Gargalo) · 45 s parados · Motivo: Falta de material · Desperdício: Movimentação + Espera."
+                CorrectIdx = 1,
+                WrongHint = "Pense num funil: acelerar antes da boca estreita (Gargalo) não aumenta a saída, só enche de peças paradas!",
+                CarryAfterConfirm = CarryItemKind.NokSamples,
+                TriggerWristBeep = true
             },
-            ["E03_Stop_Fase3"] = new StopSpec
+            new StepSpec
             {
-                ItemId = "E03_Stop_Fase3",
-                Badge = "CHAMADO 3 DE 4 · PARADA 30 s",
-                Title = "Microparada por Carcaça com Rebarba (NOK) na Fase 3",
-                PhaseLocation = "Fase 3 · Célula Robótica & Teste Final (Linha C)",
+                StepNum = 7,
+                ItemId = "E03_Step_7_Qualidade",
+                ShortTitle = "Inspeção NOK na Sala de Qualidade (30 s)",
+                SectorLocation = "Galpão 1 (Norte) · Sala de Qualidade & Metrologia",
                 DowntimeSec = 30,
-                SceneStory = "A Célula Robótica teve uma parada de 30 segundos porque chegaram 3 carcaças do PV-400 com rebarba fora do padrão (peças NOK), travando o encaixe e obrigando retrabalho manual.",
-                Q1 = "1. Peças fora do padrão que travam a linha e precisam ser refeitas ou descartadas são qual desperdício Lean?",
-                Q1Opts = new[]
+                GuideDoingNow = "Carregando Caixa Vermelha (3 peças NOK c/ rebarba) até a Sala de Qualidade.",
+                GuideImportance = "Defeitos obrigam retrabalho, desvios no trajeto e derrubam a Qualidade (Q) do OEE!",
+                GuideNextDest = "Ponto [7] · Sala de Qualidade (Faixa Norte do G1)",
+                CardStory = "Você entregou as 3 carcaças com rebarba na Sala de Qualidade (30 s de parada por Defeitos/Retrabalho) e recebeu a liberação do restante do lote PV-400 OK!\n\nPegue agora a Caixa Verde (Lote Final PV-400 OK) nas mãos e leve até a Expedição Final no Galpão 2 (Ponto 8)!",
+                Question = "Peças fora do padrão (rebarba/NOK) que precisam ser segregadas ou refeitas derrubam qual pilar do OEE?",
+                Options = new[]
                 {
-                    "Transporte (mover paletes)",
-                    "Defeitos / Retrabalho (peças NOK)",
-                    "Movimentação do operador"
+                    "Qualidade (Q) — porcentagem de peças boas de primeira (Desperdício de Defeitos)",
+                    "Apenas o ritmo da empilhadeira",
+                    "Não afeta o OEE"
                 },
-                Q1Correct = 1,
-                Q1Hint = "Dica: tudo que sai fora do padrão exigindo refazer, consertar ou jogar fora entra no desperdício de DEFEITOS / RETRABALHO.",
-                Q2 = "2. Qual dos 3 pilares do OEE cai diretamente quando a linha produz peças com defeito (NOK)?",
-                Q2Opts = new[]
-                {
-                    "Qualidade (Q) — porcentagem de peças que saíram boas (OK)",
-                    "Apenas a distância do Diagrama Espaguete",
-                    "Nenhum pilar muda se retrabalhar depois"
-                },
-                Q2Correct = 0,
-                Q2Hint = "Dica fácil: Qualidade (Q) mede quantas peças saíram BOAS de primeira! Peça NOK derruba a Qualidade e ainda rouba tempo da linha.",
-                ErpSummary = "Anotado para o ERP (T03): Fase 3 (Célula Robótica) · 30 s parados · Motivo: Peça NOK c/ rebarba · Desperdício: Defeitos/Retrabalho (impacta Qualidade Q)."
+                CorrectIdx = 0,
+                WrongHint = "Peça com defeito/retrabalho ataca diretamente a QUALIDADE (Q) do OEE!",
+                CarryAfterConfirm = CarryItemKind.FinishedLotPv400,
+                TriggerWristBeep = true
             },
-            ["E03_Stop_Galpao2"] = new StopSpec
+            new StepSpec
             {
-                ItemId = "E03_Stop_Galpao2",
-                Badge = "CHAMADO 4 DE 4 · ESPERA 60 s",
-                Title = "Acúmulo de Caixas Paradas & Viagens Extras no Galpão 2",
-                PhaseLocation = "Galpão 2 · Corredor de Picking & Logística (Atravessando do G1 → G2!)",
+                StepNum = 8,
+                ItemId = "E03_Step_8_ExpedicaoG2",
+                ShortTitle = "Entrega na Expedição Final (Galpão 2 · 60 s)",
+                SectorLocation = "Galpão 2 · Docas de Expedição Final (Saída do Produto)",
                 DowntimeSec = 60,
-                SceneStory = "Você atravessou do Galpão 1 até o Galpão 2 (veja no Mapa [M] como seu rastro Espaguete aumentou!). Aqui há caixas paradas há 60 segundos acumulando estoque e viagens extras levando paletes meio vazios entre os galpões.",
-                Q1 = "1. Pilhas de caixas paradas esperando + levar materiais de um galpão ao outro à toa são quais desperdícios?",
-                Q1Opts = new[]
+                GuideDoingNow = "Levando Caixa Verde (Lote Final PV-400 OK) até as Docas de Expedição no Galpão 2!",
+                GuideImportance = "Última etapa da jornada! Ao concluir, seu Espaguete e OEE vão direto para o PRAXIS ERP!",
+                GuideNextDest = "Ponto [8] · Docas de Expedição (Galpão 2 Sul-Leste)",
+                CardStory = "PARABÉNS! Você atravessou toda a planta e entregou o Lote Final PV-400 na Expedição do Galpão 2! Aqui você ainda notou caixas paradas há 60 segundos esperando carregamento (Estoque Excessivo / WIP).\n\nVocê vivenciou de ponta a ponta o fluxo real — e desenhou um Diagrama Espaguete completo!",
+                Question = "Qual o principal objetivo de medir toda essa jornada hoje (Diagnóstico Inicial) antes do Encontro 04?",
+                Options = new[]
                 {
-                    "Estoque Excessivo (peças paradas / WIP) + Transporte (mover materiais demais)",
-                    "Apenas Defeitos na pintura",
-                    "Apenas falta de EPI NR-06"
+                    "Provar com números reais (metros, paradas e OEE) onde a fábrica perde tempo para priorizar melhorias",
+                    "Apenas decorar nomes de máquinas",
+                    "Descobrir quem punir na fábrica"
                 },
-                Q1Correct = 0,
-                Q1Hint = "Lembre a dupla: acumular caixas paradas = ESTOQUE EXCESSIVO; carregar peças/paletes de um lado ao outro à toa = TRANSPORTE!",
-                Q2 = "2. Por que estamos fazendo este Diagnóstico Inicial (medindo tudo hoje) antes de mudar a fábrica?",
-                Q2Opts = new[]
-                {
-                    "Apenas para preencher papel sem utilidade",
-                    "Porque sem números reais de hoje (paradas, metros e OEE), não dá para priorizar nem provar o ganho no Encontro 04",
-                    "Para descobrir quem culpar no turno"
-                },
-                Q2Correct = 1,
-                Q2Hint = "Regra de ouro da indústria: 'quem não mede, não gerencia!' Os números de hoje são a fotografia base para provarmos a melhoria no Encontro 04.",
-                ErpSummary = "Anotado para o ERP (T03): Galpão 2 (Logística) · 60 s espera/acúmulo · Desperdício: Estoque Excessivo + Transporte. Total das 4 ocorrências: 285 s!"
+                CorrectIdx = 0,
+                WrongHint = "Na indústria, primeiro medimos a situação real com dados (Espaguete + Paradas + OEE) para atacar os maiores desperdícios!",
+                CarryAfterConfirm = CarryItemKind.None,
+                TriggerWristBeep = true
             }
         };
 
         private Canvas _canvas;
         private RectTransform _canvasRt;
+
+        // Card Guia Fixo na tela (durante o Encontro 03)
+        private GameObject _guideRoot;
+        private Text _txtGuideHeader;
+        private Text _txtGuideCarry;
+        private Text _txtGuideDoing;
+        private Text _txtGuideNext;
+
+        // Modal da Etapa ao apertar [E]
         private GameObject _veilRoot;
         private GameObject _cardRoot;
         private RectTransform _cardRt;
@@ -188,30 +288,28 @@ namespace PraxisVirtual.Unity
         private Text _txtSector;
         private Text _txtStory;
         private Text _txtQ1;
-        private Text _txtQ2;
         private Text _txtFeedback;
         private Image _imgFeedbackBg;
         private GameObject _feedbackBox;
         private Text _txtConfirmBtn;
         private Text _txtExpandBtn;
+        private GameObject _btnOpenErpGo;
         private ScrollRect _scrollRect;
 
-        private readonly Button[] _q1Btns = new Button[3];
-        private readonly Image[] _q1Imgs = new Image[3];
-        private readonly Text[] _q1Txts = new Text[3];
-        private readonly Button[] _q2Btns = new Button[3];
-        private readonly Image[] _q2Imgs = new Image[3];
-        private readonly Text[] _q2Txts = new Text[3];
+        private readonly Button[] _optBtns = new Button[3];
+        private readonly Image[] _optImgs = new Image[3];
+        private readonly Text[] _optTxts = new Text[3];
 
         private MvpInteractable _activeTarget;
         private MvpPlayerController _player;
         private SimulationRunner _runner;
-        private StopSpec _currentSpec;
-        private int _sel1 = -1;
-        private int _sel2 = -1;
+        private StepSpec _currentSpec;
+        private int _sel = -1;
         private bool _alreadyDone;
         private bool _isExpanded;
         private int _openedFrame;
+        private float _guideTick;
+        private readonly Dictionary<int, Transform> _stepTransforms = new Dictionary<int, Transform>();
 
         private void Awake()
         {
@@ -220,6 +318,8 @@ namespace PraxisVirtual.Unity
 
         private void Start()
         {
+            _runner = FindFirstObjectByType<SimulationRunner>();
+            _player = FindFirstObjectByType<MvpPlayerController>();
             BuildUi();
         }
 
@@ -230,7 +330,7 @@ namespace PraxisVirtual.Unity
 
         private void BuildUi()
         {
-            var cGo = new GameObject("PraxisVirtual_DiagnosticStopE03_Canvas");
+            var cGo = new GameObject("PraxisVirtual_JourneyE03_Canvas");
             cGo.transform.SetParent(transform, false);
             _canvas = cGo.AddComponent<Canvas>();
             _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -244,30 +344,63 @@ namespace PraxisVirtual.Unity
             scaler.matchWidthOrHeight = 0.5f;
             cGo.AddComponent<GraphicRaycaster>();
 
+            BuildLiveJourneyGuideHud(cGo.transform);
+            BuildStepModal(cGo.transform);
+        }
+
+        private void BuildLiveJourneyGuideHud(Transform root)
+        {
+            // Card Guia compacto no canto superior esquerdo (abaixo da TopBar — nunca sobrepõe KPIs nem Minimapa!)
+            _guideRoot = PraxisUiKit.MakeRoundedPanel("JourneyE03_GuideCard", root, new Color(0.045f, 0.080f, 0.145f, 0.92f), useSmallRadius: false, raycast: false);
+            PraxisUiKit.SetRect(_guideRoot, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -78), new Vector2(430, 186));
+            PraxisUiKit.AddBorderOutline(_guideRoot.transform, new Color(0.98f, 0.54f, 0.14f, 0.80f));
+
+            var hdr = PraxisUiKit.MakeRoundedPanel("GHdr", _guideRoot.transform, new Color(0.14f, 0.22f, 0.34f, 0.96f), useSmallRadius: true, raycast: false);
+            PraxisUiKit.SetRect(hdr, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -6), new Vector2(-12, 32));
+            _txtGuideHeader = PraxisUiKit.MakeText("GTitle", hdr.transform, "JORNADA DO LOTE OP-408  ·  ETAPA 1 DE 8", 13, FontStyle.Bold, PraxisUiKit.ColAmber, TextAnchor.MiddleLeft);
+            PraxisUiKit.SetRect(_txtGuideHeader.gameObject, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(10, 0), new Vector2(-20, 0));
+
+            _txtGuideCarry = PraxisUiKit.MakeText("GCarry", _guideRoot.transform, "Pulseira Tablet: Ativo | Mãos livres", 12, FontStyle.Bold, PraxisUiKit.ColCyan, TextAnchor.UpperLeft);
+            PraxisUiKit.SetRect(_txtGuideCarry.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(12, -44), new Vector2(-24, 20));
+
+            _txtGuideDoing = PraxisUiKit.MakeText("GDoing", _guideRoot.transform, "", 13, FontStyle.Normal, PraxisUiKit.ColTextMain, TextAnchor.UpperLeft);
+            _txtGuideDoing.lineSpacing = 1.18f;
+            PraxisUiKit.SetRect(_txtGuideDoing.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(12, -66), new Vector2(-24, 68));
+
+            var nextBox = PraxisUiKit.MakeRoundedPanel("GNextBox", _guideRoot.transform, new Color(0.06f, 0.26f, 0.20f, 0.92f), useSmallRadius: true, raycast: false);
+            PraxisUiKit.SetRect(nextBox, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(-16, 40));
+            _txtGuideNext = PraxisUiKit.MakeText("GNext", nextBox.transform, "Próximo: Ponto [1]", 13, FontStyle.Bold, new Color(0.76f, 0.99f, 0.86f), TextAnchor.MiddleLeft);
+            PraxisUiKit.SetRect(_txtGuideNext.gameObject, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(10, 0), new Vector2(-20, 0));
+
+            _guideRoot.SetActive(false);
+        }
+
+        private void BuildStepModal(Transform root)
+        {
             _veilRoot = new GameObject("DiagStop_Veil", typeof(RectTransform), typeof(Image));
-            _veilRoot.transform.SetParent(cGo.transform, false);
+            _veilRoot.transform.SetParent(root, false);
             PraxisUiKit.StretchFull(_veilRoot);
             _veilRoot.GetComponent<Image>().color = new Color(0.02f, 0.04f, 0.08f, 0.44f);
 
             _cardRoot = PraxisUiKit.MakeRoundedPanel("DiagStop_Card", _veilRoot.transform, PraxisUiKit.ColBgDark, useSmallRadius: false, raycast: true);
             _cardRt = _cardRoot.GetComponent<RectTransform>();
-            PraxisUiKit.SetRect(_cardRoot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(920f, 720f));
+            PraxisUiKit.SetRect(_cardRoot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(880f, 640f));
             PraxisUiKit.AddBorderOutline(_cardRoot.transform, new Color(0.96f, 0.56f, 0.14f, 0.85f));
 
             var hdr = PraxisUiKit.MakeRoundedPanel("Header", _cardRoot.transform, PraxisUiKit.ColCardAlt, useSmallRadius: true, raycast: true);
             PraxisUiKit.SetRect(hdr, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -10), new Vector2(-20, 74));
             _dragger = DraggableUiPanel.Attach(hdr, _cardRt);
 
-            _txtBadge = PraxisUiKit.MakeText("Badge", hdr.transform, "CHAMADO 1 DE 4", 13, FontStyle.Bold, PraxisUiKit.ColAmber, TextAnchor.UpperLeft);
+            _txtBadge = PraxisUiKit.MakeText("Badge", hdr.transform, "ETAPA 1 DE 8", 13, FontStyle.Bold, PraxisUiKit.ColAmber, TextAnchor.UpperLeft);
             PraxisUiKit.SetRect(_txtBadge.gameObject, new Vector2(0, 1), new Vector2(0.6f, 1), new Vector2(0, 1), new Vector2(16, -8), new Vector2(0, 20));
 
-            _txtCounter = PraxisUiKit.MakeText("Counter", hdr.transform, "RONDA E03: 0/4 CHAMADOS", 13, FontStyle.Bold, PraxisUiKit.ColEmerald, TextAnchor.UpperRight);
+            _txtCounter = PraxisUiKit.MakeText("Counter", hdr.transform, "JORNADA OP-408: 0/8", 13, FontStyle.Bold, PraxisUiKit.ColEmerald, TextAnchor.UpperRight);
             PraxisUiKit.SetRect(_txtCounter.gameObject, new Vector2(0.5f, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-132, -8), new Vector2(0, 20));
 
-            _txtTitle = PraxisUiKit.MakeText("Title", hdr.transform, "Ocorrência na Produção", 20, FontStyle.Bold, PraxisUiKit.ColTextMain, TextAnchor.LowerLeft);
+            _txtTitle = PraxisUiKit.MakeText("Title", hdr.transform, "Etapa da Jornada", 20, FontStyle.Bold, PraxisUiKit.ColTextMain, TextAnchor.LowerLeft);
             PraxisUiKit.SetRect(_txtTitle.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(16, 22), new Vector2(-148, 28));
 
-            _txtSector = PraxisUiKit.MakeText("Sector", hdr.transform, "Fase | Arraste para mover", 13, FontStyle.Normal, PraxisUiKit.ColTextMuted, TextAnchor.LowerLeft);
+            _txtSector = PraxisUiKit.MakeText("Sector", hdr.transform, "Setor | Arraste para mover", 13, FontStyle.Normal, PraxisUiKit.ColTextMuted, TextAnchor.LowerLeft);
             PraxisUiKit.SetRect(_txtSector.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(16, 4), new Vector2(-148, 18));
 
             var bExpand = PraxisUiKit.MakeButton("BtnExpand", hdr.transform, "Ampliar", new Color(0.11f, 0.28f, 0.44f, 1f), Color.white, 13, ToggleExpand);
@@ -291,7 +424,7 @@ namespace PraxisVirtual.Unity
             crt.anchorMax = new Vector2(1, 1);
             crt.pivot = new Vector2(0.5f, 1);
             crt.anchoredPosition = Vector2.zero;
-            crt.sizeDelta = new Vector2(0, 500);
+            crt.sizeDelta = new Vector2(0, 460);
 
             var vlg = content.GetComponent<VerticalLayoutGroup>();
             vlg.padding = new RectOffset(16, 16, 14, 16);
@@ -300,7 +433,6 @@ namespace PraxisVirtual.Unity
             vlg.childControlHeight = true;
             vlg.childForceExpandWidth = true;
             vlg.childForceExpandHeight = false;
-
             content.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             _scrollRect = bodyPanel.AddComponent<ScrollRect>();
@@ -312,26 +444,17 @@ namespace PraxisVirtual.Unity
             _scrollRect.scrollSensitivity = 26f;
 
             var storyBox = MakeContentCard(content.transform, "StoryBox", new Color(0.24f, 0.13f, 0.05f, 0.96f), 10);
-            MakeLayoutLabel(storyBox.transform, "StoryLbl", "O QUE ACONTECEU AGORA NESTE POSTO:", 13, FontStyle.Bold, PraxisUiKit.ColAmber);
+            MakeLayoutLabel(storyBox.transform, "StoryLbl", "O QUE ESTÁ ACONTECENDO NESTA ETAPA:", 13, FontStyle.Bold, PraxisUiKit.ColAmber);
             _txtStory = MakeLayoutLabel(storyBox.transform, "StoryBody", "", 16, FontStyle.Normal, PraxisUiKit.ColTextMain);
             _txtStory.lineSpacing = 1.28f;
 
-            var q1Box = MakeContentCard(content.transform, "Q1Box", PraxisUiKit.ColCard, 8);
-            _txtQ1 = MakeLayoutLabel(q1Box.transform, "Q1Title", "1.", 16, FontStyle.Bold, PraxisUiKit.ColTextMain);
+            var qBox = MakeContentCard(content.transform, "QBox", PraxisUiKit.ColCard, 8);
+            _txtQ1 = MakeLayoutLabel(qBox.transform, "QTitle", "Pergunta:", 16, FontStyle.Bold, PraxisUiKit.ColTextMain);
             _txtQ1.lineSpacing = 1.22f;
             for (int i = 0; i < 3; i++)
             {
                 int idx = i;
-                MakeOptionButton(q1Box.transform, $"Q1Opt_{i}", () => { if (!_alreadyDone) { _sel1 = idx; IndustrialAudioEngine.PlayUiClick(); RefreshColors(); } }, out _q1Btns[i], out _q1Imgs[i], out _q1Txts[i]);
-            }
-
-            var q2Box = MakeContentCard(content.transform, "Q2Box", PraxisUiKit.ColCard, 8);
-            _txtQ2 = MakeLayoutLabel(q2Box.transform, "Q2Title", "2.", 16, FontStyle.Bold, PraxisUiKit.ColTextMain);
-            _txtQ2.lineSpacing = 1.22f;
-            for (int i = 0; i < 3; i++)
-            {
-                int idx = i;
-                MakeOptionButton(q2Box.transform, $"Q2Opt_{i}", () => { if (!_alreadyDone) { _sel2 = idx; IndustrialAudioEngine.PlayUiClick(); RefreshColors(); } }, out _q2Btns[i], out _q2Imgs[i], out _q2Txts[i]);
+                MakeOptionButton(qBox.transform, $"Opt_{i}", () => { if (!_alreadyDone) { _sel = idx; IndustrialAudioEngine.PlayUiClick(); RefreshColors(); } }, out _optBtns[i], out _optImgs[i], out _optTxts[i]);
             }
 
             _feedbackBox = MakeContentCard(content.transform, "FeedbackBox", new Color(0.06f, 0.25f, 0.18f, 0.96f), 10);
@@ -341,10 +464,14 @@ namespace PraxisVirtual.Unity
             _feedbackBox.SetActive(false);
 
             var btnCancel = PraxisUiKit.MakeButton("BtnCancel", _cardRoot.transform, "Fechar [ESC]", PraxisUiKit.ColCardAlt, PraxisUiKit.ColTextMain, 15, Close);
-            PraxisUiKit.SetRect(btnCancel, new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 0), new Vector2(14, 14), new Vector2(150, 46));
+            PraxisUiKit.SetRect(btnCancel, new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 0), new Vector2(14, 14), new Vector2(140, 46));
 
-            var btnConfirmGo = PraxisUiKit.MakeButton("BtnConfirm", _cardRoot.transform, "Registrar Apontamento na Folha", PraxisUiKit.ColEmeraldDark, Color.white, 16, ConfirmStop);
-            PraxisUiKit.SetRect(btnConfirmGo, new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-14, 14), new Vector2(360, 46));
+            _btnOpenErpGo = PraxisUiKit.MakeButton("BtnOpenErpDone", _cardRoot.transform, "Abrir Meu Relatório no PRAXIS ERP ↗", new Color(0.06f, 0.44f, 0.76f, 1f), Color.white, 15, OpenErpFromModal);
+            PraxisUiKit.SetRect(_btnOpenErpGo, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-20, 14), new Vector2(310, 46));
+            _btnOpenErpGo.SetActive(false);
+
+            var btnConfirmGo = PraxisUiKit.MakeButton("BtnConfirm", _cardRoot.transform, "Confirmar Etapa & Avançar ▶", PraxisUiKit.ColEmeraldDark, Color.white, 16, ConfirmStep);
+            PraxisUiKit.SetRect(btnConfirmGo, new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-14, 14), new Vector2(300, 46));
             _txtConfirmBtn = btnConfirmGo.GetComponentInChildren<Text>();
 
             _veilRoot.SetActive(false);
@@ -367,8 +494,7 @@ namespace PraxisVirtual.Unity
         {
             var t = PraxisUiKit.MakeText(name, parent, text, size, style, col, TextAnchor.UpperLeft);
             t.verticalOverflow = VerticalWrapMode.Overflow;
-            var le = t.gameObject.AddComponent<LayoutElement>();
-            le.flexibleWidth = 1f;
+            t.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
             return t;
         }
 
@@ -400,17 +526,29 @@ namespace PraxisVirtual.Unity
         public void Open(MvpInteractable target, MvpPlayerController player, SimulationRunner runner)
         {
             if (target == null || runner == null || runner.Session == null) return;
-            if (!Specs.TryGetValue(target.itemId ?? "", out _currentSpec)) return;
+            StepSpec found = null;
+            for (int i = 0; i < Steps.Length; i++)
+                if (Steps[i].ItemId == target.itemId) { found = Steps[i]; break; }
+            if (found == null) return;
+
+            int activeStep = GetCurrentStepNumber(runner.Session);
+            if (found.StepNum > activeStep)
+            {
+                IndustrialAudioEngine.PlayChime(false);
+                if (player != null)
+                    player.ShowToast($"Siga a sequência! Vá primeiro ao Ponto [{activeStep}]: {Steps[activeStep - 1].ShortTitle}.", 5.5f);
+                return;
+            }
 
             _activeTarget = target;
             _player = player;
             _runner = runner;
+            _currentSpec = found;
             _openedFrame = Time.frameCount;
 
             var s = runner.Session;
             _alreadyDone = s.missoesBlocos != null && s.missoesBlocos.TryGetValue(_currentSpec.ItemId, out var v) && v is bool b && b;
-            _sel1 = _alreadyDone ? _currentSpec.Q1Correct : -1;
-            _sel2 = _alreadyDone ? _currentSpec.Q2Correct : -1;
+            _sel = _alreadyDone ? _currentSpec.CorrectIdx : -1;
 
             if (_dragger != null) _dragger.ResetDragFlag();
             RefreshContent();
@@ -427,18 +565,102 @@ namespace PraxisVirtual.Unity
             if (_veilRoot != null) _veilRoot.SetActive(false);
         }
 
+        public void ResetJourneyCarry()
+        {
+            Close();
+            if (PlayerCarryAndWristTablet.Instance != null)
+                PlayerCarryAndWristTablet.Instance.SetCarryItem(CarryItemKind.None);
+        }
+
         private void Update()
         {
-            if (_activeTarget == null) return;
-            bool esc = false;
+            if (_activeTarget != null)
+            {
+                bool esc = false;
 #if ENABLE_INPUT_SYSTEM
-            if (Keyboard.current != null && Time.frameCount > _openedFrame)
-                esc = Keyboard.current.escapeKey.wasPressedThisFrame;
+                if (Keyboard.current != null && Time.frameCount > _openedFrame)
+                    esc = Keyboard.current.escapeKey.wasPressedThisFrame;
 #else
-            if (Time.frameCount > _openedFrame)
-                esc = Input.GetKeyDown(KeyCode.Escape);
+                if (Time.frameCount > _openedFrame)
+                    esc = Input.GetKeyDown(KeyCode.Escape);
 #endif
-            if (esc) Close();
+                if (esc) Close();
+            }
+
+            _guideTick += Time.unscaledDeltaTime;
+            if (_guideTick >= 0.30f)
+            {
+                _guideTick = 0f;
+                RefreshLiveGuideHud();
+            }
+        }
+
+        private void RefreshLiveGuideHud()
+        {
+            if (_guideRoot == null) return;
+            if (_runner == null) _runner = FindFirstObjectByType<SimulationRunner>();
+            if (_player == null) _player = FindFirstObjectByType<MvpPlayerController>();
+
+            bool show = _runner != null && _runner.Session != null
+                        && _runner.Session.cenarioAtivo == "B1_ANTES"
+                        && !MvpIndustrialHud.IsUiBlockingMovement
+                        && !IsOpen;
+            if (_guideRoot.activeSelf != show) _guideRoot.SetActive(show);
+            if (!show) return;
+
+            var s = _runner.Session;
+            if (!s.epiEquipado)
+            {
+                _txtGuideHeader.text = "JORNADA DO LOTE OP-408  ·  PREPARAÇÃO";
+                _txtGuideCarry.text = "Passo inicial: Trocar roupa no Vestiário e equipar Kit Básico NR-06";
+                _txtGuideDoing.text = "Antes de entrar no chão de fábrica, passe pela Recepção SST e equipe seu Kit Básico no Dispenser NR-06. Depois aperte [T] para ligar o rastro Espaguete!";
+                _txtGuideNext.text = "▶ Próximo: Vestiário & Dispenser de EPIs NR-06";
+                return;
+            }
+
+            int stepNum = GetCurrentStepNumber(s);
+            string carryText = PlayerCarryAndWristTablet.Instance != null
+                ? PlayerCarryAndWristTablet.Instance.CurrentCarryLabel
+                : "Mãos livres (Tablet de Pulso ativo)";
+            string trailFlag = (_player != null && _player.showSpaghettiTrail) ? "Trilha [T]: ON" : "Ligue Trilha [T]!";
+
+            if (stepNum > Steps.Length)
+            {
+                _txtGuideHeader.text = "JORNADA CONCLUÍDA (8/8)  ·  SINCRONIZADO NO ERP!";
+                _txtGuideCarry.text = $"Distância Espaguete: {s.distanciaAntesM:0.0} m  |  Dados enviados ao PRAXIS ERP ✓";
+                _txtGuideDoing.text = "Você completou toda a jornada do Lote OP-408 (Docas -> Baia WMS -> Almoxarifado -> PCP -> Fases 1-3 -> Manutenção -> Qualidade -> Expedição)!";
+                _txtGuideNext.text = "▶ Confira OEE [O] e clique em 'Abrir PRAXIS ERP' (canto direito)!";
+                return;
+            }
+
+            var st = Steps[stepNum - 1];
+            string distSuffix = "";
+            Transform targetTf = FindStepTransform(stepNum, st.ItemId);
+            if (targetTf != null && _player != null)
+            {
+                float d = Vector3.Distance(_player.transform.position, targetTf.position);
+                distSuffix = $"  ({d:0} m)";
+            }
+
+            _txtGuideHeader.text = $"JORNADA OP-408  ·  ETAPA {stepNum} DE 8  ({trailFlag})";
+            _txtGuideCarry.text = $"⌚ {carryText}";
+            _txtGuideDoing.text = $"{st.GuideDoingNow}\nImportância: {st.GuideImportance}";
+            _txtGuideNext.text = $"▶ Vá para: {st.GuideNextDest}{distSuffix}";
+        }
+
+        private Transform FindStepTransform(int stepNum, string itemId)
+        {
+            if (_stepTransforms.TryGetValue(stepNum, out var cached) && cached != null) return cached;
+            for (int i = 0; i < MvpInteractable.All.Count; i++)
+            {
+                var it = MvpInteractable.All[i];
+                if (it != null && it.itemId == itemId)
+                {
+                    _stepTransforms[stepNum] = it.transform;
+                    return it.transform;
+                }
+            }
+            return null;
         }
 
         private void ApplyResponsiveSize()
@@ -447,8 +669,8 @@ namespace PraxisVirtual.Unity
             float availW = Mathf.Max(360f, _canvasRt.rect.width - 36f);
             float availH = Mathf.Max(360f, _canvasRt.rect.height - 96f);
             bool narrow = _canvasRt.rect.width < 1100f;
-            float targetW = narrow ? availW : (_isExpanded ? 1140f : 920f);
-            float targetH = narrow ? availH : (_isExpanded ? 840f : 720f);
+            float targetW = narrow ? availW : (_isExpanded ? 1100f : 880f);
+            float targetH = narrow ? availH : (_isExpanded ? 780f : 640f);
             _cardRt.sizeDelta = new Vector2(Mathf.Min(targetW, availW), Mathf.Min(targetH, availH));
             if (_dragger != null) _dragger.ClampToViewport();
         }
@@ -468,36 +690,36 @@ namespace PraxisVirtual.Unity
 
             if (_txtBadge != null)
             {
-                _txtBadge.text = _alreadyDone ? $"[REGISTRADO] {_currentSpec.Badge}" : _currentSpec.Badge;
+                string extra = _currentSpec.DowntimeSec > 0 ? $" · PARADA {_currentSpec.DowntimeSec} s" : "";
+                _txtBadge.text = _alreadyDone ? $"[CONCLUÍDA] ETAPA {_currentSpec.StepNum} DE 8{extra}" : $"ETAPA {_currentSpec.StepNum} DE 8{extra}";
                 _txtBadge.color = _alreadyDone ? PraxisUiKit.ColEmerald : PraxisUiKit.ColAmber;
             }
-            if (_txtCounter != null) _txtCounter.text = $"RONDA E03: {doneCount}/4 CHAMADOS";
-            if (_txtTitle != null) _txtTitle.text = _currentSpec.Title;
-            if (_txtSector != null) _txtSector.text = $"{_currentSpec.PhaseLocation}  |  Arraste para mover";
-            if (_txtStory != null) _txtStory.text = _currentSpec.SceneStory;
-            if (_txtQ1 != null) _txtQ1.text = _currentSpec.Q1;
-            if (_txtQ2 != null) _txtQ2.text = _currentSpec.Q2;
+            if (_txtCounter != null) _txtCounter.text = $"JORNADA OP-408: {doneCount}/8";
+            if (_txtTitle != null) _txtTitle.text = _currentSpec.ShortTitle;
+            if (_txtSector != null) _txtSector.text = $"{_currentSpec.SectorLocation}  |  Arraste para mover";
+            if (_txtStory != null) _txtStory.text = _currentSpec.CardStory;
+            if (_txtQ1 != null) _txtQ1.text = _currentSpec.Question;
 
             for (int i = 0; i < 3; i++)
-            {
-                if (_q1Txts[i] != null) _q1Txts[i].text = $"{(char)('A' + i)})  {_currentSpec.Q1Opts[i]}";
-                if (_q2Txts[i] != null) _q2Txts[i].text = $"{(char)('A' + i)})  {_currentSpec.Q2Opts[i]}";
-            }
+                if (_optTxts[i] != null) _optTxts[i].text = $"{(char)('A' + i)})  {_currentSpec.Options[i]}";
 
             RefreshColors();
 
             if (_alreadyDone)
             {
-                string nextMsg = doneCount >= 4
-                    ? "RONDA 4/4 CONCLUÍDA! Agora abra o botão OEE [O] no topo, converse com o Supervisor Carlos [E] e exporte o arquivo .simlab v3 + Espaguete PNG (no Mapa [M]) para o PRAXIS ERP!"
-                    : $"Chamado registrado ({doneCount}/4)! Continue andando até os próximos anéis laranjas no piso (faltam {4 - doneCount}).";
-                ShowFeedback(true, $"APONTAMENTO SALVO NO .SIMLAB!\n{nextMsg}\n\n{_currentSpec.ErpSummary}");
-                if (_txtConfirmBtn != null) _txtConfirmBtn.text = "Concluído — Continuar Ronda";
+                bool allDone = doneCount >= 8;
+                string msg = allDone
+                    ? $"JORNADA COMPLETA (8/8) · DISTÂNCIA: {_runner.Session.distanciaAntesM:0.0} m!\nSeus dados, OEE e a imagem do Espaguete já foram SINCRONIZADOS AUTOMATICAMENTE no seu PRAXIS ERP (zero upload de arquivo!). Clique abaixo para abrir o ERP e fazer a análise da Oficina SENAI!"
+                    : $"ETAPA {_currentSpec.StepNum}/8 CONCLUÍDA!\nSiga agora para o Ponto [{_currentSpec.StepNum + 1}]: {Steps[_currentSpec.StepNum].ShortTitle} (o anel numerado já acendeu no piso!).";
+                ShowFeedback(true, msg);
+                if (_txtConfirmBtn != null) _txtConfirmBtn.text = allDone ? "Concluir & Fechar" : $"Ir para Etapa {_currentSpec.StepNum + 1} ▶";
+                if (_btnOpenErpGo != null) _btnOpenErpGo.SetActive(allDone);
             }
             else
             {
                 if (_feedbackBox != null) _feedbackBox.SetActive(false);
-                if (_txtConfirmBtn != null) _txtConfirmBtn.text = "Registrar Apontamento na Folha";
+                if (_btnOpenErpGo != null) _btnOpenErpGo.SetActive(false);
+                if (_txtConfirmBtn != null) _txtConfirmBtn.text = "Confirmar Etapa & Avançar ▶";
             }
         }
 
@@ -505,71 +727,97 @@ namespace PraxisVirtual.Unity
         {
             for (int i = 0; i < 3; i++)
             {
-                if (_q1Imgs[i] != null)
-                {
-                    if (_alreadyDone && _currentSpec != null && i == _currentSpec.Q1Correct)
-                        _q1Imgs[i].color = PraxisUiKit.ColCardSel;
-                    else if (_sel1 == i)
-                        _q1Imgs[i].color = new Color(0.08f, 0.34f, 0.48f, 1f);
-                    else
-                        _q1Imgs[i].color = PraxisUiKit.ColCardAlt;
-                }
-                if (_q2Imgs[i] != null)
-                {
-                    if (_alreadyDone && _currentSpec != null && i == _currentSpec.Q2Correct)
-                        _q2Imgs[i].color = PraxisUiKit.ColCardSel;
-                    else if (_sel2 == i)
-                        _q2Imgs[i].color = new Color(0.08f, 0.34f, 0.48f, 1f);
-                    else
-                        _q2Imgs[i].color = PraxisUiKit.ColCardAlt;
-                }
+                if (_optImgs[i] == null) continue;
+                if (_alreadyDone && _currentSpec != null && i == _currentSpec.CorrectIdx)
+                    _optImgs[i].color = PraxisUiKit.ColCardSel;
+                else if (_sel == i)
+                    _optImgs[i].color = new Color(0.08f, 0.34f, 0.48f, 1f);
+                else
+                    _optImgs[i].color = PraxisUiKit.ColCardAlt;
             }
         }
 
-        private void ConfirmStop()
+        private void ConfirmStep()
         {
             if (_activeTarget == null || _currentSpec == null || _runner == null || _runner.Session == null) return;
             if (_alreadyDone) { Close(); return; }
 
-            if (_sel1 < 0 || _sel2 < 0)
+            if (_sel < 0)
             {
                 IndustrialAudioEngine.PlayChime(false);
-                ShowFeedback(false, "Escolha uma alternativa na Pergunta 1 e na Pergunta 2 antes de registrar o apontamento!");
+                ShowFeedback(false, "Selecione uma alternativa antes de confirmar esta etapa!");
                 return;
             }
-            if (_sel1 != _currentSpec.Q1Correct)
+            if (_sel != _currentSpec.CorrectIdx)
             {
                 IndustrialAudioEngine.PlayChime(false);
-                ShowFeedback(false, $"Reavalie a Pergunta 1:\n{_currentSpec.Q1Hint}");
-                return;
-            }
-            if (_sel2 != _currentSpec.Q2Correct)
-            {
-                IndustrialAudioEngine.PlayChime(false);
-                ShowFeedback(false, $"Reavalie a Pergunta 2:\n{_currentSpec.Q2Hint}");
+                ShowFeedback(false, $"Quase lá! {_currentSpec.WrongHint}");
                 return;
             }
 
             var s = _runner.Session;
             s.missoesBlocos[_currentSpec.ItemId] = true;
             _activeTarget.MarkVisualFixed();
+
+            if (PlayerCarryAndWristTablet.Instance != null)
+            {
+                PlayerCarryAndWristTablet.Instance.SetCarryItem(_currentSpec.CarryAfterConfirm);
+                if (_currentSpec.TriggerWristBeep) PlayerCarryAndWristTablet.Instance.TriggerWristScanBeep();
+            }
+
             CriteriaEvaluator.Evaluate(s);
             _runner.SyncSessionOee();
-            _runner.RecordAuditEvent("E03_PARADA_APONTADA", $"{_currentSpec.ItemId} ({_currentSpec.DowntimeSec}s): {_currentSpec.Title}");
+            _runner.RecordAuditEvent("E03_ETAPA_JORNADA", $"Etapa {_currentSpec.StepNum}/8 ({_currentSpec.ShortTitle} · parada {_currentSpec.DowntimeSec}s) concluída.");
+
+            int doneCount = CountCompleted(s);
+            var minimap = FindFirstObjectByType<PraxisMinimapAndExporter>();
+            if (doneCount >= 8)
+            {
+                s.missoesBlocos["B1_E03_EXPORT_OK"] = true;
+                // Sincroniza AUTOMATICAMENTE .simlab v3 + Espaguete PNG direto no PRAXIS ERP do aluno!
+                _runner.SyncStateDirectlyToErp(minimap);
+            }
+            else
+            {
+                // Sincronização parcial contínua (nunca perde progresso se atualizar a aba!)
+                _runner.SyncStateDirectlyToErp(minimap);
+            }
 
             _alreadyDone = true;
             IndustrialAudioEngine.PlayChime(true);
             RefreshContent();
 
-            int doneCount = CountCompleted(s);
             if (_player != null)
             {
-                if (doneCount >= 4)
-                    _player.ShowToast("[RONDA E03 · 4/4 CONCLUÍDA!] Abra OEE [O], fale com Carlos [E] e exporte .simlab v3 + Espaguete PNG!", 9.0f);
+                if (doneCount >= 8)
+                    _player.ShowToast("[JORNADA OP-408 · 8/8 CONCLUÍDA!] Relatório + Espaguete enviados AUTOMATICAMENTE para o PRAXIS ERP!", 9.0f);
                 else
-                    _player.ShowToast($"[PARADA REGISTRADA · {doneCount}/4] {_currentSpec.Title} (+{_currentSpec.DowntimeSec}s)!", 6.5f);
+                    _player.ShowToast($"[ETAPA {_currentSpec.StepNum}/8 OK!] Próximo destino: Ponto [{_currentSpec.StepNum + 1}] — {Steps[_currentSpec.StepNum].ShortTitle}!", 7.0f);
             }
             if (_scrollRect != null) _scrollRect.verticalNormalizedPosition = 0f;
+        }
+
+        private void OpenErpFromModal()
+        {
+            if (_runner != null)
+            {
+                var minimap = FindFirstObjectByType<PraxisMinimapAndExporter>();
+                _runner.SyncStateDirectlyToErp(minimap);
+            }
+            string baseOrigin = "https://simuador.vercel.app";
+#if UNITY_WEBGL && !UNITY_EDITOR
+            try
+            {
+                if (!string.IsNullOrEmpty(Application.absoluteURL))
+                {
+                    var uri = new Uri(Application.absoluteURL);
+                    baseOrigin = $"{uri.Scheme}://{uri.Authority}";
+                }
+            }
+            catch { }
+#endif
+            PraxisWebBridge.OpenUrl($"{baseOrigin}/erp.html?enc=03&tab=form");
+            Close();
         }
 
         private void ShowFeedback(bool ok, string msg)

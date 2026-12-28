@@ -22,6 +22,7 @@ namespace PraxisVirtual.Unity
         [DllImport("__Internal")] private static extern string PraxisWeb_GetQueryParam(string name);
         [DllImport("__Internal")] private static extern void PraxisWeb_OpenUrl(string url);
         [DllImport("__Internal")] private static extern int  PraxisWeb_IsTouchDevice();
+        [DllImport("__Internal")] private static extern void PraxisWeb_SaveSimSyncToErp(int encId, string simlabJson, string spaghettiB64);
 #endif
 
         public static bool IsWebGlRuntime
@@ -106,6 +107,24 @@ namespace PraxisVirtual.Unity
             try { return PraxisWeb_IsTouchDevice() != 0; } catch { return Application.isMobilePlatform; }
 #else
             return Application.isMobilePlatform;
+#endif
+        }
+
+        /// <summary>
+        /// Sincroniza automaticamente a sessão (.simlab v3 SHA-256 + Espaguete PNG) no localStorage
+        /// compartilhado com o PRAXIS ERP do aluno — eliminando a necessidade de baixar e subir arquivos!
+        /// </summary>
+        public static void SaveSimSyncToErp(int encId, string simlabJson, byte[] spaghettiPngBytes = null)
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            try
+            {
+                string spB64 = (spaghettiPngBytes != null && spaghettiPngBytes.Length > 0)
+                    ? Convert.ToBase64String(spaghettiPngBytes)
+                    : "";
+                PraxisWeb_SaveSimSyncToErp(encId, simlabJson ?? "", spB64);
+            }
+            catch (Exception ex) { Debug.LogWarning($"[PraxisWebBridge] SaveSimSyncToErp: {ex.Message}"); }
 #endif
         }
     }

@@ -465,7 +465,7 @@ namespace PraxisVirtual.Unity
             var bErp = MakeButton("Btn_OpenPraxisErp", _trackerBody.transform, "Abrir PRAXIS ERP (Biblioteca & PDF AVA) ↗", new Color(0.06f, 0.44f, 0.74f, 1f), Color.white, 12, OpenPraxisErpForCurrentEncounter);
             SetRect(bErp, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 48), new Vector2(-20, 32));
 
-            var bSim = MakeButton("Btn_ExportSimlab", _trackerBody.transform, "Exportar .simlab v3", new Color(0.06f, 0.52f, 0.36f, 1f), Color.white, 13, ExportSimlabQuick);
+            var bSim = MakeButton("Btn_ExportSimlab", _trackerBody.transform, "Salvar p/ ERP ✓", new Color(0.06f, 0.52f, 0.36f, 1f), Color.white, 13, ExportSimlabQuick);
             SetRect(bSim, new Vector2(0, 0), new Vector2(0.54f, 0), new Vector2(0, 0), new Vector2(10, 10), new Vector2(-14, 32));
 
             var bLogin = MakeButton("Btn_ChangeEnc", _trackerBody.transform, "Trocar Encontro", ColCardAlt, ColCyan, 13, () => ShowLoginOverlay(true));
@@ -474,18 +474,9 @@ namespace PraxisVirtual.Unity
 
         private void OpenPraxisErpForCurrentEncounter()
         {
-            int encNum = 1;
-            if (runner != null && runner.Session != null)
-            {
-                for (int i = 0; i < SimulationRunner.OfficialScenarios.Length; i++)
-                {
-                    if (SimulationRunner.OfficialScenarios[i].Key == runner.Session.cenarioAtivo)
-                    {
-                        encNum = i + 1;
-                        break;
-                    }
-                }
-            }
+            // Sincroniza AUTOMATICAMENTE os dados + Espaguete PNG no navegador antes de abrir o PRAXIS ERP!
+            if (runner != null) runner.SyncStateDirectlyToErp(minimapExporter);
+            int encNum = runner != null ? runner.GetCurrentEncounterNumber() : 1;
             string baseOrigin = "https://simuador.vercel.app";
 #if UNITY_WEBGL && !UNITY_EDITOR
             try
@@ -942,7 +933,7 @@ namespace PraxisVirtual.Unity
             if (cen == "B1_ANTES")
             {
                 if (idx == 0) return s.epiEquipado && Has("B1_E03_TRAIL_ON");
-                if (idx == 1) return DiagnosticStopModal.CountCompleted(s) >= 4;
+                if (idx == 1) return DiagnosticStopModal.CountCompleted(s) >= 8;
                 if (idx == 2) return Has("B1_E03_OEE_VIEWED") && Has("B1_E03_EXPORT_OK");
             }
             if (idx == 0 && (cen.StartsWith("B1_") || cen == "B2_CONF" || cen == "B2_RNC_MET" || cen == "S5A_LOTO")) return s.epiEquipado;
@@ -1090,7 +1081,7 @@ namespace PraxisVirtual.Unity
             if (InjectionMachineModal.Instance != null) InjectionMachineModal.Instance.Close();
             if (ProductionStationsModal.Instance != null) ProductionStationsModal.Instance.ResetState();
             if (Audit5SModal.Instance != null) Audit5SModal.Instance.Close();
-            if (DiagnosticStopModal.Instance != null) DiagnosticStopModal.Instance.Close();
+            if (DiagnosticStopModal.Instance != null) DiagnosticStopModal.Instance.ResetJourneyCarry();
             if (TrainingScreenController.Instance != null) TrainingScreenController.Instance.ShowSlide(0);
 
             // 3. Configura nova sessão individual + Uniforme padrão Operador Azul SENAI
@@ -1227,14 +1218,21 @@ namespace PraxisVirtual.Unity
         private void ExportSimlabQuick()
         {
             if (runner == null) return;
+            if (runner.Session != null && runner.Session.missoesBlocos != null)
+                runner.Session.missoesBlocos["B1_E03_EXPORT_OK"] = true;
+            // Sincroniza AUTOMATICAMENTE direto no PRAXIS ERP do aluno (sem precisar importar arquivo!)
+            runner.SyncStateDirectlyToErp(minimapExporter);
+            IndustrialAudioEngine.PlayChime(true);
+            if (PraxisWebBridge.IsWebGlRuntime)
+            {
+                if (player != null) player.ShowToast("Salvo e SINCRONIZADO direto no seu PRAXIS ERP (zero upload de arquivo)! Clique em 'Abrir PRAXIS ERP' para ver seu relatório!", 7.5f);
+                return;
+            }
             string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
             string dir = Directory.Exists(desktop) ? desktop : Application.persistentDataPath;
             string tag = runner.Session != null ? runner.Session.cenarioAtivo : "UNITY";
-            if (runner.Session != null && runner.Session.missoesBlocos != null)
-                runner.Session.missoesBlocos["B1_E03_EXPORT_OK"] = true;
             string path = runner.ExportSimlabToFolder(tag, dir);
-            IndustrialAudioEngine.PlayChime(true);
-            if (player != null) player.ShowToast($"Arquivo .simlab v3 SHA-256 salvo! Arraste no docente-auditoria.html:\n{path}", 8.5f);
+            if (player != null) player.ShowToast($"Arquivo .simlab v3 SHA-256 salvo e sincronizado:\n{path}", 7.5f);
         }
 
         private void ExportTelemetryCsvQuick()

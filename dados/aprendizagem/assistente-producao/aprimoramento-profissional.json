@@ -268,13 +268,13 @@
       "simulador": {
         "ativo": true,
         "cenario": "B1_ANTES",
-        "ambiente": "PraxisVirtual 3D — Ronda de 4 Paradas & Desperdícios (Fases 1–3 e G2), Trilha Espaguete [T] e Painel OEE [O]",
-        "chamadaBanner": "Ligue a Trilha Espaguete [T], percorra a planta atendendo os 4 anéis laranjas de Parada/Desperdício (Fases 1–3 e Galpão 2), confira o Painel OEE [O] e exporte .simlab v3 + Espaguete PNG para o PRAXIS ERP (T03)!",
-        "textoBotao": "Abrir Ronda de Paradas 3D (B1_ANTES)"
+        "ambiente": "PraxisVirtual 3D — Jornada Completa do Lote OP-408 (8 Etapas Numeradas c/ Tablet de Pulso, Baia WMS e Auto-Sync ERP)",
+        "chamadaBanner": "Com seu Tablet de Pulso vestível e as mãos livres para carregar caixas, cumpra as 8 etapas numeradas (Docas G2 → Baia WMS → Almoxarifado → PCP 2º Andar → Fase 1 → Manutenção → Qualidade → Expedição). Tudo sincroniza automaticamente no seu PRAXIS ERP!",
+        "textoBotao": "Iniciar Jornada 8 Etapas 3D (B1_ANTES)"
       },
-      "objetivo": "Realizar a Dinâmica Espaguete na sala/oficina e a Ronda de 4 Paradas no Simulador 3D, identificando desperdícios Lean, conferindo os 3 pilares do OEE (D × P × Q) e gerando o Diagnóstico Inicial no PRAXIS ERP (T03).",
-      "cenario": "Você foi escalado pelo Supervisor de Produção (Carlos) para fazer o Diagnóstico Inicial (a 'fotografia real' da fábrica hoje). Nas 3 fases do Atuador PV-400 (Fase 1 Injetora · Fase 2 Submontagem · Fase 3 Robô) e no Galpão 2 estão acontecendo paradas e caminhadas longas — mas a Diretoria só aprova melhorias no Encontro 04 se você provar tudo com números reais. Hoje você faz primeiro uma dinâmica rápida de Espaguete na sala/oficina e depois atende os 4 chamados laranjas no Simulador 3D para medir paradas, metros andados e o OEE inicial!",
-      "dinamica": "Dinâmica prática 'Espaguete na Vida Real' em duplas na sala/oficina (35 min) + Ronda dos 4 Chamados Laranjas no PraxisVirtual 3D com Trilha [T] ativa + auto-importação do .simlab v3 e Espaguete PNG no PRAXIS ERP (T03) + Conferência em Duplas → PDF Oficial no AVA.",
+      "objetivo": "Vivenciar na prática o fluxo completo de 1 lote na Fábrica 3D (sincronizado automaticamente no ERP) e realizar uma análise de campo na Oficina Mecânica real do SENAI desenhando o Espaguete real, identificando desperdícios Lean e avaliando o OEE visualmente (sem cálculos).",
+      "cenario": "Hoje você vai atuar como Assistente de Produção em duas frentes reais! Primeiro, no Simulador 3D, você usa seu Tablet de Pulso (mãos livres) para levar 1 lote do Atuador PV-400 do começo ao fim — retirando matéria-prima nas Docas do Galpão 2, aprovando a saída na Baia de Controle WMS, entregando no Almoxarifado, subindo ao PCP (2º Andar), passando pelas Fases 1-3, desviando para Manutenção e Qualidade até a Expedição Final. Ao concluir, seus dados e seu Diagrama Espaguete vão sozinhos para o ERP! Depois, usando o Checklist de Campo do ERP, você vai até a Oficina Mecânica real do SENAI para mapear o Espaguete real, os desperdícios Lean e o OEE visual da oficina!",
+      "dinamica": "Jornada Guiada de 8 Etapas no Simulador 3D com auto-sincronização direta no ERP (zero upload!) + Análise de Campo na Oficina Mecânica real do SENAI (Checklist + Desenho Espaguete Real + Desperdícios Lean + OEE Visual sem cálculos) + 2 Casos Práticos + Conferência em Duplas → PDF Oficial no AVA.",
       "etapasTurno": [
         {
           "tempo": "Etapa 1 (30 min)",

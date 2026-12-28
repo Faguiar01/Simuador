@@ -40,7 +40,7 @@ namespace PraxisVirtual.Unity
         {
             new ScenarioMeta { EncCode = "ENC 01", Key = "B1_DIAG", Title = "Integração SENAI, EPIs (NR-06) e Mapa de Riscos (T01)", ShortHint = "Faça o onboarding no Centro SENAI (Prof. Fabio + 5 questões), vista uniforme/Kit Básico NR-06, percorra os 2 galpões e exporte a Planta 2D para o PRAXIS ERP (T01).", DefaultRound = "Antes", Objectives = new[] { "Concluir slides + avaliação 5Q no Centro SENAI (Prof. Fabio)", "Trocar para Uniforme PRAXIS + retirar Kit Básico NR-06 (CA válido)", "Exportar Planta 2D Limpa [M] e preencher Mapa de Riscos no PRAXIS ERP (T01)" } },
             new ScenarioMeta { EncCode = "ENC 02", Key = "B1_5S", Title = "Auditoria Fábrica Modelo 5S, NR-23 e NR-26 (T02)", ShortHint = "Com Kit Básico NR-06, audite os 8 pontos da Fábrica Modelo 5S (G1/G2) e contraste no PRAXIS ERP com as fotos da Oficina SENAI (T02).", DefaultRound = "Antes", Objectives = new[] { "Equipar Kit Básico NR-06 e percorrer Galpão 1 e Galpão 2", "Auditar os 8 pontos exemplares de 5S / NR-23 / NR-26 (Rodada Antes)", "Validar sensos 5S com Fernanda e montar Relatório Fotográfico no ERP (T02)" } },
-            new ScenarioMeta { EncCode = "ENC 03", Key = "B1_ANTES", Title = "Diagnóstico Inicial — Ronda de Paradas, Espaguete & OEE (T03)", ShortHint = "Vista o EPI, ative a Trilha Espaguete [T], atenda os 4 chamados laranjas de parada/desperdício (Fases 1–3 e G2), confira OEE [O] e exporte .simlab v3 + Espaguete PNG!", DefaultRound = "Antes", Objectives = new[] { "Equipar EPI NR-06 e ligar a Trilha Espaguete [T] no piso", "Atender os 4 chamados de Parada/Desperdício (Fases 1–3 e Galpão 2)", "Conferir Painel OEE [O] e exportar .simlab v3 + Espaguete PNG (T03)" } },
+            new ScenarioMeta { EncCode = "ENC 03", Key = "B1_ANTES", Title = "Jornada do Lote PV-400 — Espaguete, Paradas & OEE (T03)", ShortHint = "Vista o EPI, ative a Trilha Espaguete [T] e cumpra as 8 etapas numeradas (Docas G2 -> Baia WMS -> Almoxarifado -> PCP 2o Andar -> Fases 1-3 -> Manutencao -> Qualidade -> Expedicao). Ao finalizar, tudo sincroniza direto no PRAXIS ERP!", DefaultRound = "Antes", Objectives = new[] { "Equipar EPI NR-06 e ligar a Trilha Espaguete [T] no piso", "Concluir a Jornada do Lote PV-400 (Etapas 1 a 8 em sequencia)", "Conferir Painel OEE [O] e salvar direto para o PRAXIS ERP (T03)" } },
             new ScenarioMeta { EncCode = "ENC 04", Key = "B1_DEPOIS", Title = "Pareto 80/20, APR e Rodada Depois (>= 30%) (T04/T05)", ShortHint = "Use 'Ir p/ Depois', retire EPIs específicos (NR-10/CONAMA), conclua 8 melhorias (>= 30% no Pareto) e importe CSV + .simlab v3 no PRAXIS ERP (T04/T05).", DefaultRound = "Depois", Objectives = new[] { "Retirar EPIs específicos (NR-10/CONAMA) e concluir 8 melhorias na Rodada Depois", "Comprovar redução >= 30% no Pareto [O] e ganho de OEE", "Exportar CSV Depois + .simlab v3 para o PRAXIS ERP (T04/T05)" } },
             new ScenarioMeta { EncCode = "ENC 05", Key = "B2_CONF", Title = "Conferência Documental OP x Lote PV-400 & RNC (T06)", ShortHint = "Retire NR-11, visite o Lab. de Materiais (PA66/Metais), audite os 6 lotes PV-400 na Qualidade e exporte Espelho_RNC_B2.csv para o PRAXIS ERP (T06).", DefaultRound = "Depois", Objectives = new[] { "Retirar Capacete+Colete NR-11 e visitar Lab. de Materiais (PA66/Aço/Alum.)", "Classificar 6/6 lotes PV-400 (Aprovar x Quarentena) na Sala de Qualidade", "Exportar Espelho_RNC_B2.csv e redigir RNC no PRAXIS ERP (T06)" } },
             new ScenarioMeta { EncCode = "ENC 06", Key = "B2_INSP", Title = "Inspeção Visual por Atributos, Amostra-Padrão & Quarentena (T07)", ShortHint = "Visite Qualidade, Bancada de Metrologia, Quarentena e Área de Retrabalho PV-400; valide critérios objetivos com Helena e lance no PRAXIS ERP (T07).", DefaultRound = "Depois", Objectives = new[] { "Inspecionar Sala de Qualidade, Quarentena e Área de Retrabalho PV-400", "Validar critérios visuais objetivos (Amostra-Padrão OK x NOK) com Helena", "Preencher Folha de Inspeção e Etiqueta Vermelha no PRAXIS ERP (T07)" } },
@@ -282,6 +282,28 @@ namespace PraxisVirtual.Unity
             SyncSessionOee();
             RecordAuditEvent("PLANTA_NORMALIZADA", "Docente normalizou todas as linhas.");
             OnTelemetryTick?.Invoke(LatestSnapshot);
+        }
+
+        public int GetCurrentEncounterNumber()
+        {
+            if (Session == null) return 1;
+            for (int i = 0; i < OfficialScenarios.Length; i++)
+                if (OfficialScenarios[i].Key == Session.cenarioAtivo) return i + 1;
+            return 1;
+        }
+
+        /// <summary>
+        /// Envia automaticamente a sessão (.simlab v3 SHA-256) e o Espaguete PNG para o localStorage
+        /// compartilhado com o PRAXIS ERP do aluno — zero upload manual de arquivo!
+        /// </summary>
+        public void SyncStateDirectlyToErp(PraxisMinimapAndExporter minimap = null)
+        {
+            if (Session == null) return;
+            SyncSessionOee();
+            int encNum = GetCurrentEncounterNumber();
+            string json = SimlabSerializer.BuildSimlabFileJson(Session);
+            byte[] spBytes = minimap != null ? minimap.CaptureSpaghettiPngBytes() : null;
+            PraxisWebBridge.SaveSimSyncToErp(encNum, json, spBytes);
         }
 
         /// <summary>Exporta .simlab v3 SHA-256 pronto para importar no PRAXIS ERP e no docente-auditoria.html.</summary>

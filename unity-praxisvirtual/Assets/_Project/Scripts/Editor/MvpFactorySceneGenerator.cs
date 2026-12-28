@@ -1384,38 +1384,71 @@ namespace PraxisVirtual.Editor
 
         private static void BuildDiagnosticStopsE03(Transform root)
         {
-            // RONDA DE PARADAS & DESPERDÍCIOS (EXCLUSIVO ENCONTRO 03 · B1_ANTES):
-            // 4 pontos espalhados entre Galpão 1 (Fases 1, 2 e 3) e Galpão 2 (Logística)
-            // para o jovem aprendiz caminhar pela planta inteira desenhando um Diagrama Espaguete real!
+            // JORNADA GUIADA DE 1 LOTE PV-400 (OP-408) — EXCLUSIVO ENCONTRO 03 (B1_ANTES):
+            // 8 Etapas numeradas em sequência (apenas o anel da etapa atual brilha no piso!):
+            // 1) Docas Recebimento (G2) -> 2) Baia Controle WMS (saída G2) -> 3) Almoxarifado MRO (G1)
+            // -> 4) PCP 2º Andar (Helena) -> 5) Fase 1 Injetora (150s) -> 6) Desvio Manutenção (45s)
+            // -> 7) Desvio Qualidade (NOK 30s) -> 8) Expedição Final (G2 · 60s)
             var grp = new GameObject("Ronda_Paradas_E03");
             grp.transform.SetParent(root);
 
-            (string id, string lbl, float x, float z)[] stops =
+            // Posição real do Escritório PCP 2º Andar (no corredor aberto entre a porta e a Supervisora Helena!)
+            Vector3 pcpPos = new Vector3(-34.20f, 3.06f, -9.60f);
+            var helenaGo = GameObject.Find("NPC_Helena");
+            var pcpDoorGo = GameObject.Find("Porta_Escritorio_PCP_2Andar");
+            if (helenaGo != null && pcpDoorGo != null)
             {
-                ("E03_Stop_Fase1",   "Chamado 1/4 · Fase 1 (Injetora PA66) — Troca de Molde 150 s",   -14.50f, -0.80f),
-                ("E03_Stop_Fase2",   "Chamado 2/4 · Fase 2 (Submontagem · Gargalo) — Falta Peça 45 s",   0.50f, -0.80f),
-                ("E03_Stop_Fase3",   "Chamado 3/4 · Fase 3 (Célula Robótica) — Peça NOK Rebarba 30 s",  15.50f, -0.80f),
-                ("E03_Stop_Galpao2", "Chamado 4/4 · Galpão 2 (Logística) — Pilha WIP & Transporte 60 s", 52.50f,  3.80f)
+                Vector3 hp = helenaGo.transform.position;
+                Vector3 dp = pcpDoorGo.transform.position;
+                pcpPos = new Vector3(Mathf.Lerp(hp.x, dp.x, 0.42f), hp.y, Mathf.Lerp(hp.z, dp.z, 0.42f));
+            }
+            else if (helenaGo != null)
+            {
+                Vector3 hp = helenaGo.transform.position;
+                pcpPos = hp + helenaGo.transform.forward * 1.15f;
+                pcpPos.y = hp.y;
+            }
+
+            // Posição real da Baia de Controle WMS no Galpão 2 (1,1 m à frente da entrada Sul aberta!)
+            Vector3 wmsPos = new Vector3(43.20f, 0f, 8.25f);
+            var wmsGo = GameObject.Find("G2_Posto_Controle_WMS");
+            if (wmsGo != null)
+            {
+                Vector3 wp = wmsGo.transform.position;
+                wmsPos = new Vector3(wp.x, 0f, wp.z + 3.45f);
+            }
+
+            (int seq, string id, string tag, string lbl, Vector3 pos)[] stops =
+            {
+                (1, "E03_Step_1_DocasG2",     "DOCAS G2",     "Etapa 1/8 · Docas Recebimento (Retirar Caixa MP PA66)",       new Vector3( 94.50f, 0f,    -9.80f)),
+                (2, "E03_Step_2_BaiaWMS",     "BAIA WMS",     "Etapa 2/8 · Baia de Controle WMS (Aprovar Saída G2)",           wmsPos),
+                (3, "E03_Step_3_AlmoxMRO",    "ALMOX MRO",    "Etapa 3/8 · Almoxarifado MRO (Entregar MP no Balcão)",          new Vector3(-28.90f, 0f,    13.45f)),
+                (4, "E03_Step_4_PCP2Andar",   "PCP 2o ANDAR", "Etapa 4/8 · Escritório PCP 2º Andar (Programar OP-408)",        pcpPos),
+                (5, "E03_Step_5_Fase1Inj",    "FASE 1 · 150s","Etapa 5/8 · Fase 1 Injetora PA66 (Parada Troca Molde 150 s)",   new Vector3(-22.60f, 0f,     5.75f)),
+                (6, "E03_Step_6_Manutencao",  "MANUT · 45s",  "Etapa 6/8 · Manutenção Industrial (Desvio Gargalo Fase 2 · 45s)",new Vector3(-31.30f, 0f,    -9.50f)),
+                (7, "E03_Step_7_Qualidade",   "QUALID · 30s", "Etapa 7/8 · Sala de Qualidade (Inspeção 3 Peças NOK · 30 s)",   new Vector3(  9.95f, 0f,    -9.10f)),
+                (8, "E03_Step_8_ExpedicaoG2", "EXPEDICAO G2", "Etapa 8/8 · Expedição Final G2 (Entregar Lote PV-400 · 60 s)",  new Vector3( 92.50f, 0f,    11.40f))
             };
 
-            foreach (var (sid, slbl, sx, sz) in stops)
+            foreach (var (seq, sid, tag, slbl, spos) in stops)
             {
                 var sGo = new GameObject(sid);
                 sGo.transform.SetParent(grp.transform);
-                sGo.transform.position = new Vector3(sx, 0f, sz);
+                sGo.transform.position = spos;
 
-                // Anel circular vibrante laranja-alerta -> verde esmeralda quando registrado (EXCLUSIVO B1_ANTES!)
                 var marker = sGo.AddComponent<DiegeticStationMarker>();
-                marker.ringRadius = 0.78f;
+                marker.ringRadius = 0.86f;
                 marker.localOffset = new Vector3(0f, 0.036f, 0f);
-                marker.activeColor = new Color(0.98f, 0.45f, 0.09f, 0.94f);
+                marker.activeColor = new Color(0.98f, 0.45f, 0.09f, 0.96f);
                 marker.doneColor   = new Color(0.06f, 0.76f, 0.50f, 0.80f);
+                marker.sequenceNumber = seq;
+                marker.sequenceShortTag = tag;
 
                 var inter = sGo.AddComponent<MvpInteractable>();
                 inter.kind = InteractableKind.DiagnosticStopE03;
                 inter.itemId = sid;
                 inter.displayLabel = slbl;
-                inter.interactRadius = 2.8f;
+                inter.interactRadius = 3.0f;
             }
         }
 
@@ -1465,11 +1498,11 @@ namespace PraxisVirtual.Editor
                 fInter.jotaClient = jota;
             }
 
-            // 2) Demais chefias no chão de fábrica (Helena PCP 2º andar, Marcos Manutenção e Juliana Logística já acoplados!)
+            // 2) Demais chefias no chão de fábrica (Carlos posicionado em área 100% aberta no corredor, LONGE da pilastra amarela!)
             (string id, string nome, float x, float z, float rotY, Color uniform, Color helmet, RuntimeAnimatorController ac, bool tablet, bool useWhiteFactoryCoat, bool isFemale)[] npcs =
             {
-                ("NPC_Carlos",   "Carlos (Supervisor de Produção)",      -5.0f,   0.4f, 175f, new Color(0.24f, 0.50f, 0.88f), new Color(0.14f, 0.38f, 0.86f), acStand1,  false, false, false),
-                ("NPC_Roberto",  "Roberto (Líder do 2º Turno · DDS)",    -9.62f, 18.70f, 128f, new Color(0.14f, 0.36f, 0.68f), new Color(0.14f, 0.38f, 0.86f), acStand1,  false, true,  false)
+                ("NPC_Carlos",   "Carlos (Supervisor de Produção)",      -3.10f,  -0.95f, 180f, new Color(0.24f, 0.50f, 0.88f), new Color(0.14f, 0.38f, 0.86f), acStand1,  false, false, false),
+                ("NPC_Roberto",  "Roberto (Líder do 2º Turno · DDS)",    -9.62f,  18.70f, 128f, new Color(0.14f, 0.36f, 0.68f), new Color(0.14f, 0.38f, 0.86f), acStand1,  false, true,  false)
             };
 
             foreach (var n in npcs)
