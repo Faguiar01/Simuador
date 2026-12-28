@@ -124,6 +124,8 @@ namespace PraxisVirtual.Unity
         {
             showSpaghettiTrail = !showSpaghettiTrail;
             if (spaghettiLine != null) spaghettiLine.enabled = showSpaghettiTrail;
+            if (showSpaghettiTrail && runner != null && runner.Session != null && runner.Session.missoesBlocos != null)
+                runner.Session.missoesBlocos["B1_E03_TRAIL_ON"] = true;
             ShowToast(showSpaghettiTrail
                 ? "Trilha Espaguete 3D ATIVADA no piso! (Aperte [T] para ocultar novamente)"
                 : "Trilha Espaguete 3D OCULTADA (distância e mapa 2D continuam sendo registrados).", 4.0f);
@@ -300,8 +302,8 @@ namespace PraxisVirtual.Unity
         {
             if (ToastTimer > 0f) ToastTimer -= Time.deltaTime;
 
-            // Pausa movimentação WASD quando um painel de missão, Diálogo NPC, Dispenser EPI, Vistoria 5S, Login/Analytics/Docente está aberto ou dirigindo veículo!
-            if (MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || Audit5SModal.IsOpen || MaintenancePcmModal.IsAnyOpen || InstrumentationLabModal.IsAnyOpen || InjectionMachineModal.IsAnyOpen || ProductionStationsModal.IsAnyOpen || MvpIndustrialHud.IsUiBlockingMovement || ForkliftDrivable.ActiveDriver != null || GolfCartDrivable.ActiveDriver != null)
+            // Pausa movimentação WASD quando um painel de missão, Diálogo NPC, Dispenser EPI, Vistoria 5S/E03, Login/Analytics/Docente está aberto ou dirigindo veículo!
+            if (MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || Audit5SModal.IsOpen || DiagnosticStopModal.IsOpen || MaintenancePcmModal.IsAnyOpen || InstrumentationLabModal.IsAnyOpen || InjectionMachineModal.IsAnyOpen || ProductionStationsModal.IsAnyOpen || MvpIndustrialHud.IsUiBlockingMovement || ForkliftDrivable.ActiveDriver != null || GolfCartDrivable.ActiveDriver != null)
             {
                 if (mouseLookLocked)
                 {
@@ -451,9 +453,12 @@ namespace PraxisVirtual.Unity
             MvpInteractable best = null;
             float bestDist = float.MaxValue;
             Vector3 fromEye = transform.position + Vector3.up * 1.48f;
+            string activeCen = (runner != null && runner.Session != null) ? runner.Session.cenarioAtivo : "";
             foreach (var item in MvpInteractable.All)
             {
                 if (item == null || !item.isActiveAndEnabled) continue;
+                // Chamados exclusivos da Ronda E03 só ficam ativos durante o Encontro 03 (B1_ANTES)!
+                if (item.kind == InteractableKind.DiagnosticStopE03 && activeCen != "B1_ANTES") continue;
                 float d = Vector3.Distance(transform.position, item.transform.position);
                 if (d <= item.interactRadius && d < bestDist)
                 {

@@ -95,6 +95,7 @@ namespace PraxisVirtual.Editor
             simMgrGo.AddComponent<InjectionMachineModal>();
             simMgrGo.AddComponent<ProductionStationsModal>();
             simMgrGo.AddComponent<Audit5SModal>();
+            simMgrGo.AddComponent<DiagnosticStopModal>();
             var hud = simMgrGo.AddComponent<MvpIndustrialHud>();
             hud.runner = runner;
             var audioEngine = simMgrGo.AddComponent<IndustrialAudioEngine>();
@@ -129,8 +130,9 @@ namespace PraxisVirtual.Editor
             SenaiTrainingCenterBuilder.BuildSenaiTrainingCenter(root.transform, runner, jota, acIdle, pal);
             IndustrialFactoryDetailsBuilder.BuildIndustrialMachinesAndInfrastructure(root.transform, runner, pal);
 
-            // 14. 8 Desvios 5S / NR-23 com Props Reais (Antes -> Depois)
+            // 14. 8 Pontos Modelo 5S / NR-23 (ENC 02/04/17) + 4 Chamados de Ronda de Paradas (EXCLUSIVO ENC 03)
             BuildObstacles5S(root.transform, mats);
+            BuildDiagnosticStopsE03(root.transform);
 
             // 15. Chefias de Chão de Fábrica (Fernanda SST, Carlos Produção, Roberto 2º Turno — Helena PCP 2º andar, Marcos Manutenção e Juliana Logística já acoplados!)
             BuildChefiasNpcs(root.transform, jota, acIdle, acStand1, acTablet1, acTablet2);
@@ -1380,6 +1382,43 @@ namespace PraxisVirtual.Editor
             }
         }
 
+        private static void BuildDiagnosticStopsE03(Transform root)
+        {
+            // RONDA DE PARADAS & DESPERDÍCIOS (EXCLUSIVO ENCONTRO 03 · B1_ANTES):
+            // 4 pontos espalhados entre Galpão 1 (Fases 1, 2 e 3) e Galpão 2 (Logística)
+            // para o jovem aprendiz caminhar pela planta inteira desenhando um Diagrama Espaguete real!
+            var grp = new GameObject("Ronda_Paradas_E03");
+            grp.transform.SetParent(root);
+
+            (string id, string lbl, float x, float z)[] stops =
+            {
+                ("E03_Stop_Fase1",   "Chamado 1/4 · Fase 1 (Injetora PA66) — Troca de Molde 150 s",   -14.50f, -0.80f),
+                ("E03_Stop_Fase2",   "Chamado 2/4 · Fase 2 (Submontagem · Gargalo) — Falta Peça 45 s",   0.50f, -0.80f),
+                ("E03_Stop_Fase3",   "Chamado 3/4 · Fase 3 (Célula Robótica) — Peça NOK Rebarba 30 s",  15.50f, -0.80f),
+                ("E03_Stop_Galpao2", "Chamado 4/4 · Galpão 2 (Logística) — Pilha WIP & Transporte 60 s", 52.50f,  3.80f)
+            };
+
+            foreach (var (sid, slbl, sx, sz) in stops)
+            {
+                var sGo = new GameObject(sid);
+                sGo.transform.SetParent(grp.transform);
+                sGo.transform.position = new Vector3(sx, 0f, sz);
+
+                // Anel circular vibrante laranja-alerta -> verde esmeralda quando registrado (EXCLUSIVO B1_ANTES!)
+                var marker = sGo.AddComponent<DiegeticStationMarker>();
+                marker.ringRadius = 0.78f;
+                marker.localOffset = new Vector3(0f, 0.036f, 0f);
+                marker.activeColor = new Color(0.98f, 0.45f, 0.09f, 0.94f);
+                marker.doneColor   = new Color(0.06f, 0.76f, 0.50f, 0.80f);
+
+                var inter = sGo.AddComponent<MvpInteractable>();
+                inter.kind = InteractableKind.DiagnosticStopE03;
+                inter.itemId = sid;
+                inter.displayLabel = slbl;
+                inter.interactRadius = 2.8f;
+            }
+        }
+
         private static void BuildChefiasNpcs(Transform root, JotaRadioClient jota,
             RuntimeAnimatorController acIdle, RuntimeAnimatorController acStand1, RuntimeAnimatorController acTablet1, RuntimeAnimatorController acTablet2)
         {
@@ -1445,6 +1484,11 @@ namespace PraxisVirtual.Editor
                 inter.interactRadius = 3.0f;
                 inter.npcPersona = n.nome;
                 inter.jotaClient = jota;
+
+                var nMark = npcGo.AddComponent<DiegeticStationMarker>();
+                nMark.ringRadius = 0.86f;
+                nMark.localOffset = new Vector3(0f, 0.032f, 0f);
+                nMark.activeColor = new Color(0.24f, 0.78f, 0.98f, 0.88f);
             }
         }
 

@@ -268,13 +268,13 @@
       "simulador": {
         "ativo": true,
         "cenario": "B1_ANTES",
-        "ambiente": "PraxisVirtual 3D — Diagnóstico Inicial (Fases 1, 2 e 3 do PV-400), Trilha Espaguete [T] e Painel OEE [O]",
-        "chamadaBanner": "Faça o Diagnóstico Inicial da linha do PV-400: ligue a Trilha Espaguete (tecla T ou botão Trilha no Mapa [M]), observe as paradas no Painel OEE [O], baixe a planilha de Paradas (CSV) e a foto do Espaguete (PNG) e traga os números para o PRAXIS ERP.",
-        "textoBotao": "Abrir Diagnóstico Inicial 3D (B1_ANTES)"
+        "ambiente": "PraxisVirtual 3D — Ronda de 4 Paradas & Desperdícios (Fases 1–3 e G2), Trilha Espaguete [T] e Painel OEE [O]",
+        "chamadaBanner": "Ligue a Trilha Espaguete [T], percorra a planta atendendo os 4 anéis laranjas de Parada/Desperdício (Fases 1–3 e Galpão 2), confira o Painel OEE [O] e exporte .simlab v3 + Espaguete PNG para o PRAXIS ERP (T03)!",
+        "textoBotao": "Abrir Ronda de Paradas 3D (B1_ANTES)"
       },
-      "objetivo": "Medir a situação atual da produção do Atuador PV-400 (Diagnóstico Inicial): registrar tempos e motivos de parada na Folha de Verificação, visualizar quanto o operador caminha no Diagrama Espaguete, ler e conferir o OEE inicial e identificar os 7+1 Desperdícios Lean.",
-      "cenario": "Você foi escalado pelo Supervisor de Produção (Carlos) para fazer a 'fotografia inicial' da fábrica (Diagnóstico Inicial da Situação Atual). Nas últimas semanas, as 3 fases que produzem o Atuador PV-400 (Fase 1 Injetora · Fase 2 Submontagem · Fase 3 Robô) acumularam mais de 18 minutos de paradas por turno e os operadores reclamam que andam demais para buscar peças — mas ninguém ainda registrou os números de verdade. A Diretoria da PRAXIS tem uma regra clara: sem provar com dados reais quanto tempo e distância a fábrica perde hoje, nenhuma verba de melhoria será liberada no Encontro 04. Sua missão hoje é medir tudo em campo e montar o relatório base!",
-      "dinamica": "Diagnóstico Inicial cronometrado no PraxisVirtual 3D (B1_ANTES) com apontamento de paradas (importando CSV ou lançando manualmente) + leitura e conferência guiada do OEE (D × P × Q) + mapeamento dos 7+1 Desperdícios Lean + 2 Casos Práticos + Conferência Cruzada entre duplas → PDF Oficial no AVA.",
+      "objetivo": "Realizar a Dinâmica Espaguete na sala/oficina e a Ronda de 4 Paradas no Simulador 3D, identificando desperdícios Lean, conferindo os 3 pilares do OEE (D × P × Q) e gerando o Diagnóstico Inicial no PRAXIS ERP (T03).",
+      "cenario": "Você foi escalado pelo Supervisor de Produção (Carlos) para fazer o Diagnóstico Inicial (a 'fotografia real' da fábrica hoje). Nas 3 fases do Atuador PV-400 (Fase 1 Injetora · Fase 2 Submontagem · Fase 3 Robô) e no Galpão 2 estão acontecendo paradas e caminhadas longas — mas a Diretoria só aprova melhorias no Encontro 04 se você provar tudo com números reais. Hoje você faz primeiro uma dinâmica rápida de Espaguete na sala/oficina e depois atende os 4 chamados laranjas no Simulador 3D para medir paradas, metros andados e o OEE inicial!",
+      "dinamica": "Dinâmica prática 'Espaguete na Vida Real' em duplas na sala/oficina (35 min) + Ronda dos 4 Chamados Laranjas no PraxisVirtual 3D com Trilha [T] ativa + auto-importação do .simlab v3 e Espaguete PNG no PRAXIS ERP (T03) + Conferência em Duplas → PDF Oficial no AVA.",
       "etapasTurno": [
         {
           "tempo": "Etapa 1 (30 min)",

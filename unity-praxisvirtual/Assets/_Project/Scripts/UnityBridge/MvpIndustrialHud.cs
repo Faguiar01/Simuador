@@ -167,6 +167,8 @@ namespace PraxisVirtual.Unity
                 gameObject.AddComponent<ProductionStationsModal>();
             if (Audit5SModal.Instance == null && FindFirstObjectByType<Audit5SModal>() == null)
                 gameObject.AddComponent<Audit5SModal>();
+            if (DiagnosticStopModal.Instance == null && FindFirstObjectByType<DiagnosticStopModal>() == null)
+                gameObject.AddComponent<DiagnosticStopModal>();
             if (minimapExporter == null)
             {
                 minimapExporter = FindFirstObjectByType<PraxisMinimapAndExporter>();
@@ -235,6 +237,7 @@ namespace PraxisVirtual.Unity
                            || NpcDialogOverlay.IsOpen
                            || EpiDispenserModal.IsOpen
                            || Audit5SModal.IsOpen
+                           || DiagnosticStopModal.IsOpen
                            || TrainingBriefingModal.IsOpen;
             IsUiBlockingMovement = anyOverlay;
 
@@ -284,7 +287,7 @@ namespace PraxisVirtual.Unity
             }
 
             // Não dispara atalhos de letra enquanto digita em campos de texto ou modal aberto
-            if (MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || Audit5SModal.IsOpen || TrainingBriefingModal.IsOpen || MaintenancePcmModal.IsAnyOpen || InstrumentationLabModal.IsAnyOpen || InjectionMachineModal.IsAnyOpen || ProductionStationsModal.IsAnyOpen || (_loginRoot != null && _loginRoot.activeSelf)) return;
+            if (MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || Audit5SModal.IsOpen || DiagnosticStopModal.IsOpen || TrainingBriefingModal.IsOpen || MaintenancePcmModal.IsAnyOpen || InstrumentationLabModal.IsAnyOpen || InjectionMachineModal.IsAnyOpen || ProductionStationsModal.IsAnyOpen || (_loginRoot != null && _loginRoot.activeSelf)) return;
             if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null
                 && EventSystem.current.currentSelectedGameObject.GetComponent<InputField>() != null)
                 return;
@@ -543,6 +546,8 @@ namespace PraxisVirtual.Unity
             {
                 if (minimapExporter == null) return;
                 string f = minimapExporter.ExportSpaghettiPng();
+                if (runner != null && runner.Session != null && runner.Session.missoesBlocos != null)
+                    runner.Session.missoesBlocos["B1_E03_EXPORT_OK"] = true;
                 IndustrialAudioEngine.PlayChime(true);
                 if (player != null) player.ShowToast($"Diagrama Espaguete PNG exportado:\n{f}", 7f);
             });
@@ -648,7 +653,7 @@ namespace PraxisVirtual.Unity
 
             var hdr = MakePanel("Hdr", card.transform, ColCardAlt);
             SetRect(hdr, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), Vector2.zero, new Vector2(0, 50));
-            var ht = MakeText("HT", hdr.transform, "ANALYTICS INDUSTRIAL 4.0  ·  OEE, YAMAZUMI (TAKT 22s) & PARETO 80/20", 17, FontStyle.Bold, ColCyan, TextAnchor.MiddleLeft);
+            var ht = MakeText("HT", hdr.transform, "PAINEL OEE & PARADAS  ·  EFICIÊNCIA DAS 3 FASES DO ATUADOR PV-400", 17, FontStyle.Bold, ColCyan, TextAnchor.MiddleLeft);
             SetRect(ht.gameObject, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(18, 0), new Vector2(-140, 0));
             var btnX = MakeButton("Close", hdr.transform, "Fechar [ESC]", ColCard, Color.white, 14, () => _analyticsRoot.SetActive(false));
             SetRect(btnX, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-12, 0), new Vector2(118, 34));
@@ -667,7 +672,7 @@ namespace PraxisVirtual.Unity
             // Esquerda: Yamazumi Takt 22s × Cycle Time
             var yamCard = MakePanel("Yamazumi_Card", card.transform, ColCard);
             SetRect(yamCard, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -214), new Vector2(455, 366));
-            var yHdr = MakeText("YTitle", yamCard.transform, "YAMAZUMI — CICLO DAS LINHAS vs TAKT (22,0 s)", 14, FontStyle.Bold, ColCyan, TextAnchor.MiddleLeft);
+            var yHdr = MakeText("YTitle", yamCard.transform, "TEMPO DE CICLO POR FASE (RITMO META TAKT: 22,0 s)", 14, FontStyle.Bold, ColCyan, TextAnchor.MiddleLeft);
             SetRect(yHdr.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -12), new Vector2(-24, 24));
 
             // Linha vermelha de Takt-Time (22 s em escala de 30 s -> 73%)
@@ -676,7 +681,7 @@ namespace PraxisVirtual.Unity
             var taktLbl = MakeText("TaktLbl", yamCard.transform, "Takt 22s", 11, FontStyle.Bold, ColRose, TextAnchor.MiddleCenter);
             SetRect(taktLbl.gameObject, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0.5f, 1), new Vector2(22 + 390 * (22f / 30f), -42), new Vector2(68, 18));
 
-            string[] lineNames = { "Linha A (Montagem)", "Linha B (Acabamento/SMED)", "Linha C (Expedição)" };
+            string[] lineNames = { "Fase 1 · Injetora PA66 (Linha A)", "Fase 2 · Submontagem (Linha B)", "Fase 3 · Célula Robótica (Linha C)" };
             for (int i = 0; i < 3; i++)
             {
                 float yOff = -88f - i * 86f;
@@ -697,7 +702,7 @@ namespace PraxisVirtual.Unity
             // Direita: Pareto 80/20 de Paradas Reais
             var parCard = MakePanel("Pareto_Card", card.transform, ColCard);
             SetRect(parCard, new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-22, -214), new Vector2(455, 366));
-            var pHdr = MakeText("PTitle", parCard.transform, "PARETO 80/20 — PARADAS ACUMULADAS (MOTOR DES)", 14, FontStyle.Bold, ColAmber, TextAnchor.MiddleLeft);
+            var pHdr = MakeText("PTitle", parCard.transform, "RANKING DE PARADAS ACUMULADAS (PARETO 80/20)", 14, FontStyle.Bold, ColAmber, TextAnchor.MiddleLeft);
             SetRect(pHdr.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -12), new Vector2(-24, 24));
 
             for (int i = 0; i < 5; i++)
@@ -934,8 +939,14 @@ namespace PraxisVirtual.Unity
         {
             var mb = s.missoesBlocos;
             bool Has(string k) => mb.TryGetValue(k, out var v) && v is bool b && b;
+            if (cen == "B1_ANTES")
+            {
+                if (idx == 0) return s.epiEquipado && Has("B1_E03_TRAIL_ON");
+                if (idx == 1) return DiagnosticStopModal.CountCompleted(s) >= 4;
+                if (idx == 2) return Has("B1_E03_OEE_VIEWED") && Has("B1_E03_EXPORT_OK");
+            }
             if (idx == 0 && (cen.StartsWith("B1_") || cen == "B2_CONF" || cen == "B2_RNC_MET" || cen == "S5A_LOTO")) return s.epiEquipado;
-            if ((cen == "B1_5S" || cen == "B1_ANTES") && idx == 1) return insp >= 8;
+            if (cen == "B1_5S" && idx == 1) return insp >= 8;
             if (cen == "B1_5S" && idx == 2) return insp >= 8 && Has("B1_5S_FERNANDA_OK");
             if (cen == "B1_DEPOIS" && idx == 0) return corr >= 8;
             if ((cen == "B2_CONF" || cen == "B2_RNC_MET") && idx == 1) return Has("B2_CONF_OP");
@@ -999,7 +1010,7 @@ namespace PraxisVirtual.Unity
 
         private void UpdateToastAndPrompt()
         {
-            bool modalOpen = MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || Audit5SModal.IsOpen || TrainingBriefingModal.IsOpen || MaintenancePcmModal.IsAnyOpen || InstrumentationLabModal.IsAnyOpen || InjectionMachineModal.IsAnyOpen || ProductionStationsModal.IsAnyOpen || IsUiBlockingMovement;
+            bool modalOpen = MissionStationModal.IsAnyOpen || NpcDialogOverlay.IsOpen || EpiDispenserModal.IsOpen || Audit5SModal.IsOpen || DiagnosticStopModal.IsOpen || TrainingBriefingModal.IsOpen || MaintenancePcmModal.IsAnyOpen || InstrumentationLabModal.IsAnyOpen || InjectionMachineModal.IsAnyOpen || ProductionStationsModal.IsAnyOpen || IsUiBlockingMovement;
 
             bool showToast = !modalOpen && player != null && player.ToastTimer > 0f && !string.IsNullOrEmpty(player.LastToastMessage);
             if (_toastRoot != null)
@@ -1079,6 +1090,7 @@ namespace PraxisVirtual.Unity
             if (InjectionMachineModal.Instance != null) InjectionMachineModal.Instance.Close();
             if (ProductionStationsModal.Instance != null) ProductionStationsModal.Instance.ResetState();
             if (Audit5SModal.Instance != null) Audit5SModal.Instance.Close();
+            if (DiagnosticStopModal.Instance != null) DiagnosticStopModal.Instance.Close();
             if (TrainingScreenController.Instance != null) TrainingScreenController.Instance.ShowSlide(0);
 
             // 3. Configura nova sessão individual + Uniforme padrão Operador Azul SENAI
@@ -1139,6 +1151,8 @@ namespace PraxisVirtual.Unity
             _analyticsRoot.SetActive(next);
             if (next)
             {
+                if (runner != null && runner.Session != null && runner.Session.missoesBlocos != null)
+                    runner.Session.missoesBlocos["B1_E03_OEE_VIEWED"] = true;
                 if (_teacherRoot != null) _teacherRoot.SetActive(false);
                 if (_helpRoot != null) _helpRoot.SetActive(false);
                 RefreshAnalyticsCharts();
@@ -1216,6 +1230,8 @@ namespace PraxisVirtual.Unity
             string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
             string dir = Directory.Exists(desktop) ? desktop : Application.persistentDataPath;
             string tag = runner.Session != null ? runner.Session.cenarioAtivo : "UNITY";
+            if (runner.Session != null && runner.Session.missoesBlocos != null)
+                runner.Session.missoesBlocos["B1_E03_EXPORT_OK"] = true;
             string path = runner.ExportSimlabToFolder(tag, dir);
             IndustrialAudioEngine.PlayChime(true);
             if (player != null) player.ShowToast($"Arquivo .simlab v3 SHA-256 salvo! Arraste no docente-auditoria.html:\n{path}", 8.5f);
@@ -1241,6 +1257,8 @@ namespace PraxisVirtual.Unity
             string csvPath = runner.ExportCsvToFolder(
                 $"Paradas_{safeRound}_{safeTeam}",
                 SimlabSerializer.BuildParadasCsv(runner.Session, runner.Engine, runner.Session.rodadaAtual));
+            if (runner.Session.missoesBlocos != null)
+                runner.Session.missoesBlocos["B1_E03_EXPORT_OK"] = true;
             IndustrialAudioEngine.PlayChime(true);
             if (player != null) player.ShowToast($"Planilha Paradas ({runner.Session.rodadaAtual}) CSV exportada (T03/T04):\n{csvPath}", 7.5f);
         }

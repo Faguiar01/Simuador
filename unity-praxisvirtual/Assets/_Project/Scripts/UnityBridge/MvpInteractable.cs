@@ -38,7 +38,8 @@ namespace PraxisVirtual.Unity
         InjectionMachineControl,
         InjectionHoistControl,
         GolfCartDrive,
-        PushCart
+        PushCart,
+        DiagnosticStopE03
     }
 
     /// <summary>
@@ -155,6 +156,17 @@ namespace PraxisVirtual.Unity
                 }
                 IndustrialAudioEngine.PlayDispenserVend(false);
                 player.ShowToast(blockMsg, 8.5f);
+                return;
+            }
+
+            if (kind == InteractableKind.DiagnosticStopE03)
+            {
+                var diagModal = DiagnosticStopModal.Instance;
+                if (diagModal != null)
+                {
+                    diagModal.Open(this, player, runner);
+                    return;
+                }
                 return;
             }
 

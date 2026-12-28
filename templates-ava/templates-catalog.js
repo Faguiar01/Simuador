@@ -186,35 +186,46 @@ window.AVA_TEMPLATES = [
     id: "T03",
     bloco: 1,
     encontro: "03",
-    titulo: "Diagnóstico Inicial — Folha de Verificação de Paradas, OEE, Espaguete e 7+1 Desperdícios",
+    titulo: "Diagnóstico Inicial — Ronda de Paradas, OEE, Espaguete & Desperdícios",
     tipo: "xlsx",
     arquivo: "arquivos/T03_Folha_Verificacao_Paradas.xlsx",
-    resumo: "Radiografia da Situação Atual da produção do PV-400: importe o arquivo de paradas do Simulador (CSV), leia e confira o OEE (D × P × Q), mapeie os 7+1 Desperdícios Lean, anexe o Diagrama Espaguete (PNG) e resolva 2 casos práticos.",
+    resumo: "Radiografia prática da fábrica (nível Aprendizagem Industrial): importe o .simlab v3 da Ronda de 4 Paradas no 3D, anexe a foto do Espaguete PNG, confira os 3 pilares do OEE (D × P × Q) e registre os desperdícios vistos no 3D e na Dinâmica da Oficina SENAI.",
     special: "stops-antes",
     allowSimlab: true,
     allowPhotos: true,
-    photoHint: "Anexe a imagem 'Espaguete_Antes.png' (baixada no botão Mapa [M] → Exportar Espaguete no Simulador 3D) e/ou print do painel OEE [O].",
+    photoHint: "Anexe a imagem 'Espaguete_Antes.png' (baixada no botão Mapa [M] → Espaguete PNG no Simulador 3D) e, se quiser, uma foto do rascunho da Dinâmica Espaguete feita em sala/oficina!",
     campos: [
       {
         id: "apontamentos",
         tipo: "table",
         allowAddRow: true,
-        label: "Folha de Verificação de Paradas — Diagnóstico Inicial (Situação Atual)",
-        instrucao: "O que fazer aqui: Se você clicou no botão azul acima e importou o arquivo Paradas_Antes.csv do Simulador, esta tabela já foi preenchida automaticamente! Basta revisar os dados e completar a última coluna indicando qual Desperdício Lean cada parada representa. Se preferir preencher à mão, registre 5 paradas que você observou nas Fases 1, 2 ou 3.",
+        label: "Folha de Verificação — Os 4 Chamados de Parada da Ronda 3D",
+        instrucao: "O que fazer aqui: Assim que importar seu arquivo .simlab v3 no card verde acima, clique em '⚡ Preencher Paradas & OEE com os dados deste .simlab' — os 4 chamados atendidos no Simulador 3D (Fases 1, 2, 3 e Galpão 2) serão preenchidos automaticamente! Você também pode completar ou editar à mão.",
+        colSelects: {
+          3: [
+            "",
+            "Espera (máquina/linha parada)",
+            "Movimentação (pessoa andando demais)",
+            "Transporte (mover peças à toa)",
+            "Estoque Excessivo (peças paradas / WIP)",
+            "Defeitos / Retrabalho (peças NOK)",
+            "Superprodução (produzir antes da hora)",
+            "Superprocessamento (etapa extra)"
+          ]
+        },
         colPlaceholders: [
-          "Ex.: 01:45",
-          "Ex.: Fase 2 (Linha B)",
-          "Ex.: Falta de Material",
-          "Ex.: 45",
-          "Ex.: Espera — linha parada aguardando kit KLT"
+          "Ex.: Fase 1 · Injetora PA66",
+          "Ex.: Troca de molde demorada",
+          "Ex.: 150",
+          "Escolha o desperdício Lean",
+          "Ex.: Operador só buscou ferramentas depois de parar"
         ],
-        cols: ["Minuto do Turno", "Fase / Linha", "Motivo da Parada", "Tempo Parado (s)", "Desperdício Lean (7+1) / Observação"],
+        cols: ["Local / Fase do Chamado", "Motivo da Parada", "Tempo (s)", "Desperdício Lean Principal", "O que você observou na ronda"],
         rows: [
-          ["", "", "", "", ""],
-          ["", "", "", "", ""],
-          ["", "", "", "", ""],
-          ["", "", "", "", ""],
-          ["", "", "", "", ""]
+          ["Chamado 1 · Fase 1 (Injetora PA66)", "", "", "", ""],
+          ["Chamado 2 · Fase 2 (Submontagem · Gargalo)", "", "", "", ""],
+          ["Chamado 3 · Fase 3 (Célula Robótica)", "", "", "", ""],
+          ["Chamado 4 · Galpão 2 (Logística / Picking)", "", "", "", ""]
         ]
       },
       {
@@ -222,79 +233,90 @@ window.AVA_TEMPLATES = [
         tipo: "table",
         lockedCols: [0, 1],
         allowAddRow: false,
-        label: "Leitura & Conferência do OEE Inicial (Painel OEE [O] do Simulador)",
-        instrucao: "PASSO A PASSO FÁCIL: Você NÃO precisa inventar 'Tempo Operando' ou 'Total Produzido'! No Simulador 3D, clique no botão azul OEE [O] (topo direito) e copie os 3 percentuais prontos (Disponibilidade, Performance e Qualidade) na coluna 'Valor Lido (%)'. Na última linha (OEE Global), faça a multiplicação em decimal (ex.: 0,80 × 0,90 × 0,95 = 68,4%) — pode conferir na Calculadora de OEE da Aba 2 (Biblioteca)!",
+        label: "Leitura Simples do OEE Inicial (3 Perguntas + Conta D × P × Q)",
+        instrucao: "PASSO A PASSO FÁCIL: Ao clicar em '⚡ Preencher Paradas & OEE' no card do .simlab acima (ou lendo direto no botão OEE [O] do Simulador 3D), os 3 números prontos (D, P e Q) entram nas 3 primeiras linhas! Na 4ª linha (OEE Global), faça você mesmo a multiplicação em decimal (ex.: 0,80 × 0,90 × 0,95 = 68,4%) — pode testar na Calculadora da Biblioteca (Aba 2) — e escreva qual dos 3 pilares teve a pior nota!",
         colPlaceholders: [
           "",
           "",
-          "Ex.: 78,5% (lido no painel OEE [O])",
-          "Ex.: Muitas paradas por falta de peça ou microparadas na Fase 2"
+          "Ex.: 78,5% (lido no 3D / .simlab)",
+          "Ex.: Foi a menor nota — muitas paradas na troca de molde"
         ],
-        cols: ["Indicador do OEE", "O que mede na prática (e a fórmula teórica)", "Valor Lido / Calculado (%)", "Principal Perda Observada na Fábrica"],
+        cols: ["Pilar do OEE", "Pergunta Simples na Prática", "Valor Lido / Calculado (%)", "Qual foi a principal perda ou menor nota?"],
         rows: [
-          ["Disponibilidade (D)", "Quanto % do turno a máquina ficou LIGADA trabalhando, descontando paradas/quebras. (Fórmula: Tempo Rodando ÷ Tempo Planejado)", "", ""],
-          ["Performance (P)", "Se a máquina produziu na VELOCIDADE normal ou ficou lenta/travando. (Fórmula: Produção Real ÷ Produção Ideal)", "", ""],
-          ["Qualidade (Q)", "Quanto % das peças saíram BOAS (OK), sem defeito nem refugo. (Fórmula: Peças Boas ÷ Total Produzido)", "", ""],
-          ["OEE Global (D × P × Q)", "Nota geral de eficiência da fábrica! Multiplique D × P × Q em decimal e confira se bate com o painel OEE [O]. (Meta Classe Mundial: ≥ 85%)", "", ""]
+          ["Disponibilidade (D)", "A máquina ficou LIGADA trabalhando ou ficou muito tempo PARADA?", "", ""],
+          ["Performance (P)", "Enquanto rodou, trabalhou na VELOCIDADE normal ou ficou lenta?", "", ""],
+          ["Qualidade (Q)", "Das peças feitas, quantas saíram BOAS (OK), sem defeito?", "", ""],
+          ["OEE Global (D × P × Q)", "Nota geral da fábrica! Multiplique D × P × Q em decimal e confira com o 3D (Meta: ≥ 85%)", "", ""]
         ]
       },
       {
         id: "desperdicios_7_1",
         tipo: "table",
-        lockedCols: [0],
-        allowAddRow: false,
-        label: "Mapeamento dos 7+1 Desperdícios Lean Observados na Fábrica (PV-400)",
-        instrucao: "O que fazer aqui: Consulte o card 'Os 7+1 Desperdícios do Lean' na Aba 2 (Biblioteca). Para cada desperdício abaixo, escreva um exemplo concreto que você viu na Planta PRAXIS (ou na Oficina do SENAI) e explique o que ele causa (perda de tempo, cansaço, atraso ou custo).",
+        allowAddRow: true,
+        label: "Caça aos Desperdícios (Fábrica PRAXIS 3D + Dinâmica na Oficina SENAI)",
+        instrucao: "O que fazer aqui: Em vez de preencher teoria solta, escolha no seletor os 4 desperdícios que mais pesaram na sua ronda no Simulador 3D (linhas 1 a 4) e registre 2 desperdícios reais que sua dupla viu hoje na Dinâmica do Espaguete na sala/oficina do SENAI (linhas 5 e 6)!",
+        colSelects: {
+          1: [
+            "",
+            "1. Transporte (mover peças demais)",
+            "2. Estoque Excessivo (peças paradas / WIP)",
+            "3. Movimentação (pessoas andando demais)",
+            "4. Espera (máquina ou pessoa parada)",
+            "5. Superprodução (produzir antes da hora)",
+            "6. Superprocessamento (etapa desnecessária)",
+            "7. Defeitos / Retrabalho (peças NOK)",
+            "+1. Talento Não Aproveitado (ideias ignoradas)"
+          ]
+        },
         colPlaceholders: [
-          "",
-          "Ex.: Operador indo a pé até o almoxarifado buscar parafusos (Fase 2)",
-          "Ex.: Perda de tempo produtivo, cansaço físico e atraso na entrega"
+          "Ex.: Oficina SENAI · Bancada / Dinâmica",
+          "Selecione o desperdício",
+          "Ex.: Colega deu 4 voltas na bancada para buscar 3 chaves",
+          "Ex.: Deixar kit de chaves num quadro perto do posto"
         ],
-        cols: ["Desperdício Lean (TIMWOODS)", "Exemplo Real Observado (Setor da Fábrica / Oficina)", "O que isso causa (Tempo / Custo / Fadiga)"],
+        cols: ["Onde foi observado (3D ou Oficina SENAI)", "Desperdício Lean", "O que aconteceu na prática", "Ideia simples para reduzir no dia a dia"],
         rows: [
-          ["1. Transporte (mover materiais demais)", "", ""],
-          ["2. Estoque Excessivo (peças paradas / WIP)", "", ""],
-          ["3. Movimentação (pessoas andando demais / Espaguete)", "", ""],
-          ["4. Espera (máquina ou pessoa parada)", "", ""],
-          ["5. Superprodução (produzir antes da hora)", "", ""],
-          ["6. Superprocessamento (etapa desnecessária)", "", ""],
-          ["7. Defeitos / Retrabalho (peças NOK)", "", ""],
-          ["+1. Talento Não Aproveitado (ideias da equipe ignoradas)", "", ""]
+          ["PRAXIS 3D · Fase 1 (Injetora PA66)", "", "", ""],
+          ["PRAXIS 3D · Fase 2 (Submontagem · Gargalo)", "", "", ""],
+          ["PRAXIS 3D · Fase 3 (Célula Robótica)", "", "", ""],
+          ["PRAXIS 3D · Galpão 2 (Logística / Picking)", "", "", ""],
+          ["Oficina / Sala SENAI · Dinâmica Espaguete #1", "", "", ""],
+          ["Oficina / Sala SENAI · Dinâmica Espaguete #2", "", "", ""]
         ]
       },
       {
         id: "espaguete_obs",
         tipo: "textarea",
         label: "Resumo do Diagnóstico Inicial — Espaguete, Gargalo e Prioridades para o Encontro 04",
-        instrucao: "Responda de forma objetiva citando 4 pontos: (1) Quantos metros você caminhou no Diagnóstico Inicial (visto no Mapa [M] / Espaguete); (2) Qual foi o OEE Global inicial; (3) Qual fase apareceu como Gargalo no painel OEE [O]; (4) Quais 2 problemas devem ser atacados primeiro no Encontro 04.",
-        placeholder: "1) Distância percorrida: ___ m. 2) OEE inicial: ___%. 3) Gargalo da fábrica: Fase ___ (Linha ___). 4) Duas prioridades para melhorar no Encontro 04: ..."
+        instrucao: "Responda em 4 frases curtas e diretas: (1) Quantos metros você caminhou no Simulador 3D (e o que a Dinâmica Espaguete na sala mostrou); (2) Qual foi o OEE Global inicial e o pior pilar; (3) Qual fase é o Gargalo; (4) Quais 2 problemas atacar primeiro no Encontro 04.",
+        placeholder: "1) Caminhei ___ m no 3D (na sala vimos ___). 2) OEE inicial: ___% (pior pilar: ___). 3) Gargalo: Fase ___. 4) Duas prioridades para melhorar no Encontro 04: ..."
       }
     ],
     casosPraticos: [
       {
         id: "e03_c1",
-        titulo: "Caso 1 — Gargalo na Fase 2: vale a pena acelerar a Fase 1?",
-        contexto: "A Fase 1 (Injetora PA66) produz 60 carcaças/hora, a Fase 2 (Submontagem) consegue montar apenas 38 conjuntos/hora e a Fase 3 (Robô) embala 55/hora. Um colega sugeriu aumentar a velocidade da Injetora para 75 carcaças/hora.",
-        perguntas: "1) Aumentar a velocidade da Fase 1 aumenta a saída final da fábrica? Por quê? 2) O que acontece com o estoque intermediário (WIP) parado no Buffer 1? 3) Em qual fase o esforço de melhoria deve ser concentrado?",
-        placeholder: "Explique pensando na analogia do funil (gargalo = Fase 2), acúmulo de peças paradas (WIP) e desperdício de Superprodução..."
+        titulo: "Caso 1 — A fila na Fase 2: vale a pena acelerar a Injetora (Fase 1)?",
+        contexto: "A Fase 1 (Injetora PA66) faz 60 carcaças por hora, a Fase 2 (Submontagem — o Gargalo) só consegue montar 38 por hora e a Fase 3 (Robô) embala 55 por hora. Um colega sugeriu acelerar a Injetora para 75 carcaças por hora.",
+        perguntas: "1) Acelerar a Fase 1 aumenta a quantidade de atuadores prontos que saem da fábrica? Por quê? 2) O que acontece com as carcaças paradas entre a Fase 1 e a Fase 2? 3) Em qual fase devemos focar nossa melhoria?",
+        placeholder: "Pense na analogia do funil (gargalo = Fase 2), montanha de peças paradas (Estoque/WIP) e Superprodução..."
       },
       {
         id: "e03_c2",
-        titulo: "Caso 2 — Lendo o Diagrama Espaguete (Desperdício de Movimentação)",
-        contexto: "No Diagnóstico Inicial (situação atual), um operador caminhou 285 metros em 15 minutos cruzando o Galpão 1 várias vezes entre a bancada da Fase 2, o Almoxarifado MRO e a Sala de Qualidade para buscar parafusos e gabaritos.",
-        perguntas: "1) Qual a diferença entre desperdício de TRANSPORTE e desperdício de MOVIMENTAÇÃO? 2) Proponha 2 mudanças simples de organização/layout (ex.: Supermercado Kanban, ferramentas perto da bancada) para cortar boa parte dessa caminhada.",
-        placeholder: "Diferencie Transporte (mover peças/materiais) × Movimentação (pessoas andando) e sugira 2 melhorias práticas..."
+        titulo: "Caso 2 — Andando demais no turno (Transporte × Movimentação)",
+        contexto: "No Diagnóstico Inicial, um operador caminhou 285 metros em 15 minutos cruzando o Galpão 1 várias vezes entre a bancada da Fase 2, o Almoxarifado e a Sala de Qualidade para buscar parafusos e ferramentas.",
+        perguntas: "1) Qual a diferença entre TRANSPORTE e MOVIMENTAÇÃO? 2) Sugira 2 mudanças simples na organização do posto (ex.: supermercado de peças perto da bancada, quadro de ferramentas) para cortar essa caminhada.",
+        placeholder: "Transporte = mover PEÇAS; Movimentação = PESSOA andando! Cite 2 ideias práticas para diminuir os passos..."
       }
     ],
     auditoriaCruzada: {
       papel: "Revisor de Dados & OEE (Conferência em Duplas)",
-      instrucao: "Troque a tela com um colega: confira se a tabela de Paradas tem dados reais (sem chutar), se a conta D × P × Q do OEE está matematicamente correta (multiplicada em decimal!) e se Transporte × Movimentação não foram trocados."
+      instrucao: "Troque a tela com um colega: confira se os 4 chamados do 3D e os 2 da Oficina SENAI estão preenchidos, se a conta D × P × Q do OEE foi multiplicada corretamente em decimal e se Transporte × Movimentação não foram trocados."
     },
     desafioBonus: {
-      titulo: "Simulação de Ganho no OEE + Conversa com Produção e PCP",
+      titulo: "Simulação Rápida de Ganho no OEE + Conversa com Carlos (Produção)",
       setorNpc: "Supervisor Carlos (Produção) + Juliana (PCP 2º Andar)",
-      descricao: "No Simulador 3D, converse com Carlos e Juliana perguntando qual parada mais atrasa os pedidos do PV-400. Depois use a Calculadora de OEE (Aba 2) para simular quanto ficaria o novo OEE se a Disponibilidade (D) subisse +15 pontos percentuais mantendo P e Q iguais.",
-      placeholder: "Mostre a conta do novo OEE (ex.: antes ___% → depois ___%) e registre o que Carlos e Juliana apontaram como prioridade..."
+      descricao: "Converse com o Supervisor Carlos no Simulador 3D após concluir os 4/4 chamados. Depois abra a Calculadora de OEE na Aba 2 (Biblioteca) e simule quanto ficaria o novo OEE se a Disponibilidade (D) subisse +15 pontos percentuais mantendo P e Q iguais!",
+      placeholder: "Mostre o resultado da simulação (OEE antes ___% → OEE simulado ___%) e o que o Supervisor Carlos recomendou..."
     }
   },
   {

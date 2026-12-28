@@ -460,7 +460,17 @@ namespace PraxisVirtual.Unity
                 return $"Perfeito, seus EPIs NR-06 já estão validados e o acesso à fábrica está aberto! Com o OEE atual em {oee}, percorra os Galpões 1 e 2 para auditar os 8 pontos modelo de 5S / NR-23 / NR-26 (você já concluiu {audited5S}/8 — aproxime-se dos anéis dourados no piso e pressione [E] para responder cada vistoria).\n\nQuando completar 8/8, volte aqui comigo para validar os 5 Sensos! Qual dúvida você quer tirar agora?";
             }
             if (npcId == "NPC_Carlos")
-                return $"Olá! Aqui nas Linhas A, B e C estamos com OEE em {oee} e gargalo na {garg}.\n\nInspecione os 8 pontos de 5S, teste o Poka-Yoke na Linha A e reduza o setup SMED da Linha B para <= 55 s. Sobre qual linha ou indicador você quer perguntar?";
+            {
+                if (s != null && s.cenarioAtivo == "B1_ANTES")
+                {
+                    int stopsDone = DiagnosticStopModal.CountCompleted(s);
+                    string distStr = $"{s.distanciaAntesM:0.0} m";
+                    if (stopsDone >= 4)
+                        return $"Excelente ronda, aprendiz! Você registrou os 4/4 chamados de parada e caminhou {distStr} no Diagrama Espaguete (OEE atual: {oee} | Gargalo: {garg}).\n\nAgora abra o botão OEE [O] no topo para conferir Disponibilidade, Performance e Qualidade, baixe o Espaguete PNG (no Mapa [M]) e clique em 'Exportar .simlab v3' para levar esses dados prontos ao PRAXIS ERP (T03)!";
+                    return $"Olá, aprendiz! Preciso da sua ajuda no Diagnóstico Inicial da produção (OEE atual: {oee} | Gargalo: {garg}).\n\n1º Aperte a tecla [T] para ligar sua Trilha Espaguete no piso.\n2º Caminhe até os 4 anéis laranjas nas Fases 1, 2, 3 e no Galpão 2 ({stopsDone}/4 atendidos) e pressione [E] para registrar cada parada.\n\nDepois volte para conferir o OEE [O] e exportar tudo para o PRAXIS ERP!";
+                }
+                return $"Olá! Aqui nas Fases 1, 2 e 3 do PV-400 estamos com OEE em {oee} e gargalo na {garg}.\n\nQual fase, parada ou indicador você gostaria de analisar comigo agora?";
+            }
             if (npcId == "NPC_Helena")
                 return $"Bem-vindo ao Escritório do PCP (2º Andar)! OEE atual: {oee}.\n\nAqui gerenciamos as OPs 408–410, o Kanban puxado e a Lei de Little. Confira o painel 4K ao meu lado ou pergunte abaixo sobre programação, WIP ou Qualidade.";
             if (npcId == "NPC_Manutencao")

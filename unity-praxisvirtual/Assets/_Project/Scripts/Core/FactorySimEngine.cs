@@ -35,9 +35,9 @@ namespace PraxisVirtual.Core
 
         private static readonly LineSpec[] DefaultSpecs =
         {
-            new LineSpec { Id = "Linha_A", Label = "Linha A (Montagem)",        IdealCycleSec = 16.5, BaseMtbfSec = 95,  BaseMttrSec = 18, BaseScrapRate = 0.085, BufferCapacity = 6 },
-            new LineSpec { Id = "Linha_B", Label = "Linha B (Acabamento/SMED)", IdealCycleSec = 20.0, BaseMtbfSec = 88,  BaseMttrSec = 20, BaseScrapRate = 0.075, BufferCapacity = 6 },
-            new LineSpec { Id = "Linha_C", Label = "Linha C (Expedição)",       IdealCycleSec = 17.5, BaseMtbfSec = 102, BaseMttrSec = 16, BaseScrapRate = 0.055, BufferCapacity = 6 }
+            new LineSpec { Id = "Linha_A", Label = "Fase 1 · Injetora PA66 (Linha A)",  IdealCycleSec = 16.5, BaseMtbfSec = 95,  BaseMttrSec = 18, BaseScrapRate = 0.085, BufferCapacity = 6 },
+            new LineSpec { Id = "Linha_B", Label = "Fase 2 · Submontagem (Linha B)",    IdealCycleSec = 20.0, BaseMtbfSec = 88,  BaseMttrSec = 20, BaseScrapRate = 0.075, BufferCapacity = 6 },
+            new LineSpec { Id = "Linha_C", Label = "Fase 3 · Célula Robótica (Linha C)", IdealCycleSec = 17.5, BaseMtbfSec = 102, BaseMttrSec = 16, BaseScrapRate = 0.055, BufferCapacity = 6 }
         };
 
         private DeterministicRng _rng;

@@ -8,7 +8,7 @@
 
   const PROFILE_KEY = "praxis_erp_profile_v1";
   const KB_PINS_KEY = "praxis_erp_kb_pins_v1";
-  const TRILHA_URL = "dados/aprendizagem/assistente-producao/aprimoramento-profissional.json?v=20261227c";
+  const TRILHA_URL = "dados/aprendizagem/assistente-producao/aprimoramento-profissional.json?v=20261227d";
 
   let trilha = null;
   let currentEncId = 1;
@@ -274,6 +274,7 @@
       corr,
       oee: session.oeeSnapshot || null,
       criterios: crit,
+      missoesBlocos: mb,
       missoesCount: Object.keys(mb).filter((k) => Boolean(mb[k])).length,
       distanciaAntesM: Number(session.distanciaAntesM || 0),
       distanciaDepoisM: Number(session.distanciaDepoisM || 0)
@@ -1409,7 +1410,7 @@
       } else if (tpl.special) {
         stepNum++;
         const specTitleMap = {
-          "stops-antes": "Importar Planilha de Paradas do Simulador (Diagnóstico Inicial · CSV)",
+          "stops-antes": "Importar Planilha de Paradas CSV (Opcional — o .simlab acima já preenche!)",
           "pareto": "Calculadora & Gráfico de Pareto (80/20)",
           "rnc-import": "Importador Opcional Espelho RNC (CSV)",
           "fabrica-puxada": "Calculadora Fábrica Puxada & Lei de Little",
@@ -1872,8 +1873,21 @@
           <div class="kpi-card"><small>CÓDIGO / CENÁRIO</small><strong>${esc(s.equipe)} · ${esc(s.cenarioAtivo)}</strong></div>
           <div class="kpi-card ${s.epiEquipado && s.violacoesEPI === 0 ? "ok" : "warn"}"><small>EPIs NR-06</small><strong>${s.epiEquipado ? `OK (${s.violacoesEPI} viol.)` : "PENDENTE"}</strong></div>
           <div class="kpi-card"><small>OEE GLOBAL</small><strong>${s.oee ? Number(s.oee.oee || 0).toFixed(1).replace(".", ",") + "%" : "—"}</strong></div>
-          <div class="kpi-card"><small>5S / MISSÕES</small><strong>${s.insp}/8 insp · ${s.corr}/8 corr</strong></div>
+          <div class="kpi-card"><small>${encId === 3 ? "ESPAGUETE / RONDA" : "5S / MISSÕES"}</small><strong>${encId === 3 ? `${Number(s.distanciaAntesM || 0).toFixed(1).replace(".", ",")} m · ${["E03_Stop_Fase1", "E03_Stop_Fase2", "E03_Stop_Fase3", "E03_Stop_Galpao2"].filter((k) => Boolean(s.missoesBlocos && s.missoesBlocos[k])).length}/4` : `${s.insp}/8 insp · ${s.corr}/8 corr`}</strong></div>
         </div>
+        ${encId === 3 && s.oee ? `
+          <div class="erp-field-guide" style="margin-top:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <div>
+              <b>📊 Dados lidos automaticamente do .simlab:</b>
+              Disponibilidade <b>${Number(s.oee.disponibilidade || 0).toFixed(1).replace(".", ",")}%</b> ·
+              Performance <b>${Number(s.oee.performance || 0).toFixed(1).replace(".", ",")}%</b> ·
+              Qualidade <b>${Number(s.oee.qualidade || 0).toFixed(1).replace(".", ",")}%</b> ·
+              Gargalo: <b>${esc(s.oee.gargalo || "Fase 2")}</b> ·
+              Espaguete: <b>${Number(s.distanciaAntesM || 0).toFixed(1).replace(".", ",")} m</b>
+            </div>
+            <button type="button" class="erp-btn erp-btn-emerald erp-btn-sm" id="btn-autofill-e03">⚡ Preencher Paradas &amp; OEE com este .simlab</button>
+          </div>
+        ` : ""}
       ` : ""}
     `;
 
@@ -1908,6 +1922,45 @@
         delete cur.simlab;
         saveEncState(encId, cur);
         renderSimlabBox(container, encId);
+      };
+    }
+
+    const btnAutoE03 = container.querySelector("#btn-autofill-e03");
+    if (btnAutoE03 && s) {
+      btnAutoE03.onclick = () => {
+        const cur = loadEncState(encId);
+        cur.templates = cur.templates || {};
+        cur.templates.T03 = cur.templates.T03 || {};
+        const t3 = cur.templates.T03;
+        const mb = s.missoesBlocos || {};
+        const fmtPct = (v) => Number(v || 0).toFixed(1).replace(".", ",") + "%";
+
+        // 1) Preenche os 4 chamados da Ronda E03 (marcando os que foram concluídos no 3D)
+        const stopsCatalog = [
+          { key: "E03_Stop_Fase1",   fase: "Chamado 1 · Fase 1 (Injetora PA66)",         motivo: "Troca de molde demorada (sem preparo prévio)", seg: "150", desp: "Espera (máquina/linha parada)", obs: "Máquina desligada enquanto buscava ferramentas/molde (impacta Disponibilidade D)." },
+          { key: "E03_Stop_Fase2",   fase: "Chamado 2 · Fase 2 (Submontagem · Gargalo)", motivo: "Falta de parafusos M6 + caminhada longa",      seg: "45",  desp: "Movimentação (pessoa andando demais)", obs: "Operador saiu da bancada e linha gargalo ficou parada aguardando." },
+          { key: "E03_Stop_Fase3",   fase: "Chamado 3 · Fase 3 (Célula Robótica)",       motivo: "Microparada por 3 carcaças com rebarba (NOK)", seg: "30",  desp: "Defeitos / Retrabalho (peças NOK)", obs: "Peças NOK travaram a saída e derrubaram a Qualidade (Q)." },
+          { key: "E03_Stop_Galpao2", fase: "Chamado 4 · Galpão 2 (Logística / Picking)", motivo: "Pilha de caixas paradas + viagens extras",     seg: "60",  desp: "Estoque Excessivo (peças paradas / WIP)", obs: "Acúmulo de WIP e transporte desnecessário entre Galpão 1 e Galpão 2." }
+        ];
+        t3.apontamentos = stopsCatalog.map((it) => mb[it.key]
+          ? [it.fase, it.motivo, it.seg, it.desp, it.obs]
+          : [it.fase, "(Atenda este chamado no 3D ou preencha à mão)", "", "", ""]
+        );
+
+        // 2) Preenche D, P e Q na tabela de OEE (deixando a 4ª linha OEE Global para o aluno multiplicar e conferir!)
+        if (s.oee) {
+          const tpl3 = (window.AVA_TEMPLATES || []).find((x) => x.id === "T03");
+          const oeeField = tpl3 && tpl3.campos.find((c) => c.id === "calculo_oee");
+          const curOee = normalizeTableRows(oeeField, t3.calculo_oee);
+          curOee[0][2] = fmtPct(s.oee.disponibilidade);
+          curOee[1][2] = fmtPct(s.oee.performance);
+          curOee[2][2] = fmtPct(s.oee.qualidade);
+          t3.calculo_oee = curOee;
+        }
+
+        saveEncState(encId, cur);
+        renderFormTab(trilha.encontros.find((x) => x.id === encId));
+        setSaveStatus("Paradas & OEE (D, P, Q) preenchidos do .simlab! Agora multiplique D × P × Q na 4ª linha ✓");
       };
     }
   }
@@ -2203,8 +2256,8 @@
     sec.style.cssText = "display:grid;gap:10px;";
     sec.innerHTML = `
       <div class="erp-field-guide">
-        <span class="erp-field-guide-ico">🧭</span>
-        <div><b>Como baixar no Simulador 3D:</b> clique no botão azul <b>OEE [O]</b> no topo direito da tela do simulador e depois clique em <b>Exportar Paradas CSV</b>. Em seguida, clique no botão azul abaixo e escolha o arquivo <code>Paradas_Antes.csv</code> salvo na sua Área de Trabalho / Downloads — a tabela do Passo 2 será preenchida sozinha!</div>
+        <span class="erp-field-guide-ico">💡</span>
+        <div><b>Este passo é opcional!</b> Se você já importou seu arquivo <code>.simlab v3</code> acima e clicou em <b>⚡ Preencher Paradas &amp; OEE</b>, suas paradas já estão preenchidas. Use este botão apenas se também quiser carregar a planilha completa <code>Paradas_Antes.csv</code> (exportada no botão <b>OEE [O]</b> do Simulador).</div>
       </div>
       <div class="risk-controls">
         <label class="erp-btn erp-btn-blue erp-btn-sm" style="cursor:pointer;">

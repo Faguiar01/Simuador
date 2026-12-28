@@ -35,18 +35,18 @@ window.PRAXIS_ERP_UX = {
   },
   3: {
     passos: [
-      { tempo: "30 min", titulo: "1. Entender OEE & Desperdícios", texto: "Abra a Aba 2 (Biblioteca PRAXIS) e leia os guias de OEE, 7+1 Desperdícios e Espaguete. Teste a Calculadora de OEE lá mesmo para praticar D × P × Q." },
-      { tempo: "45 min", titulo: "2. Medir Situação Atual no 3D", texto: "No Simulador 3D, vista o EPI e aperte a tecla T (ou clique em Mapa [M] no topo → botão Trilha) para ligar o rastro no chão. Percorra as Fases 1–3, clique em OEE [O] no topo para anotar D, P e Q e baixar Paradas CSV, e no Mapa [M] baixe Espaguete PNG." },
-      { tempo: "90 min", titulo: "3. Preencher ERP (T03)", texto: "Na Aba 3 (Lançamentos), importe o arquivo Paradas_Antes.csv (que preenche a tabela automaticamente!), lance o OEE lido no painel, mapeie os 7+1 Desperdícios e resolva os 2 Casos Práticos." },
-      { tempo: "55 min", titulo: "4. Conferência & PDF AVA", texto: "Anexe a foto do Espaguete PNG, revise as contas de OEE e os desperdícios em dupla com um colega, gere o PDF Oficial e envie no AVA." }
+      { tempo: "35 min", titulo: "1. Dinâmica Espaguete na Sala", texto: "Em dupla na oficina/sala SENAI, um colega monta um kit buscando 4 itens enquanto o outro desenha o trajeto (Espaguete real) e anota 2 desperdícios. Depois revise OEE na Aba 2." },
+      { tempo: "50 min", titulo: "2. Ronda de 4 Paradas no 3D", texto: "No Simulador 3D, vista o EPI, aperte a tecla T (ou Mapa [M] → Trilha) para ligar o rastro no chão e atenda os 4 anéis laranjas (Fases 1–3 e Galpão 2). Fale com Carlos, abra OEE [O] e baixe .simlab v3 + Espaguete PNG." },
+      { tempo: "95 min", titulo: "3. Preencher ERP (T03)", texto: "Na Aba 3, importe o .simlab v3 e clique em '⚡ Preencher Paradas & OEE'. Confira D × P × Q na 4ª linha, anexe o Espaguete PNG, lance os 2 desperdícios da sala/oficina e responda os 2 casos." },
+      { tempo: "60 min", titulo: "4. Conferência & PDF AVA", texto: "Troque a tela com um colega para conferir a conta D × P × Q e a diferença entre Transporte × Movimentação, gere o PDF Oficial e envie no AVA." }
     ],
     checklist: [
-      "Trilha Espaguete ativada (tecla T / Mapa [M]) e imagem PNG anexada na Aba 3",
-      "Planilha de Paradas (Paradas_Antes.csv) importada ou preenchida com tempos reais",
-      "Percentuais de OEE (D, P, Q) lidos no botão OEE [O], conferidos na conta D × P × Q e 7+1 Desperdícios mapeados",
-      "2 Casos Práticos respondidos, Conferência Cruzada feita e PDF Oficial enviado no AVA"
+      "Dinâmica Espaguete na sala/oficina realizada em dupla (2 desperdícios anotados)",
+      "Trilha [T] ativada + 4/4 chamados de parada registrados no Simulador 3D",
+      "Arquivo .simlab v3 importado (Paradas + OEE D×P×Q conferidos) + Espaguete PNG anexado",
+      "2 Casos Práticos respondidos, Conferência em Duplas feita e PDF Oficial enviado no AVA"
     ],
-    jotaDica: "Dica fácil para não travar: no Simulador 3D, clique no botão azul OEE [O] no topo direito — lá já aparecem prontos os percentuais de Disponibilidade, Performance e Qualidade! E lembre: Transporte = mover PEÇAS/caixas; Movimentação = PESSOA andando pelo galpão!"
+    jotaDica: "Dica fácil para não travar: no Simulador 3D, os únicos círculos brilhando no chão são os 4 anéis laranjas da sua ronda (e o do Supervisor Carlos)! Ao importar o .simlab v3 na Aba 3, o ERP já puxa D, P, Q e as 4 paradas — você só confere a multiplicação D × P × Q e compara com a Dinâmica da oficina!"
   },
   4: {
     passos: [
