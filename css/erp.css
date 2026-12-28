@@ -1219,6 +1219,47 @@ table.erp-edit-table td input { padding: 5px 7px; font-size: 0.82rem; border-col
 }
 .erp-field-guide-ico { font-size: 1rem; line-height: 1.3; flex-shrink: 0; }
 
+.kb-sources {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  display: grid;
+  gap: 5px;
+}
+.kb-sources-title {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #334155;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.kb-sources-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.kb-source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: #0369a1;
+  background: #e0f2fe;
+  border: 1px solid #bae6fd;
+  border-radius: 6px;
+  padding: 3px 8px;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.kb-source-link:hover {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #0284c7;
+}
+
 /* ==================== RESPONSIVIDADE ==================== */
 @media (max-width: 1180px) {
   .erp-timeline-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }

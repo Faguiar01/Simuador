@@ -1,7 +1,7 @@
 /* ==========================================================================
    BASE DE CONHECIMENTO CORPORATIVA — PRAXIS INDUSTRIAL ®
    © 2027 Prof. Fabio Aguiar — Todos os direitos reservados. Marca Registrada ®
-   Manual Técnico PV-400 + Biblioteca de Normas, Ferramentas e Conceitos (ENC 01–20)
+   Manual Técnico PV-400 + Biblioteca Completa de Normas, Ferramentas e Fontes Oficiais (ENC 01–20)
    ========================================================================== */
 window.PRAXIS_KNOWLEDGE = [
   {
@@ -12,9 +12,13 @@ window.PRAXIS_KNOWLEDGE = [
     icone: "⚙️",
     cor: "#0284c7",
     titulo: "Manual do Produto Oficial — Atuador Eletromecânico Industrial 24V (PV-400)",
-    resumo: "Todo o complexo de 2 galpões (146×44 m) fabrica, testa e expede o Atuador Eletromecânico Industrial 24V (PV-400).",
-    cuidado: "Sempre identifique em qual Fase (1 Injetora PA66, 2 Submontagem NR-17 ou 3 Célula Robótica) ou Galpão 2 cada desvio acontece.",
+    resumo: "Todo o complexo de 2 galpões (146×44 m) fabrica, testa e expede o Atuador Eletromecânico Industrial 24V (PV-400). Use este mapa para localizar sempre onde ocorre cada etapa ou parada.",
+    cuidado: "Sempre identifique em qual Fase (Fase 1 Injetora PA66, Fase 2 Submontagem NR-17 ou Fase 3 Célula Robótica) ou Galpão 2 cada desvio acontece.",
     linkLancamento: { texto: "Abrir Lançamentos do Encontro →", target: "form-top" },
+    fontes: [
+      { titulo: "Portal da Indústria (CNI / SENAI) — Manufatura & Indústria", url: "https://www.portaldaindustria.com.br/senai/" },
+      { titulo: "Mundo SENAI — Carreira e Qualificação Industrial", url: "https://www.mundosenai.com.br/" }
+    ],
     html: `
       <table class="kb-mini-table">
         <thead><tr><th>Fase / Setor</th><th>Processo Principal</th><th>Componentes &amp; Materiais</th></tr></thead>
@@ -34,14 +38,19 @@ window.PRAXIS_KNOWLEDGE = [
     grupoFiltro: "sst",
     icone: "⚠️",
     cor: "#16a34a",
-    titulo: "Diferença Essencial: Perigo × Risco (NR-01 / GRO)",
-    resumo: "Nunca confunda a fonte com a probabilidade de dano ao montar o Mapa de Riscos ou a APR.",
+    titulo: "Diferença Essencial: Perigo × Risco (NR-01 / GRO e PGR)",
+    resumo: "Nunca confunda a fonte (Perigo) com a probabilidade e gravidade de dano (Risco) ao montar o Mapa de Riscos ou a APR.",
     cuidado: "Cuidado no relatório: 'óleo no piso' ou 'ruído 92 dB' é PERIGO (fonte); 'escorregamento/fratura' ou 'perda auditiva' é RISCO!",
     linkLancamento: { texto: "Abrir Matriz de Riscos →", target: "riscos_setor" },
+    fontes: [
+      { titulo: "MTE / GOV.BR — NR-01 (Disposições Gerais e GRO/PGR)", url: "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/norma-regulamentadora-no-1-nr-1" },
+      { titulo: "Fundacentro — Publicações Técnicas de SST", url: "https://www.gov.br/fundacentro/pt-br" }
+    ],
     html: `
       <ul>
         <li><b>PERIGO (Fonte ou Situação):</b> elemento intrínseco com potencial de causar lesão ou doença. Ex.: <i>ruído de 92 dB na injetora, óleo derramado no piso, painel elétrico 380V energizado, carga de 28 kg no chão</i>.</li>
         <li><b>RISCO (Exposição × Probabilidade × Severidade):</b> combinação da probabilidade de ocorrer um evento perigoso com a gravidade do dano. Ex.: <i>perda auditiva induzida por ruído, escorregamento e fratura, choque elétrico/arco voltaico, lesão lombar</i>.</li>
+        <li><b>GRO / PGR (NR-01):</b> o Gerenciamento de Riscos Ocupacionais organiza o Inventário de Riscos e o Plano de Ação contínuo para eliminar ou controlar perigos antes que virem acidentes.</li>
       </ul>
     `
   },
@@ -53,16 +62,20 @@ window.PRAXIS_KNOWLEDGE = [
     icone: "🎨",
     cor: "#eab308",
     titulo: "Os 5 Grupos de Riscos Ocupacionais e Suas Cores Oficiais",
-    resumo: "Use rigorosamente as 5 cores padrão e o tamanho proporcional do círculo (Pequeno, Médio ou Grande) no Mapa de Riscos.",
+    resumo: "Use rigorosamente as 5 cores padrão e o tamanho proporcional do círculo (Pequeno, Médio ou Grande) no Mapa de Riscos da fábrica.",
     cuidado: "Erro clássico: confundir Amarelo (Ergonômico — postura/peso) com Azul (Acidentes — choque, máquinas, empilhadeira).",
     linkLancamento: { texto: "Abrir no Mapa de Riscos →", target: "risk-map" },
+    fontes: [
+      { titulo: "MTE / GOV.BR — NR-05 (CIPA e Percepção de Riscos)", url: "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/norma-regulamentadora-no-5-nr-5" },
+      { titulo: "MTE / GOV.BR — Todas as Normas Regulamentadoras Vigentes", url: "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes" }
+    ],
     html: `
       <table class="kb-mini-table">
-        <thead><tr><th>Cor / Grupo</th><th>Exemplos na Planta PRAXIS</th></tr></thead>
+        <thead><tr><th>Cor / Grupo</th><th>Exemplos na Planta PRAXIS e na Oficina SENAI</th></tr></thead>
         <tbody>
-          <tr><td><span class="swatch" style="background:#16a34a"></span><b>Verde — Físico</b></td><td>Ruído contínuo (Injetora/Compressores), calor (barril 265 °C), vibração, radiação não-ionizante.</td></tr>
-          <tr><td><span class="swatch" style="background:#dc2626"></span><b>Vermelho — Químico</b></td><td>Poeira de polímero PA66, vapores térmicos, óleos lubrificantes, solventes e resíduos Classe I.</td></tr>
-          <tr><td><span class="swatch" style="background:#78350f"></span><b>Marrom — Biológico</b></td><td>Vírus, bactérias e fungos (sanitários, vestiários, áreas úmidas sem higienização).</td></tr>
+          <tr><td><span class="swatch" style="background:#16a34a"></span><b>Verde — Físico</b></td><td>Ruído contínuo (Injetora/Compressores), calor (barril 265 °C), vibração, umidade, radiação não-ionizante.</td></tr>
+          <tr><td><span class="swatch" style="background:#dc2626"></span><b>Vermelho — Químico</b></td><td>Poeira de polímero PA66, vapores térmicos, óleos lubrificantes, solventes, tintas e resíduos Classe I.</td></tr>
+          <tr><td><span class="swatch" style="background:#78350f"></span><b>Marrom — Biológico</b></td><td>Vírus, bactérias e fungos (sanitários, vestiários, áreas úmidas ou lixo orgânico sem higienização).</td></tr>
           <tr><td><span class="swatch" style="background:#eab308"></span><b>Amarelo — Ergonômico</b></td><td>Postura inadequada (pegar caixas no chão), esforço físico intenso, repetitividade, ritmo excessivo.</td></tr>
           <tr><td><span class="swatch" style="background:#2563eb"></span><b>Azul — Acidentes</b></td><td>Atropelamento (Empilhadeira/AGV), esmagamento (molde/robô NR-12), choque 380V (NR-10), incêndio (NR-23), queda.</td></tr>
         </tbody>
@@ -77,13 +90,17 @@ window.PRAXIS_KNOWLEDGE = [
     icone: "🦺",
     cor: "#059669",
     titulo: "Hierarquia de Controles (EPC antes de EPI) e Validade do CA (NR-06)",
-    resumo: "O EPI é sempre a última barreira — primeiro eliminamos ou controlamos o risco na fonte com EPC!",
+    resumo: "O EPI é sempre a última barreira — primeiro eliminamos ou controlamos o risco na fonte com proteção coletiva (EPC)!",
     cuidado: "Cuidado na prova/relatório: óculos riscado/sem CA, tênis esportivo ou boné comum NÃO contam como EPI pela NR-06!",
     linkLancamento: { texto: "Ir para Auditoria NR-06 →", target: "auditoria_epis_nr06" },
+    fontes: [
+      { titulo: "MTE / GOV.BR — NR-06 (Equipamento de Proteção Individual)", url: "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/norma-regulamentadora-no-6-nr-6" },
+      { titulo: "GOV.BR — Consulta Oficial de CA (Certificado de Aprovação)", url: "https://caepi.mte.gov.br/internet/ConsultaCAInternet.aspx" }
+    ],
     html: `
       <ul>
         <li><b>Hierarquia NR-01/NR-06:</b> 1º Eliminar o perigo → 2º Substituir → 3º <b>EPC (Proteção Coletiva:</b> enclausuramento acústico, cortina de luz NR-12, exaustor, dique de contenção, guarda-corpo) → 4º Medidas Administrativas (POP, rodízio, sinalização) → 5º <b>EPI (Equipamento de Proteção Individual)</b>.</li>
-        <li><b>CA (Certificado de Aprovação):</b> todo EPI só é legal pela NR-06 se possuir <b>CA válido</b> e estado íntegro. Boné comum ou óculos riscado/sem CA <b>não são EPIs</b>.</li>
+        <li><b>CA (Certificado de Aprovação):</b> todo EPI só é legal pela NR-06 se possuir <b>CA válido</b> gravado na peça e estado íntegro. Boné comum ou óculos riscado/sem CA <b>não são EPIs</b>.</li>
         <li><b>EPIs Progressivos na PRAXIS:</b> Kit Básico (Óculos, Protetor Auricular, Botina) p/ circulação + Específicos no Dispenser: <b>NR-11</b> (Capacete+Colete), <b>NR-12</b> (Luva Anticorte Nível 5), <b>NR-10</b> (Luva Isolante Classe 0) e <b>CONAMA/NR-25</b> (Respirador PFF2 + Luva Química).</li>
       </ul>
     `
@@ -99,6 +116,10 @@ window.PRAXIS_KNOWLEDGE = [
     resumo: "Não confunda Seiri com Seiton nem Seiso com Seiketsu ao auditar os 8 pontos da Planta PRAXIS ou a Oficina do SENAI.",
     cuidado: "Cuidado clássico: Seiri é DESCARTAR/REMANEJAR o que não serve; Seiton é ORGANIZAR com lugar definido; Seiso é LIMPAR inspecionando vazamentos e falhas!",
     linkLancamento: { texto: "Abrir Auditoria 5S (T02) →", target: "conf_5s" },
+    fontes: [
+      { titulo: "Sebrae — Programa 5S: o que é e como aplicar", url: "https://sebrae.com.br/sites/PortalSebrae/artigos/programa-5s-o-que-e-e-como-aplicar,2d8c7b7e5c6d4810VgnVCM1000001b00320aRCRD" },
+      { titulo: "Lean Institute Brasil — Léxico Lean (5S e Gestão Visual)", url: "https://www.lean.org.br/conceitos-lean.aspx" }
+    ],
     html: `
       <table class="kb-mini-table">
         <thead><tr><th>Senso</th><th>Nome</th><th>Exemplo Prático (Planta PRAXIS / Oficina SENAI)</th></tr></thead>
@@ -123,6 +144,10 @@ window.PRAXIS_KNOWLEDGE = [
     resumo: "Guia de bolso das Normas Regulamentadoras cobradas nas auditorias da Fábrica Modelo PRAXIS e da Oficina SENAI.",
     cuidado: "Na auditoria, nunca escreva só 'NR violada' — sempre cite o número da NR (ex.: NR-23, NR-10, NR-26) e o fato físico observado!",
     linkLancamento: { texto: "Ir para Lançamentos →", target: "desvios_5s" },
+    fontes: [
+      { titulo: "MTE / GOV.BR — Portal Oficial de Todas as NRs Vigentes", url: "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes" },
+      { titulo: "SESI / CNI — Segurança e Saúde na Indústria", url: "https://www.portaldaindustria.com.br/sesi/canais/seguranca-e-saude-no-trabalho/" }
+    ],
     html: `
       <table class="kb-mini-table">
         <thead><tr><th>Norma</th><th>O que regula</th><th>Exemplo Prático na Fábrica / Oficina</th></tr></thead>
@@ -151,6 +176,10 @@ window.PRAXIS_KNOWLEDGE = [
     resumo: "Como auditar rapidamente rotas de fuga, extintores e demarcações de piso pelo padrão oficial de cores.",
     cuidado: "Erro comum na oficina: encostar carrinho, caixa ou banco 'só por 5 minutos' na faixa vermelha do extintor ou na frente da saída de emergência — é infração direta à NR-23!",
     linkLancamento: { texto: "Registrar Oportunidade na Oficina →", target: "desvios_5s" },
+    fontes: [
+      { titulo: "MTE / GOV.BR — NR-23 (Proteção Contra Incêndios)", url: "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/norma-regulamentadora-no-23-nr-23" },
+      { titulo: "MTE / GOV.BR — NR-26 (Sinalização de Segurança)", url: "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/norma-regulamentadora-no-26-nr-26" }
+    ],
     html: `
       <table class="kb-mini-table">
         <thead><tr><th>Cor NR-26</th><th>Significado Oficial</th><th>Exemplo Prático (Certo × Errado)</th></tr></thead>
@@ -168,19 +197,83 @@ window.PRAXIS_KNOWLEDGE = [
   {
     id: "kb-lean-oee-espaguete",
     encontros: [3, 4, 11, 12, 14, 19],
-    categoria: "Fórmulas & Lean · OEE / Espaguete",
+    categoria: "Fórmulas & Produção · OEE",
     grupoFiltro: "formulas",
     icone: "🧮",
     cor: "#0ea5e9",
-    titulo: "7+1 Desperdícios Lean, Diagrama Espaguete e Fórmula do OEE",
-    resumo: "Sem medir o estado 'Antes', nenhuma melhoria industrial se comprova perante a diretoria.",
-    cuidado: "Cuidado: Transporte é deslocar MATERIAL; Movimentação é deslocar PESSOAS. E no OEE, multiplique em decimal (0,85 × 0,90 × 0,96).",
-    linkLancamento: { texto: "Ir para Cálculo OEE →", target: "calculo_oee" },
+    titulo: "OEE Explicado do Zero — Como Ler no Simulador e Calcular (D × P × Q)",
+    resumo: "O OEE (Eficiência Global do Equipamento) é a 'nota de 0 a 100%' que mostra o quanto a fábrica realmente aproveitou seu tempo de produção.",
+    cuidado: "Para multiplicar porcentagens na conta do OEE, passe para decimal! Ex.: 80% × 90% × 95% = 0,80 × 0,90 × 0,95 = 0,684 = 68,4%. Use a Calculadora Rápida acima para conferir!",
+    linkLancamento: { texto: "Ir para Leitura do OEE (T03) →", target: "calculo_oee" },
+    fontes: [
+      { titulo: "Lean Institute Brasil — O que é OEE e como calcular", url: "https://www.lean.org.br/artigos/221/oee---eficiencia-global-dos-equipamentos.aspx" },
+      { titulo: "Portal da Indústria (CNI) — Produtividade e Eficiência Industrial", url: "https://www.portaldaindustria.com.br/industria-de-a-z/produtividade/" }
+    ],
+    html: `
+      <p style="margin-bottom:6px;"><b>Onde ver no Simulador 3D:</b> clique no botão azul <b>OEE [O]</b> na barra superior direita. O painel já mostra <b>Disponibilidade (%)</b>, <b>Performance (%)</b>, <b>Qualidade (%)</b> e o <b>OEE Global (%)</b> prontos!</p>
+      <table class="kb-mini-table">
+        <thead><tr><th>Pilar do OEE</th><th>Pergunta Simples</th><th>Exemplo Prático (Turno de 100 min)</th></tr></thead>
+        <tbody>
+          <tr><td><b>D · Disponibilidade</b></td><td>A máquina ficou <b>ligada</b> trabalhando ou ficou parada?</td><td>Era para rodar 100 min, mas parou 20 min (quebra/falta de peça) → rodou 80 min = <b>80%</b>.</td></tr>
+          <tr><td><b>P · Performance</b></td><td>Enquanto rodou, trabalhou na <b>velocidade normal</b> ou lenta?</td><td>Dava para fazer 100 peças, mas fez 90 por microparadas/lentidão = <b>90%</b>.</td></tr>
+          <tr><td><b>Q · Qualidade</b></td><td>Das peças feitas, quantas saíram <b>boas (OK)</b> sem refugo?</td><td>De 100 peças produzidas, 95 saíram OK e 5 com defeito (NOK) = <b>95%</b>.</td></tr>
+          <tr><td><b>OEE Global</b></td><td><code>D × P × Q</code> (multiplique os 3 em decimal!)</td><td><code>0,80 × 0,90 × 0,95 = 0,684</code> → <b>68,4%</b>!</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:6px;"><b>Faixas de Referência:</b> <b>&lt; 65%</b> Crítico (muitas perdas) · <b>65% a 84%</b> Regular/Bom (com espaço para melhorar) · <b>≥ 85%</b> Classe Mundial (excelência industrial).</p>
+    `
+  },
+  {
+    id: "kb-7-desperdicios",
+    encontros: [3, 4, 11, 14],
+    categoria: "Lean & Produção · 7+1 Desperdícios",
+    grupoFiltro: "lean",
+    icone: "♻️",
+    cor: "#059669",
+    titulo: "Os 7+1 Desperdícios do Lean (TIMWOODS) — Com Exemplos Fáceis",
+    resumo: "Desperdício (Muda) é tudo aquilo que consome tempo, esforço ou dinheiro na fábrica sem agregar valor para o cliente que compra o PV-400.",
+    cuidado: "Não troque os dois parecidos: TRANSPORTE é mover PEÇAS/CAIXAS de um lugar a outro; MOVIMENTAÇÃO é a PESSOA (operador) andando, se abaixando ou procurando ferramentas!",
+    linkLancamento: { texto: "Abrir Matriz dos 7+1 Desperdícios →", target: "desperdicios_7_1" },
+    fontes: [
+      { titulo: "Lean Institute Brasil — Os Desperdícios no Sistema Toyota de Produção", url: "https://www.lean.org.br/conceitos-lean.aspx" },
+      { titulo: "Sebrae — Lean Manufacturing: como reduzir desperdícios", url: "https://sebrae.com.br/sites/PortalSebrae/artigos/lean-manufacturing-saiba-como-aplicar-na-sua-empresa,f8a5438af1c92410VgnVCM100000b272010aRCRD" }
+    ],
+    html: `
+      <table class="kb-mini-table">
+        <thead><tr><th>Desperdício</th><th>O que é (em linguagem simples)</th><th>Exemplo Real na PRAXIS / Oficina</th></tr></thead>
+        <tbody>
+          <tr><td><b>1. Transporte</b></td><td>Carregar <b>materiais/peças</b> por longas distâncias à toa.</td><td>Levar caixas de um galpão ao outro várias vezes por layout ruim.</td></tr>
+          <tr><td><b>2. Estoque (WIP)</b></td><td>Pilha excessiva de peças paradas esperando uso.</td><td>Dezenas de carcaças PA66 acumuladas no Buffer 1 travando a passagem.</td></tr>
+          <tr><td><b>3. Movimentação</b></td><td><b>Pessoas</b> andando demais, esticando ou procurando itens.</td><td>Operador caminhando 200 m atrás de parafuso/chave (visto no Espaguete!).</td></tr>
+          <tr><td><b>4. Espera</b></td><td>Pessoa ou máquina parada aguardando algo chegar.</td><td>Linha B parada esperando resina, molde ou liberação da Qualidade.</td></tr>
+          <tr><td><b>5. Superprodução</b></td><td>Produzir <b>mais ou antes</b> do que a próxima fase precisa.</td><td>Injetora rodando no máximo enquanto a Fase 2 está engarrafada (pior desperdício!).</td></tr>
+          <tr><td><b>6. Superprocessamento</b></td><td>Fazer etapa extra que o cliente não pediu/não precisa.</td><td>Conferir a mesma etiqueta 3 vezes seguidas ou retrabalhar sem padrão.</td></tr>
+          <tr><td><b>7. Defeitos / Retrabalho</b></td><td>Peça fora do padrão (NOK) que precisa refazer ou jogar fora.</td><td>Atuador PV-400 montado invertido ou carcaça com rebarba/bolha.</td></tr>
+          <tr><td><b>+1. Talento Humano</b></td><td>Não ouvir ideias de melhoria de quem opera o posto todo dia.</td><td>Ignorar sugestões dos operadores no DDS / Caixa de Ideias Kaizen.</td></tr>
+        </tbody>
+      </table>
+    `
+  },
+  {
+    id: "kb-espaguete-gargalo",
+    encontros: [3, 4, 11],
+    categoria: "Lean & Produção · Espaguete & Gargalo",
+    grupoFiltro: "lean",
+    icone: "🗺️",
+    cor: "#7c3aed",
+    titulo: "Diagrama Espaguete, Folha de Verificação e Gargalo (Teoria das Restrições)",
+    resumo: "Entenda como enxergar o caminho desperdiçado no piso, apontar paradas com método e descobrir qual máquina manda no ritmo da fábrica.",
+    cuidado: "Analogia do funil (Gargalo): acelerar uma máquina que vem ANTES do gargalo NÃO aumenta a entrega final — só cria pilha de estoque (WIP) no meio da fábrica!",
+    linkLancamento: { texto: "Abrir Diagnóstico Espaguete (T03) →", target: "espaguete_obs" },
+    fontes: [
+      { titulo: "Lean Institute Brasil — Diagrama de Espaguete e Fluxo", url: "https://www.lean.org.br/conceitos-lean.aspx" },
+      { titulo: "Sebrae — Ferramentas da Qualidade (Folha de Verificação)", url: "https://sebrae.com.br/sites/PortalSebrae/artigos/conheca-as-7-ferramentas-da-qualidade,5c28d53342603410VgnVCM100000b272010aRCRD" }
+    ],
     html: `
       <ul>
-        <li><b>7+1 Desperdícios (TIMWOODS):</b> 1. Transporte · 2. Inventário (estoque excessivo) · 3. Movimentação desnecessária · 4. Espera (linha parada) · 5. Superprodução (pior desperdício) · 6. Superprocessamento · 7. Defeitos/Retrabalho · <b>+1. Talento Humano não aproveitado</b>.</li>
-        <li><b>Diagrama Espaguete:</b> traça o caminho real percorrido pelo operador (em metros). Cruzamentos e idas e vindas revelam falhas de layout e abastecimento.</li>
-        <li><b>OEE (Eficiência Global do Equipamento):</b> <code>OEE = Disponibilidade (D) × Performance (P) × Qualidade (Q)</code>. Ex.: 85% × 90% × 96% = <b>73,4%</b>. Referência Classe Mundial: <b>≥ 85%</b>.</li>
+        <li><b>Diagrama Espaguete:</b> é o desenho em linha do trajeto real que o operador percorre durante o turno. Quando o desenho parece um "prato de macarrão" cheio de idas e vindas, há desperdício alto de <b>Movimentação</b>! <i>No Simulador 3D: aperte a tecla <b>T</b> (ou abra <b>Mapa [M] → Trilha</b>) para ligar a linha azul no chão e clique em <b>Exportar Espaguete PNG</b> no Mapa.</i></li>
+        <li><b>Folha de Verificação:</b> tabela organizada para anotar <b>quando</b>, <b>onde</b>, <b>por quanto tempo</b> e <b>por que motivo</b> a linha parou — eliminando o "eu acho" na hora de decidir melhorias.</li>
+        <li><b>Gargalo (Teoria das Restrições — TOC):</b> é a fase mais lenta da linha, que limita a produção de TODA a fábrica (como a boca estreita de um funil). Na PRAXIS, o painel <b>OEE [O]</b> mostra qual linha é o <b>Gargalo</b> atual (ex.: <i>Linha B — Submontagem</i>).</li>
       </ul>
     `
   },
@@ -192,9 +285,13 @@ window.PRAXIS_KNOWLEDGE = [
     icone: "📊",
     cor: "#d97706",
     titulo: "Princípio de Pareto (80/20) e Análise Preliminar de Risco (APR)",
-    resumo: "Priorize as poucas causas vitais que geram 80% do problema — e nunca intervenha sem APR aprovada.",
+    resumo: "Priorize as poucas causas vitais que geram 80% do problema — e nunca intervenha fisicamente sem APR aprovada.",
     cuidado: "No Pareto, SEMPRE ordene da maior causa para a menor antes de somar o % acumulado; e a APR vem ANTES da intervenção física!",
     linkLancamento: { texto: "Abrir Gráfico de Pareto →", target: "pareto" },
+    fontes: [
+      { titulo: "Sebrae — Gráfico de Pareto e as 7 Ferramentas da Qualidade", url: "https://sebrae.com.br/sites/PortalSebrae/artigos/conheca-as-7-ferramentas-da-qualidade,5c28d53342603410VgnVCM100000b272010aRCRD" },
+      { titulo: "MTE / GOV.BR — NR-01 (Avaliação e Controle de Riscos / APR)", url: "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/norma-regulamentadora-no-1-nr-1" }
+    ],
     html: `
       <ul>
         <li><b>Gráfico de Pareto (80/20):</b> ordene as categorias da <b>maior para a menor</b>, calcule o <code>% individual</code> e o <code>% acumulado</code>. As causas até ~80% acumulado são os <b>poucos vitais</b> onde o esforço gera maior retorno.</li>
@@ -213,6 +310,10 @@ window.PRAXIS_KNOWLEDGE = [
     resumo: "Rastreabilidade exige conformidade documental + física. Peça sem etiqueta ou em revisão obsoleta vai para Quarentena!",
     cuidado: "Jamais libere revisão obsoleta (Rev. 02) ou caixa sem etiqueta verbalmente sob pressão — segregue na Quarentena e abra RNC!",
     linkLancamento: { texto: "Abrir Auditoria dos 8 Lotes →", target: "op_lotes" },
+    fontes: [
+      { titulo: "ABNT Catálogo — NBR ISO 9001 (Controle de Saídas Não Conformes)", url: "https://www.abntcatalogo.com.br/" },
+      { titulo: "Sebrae — Gestão da Qualidade e Rastreabilidade na Produção", url: "https://sebrae.com.br/sites/PortalSebrae/artigos/gestao-da-qualidade-o-que-e-e-como-aplicar,07b9d53342603410VgnVCM100000b272010aRCRD" }
+    ],
     html: `
       <table class="kb-mini-table">
         <thead><tr><th>Classe de Material</th><th>Exemplos no PV-400</th><th>Características</th></tr></thead>
@@ -236,6 +337,10 @@ window.PRAXIS_KNOWLEDGE = [
     resumo: "Objetividade garante que dois operadores de turnos diferentes cheguem exatamente ao mesmo veredito.",
     cuidado: "Nunca escreva critérios subjetivos ('meio riscado', 'parece torto') — use medida/limite objetivo comparado à Amostra-Padrão.",
     linkLancamento: { texto: "Ir para Folha de Inspeção →", target: "triagem" },
+    fontes: [
+      { titulo: "ABNT Catálogo — NBR 5426 (Planos de Amostragem na Inspeção por Atributos)", url: "https://www.abntcatalogo.com.br/" },
+      { titulo: "INMETRO — Metrologia e Instrumentação Industrial", url: "https://www.gov.br/inmetro/pt-br" }
+    ],
     html: `
       <ul>
         <li><b>Inspeção por Atributos:</b> classificação qualitativa objetiva (<b>OK / NOK</b>, Passa / Não-Passa, presença de rebarba, risco, cor errada, falta de etiqueta).</li>
@@ -252,9 +357,13 @@ window.PRAXIS_KNOWLEDGE = [
     icone: "🕵️",
     cor: "#ec4899",
     titulo: "Causa Raiz: Diagrama de Ishikawa (6M) e 5 Porquês",
-    resumo: "'Erro humano / falta de atenção' é SINTOMA, jamais causa raiz! Investigue falhas no sistema.",
+    resumo: "'Erro humano / falta de atenção' é SINTOMA, jamais causa raiz! Investigue falhas no sistema e no processo.",
     cuidado: "Teste obrigatório: leia os 5 Porquês de baixo para cima usando 'PORTANTO...'. Se parar em 'falta de atenção', refaça!",
     linkLancamento: { texto: "Abrir Dossiê CSI →", target: "ishikawa" },
+    fontes: [
+      { titulo: "Sebrae — Diagrama de Ishikawa (Espinha de Peixe) e 5 Porquês", url: "https://sebrae.com.br/sites/PortalSebrae/artigos/conheca-as-7-ferramentas-da-qualidade,5c28d53342603410VgnVCM100000b272010aRCRD" },
+      { titulo: "Lean Institute Brasil — Resolução de Problemas (A3 e 5 Porquês)", url: "https://www.lean.org.br/conceitos-lean.aspx" }
+    ],
     html: `
       <ul>
         <li><b>Os 6Ms do Ishikawa:</b> <b>Método</b> (POP/sequência), <b>Máquina</b> (gabarito simétrico/ajuste), <b>Material</b> (caixas iguais/especificação), <b>Mão de Obra</b> (treinamento/integração), <b>Meio Ambiente</b> (iluminação/layout) e <b>Medição</b> (critério de inspeção).</li>
@@ -273,6 +382,10 @@ window.PRAXIS_KNOWLEDGE = [
     resumo: "Um cartaz escrito 'Atenção!' NÃO é Poka-Yoke. O verdadeiro Poka-Yoke torna o erro fisicamente impossível!",
     cuidado: "Aviso em cartaz ou 'treinar mais o operador' NÃO é Poka-Yoke de Controle — prefira pino assimétrico ou bloqueio físico.",
     linkLancamento: { texto: "Ir para Ficha Poka-Yoke →", target: "pk_spec" },
+    fontes: [
+      { titulo: "Lean Institute Brasil — Poka-Yoke e Qualidade na Fonte (Jidoka)", url: "https://www.lean.org.br/conceitos-lean.aspx" },
+      { titulo: "Portal da Indústria (CNI) — Qualidade e Inovação Industrial", url: "https://www.portaldaindustria.com.br/senai/" }
+    ],
     html: `
       <ul>
         <li><b>Poka-Yoke de Controle (Bloqueio):</b> impede fisicamente o erro ou para a máquina automaticamente (ex.: pino-guia assimétrico que não deixa encaixar invertido; sensor + desviador que rejeita peça NOK).</li>
@@ -292,6 +405,10 @@ window.PRAXIS_KNOWLEDGE = [
     resumo: "Adapte o trabalho ao ser humano (Zona Neutra) e comunique fatos sem agressividade na troca de turno.",
     cuidado: "Na CNV, 'você é desleixado' é julgamento (proibido!); substitua por fato observável + pedido objetivo.",
     linkLancamento: { texto: "Abrir Relatório Ergonômico →", target: "ergo_tab" },
+    fontes: [
+      { titulo: "MTE / GOV.BR — NR-17 (Ergonomia)", url: "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/norma-regulamentadora-no-17-nr-17" },
+      { titulo: "MTE / GOV.BR — NR-11 (Transporte, Movimentação e Manuseio de Materiais)", url: "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/norma-regulamentadora-no-11-nr-11" }
+    ],
     html: `
       <ul>
         <li><b>NR-17 (Zona Neutra):</b> altura ideal de bancada de pé fica entre <b>90 e 102 cm</b> (altura dos cotovelos/cintura), evitando flexão de coluna ao pegar caixas no chão.</li>
@@ -311,6 +428,10 @@ window.PRAXIS_KNOWLEDGE = [
     resumo: "Jamais burle proteções NR-12 nem intervenha em máquina/painel 380V sem bloqueio LOTO individual.",
     cuidado: "Nunca pule o Passo 4 (Testar Energia Zero) — desligar a chave sem testar ausência de tensão causa acidentes fatais!",
     linkLancamento: { texto: "Ir para Protocolo LOTO →", target: "loto_passos" },
+    fontes: [
+      { titulo: "MTE / GOV.BR — NR-10 (Segurança em Instalações e Serviços em Eletricidade)", url: "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/norma-regulamentadora-no-10-nr-10" },
+      { titulo: "MTE / GOV.BR — NR-12 (Segurança no Trabalho em Máquinas e Equipamentos)", url: "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/norma-regulamentadora-no-12-nr-12" }
+    ],
     html: `
       <ol style="padding-left:18px;font-size:0.83rem;margin-bottom:8px;">
         <li><b>1º Desligar a carga/equipamento</b> pelo comando operacional (IHM/botoeira).</li>
@@ -337,6 +458,10 @@ window.PRAXIS_KNOWLEDGE = [
     resumo: "Produzir sem limite (empurrado) cria montanhas de WIP e explode o Lead Time!",
     cuidado: "Na Lei de Little (W = WIP ÷ λ), dobrar o estoque intermediário (WIP) dobra o tempo de entrega sem aumentar a produção!",
     linkLancamento: { texto: "Abrir Fábrica Puxada →", target: "fabrica-puxada" },
+    fontes: [
+      { titulo: "Lean Institute Brasil — Sistema Puxado, Kanban, Supermercado e Takt-Time", url: "https://www.lean.org.br/conceitos-lean.aspx" },
+      { titulo: "Sebrae — Método Kanban: como organizar o fluxo de trabalho", url: "https://sebrae.com.br/sites/PortalSebrae/artigos/kanban-o-que-e-e-como-aplicar-na-sua-empresa,c645b6e5f5a5a710VgnVCM100000d701210aRCRD" }
+    ],
     html: `
       <ul>
         <li><b>Takt-Time:</b> ritmo ditado pelo cliente — <code>Takt = Tempo Disponível / Demanda</code>.</li>
@@ -357,6 +482,10 @@ window.PRAXIS_KNOWLEDGE = [
     resumo: "Reduzir o tempo de máquina parada eleva drasticamente a Disponibilidade do OEE — sem jamais violar a NR-12!",
     cuidado: "Burlar a porta de segurança NR-12 para ganhar segundos REPROVA o SMED — ganhe tempo externando o preset na Ferramentaria!",
     linkLancamento: { texto: "Abrir Módulo SMED →", target: "smed-setup" },
+    fontes: [
+      { titulo: "Lean Institute Brasil — Troca Rápida de Ferramentas (SMED)", url: "https://www.lean.org.br/conceitos-lean.aspx" },
+      { titulo: "MTE / GOV.BR — NR-12 (Segurança em Troca de Moldes / Injetoras)", url: "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/norma-regulamentadora-no-12-nr-12" }
+    ],
     html: `
       <ul>
         <li><b>Setup Interno (IED):</b> só pode ser feito com a <b>máquina parada e segura (NR-12)</b> — ex.: abrir porta NR-12, soltar molde antigo, posicionar e travar novo molde com a talha.</li>
@@ -376,6 +505,10 @@ window.PRAXIS_KNOWLEDGE = [
     resumo: "Atenção à Contaminação Cruzada: plástico ou papelão sujos de óleo viram Resíduo Perigoso (Laranja / Classe I)!",
     cuidado: "Erro mais comum: jogar estopa ou embalagem plástica contaminada com óleo no Vermelho — o certo é LARANJA (NR-25 Classe I)!",
     linkLancamento: { texto: "Abrir Matriz CONAMA →", target: "conama_tab" },
+    fontes: [
+      { titulo: "Planalto — Lei nº 12.305/2010 (Política Nacional de Resíduos Sólidos)", url: "https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/lei/l12305.htm" },
+      { titulo: "MTE / GOV.BR — NR-25 (Resíduos Industriais)", url: "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/norma-regulamentadora-no-25-nr-25" }
+    ],
     html: `
       <table class="kb-mini-table">
         <thead><tr><th>Cor CONAMA 275</th><th>Resíduo</th><th>Regra Prática PRAXIS</th></tr></thead>
@@ -402,6 +535,10 @@ window.PRAXIS_KNOWLEDGE = [
     resumo: "Com orçamento limitado (R$ 5.000), boas decisões priorizam alto impacto com menor esforço e menor Payback.",
     cuidado: "Nunca estoure o teto de R$ 5.000 e nunca corte item obrigatório de NR para sobrar verba — calcule Payback = Investimento ÷ Economia Mensal.",
     linkLancamento: { texto: "Abrir Orçamento & 5W2H →", target: "budget-5w2h" },
+    fontes: [
+      { titulo: "Sebrae — Plano de Ação 5W2H: o que é e como montar", url: "https://sebrae.com.br/sites/PortalSebrae/artigos/5w2h-entenda-o-que-e-e-como-usar-essa-ferramenta,9f6e5c6d4810VgnVCM1000001b00320aRCRD" },
+      { titulo: "Sebrae — Cálculo de Payback e Viabilidade Financeira", url: "https://sebrae.com.br/sites/PortalSebrae/artigos/o-que-e-payback-e-como-calcular,a4c8d53342603410VgnVCM100000b272010aRCRD" }
+    ],
     html: `
       <ul>
         <li><b>SIPOC:</b> <b>S</b>uppliers (Fornecedores) → <b>I</b>nputs (Insumos) → <b>P</b>rocess (Etapas) → <b>O</b>utputs (Produtos/Entregas) → <b>C</b>ustomers (Clientes internos/externos).</li>
@@ -422,6 +559,10 @@ window.PRAXIS_KNOWLEDGE = [
     resumo: "Escolher o sensor errado para o material faz a linha cegar ou disparar falsos alarmes!",
     cuidado: "Pegadinha clássica: Sensor INDUTIVO só detecta METAIS — para caixa plástica KLT ou nível de PA66, use Óptico ou Capacitivo!",
     linkLancamento: { texto: "Abrir Relatório Smart 4.0 →", target: "smart_tab" },
+    fontes: [
+      { titulo: "Planalto — Lei nº 13.709/2018 (LGPD — Proteção de Dados Pessoais)", url: "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm" },
+      { titulo: "Portal da Indústria (CNI / SENAI) — Indústria 4.0 e Automação", url: "https://www.portaldaindustria.com.br/industria-de-a-z/industria-4-0/" }
+    ],
     html: `
       <table class="kb-mini-table">
         <thead><tr><th>Tipo de Sensor</th><th>O que Detecta</th><th>Uso na Planta PV-400</th></tr></thead>
@@ -445,6 +586,10 @@ window.PRAXIS_KNOWLEDGE = [
     resumo: "Em crises simultâneas, a ordem é sempre: 1º Vidas/Segurança (NRs) → 2º Qualidade/Contenção → 3º Fluxo/Produção.",
     cuidado: "No POP NBR 9050, comece cada passo com verbo no infinitivo, use alto contraste e preveja altura de fixação de 1,20 m a 1,50 m.",
     linkLancamento: { texto: "Abrir POP Acessível →", target: "pop_passos" },
+    fontes: [
+      { titulo: "Planalto — Lei nº 13.146/2015 (Lei Brasileira de Inclusão — LBI)", url: "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13146.htm" },
+      { titulo: "ABNT Catálogo — NBR 9050 (Acessibilidade a Edificações, Mobiliário e Sinalização)", url: "https://www.abntcatalogo.com.br/" }
+    ],
     html: `
       <ul>
         <li><b>POP Visual Acessível (1 Página):</b> passos numerados curtos começando com <b>verbo no infinitivo</b> (ex.: <i>"1. Vestir óculos CA 12345"</i>), pictogramas universais, fonte sem serifa grande e <b>alto contraste</b> (ABNT NBR 9050).</li>
@@ -460,9 +605,13 @@ window.PRAXIS_KNOWLEDGE = [
     icone: "🎤",
     cor: "#059669",
     titulo: "Estrutura de Pitch Executivo (2–3 min), Sabatina e Portfólio de Carreira",
-    resumo: "Diretores e recrutadores valorizam resultados numéricos comprovados (Antes × Depois) mais do que frases genéricas.",
+    resumo: "Diretores e recrutadores valorizam resultados numéricos comprovados (Diagnóstico Inicial × Cenário Melhorado) mais do que frases genéricas.",
     cuidado: "Evite slides cheios de texto! Leve números reais (OEE %, segundos economizados, payback em meses) e resposta pronta para NRs.",
     linkLancamento: { texto: "Abrir Canvas / Portfólio →", target: "form-top" },
+    fontes: [
+      { titulo: "Sebrae — Como fazer um Pitch de sucesso", url: "https://sebrae.com.br/sites/PortalSebrae/artigos/como-fazer-um-pitch-de-sucesso,2f8d53342603410VgnVCM100000b272010aRCRD" },
+      { titulo: "Mundo SENAI — Preparação de Currículo e Carreira Industrial", url: "https://www.mundosenai.com.br/" }
+    ],
     html: `
       <ul>
         <li><b>Roteiro Pitch (2–3 min):</b> <b>1. Dor Real com Dados</b> (segundos parados, refugo, risco) → <b>2. Solução + Protótipo ao Vivo</b> → <b>3. Ganho &amp; Payback</b> (OEE, custo, NRs) → <b>4. Fechamento</b>.</li>

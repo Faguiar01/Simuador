@@ -35,18 +35,18 @@ window.PRAXIS_ERP_UX = {
   },
   3: {
     passos: [
-      { tempo: "30 min", titulo: "1. Preparação & OEE", texto: "Revise na Biblioteca a fórmula do OEE (D × P × Q) e a diferença entre Transporte (material) e Movimentação (pessoas)." },
-      { tempo: "45 min", titulo: "2. Rodada Antes no 3D", texto: "Execute o turno Antes (B1_ANTES), ative a Trilha Espaguete [T], olhe o Analytics [O] e baixe o CSV de Paradas + PNG Espaguete." },
-      { tempo: "90 min", titulo: "3. Dados T03 & Casos", texto: "Importe o CSV no ERP, calcule D × P × Q passo a passo, mapeie os 7+1 desperdícios Lean e resolva os 2 casos práticos." },
-      { tempo: "55 min", titulo: "4. Auditoria & PDF AVA", texto: "Conferência cruzada das contas de OEE com um colega, emissão do PDF Oficial e envio no AVA." }
+      { tempo: "30 min", titulo: "1. Entender OEE & Desperdícios", texto: "Abra a Aba 2 (Biblioteca PRAXIS) e leia os guias de OEE, 7+1 Desperdícios e Espaguete. Teste a Calculadora de OEE lá mesmo para praticar D × P × Q." },
+      { tempo: "45 min", titulo: "2. Medir Situação Atual no 3D", texto: "No Simulador 3D, vista o EPI e aperte a tecla T (ou clique em Mapa [M] no topo → botão Trilha) para ligar o rastro no chão. Percorra as Fases 1–3, clique em OEE [O] no topo para anotar D, P e Q e baixar Paradas CSV, e no Mapa [M] baixe Espaguete PNG." },
+      { tempo: "90 min", titulo: "3. Preencher ERP (T03)", texto: "Na Aba 3 (Lançamentos), importe o arquivo Paradas_Antes.csv (que preenche a tabela automaticamente!), lance o OEE lido no painel, mapeie os 7+1 Desperdícios e resolva os 2 Casos Práticos." },
+      { tempo: "55 min", titulo: "4. Conferência & PDF AVA", texto: "Anexe a foto do Espaguete PNG, revise as contas de OEE e os desperdícios em dupla com um colega, gere o PDF Oficial e envie no AVA." }
     ],
     checklist: [
-      "Paradas_Antes.csv importado e Folha de Verificação preenchida sem achismos",
-      "Cálculo guiado de OEE (D × P × Q) e Matriz 7+1 Desperdícios completos",
-      "Diagrama Espaguete (PNG) anexado e 2 Casos Práticos respondidos",
-      "Auditoria Cruzada feita, PDF Oficial gerado e enviado no AVA"
+      "Trilha Espaguete ativada (tecla T / Mapa [M]) e imagem PNG anexada na Aba 3",
+      "Planilha de Paradas (Paradas_Antes.csv) importada ou preenchida com tempos reais",
+      "Percentuais de OEE (D, P, Q) lidos no botão OEE [O], conferidos na conta D × P × Q e 7+1 Desperdícios mapeados",
+      "2 Casos Práticos respondidos, Conferência Cruzada feita e PDF Oficial enviado no AVA"
     ],
-    jotaDica: "Cuidado clássico do Encontro 3: não confunda Transporte (mover caixas/peças) com Movimentação (o operador caminhando de um lado para o outro)! E no OEE, multiplique os decimais (ex.: 0,80 × 0,90 × 0,95)."
+    jotaDica: "Dica fácil para não travar: no Simulador 3D, clique no botão azul OEE [O] no topo direito — lá já aparecem prontos os percentuais de Disponibilidade, Performance e Qualidade! E lembre: Transporte = mover PEÇAS/caixas; Movimentação = PESSOA andando pelo galpão!"
   },
   4: {
     passos: [

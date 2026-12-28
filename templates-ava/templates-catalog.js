@@ -186,65 +186,115 @@ window.AVA_TEMPLATES = [
     id: "T03",
     bloco: 1,
     encontro: "03",
-    titulo: "Folha de Verificação de Paradas, Cálculo de OEE, Espaguete e 7+1 Desperdícios (Antes)",
+    titulo: "Diagnóstico Inicial — Folha de Verificação de Paradas, OEE, Espaguete e 7+1 Desperdícios",
     tipo: "xlsx",
     arquivo: "arquivos/T03_Folha_Verificacao_Paradas.xlsx",
-    resumo: "Coleta real (sem linhas pré-preenchidas) das paradas nas Fases 1–3 do PV-400 + importação de Paradas_Antes.csv + cálculo passo a passo do OEE (D×P×Q) + matriz dos 7+1 desperdícios + 2 casos práticos + Auditoria Cruzada.",
+    resumo: "Radiografia da Situação Atual da produção do PV-400: importe o arquivo de paradas do Simulador (CSV), leia e confira o OEE (D × P × Q), mapeie os 7+1 Desperdícios Lean, anexe o Diagrama Espaguete (PNG) e resolva 2 casos práticos.",
     special: "stops-antes",
     allowSimlab: true,
     allowPhotos: true,
-    photoHint: "Anexe a imagem 'Espaguete_Antes.png' exportada do PraxisVirtual e/ou print do Painel Analytics [O] mostrando OEE Inicial.",
+    photoHint: "Anexe a imagem 'Espaguete_Antes.png' (baixada no botão Mapa [M] → Exportar Espaguete no Simulador 3D) e/ou print do painel OEE [O].",
     campos: [
-      { id: "apontamentos", tipo: "table", allowAddRow: true, label: "Apontamento Real de Paradas da Rodada Antes (Colete no 3D ou importe o Paradas_Antes.csv acima)", cols: ["Minuto", "Fase / Linha", "Categoria da Parada", "Tempo (s)", "Desperdício Lean (7+1) / Observação"], rows: [
-        ["", "", "", "", ""],
-        ["", "", "", "", ""],
-        ["", "", "", "", ""],
-        ["", "", "", "", ""],
-        ["", "", "", "", ""]
-      ]},
-      { id: "calculo_oee", tipo: "table", lockedCols: [0, 1], allowAddRow: false, label: "Cálculo Guiado de OEE Inicial (OEE = Disponibilidade × Performance × Qualidade)", cols: ["Componente do OEE", "Fórmula / Dados Coletados no Analytics [O]", "Valor Calculado (%)", "Principal Perda Identificada"], rows: [
-        ["Disponibilidade (D)", "Tempo Operando ÷ Tempo Planejado", "", ""],
-        ["Performance (P)", "(Ciclo Ideal × Total Produzido) ÷ Tempo Operando", "", ""],
-        ["Qualidade (Q)", "Peças Boas (OK) ÷ Total Produzido", "", ""],
-        ["OEE Global (D × P × Q)", "D × P × Q (Meta Classe Mundial ≥ 85%)", "", ""]
-      ]},
-      { id: "desperdicios_7_1", tipo: "table", lockedCols: [0], allowAddRow: false, label: "Mapeamento dos 7+1 Desperdícios Lean Observados na Planta PRAXIS (PV-400)", cols: ["Desperdício Lean", "Exemplo Real Observado no Turno Antes (Setor)", "Impacto em Tempo / Custo / Fadiga"], rows: [
-        ["1. Transporte", "", ""],
-        ["2. Estoque Excessivo (WIP)", "", ""],
-        ["3. Movimentação Desnecessária (Espaguete)", "", ""],
-        ["4. Espera (Máquina ou Operador Parado)", "", ""],
-        ["5. Superprodução", "", ""],
-        ["6. Superprocessamento", "", ""],
-        ["7. Defeitos / Retrabalho", "", ""],
-        ["+1. Subutilização de Talentos / Intelecto", "", ""]
-      ]},
-      { id: "espaguete_obs", tipo: "textarea", label: "Diagnóstico Integrado: Diagrama Espaguete [T], Linha Gargalo e Prioridades para o Encontro 04", placeholder: "Informe a distância percorrida (m), o OEE inicial (D×P×Q), qual fase é o gargalo da planta e quais 2 desperdícios serão atacados primeiro no Pareto..." }
+      {
+        id: "apontamentos",
+        tipo: "table",
+        allowAddRow: true,
+        label: "Folha de Verificação de Paradas — Diagnóstico Inicial (Situação Atual)",
+        instrucao: "O que fazer aqui: Se você clicou no botão azul acima e importou o arquivo Paradas_Antes.csv do Simulador, esta tabela já foi preenchida automaticamente! Basta revisar os dados e completar a última coluna indicando qual Desperdício Lean cada parada representa. Se preferir preencher à mão, registre 5 paradas que você observou nas Fases 1, 2 ou 3.",
+        colPlaceholders: [
+          "Ex.: 01:45",
+          "Ex.: Fase 2 (Linha B)",
+          "Ex.: Falta de Material",
+          "Ex.: 45",
+          "Ex.: Espera — linha parada aguardando kit KLT"
+        ],
+        cols: ["Minuto do Turno", "Fase / Linha", "Motivo da Parada", "Tempo Parado (s)", "Desperdício Lean (7+1) / Observação"],
+        rows: [
+          ["", "", "", "", ""],
+          ["", "", "", "", ""],
+          ["", "", "", "", ""],
+          ["", "", "", "", ""],
+          ["", "", "", "", ""]
+        ]
+      },
+      {
+        id: "calculo_oee",
+        tipo: "table",
+        lockedCols: [0, 1],
+        allowAddRow: false,
+        label: "Leitura & Conferência do OEE Inicial (Painel OEE [O] do Simulador)",
+        instrucao: "PASSO A PASSO FÁCIL: Você NÃO precisa inventar 'Tempo Operando' ou 'Total Produzido'! No Simulador 3D, clique no botão azul OEE [O] (topo direito) e copie os 3 percentuais prontos (Disponibilidade, Performance e Qualidade) na coluna 'Valor Lido (%)'. Na última linha (OEE Global), faça a multiplicação em decimal (ex.: 0,80 × 0,90 × 0,95 = 68,4%) — pode conferir na Calculadora de OEE da Aba 2 (Biblioteca)!",
+        colPlaceholders: [
+          "",
+          "",
+          "Ex.: 78,5% (lido no painel OEE [O])",
+          "Ex.: Muitas paradas por falta de peça ou microparadas na Fase 2"
+        ],
+        cols: ["Indicador do OEE", "O que mede na prática (e a fórmula teórica)", "Valor Lido / Calculado (%)", "Principal Perda Observada na Fábrica"],
+        rows: [
+          ["Disponibilidade (D)", "Quanto % do turno a máquina ficou LIGADA trabalhando, descontando paradas/quebras. (Fórmula: Tempo Rodando ÷ Tempo Planejado)", "", ""],
+          ["Performance (P)", "Se a máquina produziu na VELOCIDADE normal ou ficou lenta/travando. (Fórmula: Produção Real ÷ Produção Ideal)", "", ""],
+          ["Qualidade (Q)", "Quanto % das peças saíram BOAS (OK), sem defeito nem refugo. (Fórmula: Peças Boas ÷ Total Produzido)", "", ""],
+          ["OEE Global (D × P × Q)", "Nota geral de eficiência da fábrica! Multiplique D × P × Q em decimal e confira se bate com o painel OEE [O]. (Meta Classe Mundial: ≥ 85%)", "", ""]
+        ]
+      },
+      {
+        id: "desperdicios_7_1",
+        tipo: "table",
+        lockedCols: [0],
+        allowAddRow: false,
+        label: "Mapeamento dos 7+1 Desperdícios Lean Observados na Fábrica (PV-400)",
+        instrucao: "O que fazer aqui: Consulte o card 'Os 7+1 Desperdícios do Lean' na Aba 2 (Biblioteca). Para cada desperdício abaixo, escreva um exemplo concreto que você viu na Planta PRAXIS (ou na Oficina do SENAI) e explique o que ele causa (perda de tempo, cansaço, atraso ou custo).",
+        colPlaceholders: [
+          "",
+          "Ex.: Operador indo a pé até o almoxarifado buscar parafusos (Fase 2)",
+          "Ex.: Perda de tempo produtivo, cansaço físico e atraso na entrega"
+        ],
+        cols: ["Desperdício Lean (TIMWOODS)", "Exemplo Real Observado (Setor da Fábrica / Oficina)", "O que isso causa (Tempo / Custo / Fadiga)"],
+        rows: [
+          ["1. Transporte (mover materiais demais)", "", ""],
+          ["2. Estoque Excessivo (peças paradas / WIP)", "", ""],
+          ["3. Movimentação (pessoas andando demais / Espaguete)", "", ""],
+          ["4. Espera (máquina ou pessoa parada)", "", ""],
+          ["5. Superprodução (produzir antes da hora)", "", ""],
+          ["6. Superprocessamento (etapa desnecessária)", "", ""],
+          ["7. Defeitos / Retrabalho (peças NOK)", "", ""],
+          ["+1. Talento Não Aproveitado (ideias da equipe ignoradas)", "", ""]
+        ]
+      },
+      {
+        id: "espaguete_obs",
+        tipo: "textarea",
+        label: "Resumo do Diagnóstico Inicial — Espaguete, Gargalo e Prioridades para o Encontro 04",
+        instrucao: "Responda de forma objetiva citando 4 pontos: (1) Quantos metros você caminhou no Diagnóstico Inicial (visto no Mapa [M] / Espaguete); (2) Qual foi o OEE Global inicial; (3) Qual fase apareceu como Gargalo no painel OEE [O]; (4) Quais 2 problemas devem ser atacados primeiro no Encontro 04.",
+        placeholder: "1) Distância percorrida: ___ m. 2) OEE inicial: ___%. 3) Gargalo da fábrica: Fase ___ (Linha ___). 4) Duas prioridades para melhorar no Encontro 04: ..."
+      }
     ],
     casosPraticos: [
       {
         id: "e03_c1",
-        titulo: "Caso 1 — Teoria das Restrições (Gargalo na Fase 2 vs Acelerar a Fase 1)",
+        titulo: "Caso 1 — Gargalo na Fase 2: vale a pena acelerar a Fase 1?",
         contexto: "A Fase 1 (Injetora PA66) produz 60 carcaças/hora, a Fase 2 (Submontagem) consegue montar apenas 38 conjuntos/hora e a Fase 3 (Robô) embala 55/hora. Um colega sugeriu aumentar a velocidade da Injetora para 75 carcaças/hora.",
-        perguntas: "1) Aumentar a velocidade da Fase 1 aumenta a saída final da fábrica? Por quê? 2) O que acontece com o WIP (estoque intermediário) no Buffer 1? 3) Onde o esforço de melhoria deve ser concentrado?",
-        placeholder: "Explique usando Teoria das Restrições (gargalo = Fase 2), acúmulo de WIP e desperdício de Superprodução..."
+        perguntas: "1) Aumentar a velocidade da Fase 1 aumenta a saída final da fábrica? Por quê? 2) O que acontece com o estoque intermediário (WIP) parado no Buffer 1? 3) Em qual fase o esforço de melhoria deve ser concentrado?",
+        placeholder: "Explique pensando na analogia do funil (gargalo = Fase 2), acúmulo de peças paradas (WIP) e desperdício de Superprodução..."
       },
       {
         id: "e03_c2",
-        titulo: "Caso 2 — Leitura do Diagrama Espaguete (Desperdício de Movimentação)",
-        contexto: "No turno Antes, o operador caminhou 285 metros em 15 minutos cruzando o Galpão 1 várias vezes entre a bancada da Fase 2, o Almoxarifado MRO e a Sala de Qualidade para buscar parafusos e gabaritos.",
-        perguntas: "1) Qual a diferença entre desperdício de TRANSPORTE e desperdício de MOVIMENTAÇÃO? 2) Proponha 2 mudanças simples de layout/abastecimento (ex.: Supermercado Kanban, ponto de uso) para cortar ≥ 35% dessa caminhada.",
-        placeholder: "Diferencie Transporte (material) × Movimentação (pessoas) e detalhe 2 melhorias concretas de layout/ponto de uso..."
+        titulo: "Caso 2 — Lendo o Diagrama Espaguete (Desperdício de Movimentação)",
+        contexto: "No Diagnóstico Inicial (situação atual), um operador caminhou 285 metros em 15 minutos cruzando o Galpão 1 várias vezes entre a bancada da Fase 2, o Almoxarifado MRO e a Sala de Qualidade para buscar parafusos e gabaritos.",
+        perguntas: "1) Qual a diferença entre desperdício de TRANSPORTE e desperdício de MOVIMENTAÇÃO? 2) Proponha 2 mudanças simples de organização/layout (ex.: Supermercado Kanban, ferramentas perto da bancada) para cortar boa parte dessa caminhada.",
+        placeholder: "Diferencie Transporte (mover peças/materiais) × Movimentação (pessoas andando) e sugira 2 melhorias práticas..."
       }
     ],
     auditoriaCruzada: {
-      papel: "Auditor de Engenharia de Processos / Cronoanálise",
-      instrucao: "Troque o relatório com um colega: confira se a soma dos tempos na Folha de Verificação bate com o CSV importado, se a conta D × P × Q do OEE está matematicamente correta e se Transporte × Movimentação não foram trocados."
+      papel: "Revisor de Dados & OEE (Conferência em Duplas)",
+      instrucao: "Troque a tela com um colega: confira se a tabela de Paradas tem dados reais (sem chutar), se a conta D × P × Q do OEE está matematicamente correta (multiplicada em decimal!) e se Transporte × Movimentação não foram trocados."
     },
     desafioBonus: {
-      titulo: "Simulação de Ganho OEE + Entrevista com PCP (2º Andar)",
+      titulo: "Simulação de Ganho no OEE + Conversa com Produção e PCP",
       setorNpc: "Supervisor Carlos (Produção) + Juliana (PCP 2º Andar)",
-      descricao: "Visite Carlos e Juliana no 3D, pergunte qual parada causa maior atraso nos pedidos do PV-400 e recalcule na mão qual seria o novo OEE se a Disponibilidade subisse +15 pontos percentuais mantendo P e Q constantes.",
-      placeholder: "Mostre a simulação matemática do novo OEE e registre a prioridade apontada por Carlos e Juliana..."
+      descricao: "No Simulador 3D, converse com Carlos e Juliana perguntando qual parada mais atrasa os pedidos do PV-400. Depois use a Calculadora de OEE (Aba 2) para simular quanto ficaria o novo OEE se a Disponibilidade (D) subisse +15 pontos percentuais mantendo P e Q iguais.",
+      placeholder: "Mostre a conta do novo OEE (ex.: antes ___% → depois ___%) e registre o que Carlos e Juliana apontaram como prioridade..."
     }
   },
   {

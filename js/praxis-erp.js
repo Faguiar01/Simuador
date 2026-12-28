@@ -8,7 +8,7 @@
 
   const PROFILE_KEY = "praxis_erp_profile_v1";
   const KB_PINS_KEY = "praxis_erp_kb_pins_v1";
-  const TRILHA_URL = "dados/aprendizagem/assistente-producao/aprimoramento-profissional.json";
+  const TRILHA_URL = "dados/aprendizagem/assistente-producao/aprimoramento-profissional.json?v=20261227c";
 
   let trilha = null;
   let currentEncId = 1;
@@ -901,7 +901,21 @@
   }
 
   // ==================== ABA 2: BIBLIOTECA TÉCNICA PRAXIS (2 COLS, FILTROS, PIN, MODAL FOCO & CALCULADORAS) ====================
-  function openKbFocusModal(title, badgeText, innerHtml, cuidado) {
+  function renderKbSourcesHtml(fontes) {
+    if (!Array.isArray(fontes) || !fontes.length) return "";
+    return `
+      <div class="kb-sources">
+        <div class="kb-sources-title">🔗 Fontes Oficiais para Pesquisa &amp; Aprofundamento:</div>
+        <div class="kb-sources-list">
+          ${fontes.map((f) => `
+            <a class="kb-source-link" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.titulo)} ↗</a>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  function openKbFocusModal(title, badgeText, innerHtml, cuidado, fontes) {
     const modal = document.getElementById("kb-focus-modal");
     if (!modal) return;
     modal.style.display = "flex";
@@ -917,6 +931,7 @@
         <div class="kb-modal-body">
           ${innerHtml}
           ${cuidado ? `<div class="kb-cuidado" style="margin-top:14px;">⚠️ <b>Atenção na prova/relatório:</b> ${esc(cuidado)}</div>` : ""}
+          ${renderKbSourcesHtml(fontes)}
         </div>
       </div>
     `;
@@ -1102,6 +1117,7 @@
               <p>${esc(item.resumo)}</p>
               <div class="kb-card-body">${item.html}</div>
               ${item.cuidado ? `<div class="kb-cuidado">⚠️ <b>Atenção:</b> ${esc(item.cuidado)}</div>` : ""}
+              ${renderKbSourcesHtml(item.fontes)}
               ${item.linkLancamento ? `
                 <div class="kb-card-foot">
                   <button type="button" class="kb-jump-btn" data-kb-jump="${esc(item.linkLancamento.target)}">${esc(item.linkLancamento.texto)}</button>
@@ -1146,7 +1162,7 @@
     wrap.querySelectorAll("[data-kb-expand]").forEach((btn) => {
       btn.onclick = () => {
         const it = allItems.find((x) => x.id === btn.dataset.kbExpand);
-        if (it) openKbFocusModal(it.titulo, it.categoria, `<p style="margin-bottom:10px;color:#334155;">${esc(it.resumo)}</p>${it.html}`, it.cuidado);
+        if (it) openKbFocusModal(it.titulo, it.categoria, `<p style="margin-bottom:10px;color:#334155;">${esc(it.resumo)}</p>${it.html}`, it.cuidado, it.fontes);
       };
     });
     // Clicar em qualquer tabela dentro dos cards da Biblioteca abre direto em Modo Foco!
@@ -1156,7 +1172,7 @@
       tbl.addEventListener("click", () => {
         const cardEl = tbl.closest(".kb-card");
         const it = allItems.find((x) => x.id === cardEl?.dataset.kbId);
-        if (it) openKbFocusModal(it.titulo, it.categoria, it.html, it.cuidado);
+        if (it) openKbFocusModal(it.titulo, it.categoria, it.html, it.cuidado, it.fontes);
       });
     });
     wrap.querySelectorAll("[data-kb-jump]").forEach((btn) => {
@@ -1170,8 +1186,27 @@
     const baseRows = (campo.rows || []).map((r) => [...r]);
     if (!Array.isArray(savedRows) || !savedRows.length) return baseRows;
 
+    const locked = new Set(campo.lockedCols || []);
     const sameCols = savedRows.every((r) => Array.isArray(r) && r.length === colCount);
-    if (sameCols) return savedRows;
+
+    let normalized;
+    if (sameCols) {
+      let lockedChanged = false;
+      normalized = savedRows.map((r, rIdx) => {
+        if (rIdx < baseRows.length && locked.size > 0) {
+          const copy = [...r];
+          locked.forEach((ci) => {
+            if (ci < colCount && copy[ci] !== baseRows[rIdx][ci]) {
+              copy[ci] = baseRows[rIdx][ci];
+              lockedChanged = true;
+            }
+          });
+          return copy;
+        }
+        return r;
+      });
+      return lockedChanged ? normalized : savedRows;
+    }
 
     // Se o esquema da tabela foi atualizado (ex.: T02 passou de 3 -> 4 colunas),
     // reinicializa para o novo modelo caso o aluno ainda não tenha escrito respostas no rascunho antigo;
@@ -1374,7 +1409,7 @@
       } else if (tpl.special) {
         stepNum++;
         const specTitleMap = {
-          "stops-antes": "Importador de Paradas Antes (CSV)",
+          "stops-antes": "Importar Planilha de Paradas do Simulador (Diagnóstico Inicial · CSV)",
           "pareto": "Calculadora & Gráfico de Pareto (80/20)",
           "rnc-import": "Importador Opcional Espelho RNC (CSV)",
           "fabrica-puxada": "Calculadora Fábrica Puxada & Lei de Little",
@@ -2162,16 +2197,21 @@
     redraw();
   }
 
-  // ==================== MÓDULO ESPECIAL 2: IMPORTADOR PARADAS ANTES (ENC 03) ====================
+  // ==================== MÓDULO ESPECIAL 2: IMPORTADOR PARADAS — DIAGNÓSTICO INICIAL (ENC 03) ====================
   function buildStopsImportModule(parent, encId, tplId) {
     const sec = document.createElement("div");
+    sec.style.cssText = "display:grid;gap:10px;";
     sec.innerHTML = `
+      <div class="erp-field-guide">
+        <span class="erp-field-guide-ico">🧭</span>
+        <div><b>Como baixar no Simulador 3D:</b> clique no botão azul <b>OEE [O]</b> no topo direito da tela do simulador e depois clique em <b>Exportar Paradas CSV</b>. Em seguida, clique no botão azul abaixo e escolha o arquivo <code>Paradas_Antes.csv</code> salvo na sua Área de Trabalho / Downloads — a tabela do Passo 2 será preenchida sozinha!</div>
+      </div>
       <div class="risk-controls">
         <label class="erp-btn erp-btn-blue erp-btn-sm" style="cursor:pointer;">
-          📊 Importar Paradas_Antes.csv (Unity)
+          📊 Selecionar Arquivo Paradas_Antes.csv
           <input type="file" id="csv-stops-in" accept=".csv,.txt" hidden />
         </label>
-        <span id="stops-summary" style="font-size:0.80rem;color:#334155;font-weight:600;">Importe o CSV exportado no PraxisVirtual para preencher a Folha de Verificação automaticamente!</span>
+        <span id="stops-summary" style="font-size:0.80rem;color:#334155;font-weight:600;">Preenchimento automático da Folha de Verificação do Passo 2.</span>
       </div>
     `;
     parent.appendChild(sec);

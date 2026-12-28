@@ -259,22 +259,22 @@
     {
       "id": 3,
       "temporada": 1,
-      "titulo": "Mapeamento de Paradas, Espaguete e OEE Inicial (Antes)",
+      "titulo": "Diagnóstico Inicial: Paradas, Diagrama Espaguete e OEE",
       "bloom": "Aplicar / Analisar",
       "nr": "NR-01 + Lean (7+1 Desperdícios) + OEE",
       "duracao": "4h",
-      "formato": "PraxisVirtual 3D — Rodada Antes + Folha de Verificação & OEE",
-      "tagTurno": "Turno: 4h • Coleta de Dados & OEE",
+      "formato": "PraxisVirtual 3D — Diagnóstico Inicial + Folha de Verificação & OEE",
+      "tagTurno": "Turno: 4h • Diagnóstico & Coleta de Dados",
       "simulador": {
         "ativo": true,
         "cenario": "B1_ANTES",
-        "ambiente": "PraxisVirtual 3D — Rodada Antes (Fases 1, 2 e 3 do PV-400), Linha Espaguete [T] e Analytics [O]",
-        "chamadaBanner": "Ative a Linha Espaguete [T], execute a Rodada 'Antes' cronometrada acompanhando OEE e gargalos nas 3 fases produtivas do PV-400, exporte Paradas_Antes.csv e Espaguete_Antes.png e lance os dados no PRAXIS ERP.",
-        "textoBotao": "Executar Rodada Antes (B1_ANTES)"
+        "ambiente": "PraxisVirtual 3D — Diagnóstico Inicial (Fases 1, 2 e 3 do PV-400), Trilha Espaguete [T] e Painel OEE [O]",
+        "chamadaBanner": "Faça o Diagnóstico Inicial da linha do PV-400: ligue a Trilha Espaguete (tecla T ou botão Trilha no Mapa [M]), observe as paradas no Painel OEE [O], baixe a planilha de Paradas (CSV) e a foto do Espaguete (PNG) e traga os números para o PRAXIS ERP.",
+        "textoBotao": "Abrir Diagnóstico Inicial 3D (B1_ANTES)"
       },
-      "objetivo": "Operar o turno diagnóstico ('Antes') no PraxisVirtual registrando tempos e motivos de parada na Folha de Verificação, quantificando desperdícios no Diagrama Espaguete e analisando o impacto das paradas na Disponibilidade/OEE inicial.",
-      "cenario": "Carlos (Supervisor de Produção) cobra explicações: as Linhas A, B e C acumularam mais de 18 minutos de paradas só na troca de turno, mas ninguém tem dados confiáveis. Sem medição real do estado 'Antes', nenhuma melhoria será aprovada pela gerência.",
-      "dinamica": "Execução cronometrada da Rodada Antes no PraxisVirtual (B1_ANTES) com apontamento real de paradas (sem linhas pré-preenchidas no T03) + cálculo passo a passo de OEE (D×P×Q) + mapeamento completo dos 7+1 Desperdícios Lean + 2 Casos Práticos de gargalo/Espaguete + Auditoria Cruzada de Cronoanálise → PDF Oficial no AVA.",
+      "objetivo": "Medir a situação atual da produção do Atuador PV-400 (Diagnóstico Inicial): registrar tempos e motivos de parada na Folha de Verificação, visualizar quanto o operador caminha no Diagrama Espaguete, ler e conferir o OEE inicial e identificar os 7+1 Desperdícios Lean.",
+      "cenario": "Você foi escalado pelo Supervisor de Produção (Carlos) para fazer a 'fotografia inicial' da fábrica (Diagnóstico Inicial da Situação Atual). Nas últimas semanas, as 3 fases que produzem o Atuador PV-400 (Fase 1 Injetora · Fase 2 Submontagem · Fase 3 Robô) acumularam mais de 18 minutos de paradas por turno e os operadores reclamam que andam demais para buscar peças — mas ninguém ainda registrou os números de verdade. A Diretoria da PRAXIS tem uma regra clara: sem provar com dados reais quanto tempo e distância a fábrica perde hoje, nenhuma verba de melhoria será liberada no Encontro 04. Sua missão hoje é medir tudo em campo e montar o relatório base!",
+      "dinamica": "Diagnóstico Inicial cronometrado no PraxisVirtual 3D (B1_ANTES) com apontamento de paradas (importando CSV ou lançando manualmente) + leitura e conferência guiada do OEE (D × P × Q) + mapeamento dos 7+1 Desperdícios Lean + 2 Casos Práticos + Conferência Cruzada entre duplas → PDF Oficial no AVA.",
       "etapasTurno": [
         {
           "tempo": "Etapa 1 (30 min)",
