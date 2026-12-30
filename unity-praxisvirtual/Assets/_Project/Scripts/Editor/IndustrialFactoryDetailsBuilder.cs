@@ -169,10 +169,10 @@ namespace PraxisVirtual.Editor
             cleanFloorCap.SetColor("_BaseColor", new Color(0.52f, 0.54f, 0.57f, 1f));
             cleanFloorCap.SetFloat("_Smoothness", 0.18f);
 
-            // Laje contínua nivelada (topo em Y = +0.002m, abaixo das faixas de piso em Y = +0.015m) selando integralmente os 3 fossos antigos de doca na divisa G1↔G2!
+            // Laje contínua nivelada (topo em Y = +0.002m, abaixo das faixas de piso em Y = +0.015m) selando integralmente os fossos antigos de doca na divisa G1↔G2 e todo o canto NE!
             float bridgeMinX = finalBuildingBounds.max.x - 5.4f;
             float bridgeMaxX = finalBuildingBounds.max.x + 1.2f;
-            float bridgeMinZ = -6.4f;
+            float bridgeMinZ = finalBuildingBounds.min.z;
             float bridgeMaxZ = 14.8f;
             Box("Piso_Ponte_Passagem_G1_G2", shellRoot.transform,
                 new Vector3((bridgeMinX + bridgeMaxX) * 0.5f, -0.14f, (bridgeMinZ + bridgeMaxZ) * 0.5f),
@@ -279,15 +279,17 @@ namespace PraxisVirtual.Editor
             Bounds marqueeCeilCleanup = new Bounds(
                 new Vector3(-12.35f, 3.45f, finalBuildingBounds.min.z - 0.60f),
                 new Vector3(9.50f, 2.60f, 7.60f));
-            // Recorte interno seguro (para 1,05m antes da parede Leste externa e 0,35m antes da parede Norte externa — preserva 100% o fechamento externo!)
-            float labCutMinZ = finalBuildingBounds.min.z + 0.35f;
-            float labCutMaxZ = -5.50f;
+            // Recorte interno completo de X=23.00 até a parede Leste (elimina 100% das sobras serrilhadas de Bldg_WallPalnel_002/Gap/Skirt preservando wallpanel_001 e wallconcrete!)
+            float labCutMinX = 23.00f;
+            float labCutMaxX = finalBuildingBounds.max.x + 0.25f;
+            float labCutMinZ = finalBuildingBounds.min.z + 0.30f;
+            float labCutMaxZ = -4.55f;
             Bounds labSmartPartitionCleanup = new Bounds(
-                new Vector3(30.40f, 4.55f, (labCutMinZ + labCutMaxZ) * 0.5f),
-                new Vector3(14.80f, 10.10f, Mathf.Max(2.0f, labCutMaxZ - labCutMinZ)));
+                new Vector3((labCutMinX + labCutMaxX) * 0.5f, 4.55f, (labCutMinZ + labCutMaxZ) * 0.5f),
+                new Vector3(Mathf.Max(2.0f, labCutMaxX - labCutMinX), 10.10f, Mathf.Max(2.0f, labCutMaxZ - labCutMinZ)));
             Bounds labSmartDoorAndSignCleanup = new Bounds(
-                new Vector3(30.55f, 3.00f, (finalBuildingBounds.min.z - 0.80f + -5.40f) * 0.5f),
-                new Vector3(16.10f, 7.00f, Mathf.Max(2.0f, -5.40f - (finalBuildingBounds.min.z - 0.80f))));
+                new Vector3((labCutMinX + labCutMaxX) * 0.5f, 3.00f, (finalBuildingBounds.min.z - 0.80f + -4.50f) * 0.5f),
+                new Vector3(Mathf.Max(2.0f, labCutMaxX - labCutMinX + 0.60f), 7.00f, Mathf.Max(2.0f, -4.50f - (finalBuildingBounds.min.z - 0.80f))));
 
             IndustrialComplexBuilder.CarveOpeningInMeshes(inst, marqueeCeilCleanup,
                 new[] { "exit", "sign", "emerg" }, "Hall1_MarqueeExitSignCleanup",
@@ -322,6 +324,17 @@ namespace PraxisVirtual.Editor
             // Fechamento limpo na parede Leste Sudeste onde ficava a antiga porta de doca removida!
             Box("Parede_Leste_Limpa_SE_G1", shellRoot.transform,
                 new Vector3(finalBuildingBounds.max.x - 0.14f, 3.20f, 17.40f), new Vector3(0.20f, 6.40f, 8.60f), p.OfficeWall, true);
+            // Acabamento liso contínuo na parede Leste Nordeste (acima do Lab. Smart 4.0 e até o pórtico G1↔G2 — ZERO serrilhado ou Z-fighting!)
+            float neEastMinZ = finalBuildingBounds.min.z + 0.05f;
+            float neEastMaxZ = -4.85f;
+            float neEastLenZ = Mathf.Max(1.0f, neEastMaxZ - neEastMinZ);
+            float neEastMidZ = (neEastMinZ + neEastMaxZ) * 0.5f;
+            Box("Parede_Leste_Limpa_NE_Base_G1", shellRoot.transform,
+                new Vector3(finalBuildingBounds.max.x - 0.22f, 1.20f, neEastMidZ), new Vector3(0.16f, 2.40f, neEastLenZ), p.DarkFrame, true);
+            Box("Parede_Leste_Limpa_NE_Sup_G1", shellRoot.transform,
+                new Vector3(finalBuildingBounds.max.x - 0.22f, 5.88f, neEastMidZ), new Vector3(0.16f, 6.96f, neEastLenZ), p.OfficeWall, false);
+            Box("Faixa_Leste_Limpa_NE_G1", shellRoot.transform,
+                new Vector3(finalBuildingBounds.max.x - 0.305f, 1.05f, neEastMidZ), new Vector3(0.02f, 0.12f, neEastLenZ), p.Yellow, false);
 
             // Rampa suave exata na escada + corrimão sólido + porta única PCP + analistas sentados + Helena + Lounge!
             BuildMezzanineStairAndPcpOffice(shellRoot.transform, inst, finalBuildingBounds, runner, jota, acIdle, acTablet, p);
@@ -1226,7 +1239,7 @@ namespace PraxisVirtual.Editor
 
         /// <summary>
         /// LAB. SMART 4.0 & AUTOMAÇÃO INDUSTRIAL (CLP Siemens S7-1500 · Cobot 6-Eixos c/ Visão · Impressora 3D · Edge IIoT · Digital Twin):
-        /// Ocupa X: [+23.0 .. +36.4] (13,4m — COLADA ao CCO 4.0 sem vão ocioso!), Z: [-19.05 .. -6.20]!
+        /// Ocupa X: [+23.00 .. +38.58] (15,58m — COLADA ao CCO 4.0 na Oeste E à parede divisória G1↔G2 na Leste -> ZERO buraco!), Z: [-19.05 .. -6.20]!
         /// </summary>
         public static void BuildEnclosedSmart40Lab(Transform parent, SimulationRunner runner,
             RuntimeAnimatorController acIdle, DetailPalette p)
@@ -1234,21 +1247,23 @@ namespace PraxisVirtual.Editor
             var lab = new GameObject("Lab_Smart40_Automacao_NE");
             lab.transform.SetParent(parent, false);
 
-            float cx = 29.70f;
+            float westX = 23.00f;
+            float eastX = 38.58f; // Encosta rente à parede Leste do Galpão 1 (X=38.63) -> ZERO vão entre Lab Smart e a parede!
+            float cx = (westX + eastX) * 0.5f; // 30.79
             float cz = -12.625f;
-            float w = 13.40f; // Encosta exatamente em X=23.00 (Parede_Leste_CCO) -> ZERO vão entre CCO e Lab Smart!
+            float w = eastX - westX;           // 15.58
             float d = 12.85f;
-            float backZ = cz - d * 0.5f;   // -19.05
-            float frontZ = cz + d * 0.5f;  // -6.20
+            float backZ = cz - d * 0.5f;       // -19.05
+            float frontZ = cz + d * 0.5f;      // -6.20
 
             // Piso técnico + Forro branco + 4 luminárias LED + Iluminação suave ciano-branca
-            Box("Piso_Lab_Smart40",  lab.transform, new Vector3(cx, 0.015f, cz), new Vector3(w, 0.02f, d), p.OfficeFloor, false);
-            Box("Forro_Lab_Smart40", lab.transform, new Vector3(cx, 3.24f, cz),  new Vector3(w + 0.16f, 0.12f, d + 0.16f), p.CeilingWhite, true);
+            Box("Piso_Lab_Smart40",  lab.transform, new Vector3(cx, 0.015f, cz), new Vector3(w + 0.08f, 0.02f, d), p.OfficeFloor, false);
+            Box("Forro_Lab_Smart40", lab.transform, new Vector3(cx, 3.24f, cz),  new Vector3(w + 0.18f, 0.12f, d + 0.16f), p.CeilingWhite, true);
             for (int lx = -1; lx <= 1; lx += 2)
             {
                 for (int lz = -1; lz <= 1; lz += 2)
                 {
-                    Box($"Lum_Lab_{lx}_{lz}", lab.transform, new Vector3(cx + lx * 3.1f, 3.17f, cz + lz * 2.8f), new Vector3(2.2f, 0.03f, 0.50f), p.SkylightEmissive, false);
+                    Box($"Lum_Lab_{lx}_{lz}", lab.transform, new Vector3(cx + lx * 3.8f, 3.17f, cz + lz * 2.8f), new Vector3(2.4f, 0.03f, 0.50f), p.SkylightEmissive, false);
                 }
             }
             var labLightGo = new GameObject("Luz_Interna_Lab40");
@@ -1257,23 +1272,25 @@ namespace PraxisVirtual.Editor
             var ll = labLightGo.AddComponent<Light>();
             ll.type = LightType.Point;
             ll.color = new Color(0.90f, 0.96f, 1.0f);
-            ll.intensity = 6.2f;
-            ll.range = 15.0f;
+            ll.intensity = 6.8f;
+            ll.range = 17.0f;
             ll.shadows = LightShadows.None;
 
-            // Parede Norte fechada + Parede Leste fechada (parede Oeste é a própria Parede_Leste_CCO em X=23.0!)
-            // + Fachada Sul panorâmica com PORTA AUTOMÁTICA DE VIDRO POR SENSOR + filete luminoso ciano Indústria 4.0!
+            // Parede Norte fechada + Parede Leste colada na parede G1↔G2 (parede Oeste é a própria Parede_Leste_CCO em X=23.0!)
+            // + Fachada Sul panorâmica contínua de X=23.00 até X=38.58 com PORTA AUTOMÁTICA DE VIDRO POR SENSOR + filete luminoso ciano Indústria 4.0!
+            float doorSpan = 2.40f;
+            float sideGlassLen = (w - doorSpan) * 0.5f; // 6.59m de cada lado
             Box("Parede_Norte_Lab40", lab.transform, new Vector3(cx, 1.62f, backZ + 0.08f), new Vector3(w, 3.24f, 0.16f), p.OfficeWall, true);
             Box("Fundo_Painel_Lab40", lab.transform, new Vector3(cx, 1.92f, backZ + 0.19f), new Vector3(w - 1.2f, 2.00f, 0.04f), p.MonitorDark, false);
-            Box("Parede_Leste_Lab40", lab.transform, new Vector3(cx + w * 0.5f, 1.62f, cz), new Vector3(0.16f, 3.24f, d), p.OfficeWall, true);
-            BuildGlassWallSegment(lab.transform, "Fachada_Sul_Lab_Esq", new Vector3(cx - 3.95f, 0f, frontZ), 5.50f, 0f, p);
-            BuildGlassWallSegment(lab.transform, "Fachada_Sul_Lab_Dir", new Vector3(cx + 3.95f, 0f, frontZ), 5.50f, 0f, p);
+            Box("Parede_Leste_Lab40", lab.transform, new Vector3(eastX - 0.08f, 1.62f, cz), new Vector3(0.16f, 3.24f, d), p.OfficeWall, true);
+            BuildGlassWallSegment(lab.transform, "Fachada_Sul_Lab_Esq", new Vector3(westX + sideGlassLen * 0.5f, 0f, frontZ), sideGlassLen, 0f, p);
+            BuildGlassWallSegment(lab.transform, "Fachada_Sul_Lab_Dir", new Vector3(eastX - sideGlassLen * 0.5f, 0f, frontZ), sideGlassLen, 0f, p);
             Box("Verga_Porta_Lab40",  lab.transform, new Vector3(cx, 2.76f, frontZ), new Vector3(2.50f, 0.92f, 0.14f), p.DarkFrame, false);
-            Box("Faixa_LED_Smart40",  lab.transform, new Vector3(cx, 3.20f, frontZ + 0.09f), new Vector3(w - 0.10f, 0.05f, 0.04f), p.Cyan, false);
+            Box("Faixa_LED_Smart40",  lab.transform, new Vector3(cx, 3.20f, frontZ + 0.09f), new Vector3(w - 0.04f, 0.05f, 0.04f), p.Cyan, false);
 
             // Porta automática com sensor na entrada do Lab. Smart 4.0 + Letreiro SINGLE-SIDED (sem texto vazando por dentro!)
             IndustrialComplexBuilder.BuildAutomaticSensorDoor(lab.transform, "Porta_Sensor_Lab_Smart40",
-                new Vector3(cx, 0f, frontZ), 0f, 2.40f, p, requireBasicEpi: false, runner: runner);
+                new Vector3(cx, 0f, frontZ), 0f, doorSpan, p, requireBasicEpi: false, runner: runner);
             BuildWallSign(lab.transform, "Placa_Fachada_Lab40", new Vector3(cx, 2.90f, frontZ + 0.14f), 180f,
                 "LAB. SMART 4.0 · AUTOMAÇÃO, ROBÓTICA & IIoT", new Color(0.05f, 0.24f, 0.42f), 5.20f, 0.44f, p, 84);
             BuildOverheadSectorSign(lab.transform, "Placa_Aerea_Faixa_Norte", new Vector3(16.0f, 5.35f, -4.4f), 180f,
@@ -1281,7 +1298,7 @@ namespace PraxisVirtual.Editor
 
             // 1. PAINEL DINÂMICO 4K CENTRAL (CLP S7-1500, SENSORES 4-20mA, PROFINET & DIGITAL TWIN AO VIVO!)
             BuildCanvasIhmMonitor(lab.transform, "Painel_IIoT_DigitalTwin_Lab40",
-                new Vector3(cx, 1.98f, backZ + 0.25f), 180f, 4.40f, 1.65f, runner, "LAB_SMART_PLC", p);
+                new Vector3(cx, 1.98f, backZ + 0.25f), 180f, 4.80f, 1.65f, runner, "LAB_SMART_PLC", p);
 
             // 2. RACK SERVIDOR IIoT / EDGE COMPUTING 42U COM BLADES LUMINOSOS (canto Noroeste)
             Box("Rack_IIoT_Edge",   lab.transform, new Vector3(24.25f, 1.12f, backZ + 1.05f), new Vector3(0.84f, 2.24f, 0.90f), p.MonitorDark, true);
@@ -1295,7 +1312,7 @@ namespace PraxisVirtual.Editor
             // 3. CÉLULA ROBÓTICA COLABORATIVA REAL (Arm.prefab 6-Eixos animado!) + VISÃO COMPUTACIONAL + CORTINA DE LUZ NR-12!
             var cobot = new GameObject("Celula_Cobot_Visao_Smart40");
             cobot.transform.SetParent(lab.transform, false);
-            cobot.transform.position = new Vector3(33.40f, 0f, -10.40f);
+            cobot.transform.position = new Vector3(34.85f, 0f, -10.40f);
             Box("Cobot_Pedestal",    cobot.transform, new Vector3(0f, 0.42f, 0f), new Vector3(1.50f, 0.84f, 1.50f), p.DarkFrame, true);
             Box("Cobot_LED_Borda",   cobot.transform, new Vector3(0f, 0.85f, 0f), new Vector3(1.54f, 0.03f, 1.54f), p.Cyan, false);
             var smartArm = SpawnCenteredFactoryPrefab($"{UfMovPref}/Arm.prefab", "Cobot_6Eixos_Smart40",
@@ -1322,7 +1339,7 @@ namespace PraxisVirtual.Editor
             // 4. IMPRESSORA 3D INDUSTRIAL + ESTAÇÃO DIGITAL TWIN & CAD (canto Nordeste, cadeira sentável [E]!)
             var prt3d = new GameObject("Impressora_3D_Industrial_PV400");
             prt3d.transform.SetParent(lab.transform, false);
-            prt3d.transform.position = new Vector3(34.90f, 0f, backZ + 1.55f);
+            prt3d.transform.position = new Vector3(37.20f, 0f, backZ + 1.65f);
             Box("P3D_Base",    prt3d.transform, new Vector3(0f, 0.44f, 0f), new Vector3(1.10f, 0.88f, 0.92f), p.DarkFrame, true);
             Box("P3D_Camara",  prt3d.transform, new Vector3(0f, 1.34f, 0f), new Vector3(1.04f, 0.92f, 0.86f), p.AcrylicClear, false);
             Box("P3D_Topo",    prt3d.transform, new Vector3(0f, 1.84f, 0f), new Vector3(1.10f, 0.12f, 0.92f), p.MonitorDark, false);
@@ -1333,15 +1350,15 @@ namespace PraxisVirtual.Editor
                 "IMPRESSORA 3D · PROTÓTIPO PV-400", new Color(0.06f, 0.36f, 0.56f), 1.06f, 0.22f, p, 48);
 
             var twinDesk = BuildExecutiveWorkstation(lab.transform, "Estacao_DigitalTwin_CAD_Lab40",
-                new Vector3(33.40f, 0f, -15.30f), 0f, p, chairSittable: true);
+                new Vector3(34.85f, 0f, -15.30f), 0f, p, chairSittable: true);
             var twinInt = twinDesk.AddComponent<MvpInteractable>();
             twinInt.kind = InteractableKind.B5Smart40Terminal;
             twinInt.itemId = "Terminal_Lab_Smart40_IIoT";
             twinInt.displayLabel = "Lab. Smart 4.0 · Terminal CLP, Sensores IIoT & Digital Twin [E]";
             twinInt.interactRadius = 3.0f;
 
-            // 5. DUAS BANCADAS DIDÁTICAS COMPLETAS DE CLP SIEMENS & PNEUMÁTICA FESTO (com módulos coloridos, manômetros, botoeiras e bancos!)
-            float[] benchXs = { 25.80f, 29.20f };
+            // 5. DUAS BANCADAS DIDÁTICAS COMPLETAS DE CLP SIEMENS & PNEUMÁTICA FESTO (com corredor central livre p/ porta em X=30.79!)
+            float[] benchXs = { 25.45f, 28.15f };
             for (int i = 0; i < benchXs.Length; i++)
             {
                 var wb = new GameObject($"Bancada_Didatica_CLP_{i + 1}");
@@ -1369,11 +1386,11 @@ namespace PraxisVirtual.Editor
 
             // 6. BANCADA DE INSTRUMENTAÇÃO & MINI-ESTEIRA DE SENSORES (Z = -15.4) + ENG. AUTOMAÇÃO ANDRÉ + PLANTAS!
             SpawnCenteredFactoryPrefab($"{UfBgPref}/Line_01.prefab", "Bancada_Esteira_Sensores_40",
-                lab.transform, new Vector3(27.80f, 0f, -15.55f), 0f, 3.60f, true);
+                lab.transform, new Vector3(27.50f, 0f, -15.55f), 0f, 3.60f, true);
             MvpFactorySceneGenerator.SpawnStyledWorker("Engenheiro_Automacao_Andre", lab.transform,
-                new Vector3(27.50f, 0f, -12.40f), Quaternion.Euler(0f, 15f, 0f),
+                new Vector3(27.50f, 0f, -12.60f), Quaternion.Euler(0f, 15f, 0f),
                 new Color(0.88f, 0.92f, 0.96f), new Color(0.96f, 0.96f, 0.98f), acIdle, true, true, false);
-            IndustrialComplexBuilder.BuildOfficePlant(lab.transform, "Planta_LabSmart_E", new Vector3(35.65f, 0f, frontZ - 0.70f), p);
+            IndustrialComplexBuilder.BuildOfficePlant(lab.transform, "Planta_LabSmart_E", new Vector3(37.80f, 0f, frontZ - 0.70f), p);
             IndustrialComplexBuilder.BuildOfficePlant(lab.transform, "Planta_LabSmart_O", new Vector3(23.75f, 0f, frontZ - 0.70f), p);
         }
 

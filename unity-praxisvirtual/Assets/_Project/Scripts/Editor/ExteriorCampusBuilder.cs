@@ -1,6 +1,7 @@
 using PraxisVirtual.Unity;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace PraxisVirtual.Editor
 {
@@ -496,10 +497,13 @@ namespace PraxisVirtual.Editor
             Box("Pilastra_Canto_SO",   clad.transform, new Vector3(westX - 0.22f, 4.68f, southZ + 0.22f), new Vector3(0.46f, 9.38f, 0.46f), p.DarkFrame, true);
             Box("Pilastra_Juncao_N",   clad.transform, new Vector3(eastX + 0.10f, 4.68f, northZ - 0.15f), new Vector3(0.65f, 9.38f, 0.58f), p.DarkFrame, true);
             Box("Pilastra_Juncao_S",   clad.transform, new Vector3(eastX + 0.10f, 4.68f, southZ + 0.15f), new Vector3(0.65f, 9.38f, 0.58f), p.DarkFrame, true);
-            // Platibanda / Beiral superior contornando todo o Galpão 1
+            // Platibanda / Beiral superior contornando todo o Galpão 1 + Cobertura Metálica Contínua Vedada (ZERO céu azul aberto sobre o Lab. Smart 4.0 e junção G1↔G2!)
             Box("Platibanda_G1_N", clad.transform, new Vector3(midX, 9.40f, northZ - 0.28f), new Vector3(spanX + 1.0f, 0.28f, 0.48f), p.DarkFrame, false);
             Box("Platibanda_G1_S", clad.transform, new Vector3(midX, 9.40f, southZ + 0.28f), new Vector3(spanX + 1.0f, 0.28f, 0.48f), p.DarkFrame, false);
             Box("Platibanda_G1_O", clad.transform, new Vector3(westX - 0.28f, 9.40f, midZ),  new Vector3(0.48f, 0.28f, spanZ + 1.0f), p.DarkFrame, false);
+            var g1Roof = Box("G1_Telhado_Continuo_Vedado", clad.transform, new Vector3(midX + 0.12f, 9.46f, midZ), new Vector3(spanX + 1.15f, 0.18f, spanZ + 1.15f), p.DarkFrame, false);
+            var g1RoofRend = g1Roof.GetComponent<Renderer>();
+            if (g1RoofRend != null) g1RoofRend.shadowCastingMode = ShadowCastingMode.Off;
         }
 
         private static void BuildExteriorWallSegment(Transform parent, string name, Vector3 pos, float length, float rotY, float height,
