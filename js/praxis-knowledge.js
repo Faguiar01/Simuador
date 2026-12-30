@@ -204,7 +204,7 @@ window.PRAXIS_KNOWLEDGE = [
     titulo: "OEE Explicado do Zero — Como Ler no Simulador e Calcular (D × P × Q)",
     resumo: "O OEE (Eficiência Global do Equipamento) é a 'nota de 0 a 100%' que mostra o quanto a fábrica realmente aproveitou seu tempo de produção.",
     cuidado: "Para multiplicar porcentagens na conta do OEE, passe para decimal! Ex.: 80% × 90% × 95% = 0,80 × 0,90 × 0,95 = 0,684 = 68,4%. Use a Calculadora Rápida acima para conferir!",
-    linkLancamento: { texto: "Ir para Leitura do OEE (T03) →", target: "calculo_oee" },
+    linkLancamento: { texto: "Ir para Análise Visual do OEE (T03) →", target: "oee_visual_oficina" },
     fontes: [
       { titulo: "Lean Institute Brasil — O que é OEE e como calcular", url: "https://www.lean.org.br/artigos/221/oee---eficiencia-global-dos-equipamentos.aspx" },
       { titulo: "Portal da Indústria (CNI) — Produtividade e Eficiência Industrial", url: "https://www.portaldaindustria.com.br/industria-de-a-z/produtividade/" }
@@ -233,7 +233,7 @@ window.PRAXIS_KNOWLEDGE = [
     titulo: "Os 7+1 Desperdícios do Lean (TIMWOODS) — Com Exemplos Fáceis",
     resumo: "Desperdício (Muda) é tudo aquilo que consome tempo, esforço ou dinheiro na fábrica sem agregar valor para o cliente que compra o PV-400.",
     cuidado: "Não troque os dois parecidos: TRANSPORTE é mover PEÇAS/CAIXAS de um lugar a outro; MOVIMENTAÇÃO é a PESSOA (operador) andando, se abaixando ou procurando ferramentas!",
-    linkLancamento: { texto: "Abrir Matriz dos 7+1 Desperdícios →", target: "desperdicios_7_1" },
+    linkLancamento: { texto: "Abrir Desperdícios na Oficina (T03) →", target: "desperdicios_oficina" },
     fontes: [
       { titulo: "Lean Institute Brasil — Os Desperdícios no Sistema Toyota de Produção", url: "https://www.lean.org.br/conceitos-lean.aspx" },
       { titulo: "Sebrae — Lean Manufacturing: como reduzir desperdícios", url: "https://sebrae.com.br/sites/PortalSebrae/artigos/lean-manufacturing-saiba-como-aplicar-na-sua-empresa,f8a5438af1c92410VgnVCM100000b272010aRCRD" }
@@ -284,18 +284,28 @@ window.PRAXIS_KNOWLEDGE = [
     grupoFiltro: "formulas",
     icone: "📊",
     cor: "#d97706",
-    titulo: "Princípio de Pareto (80/20) e Análise Preliminar de Risco (APR)",
-    resumo: "Priorize as poucas causas vitais que geram 80% do problema — e nunca intervenha fisicamente sem APR aprovada.",
-    cuidado: "No Pareto, SEMPRE ordene da maior causa para a menor antes de somar o % acumulado; e a APR vem ANTES da intervenção física!",
-    linkLancamento: { texto: "Abrir Gráfico de Pareto →", target: "pareto" },
+    titulo: "Princípio de Pareto (80/20) e Análise Preliminar de Risco (APR) — Guia Prático",
+    resumo: "Entenda sem complicação como atacar os 20% das causas que geram 80% das paradas — e como preencher uma APR segura antes de qualquer intervenção!",
+    cuidado: "No Pareto, SEMPRE ordene da maior perda para a menor (o ERP já faz isso automático!). Na APR, escreva primeiro o EPC (proteção coletiva) e só depois o EPI específico!",
+    linkLancamento: { texto: "Abrir Gráfico de Pareto (T04) →", target: "pareto" },
     fontes: [
       { titulo: "Sebrae — Gráfico de Pareto e as 7 Ferramentas da Qualidade", url: "https://sebrae.com.br/sites/PortalSebrae/artigos/conheca-as-7-ferramentas-da-qualidade,5c28d53342603410VgnVCM100000b272010aRCRD" },
       { titulo: "MTE / GOV.BR — NR-01 (Avaliação e Controle de Riscos / APR)", url: "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/norma-regulamentadora-no-1-nr-1" }
     ],
     html: `
+      <p style="margin-bottom:6px;"><b>Regra 80/20 (Pareto) na prática do Encontro 03 → 04:</b> em vez de tentar arrumar 10 coisas pequenas de uma vez, atacamos primeiro as <b>1 ou 2 maiores causas</b> que derrubam a fábrica!</p>
+      <table class="kb-mini-table">
+        <thead><tr><th>Causa de Parada (Jornada OP-408)</th><th>Antes (s)</th><th>% do Total</th><th>% Acumulado</th><th>Prioridade</th></tr></thead>
+        <tbody>
+          <tr><td><b>1. Fase 1 · Troca de Molde Injetora</b></td><td>150 s</td><td>52,6%</td><td><b>52,6%</b></td><td>🔴 <b>Vital (Atacar 1º!)</b></td></tr>
+          <tr><td><b>2. Galpão 2 · Expedição / WMS (WIP)</b></td><td>60 s</td><td>21,1%</td><td><b>73,7%</b></td><td>🔴 <b>Vital (Atacar 2º!)</b></td></tr>
+          <tr><td><b>3. Manutenção · Desvio Gargalo F2</b></td><td>45 s</td><td>15,8%</td><td>89,5%</td><td>🟡 Importante</td></tr>
+          <tr><td><b>4. Sala de Qualidade · 3 Peças NOK</b></td><td>30 s</td><td>10,5%</td><td>100,0%</td><td>🟢 Menor impacto</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:8px;"><b>Modelo de APR (sempre ANTES da melhoria):</b></p>
       <ul>
-        <li><b>Gráfico de Pareto (80/20):</b> ordene as categorias da <b>maior para a menor</b>, calcule o <code>% individual</code> e o <code>% acumulado</code>. As causas até ~80% acumulado são os <b>poucos vitais</b> onde o esforço gera maior retorno.</li>
-        <li><b>APR (Análise Preliminar de Risco):</b> documento preventivo feito <b>antes</b> de executar uma tarefa com risco. Sempre mapeia: <i>Etapa → Perigo → Risco/Dano → Severidade → Controles (EPC + Adm. + EPI específico)</i>.</li>
+        <li><b>Etapa:</b> Trocar molde na Fase 1 · <b>Perigo:</b> Molde quente/pesado · <b>Risco:</b> Queimadura / esmagamento · <b>Controles:</b> <b>1º EPC</b> (porta travada NR-12 + talha) → <b>2º Adm.</b> (APR/treinamento) → <b>3º EPI</b> (Luva Anticorte CA 35412 + Botina + Óculos).</li>
       </ul>
     `
   },

@@ -67,6 +67,10 @@ namespace PraxisVirtual.Unity
             if (sequenceNumber > 0) BuildSequenceNumberBadge();
         }
 
+        private Text _badgeNumTxt;
+        private Text _badgeSubTxt;
+        private string _lastBadgeMode;
+
         private void BuildSequenceNumberBadge()
         {
             _badgeGo = new GameObject($"Badge_Seq_{sequenceNumber}");
@@ -76,7 +80,7 @@ namespace PraxisVirtual.Unity
             var canvas = _badgeGo.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
             var rt = _badgeGo.GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(240f, 110f);
+            rt.sizeDelta = new Vector2(260f, 114f);
             rt.localScale = Vector3.one * 0.0052f;
 
             var bgGo = new GameObject("Bg", typeof(RectTransform), typeof(Image));
@@ -88,12 +92,12 @@ namespace PraxisVirtual.Unity
             _badgeBg.color = new Color(0.96f, 0.44f, 0.08f, 0.94f);
             _badgeBg.raycastTarget = false;
 
-            var numTxt = PraxisUiKit.MakeText("Num", bgGo.transform, $"ETAPA {sequenceNumber}", 42, FontStyle.Bold, Color.white, TextAnchor.UpperCenter);
-            PraxisUiKit.SetRect(numTxt.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -8), new Vector2(-12, 52));
+            _badgeNumTxt = PraxisUiKit.MakeText("Num", bgGo.transform, $"ETAPA {sequenceNumber}", 40, FontStyle.Bold, Color.white, TextAnchor.UpperCenter);
+            PraxisUiKit.SetRect(_badgeNumTxt.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -8), new Vector2(-12, 52));
 
             string sub = string.IsNullOrEmpty(sequenceShortTag) ? "PRESSIONE [E]" : sequenceShortTag;
-            var subTxt = PraxisUiKit.MakeText("Sub", bgGo.transform, sub, 22, FontStyle.Bold, new Color(1f, 0.95f, 0.80f), TextAnchor.LowerCenter);
-            PraxisUiKit.SetRect(subTxt.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(-12, 36));
+            _badgeSubTxt = PraxisUiKit.MakeText("Sub", bgGo.transform, sub, 21, FontStyle.Bold, new Color(1f, 0.95f, 0.80f), TextAnchor.LowerCenter);
+            PraxisUiKit.SetRect(_badgeSubTxt.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(-12, 36));
         }
 
         private void Update()
@@ -170,18 +174,44 @@ namespace PraxisVirtual.Unity
             if (kind == InteractableKind.TrainingProfessor || kind == InteractableKind.TrainingScreen || kind == InteractableKind.TrainingDeskTablet)
                 return cen == "B1_DIAG";
 
-            // 8 Pontos de Auditoria Modelo 5S: apenas ENC 02, ENC 04 e ENC 17
+            // 8 Pontos de Auditoria Modelo 5S: apenas ENC 02 (B1_5S) e ENC 17 (B5_AUDIT) — ENC 04 agora tem sua própria Missão Pareto (4 melhorias)!
             if (kind == InteractableKind.Obstacle5S)
-                return cen == "B1_5S" || cen == "B1_DEPOIS" || cen == "B5_AUDIT";
+                return cen == "B1_5S" || cen == "B5_AUDIT";
 
-            // Jornada Guiada de 8 Etapas (EXCLUSIVO ENC 03 · B1_ANTES):
-            // Acende APENAS o anel da etapa atual em sequência (1 por vez!) assim que o aprendiz equipa o EPI!
+            // Jornada Guiada de 8 Etapas (ENC 03 · B1_ANTES) OU 4 Melhorias Pareto 80/20 (ENC 04 · B1_DEPOIS):
+            // Acende APENAS o anel da etapa/melhoria atual em sequência (1 por vez!) assim que o aprendiz equipa o EPI!
             if (kind == InteractableKind.DiagnosticStopE03)
             {
-                if (cen != "B1_ANTES") return false;
                 if (!s.epiEquipado) return false;
-                int currentStepIdx = DiagnosticStopModal.GetCurrentStepNumber(s); // 1..8 (ou 9 se concluído)
-                return sequenceNumber == currentStepIdx;
+                if (cen == "B1_ANTES")
+                {
+                    if (_lastBadgeMode != "E03")
+                    {
+                        _lastBadgeMode = "E03";
+                        if (_badgeBg != null) _badgeBg.color = new Color(0.96f, 0.44f, 0.08f, 0.94f);
+                        if (_badgeNumTxt != null) _badgeNumTxt.text = $"ETAPA {sequenceNumber}";
+                        if (_badgeSubTxt != null) _badgeSubTxt.text = string.IsNullOrEmpty(sequenceShortTag) ? "PRESSIONE [E]" : sequenceShortTag;
+                        activeColor = new Color(0.98f, 0.45f, 0.09f, 0.96f);
+                    }
+                    int currentStepIdx = DiagnosticStopModal.GetCurrentStepNumber(s); // 1..8
+                    return sequenceNumber == currentStepIdx;
+                }
+                if (cen == "B1_DEPOIS")
+                {
+                    int e04Seq = DiagnosticStopModal.GetE04StepNumberForItemId(id);
+                    if (e04Seq <= 0) return false;
+                    if (_lastBadgeMode != "E04")
+                    {
+                        _lastBadgeMode = "E04";
+                        if (_badgeBg != null) _badgeBg.color = new Color(0.05f, 0.62f, 0.42f, 0.95f);
+                        if (_badgeNumTxt != null) _badgeNumTxt.text = $"MELHORIA {e04Seq}";
+                        if (_badgeSubTxt != null) _badgeSubTxt.text = DiagnosticStopModal.GetE04ShortBadgeTag(e04Seq);
+                        activeColor = new Color(0.08f, 0.84f, 0.56f, 0.96f);
+                    }
+                    int curE04 = DiagnosticStopModal.GetCurrentE04StepNumber(s); // 1..4
+                    return e04Seq == curE04;
+                }
+                return false;
             }
 
             // Chefias (NPCs): destaca apenas os mentores ligados à aula do dia

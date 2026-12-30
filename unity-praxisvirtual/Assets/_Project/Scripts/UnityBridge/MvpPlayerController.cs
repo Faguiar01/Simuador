@@ -460,15 +460,28 @@ namespace PraxisVirtual.Unity
             string activeCen = (runner != null && runner.Session != null) ? runner.Session.cenarioAtivo : "";
             int curE03Step = (activeCen == "B1_ANTES" && runner != null && runner.Session != null)
                 ? DiagnosticStopModal.GetCurrentStepNumber(runner.Session) : 0;
+            int curE04Step = (activeCen == "B1_DEPOIS" && runner != null && runner.Session != null)
+                ? DiagnosticStopModal.GetCurrentE04StepNumber(runner.Session) : 0;
             foreach (var item in MvpInteractable.All)
             {
                 if (item == null || !item.isActiveAndEnabled) continue;
-                // Etapas da Jornada E03 só ficam ativas durante B1_ANTES e apenas para a etapa atual em sequência!
+                // No ENC 04 (B1_DEPOIS), os pontos 5S do ENC 02 ficam ocultos para não confundir com as 4 Melhorias Pareto!
+                if (item.kind == InteractableKind.Obstacle5S && activeCen == "B1_DEPOIS") continue;
+
+                // Etapas da Jornada E03 (B1_ANTES) e 4 Melhorias Pareto E04 (B1_DEPOIS): apenas o anel ativo em sequência!
                 if (item.kind == InteractableKind.DiagnosticStopE03)
                 {
-                    if (activeCen != "B1_ANTES") continue;
-                    var mk = item.GetComponent<DiegeticStationMarker>();
-                    if (mk != null && mk.sequenceNumber > 0 && mk.sequenceNumber != curE03Step) continue;
+                    if (activeCen == "B1_ANTES")
+                    {
+                        var mk = item.GetComponent<DiegeticStationMarker>();
+                        if (mk != null && mk.sequenceNumber > 0 && mk.sequenceNumber != curE03Step) continue;
+                    }
+                    else if (activeCen == "B1_DEPOIS")
+                    {
+                        int e04Seq = DiagnosticStopModal.GetE04StepNumberForItemId(item.itemId);
+                        if (e04Seq <= 0 || e04Seq != curE04Step) continue;
+                    }
+                    else continue;
                 }
                 float d = Vector3.Distance(transform.position, item.transform.position);
                 if (d <= item.interactRadius && d < bestDist)

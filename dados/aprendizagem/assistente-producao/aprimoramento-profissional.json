@@ -308,7 +308,7 @@
         "Os 7+1 desperdícios do Sistema Toyota de Produção."
       ],
       "jota": "Carlos (Supervisor de Produção) pressiona por números reais, questionando excesso de metros caminhados e paradas sem causa apontada.",
-      "entrega": "Folha de Verificação preenchida (Template T03) + PNG do Diagrama Espaguete (Antes) + CSV Paradas (Antes) postados no AVA.",
+      "entrega": "Relatório Oficial PDF do Encontro 03 (com Relatório Automático 3D + Espaguete 3D + Espaguete e Análise Visual da Oficina SENAI) gerado no PRAXIS ERP e postado no AVA.",
       "templatesAva": [
         {
           "id": "T03",
@@ -367,56 +367,56 @@
     {
       "id": 4,
       "temporada": 1,
-      "titulo": "Priorização com Pareto (80/20), APR e Rodada Depois",
+      "titulo": "Priorização com Pareto (80/20), APR e Cenário Melhorado (285 s → 85 s)",
       "bloom": "Analisar / Avaliar",
-      "nr": "NR-01 + APR + Pareto 80/20",
+      "nr": "NR-01 + NR-10/11/12 + APR + Pareto 80/20",
       "duracao": "4h",
-      "formato": "Oficina de Dados (.CSV) + APR + PraxisVirtual (B1_DEPOIS)",
-      "tagTurno": "Turno: 4h • Dados & Intervenção",
+      "formato": "Pareto Automático (80/20) + APR + 4 Melhorias no 3D (B1_DEPOIS) + Oficina SENAI",
+      "tagTurno": "Turno: 4h • Priorização, Segurança & Melhoria",
       "simulador": {
         "ativo": true,
         "cenario": "B1_DEPOIS",
-        "ambiente": "PraxisVirtual 3D — Rodada Depois (EPIs Específicos NR-10/CONAMA + Melhoria ≥ 30% + .simlab v3)",
-        "chamadaBanner": "No PRAXIS ERP monte o Pareto 80/20 (T04) e a APR (T05); depois volte ao simulador na Rodada 'Depois', retire os EPIs específicos exigidos no Dispenser, aplique as 8 melhorias alcançando redução ≥ 30% e importe o CSV Depois + .simlab v3 no ERP.",
-        "textoBotao": "Executar Rodada Depois (B1_DEPOIS)"
+        "ambiente": "PraxisVirtual 3D — 4 Melhorias Priorizadas pelo Pareto 80/20 (285 s → 85 s · -70,2% · Auto-Sync ERP)",
+        "chamadaBanner": "No PRAXIS ERP confira o Pareto de 285 s (do E03) e preencha a APR antes de agir; depois no Simulador 3D cumpra os 4 anéis verdes numerados (Fase 1 → Expedição G2 → Manutenção → Qualidade) reduzindo as paradas em -70,2% com sincronização automática no ERP!",
+        "textoBotao": "Executar 4 Melhorias Pareto 3D (B1_DEPOIS)"
       },
-      "objetivo": "Tabulando o CSV real do simulador, construir o Gráfico de Pareto (80/20), elaborar a APR antes de intervir no layout e comprovar redução >= 30% nas paradas na Rodada 'Depois'.",
-      "cenario": "Com os dados do Encontro 03 em mãos, Helena (Analista de PCP/Qualidade) exige priorização estatística pelo Princípio de Pareto (80/20) e Fernanda (SST) só libera as correções físicas na planta após aprovação da Análise Preliminar de Risco (APR). Meta do Bloco 1: cortar ao menos 30% das paradas.",
-      "dinamica": "Importação do CSV (Antes) no Template T04 para construir o Gráfico de Pareto (80/20); preenchimento da APR de intervenção (Template T05); execução da Rodada 'Depois' no PraxisVirtual (B1_DEPOIS) aplicando correções 5S/NR-23; validação do ganho real Antes × Depois com Helena (JOTA).",
+      "objetivo": "Aplicar o Princípio de Pareto (80/20) sobre as 4 paradas do Encontro 03 (285 s), elaborar a APR preventiva (EPC antes de EPI), executar as 4 melhorias no Simulador 3D comprovando redução ≥ 30% (285 s → 85 s, sincronizado direto no ERP) e priorizar melhorias na Oficina Real do SENAI.",
+      "cenario": "Com os 285 segundos de paradas medidos na Jornada OP-408 (Encontro 03), Helena (PCP/Qualidade) mostra que apenas 2 causas (Fase 1 Troca de Molde 150 s + Expedição Galpão 2 60 s) já passam de 70% do problema! Antes de agir, Fernanda (SST) exige a Análise Preliminar de Risco (APR). Sua missão hoje é aplicar as 4 melhorias no Simulador 3D, comprovar redução ≥ 30% automaticamente no Gráfico de Pareto do ERP e aplicar a regra 80/20 na Oficina Real do SENAI.",
+      "dinamica": "Leitura visual do Pareto 80/20 (285 s) → Preenchimento da APR preventiva (T05) → Execução das 4 Melhorias Numeradas no Simulador 3D (B1_DEPOIS · 285 s → 85 s · Auto-Sync ERP) → Priorização 80/20 da Oficina SENAI + 2 Casos Práticos + Conferência em Duplas → PDF Oficial no AVA.",
       "etapasTurno": [
         {
-          "tempo": "Etapa 1 (20 min)",
-          "titulo": "Briefing — Regra 80/20 e Gatilho de Segurança APR",
-          "texto": "Revisar cálculo de % acumulado no Pareto e a obrigatoriedade da APR antes de qualquer intervenção física."
+          "tempo": "Etapa 1 (25 min)",
+          "titulo": "Briefing — Regra 80/20 e APR Antes de Intervir",
+          "texto": "Ler o Pareto das 4 paradas do E03 (285 s) e preencher a APR (T05) garantindo EPC antes de EPI."
         },
         {
-          "tempo": "Etapa 2 (70 min)",
-          "titulo": "Oficina de Dados (T04 Pareto) + APR (T05)",
-          "texto": "Tabular o CSV Antes no Template T04, identificar as causas vitais (80%) e elaborar a APR (T05) cobrindo óleo, hidrante, carrinho e cabos."
+          "tempo": "Etapa 2 (45 min)",
+          "titulo": "4 Melhorias Pareto no Simulador 3D (B1_DEPOIS)",
+          "texto": "Equipar EPIs e concluir os 4 anéis verdes numerados (Fase 1 → Expedição G2 → Manutenção → Qualidade), derrubando paradas de 285 s para 85 s (-70,2% com auto-sync direto no ERP!)."
         },
         {
-          "tempo": "Etapa 3 (70 min)",
-          "titulo": "Rodada Depois no PraxisVirtual (B1_DEPOIS)",
-          "texto": "Aplicar as ações corretivas 5S/NR-23 na planta 3D, rodar o turno Depois, exportar CSV Depois, Espaguete Depois e .simlab B1, atualizando o comparativo T04/T05."
+          "tempo": "Etapa 3 (95 min)",
+          "titulo": "Oficina SENAI (80/20), Ficha SP1 e 2 Casos Práticos",
+          "texto": "Priorizar os desperdícios reais observados na Oficina SENAI no E03, redigir o fechamento do Bloco 1 (SP1) e responder os 2 Casos Práticos."
         },
         {
-          "tempo": "Etapa 4 (60 min)",
-          "titulo": "Defesa de Resultados (Helena JOTA) e Entrega AVA",
-          "texto": "Validar se a meta >= 30% foi comprovada com dados e protocolar T04 + T05 + CSVs + .simlab B1 no AVA."
+          "tempo": "Etapa 4 (55 min)",
+          "titulo": "Conferência em Duplas + PDF Oficial AVA & Bônus Financeiro",
+          "texto": "Revisar Pareto e APR com um colega, emitir o PDF consolidado (T04 + T05) para o AVA e calcular a economia em R$ com Patrícia."
         }
       ],
       "capacidades": [
-        "Estratificar dados de parada em planilha e construir Gráfico de Pareto (80/20).",
-        "Elaborar Análise Preliminar de Risco (APR) coerente com atividades de abastecimento.",
-        "Comprovar ganhos operacionais comparando indicadores Antes × Depois."
+        "Interpretar Gráfico de Pareto (80/20) para priorizar as causas vitais de parada.",
+        "Elaborar Análise Preliminar de Risco (APR) priorizando EPC antes de EPI.",
+        "Comprovar ganhos operacionais comparando indicadores Antes × Depois (meta ≥ 30%)."
       ],
       "conhecimentos": [
-        "Diagrama de Pareto (ordenação decrescente, frequência e % acumulado).",
-        "Análise Preliminar de Risco (APR) e medidas de controle preventivo.",
-        "Indicadores comparativos de parada e eficiência de fluxo (Ficha SP1)."
+        "Princípio de Pareto (80/20 — ordenação decrescente e % acumulado).",
+        "Análise Preliminar de Risco (APR) e controles NR-10/NR-11/NR-12.",
+        "Comparativo Antes × Depois e Fechamento do Bloco 1 (Ficha SP1)."
       ],
-      "jota": "Helena (Analista de PCP/Dados) questiona prioridades sem base numérica no Pareto e valida se a APR cobriu todos os riscos antes da intervenção.",
-      "entrega": "Planilha Pareto (T04) + APR e Ficha SP1 (T05) + CSVs Antes/Depois + Espaguete PNG + arquivo .simlab B1 no AVA.",
+      "jota": "Helena (PCP/Qualidade) valida a priorização 80/20 e Fernanda (SST) confere se a APR cobriu EPC e EPI antes das 4 melhorias.",
+      "entrega": "Relatório Oficial PDF do Encontro 04 (Gráfico Pareto Antes × Depois sincronizado + APR T05 + Oficina SENAI + Casos + Duplas) postado no AVA.",
       "templatesAva": [
         {
           "id": "T04",

@@ -36,6 +36,63 @@ namespace PraxisVirtual.Unity
             "E03_Step_8_ExpedicaoG2"
         };
 
+        // MISSÃO EXCLUSIVA ENCONTRO 04 (B1_DEPOIS): 4 Melhorias priorizadas pelo Pareto 80/20 (285 s -> 85 s, -70,2%!)
+        // Reaproveita exatamente os 4 pontos físicos onde ocorreram as paradas do Encontro 03!
+        public static readonly string[] E04SceneItemIds =
+        {
+            "E03_Step_5_Fase1Inj",     // Melhoria 1 (Maior causa do Pareto: 150 s -> 45 s)
+            "E03_Step_8_ExpedicaoG2",  // Melhoria 2 (2ª causa do Pareto:     60 s -> 15 s)
+            "E03_Step_6_Manutencao",   // Melhoria 3 (3ª causa do Pareto:     45 s -> 15 s)
+            "E03_Step_7_Qualidade"     // Melhoria 4 (4ª causa do Pareto:     30 s -> 10 s)
+        };
+
+        public static readonly string[] E04MissionKeys =
+        {
+            "E04_Imp_1_Fase1",
+            "E04_Imp_2_Expedicao",
+            "E04_Imp_3_Manutencao",
+            "E04_Imp_4_Qualidade"
+        };
+
+        public static int GetE04StepNumberForItemId(string sceneItemId)
+        {
+            for (int i = 0; i < E04SceneItemIds.Length; i++)
+                if (E04SceneItemIds[i] == sceneItemId) return i + 1;
+            return 0;
+        }
+
+        public static string GetE04ShortBadgeTag(int stepNum)
+        {
+            switch (stepNum)
+            {
+                case 1: return "FASE 1 · 150->45s";
+                case 2: return "EXPED · 60->15s";
+                case 3: return "MANUT · 45->15s";
+                case 4: return "QUALID · 30->10s";
+                default: return "MELHORIA [E]";
+            }
+        }
+
+        public static int CountE04Completed(SimSessionState s)
+        {
+            if (s == null || s.missoesBlocos == null) return 0;
+            int n = 0;
+            for (int i = 0; i < E04MissionKeys.Length; i++)
+                if (s.missoesBlocos.TryGetValue(E04MissionKeys[i], out var v) && v is bool b && b) n++;
+            return n;
+        }
+
+        public static int GetCurrentE04StepNumber(SimSessionState s)
+        {
+            if (s == null || s.missoesBlocos == null) return 1;
+            for (int i = 0; i < E04MissionKeys.Length; i++)
+            {
+                bool done = s.missoesBlocos.TryGetValue(E04MissionKeys[i], out var v) && v is bool b && b;
+                if (!done) return i + 1;
+            }
+            return 5;
+        }
+
         public static int CountCompleted(SimSessionState s)
         {
             if (s == null || s.missoesBlocos == null) return 0;
@@ -266,6 +323,103 @@ namespace PraxisVirtual.Unity
             }
         };
 
+        // 4 MELHORIAS SEQUENCIAIS DO PARETO 80/20 (EXCLUSIVO ENCONTRO 04 · B1_DEPOIS): 285 s -> 85 s (-70,2%!)
+        private static readonly StepSpec[] E04Steps =
+        {
+            new StepSpec
+            {
+                StepNum = 1,
+                ItemId = "E04_Imp_1_Fase1",
+                ShortTitle = "Melhoria 1/4 · Fase 1 Injetora (150 s -> 45 s)",
+                SectorLocation = "Galpão 1 · Fase 1 Injetora PA66 (Prioridade #1 do Pareto: 52,6% das perdas!)",
+                DowntimeSec = 45,
+                GuideDoingNow = "Atacar a MAIOR causa do Pareto 80/20: Troca de Molde na Fase 1 (150 s -> 45 s)!",
+                GuideImportance = "Só esta 1 melhoria já corta 105 s (36,8% das paradas totais) — batendo a meta de 30%!",
+                GuideNextDest = "Melhoria [1] · Fase 1 Injetora PA66 (Galpão 1)",
+                CardStory = "Pelo Gráfico de Pareto (80/20) do Encontro 03, a Fase 1 (Injetora PA66) foi disparada a MAIOR causa de parada: 150 segundos (mais da metade de toda a perda!).\n\nAPR DE SEGURANÇA (NR-12): antes de mexer no molde, trave a porta de proteção NR-12, use Luvas Anticorte e pré-posicione o molde reserva na Talha SMED com a máquina ainda rodando o lote anterior!",
+                Question = "Qual ação aplica o Princípio de Pareto + APR segura para derrubar a troca de molde de 150 s para 45 s?",
+                Options = new[]
+                {
+                    "Preparar molde e chaves ANTES de parar a máquina (com trava NR-12 e Luva Anticorte no momento da troca)",
+                    "Desligar o sensor da porta NR-12 para trocar o molde com a máquina ligada",
+                    "Ignorar a Fase 1 e focar só nos 30 s da Qualidade"
+                },
+                CorrectIdx = 0,
+                WrongHint = "Lembre da APR: jamais burlar a trava NR-12! Prepare tudo fora antes da parada e troque o molde com segurança.",
+                CarryAfterConfirm = CarryItemKind.None,
+                TriggerWristBeep = true
+            },
+            new StepSpec
+            {
+                StepNum = 2,
+                ItemId = "E04_Imp_2_Expedicao",
+                ShortTitle = "Melhoria 2/4 · Expedição & Baia WMS (60 s -> 15 s)",
+                SectorLocation = "Galpão 2 · Docas de Expedição Final (2ª Causa do Pareto: 21,1% das perdas!)",
+                DowntimeSec = 15,
+                GuideDoingNow = "Atacar a 2ª maior causa do Pareto: Pilha/WIP na Expedição do Galpão 2 (60 s -> 15 s)!",
+                GuideImportance = "Somando Melhorias 1 + 2, você já elimina 150 s (-52,6% das paradas totais)!",
+                GuideNextDest = "Melhoria [2] · Docas de Expedição (Galpão 2)",
+                CardStory = "Você chegou à Expedição do Galpão 2 (2ª maior causa no Pareto: 60 s perdidos com pilha de caixas paradas).\n\nAPR DE SEGURANÇA (NR-11): em área de empilhadeiras e paleteiras, respeite a faixa verde de pedestre, use Capacete + Colete Refletivo e sincronize a liberação no Tablet de Pulso com a Baia WMS para o lote sair sem formar fila!",
+                Question = "Como reduzir os 60 s de espera na Expedição mantendo 100% de segurança NR-11?",
+                Options = new[]
+                {
+                    "Empilhar caixas no meio da faixa de empilhadeira para ganhar espaço",
+                    "Usar o Tablet de Pulso integrado à Baia WMS para liberar a rota antes do lote chegar e respeitar faixas NR-11",
+                    "Correr atrás da empilhadeira carregando caixas à mão"
+                },
+                CorrectIdx = 1,
+                WrongHint = "Fluxo puxado + Tablet WMS elimina a fila de caixas respeitando 100% as faixas de segurança NR-11!",
+                CarryAfterConfirm = CarryItemKind.None,
+                TriggerWristBeep = true
+            },
+            new StepSpec
+            {
+                StepNum = 3,
+                ItemId = "E04_Imp_3_Manutencao",
+                ShortTitle = "Melhoria 3/4 · Manutenção & Gargalo (45 s -> 15 s)",
+                SectorLocation = "Galpão 1 (Oeste) · Oficina de Manutenção (3ª Causa do Pareto: 15,8%!)",
+                DowntimeSec = 15,
+                GuideDoingNow = "Atacar a 3ª causa do Pareto: desvio na Manutenção que travou o Gargalo Fase 2 (45 s -> 15 s)!",
+                GuideImportance = "Proteger o Gargalo (Fase 2) aumenta a produção de toda a fábrica!",
+                GuideNextDest = "Melhoria [3] · Oficina de Manutenção (Térreo Oeste)",
+                CardStory = "Na Jornada do Encontro 03, a Fase 2 (Gargalo) parou 45 segundos esperando ferramenta e liberação na Manutenção!\n\nAPR DE SEGURANÇA (NR-10): antes de ajustar qualquer painel ou chave, verifique cabos protegidos na eletrocalha aérea e instale um Quadro Sombra com o kit de chaves fixo perto da Fase 2!",
+                Question = "Qual melhoria evita que o operador abandone o Gargalo (Fase 2) para cruzar a fábrica atrás de ferramentas?",
+                Options = new[]
+                {
+                    "Deixar o kit básico de chaves identificado em Quadro Sombra (5S) no posto e check preventivo antes do turno",
+                    "Deixar fios soltos no chão para ligar ferramentas improvisadas",
+                    "Mandar o operador correr mais rápido até a Manutenção"
+                },
+                CorrectIdx = 0,
+                WrongHint = "Quadro Sombra perto do posto (5S Seiton) + preventivo antes do turno elimina a caminhada e mantém NR-10 segura!",
+                CarryAfterConfirm = CarryItemKind.None,
+                TriggerWristBeep = true
+            },
+            new StepSpec
+            {
+                StepNum = 4,
+                ItemId = "E04_Imp_4_Qualidade",
+                ShortTitle = "Melhoria 4/4 · Sala de Qualidade (30 s -> 10 s)",
+                SectorLocation = "Galpão 1 (Norte) · Sala de Qualidade (4ª Causa do Pareto: 10,5%!)",
+                DowntimeSec = 10,
+                GuideDoingNow = "Concluir a 4ª melhoria do Pareto na Sala de Qualidade (30 s -> 10 s) e fechar o Bloco 1!",
+                GuideImportance = "Total de paradas cai de 285 s -> 85 s (-70,2%) e sincroniza direto no Gráfico Pareto do ERP!",
+                GuideNextDest = "Melhoria [4] · Sala de Qualidade (Faixa Norte G1)",
+                CardStory = "Última melhoria do Bloco 1! Na Sala de Qualidade, as 3 carcaças com rebarba causavam 30 s de parada e desvios.\n\nCom a conferência visual rápida logo na saída da Injetora (usando luvas de proteção ao inspecionar rebarbas), o problema é barrado na origem — derrubando as paradas totais da fábrica de 285 s para apenas 85 s (-70,2% de redução!)",
+                Question = "Ao comprovar queda de 285 s para 85 s (-70,2%), o que você provou no Fechamento do Bloco 1 (SP1)?",
+                Options = new[]
+                {
+                    "Que priorizar pelo Pareto (80/20) + aplicar APR antes de agir superou a meta de >= 30% com segurança!",
+                    "Que não precisa mais fazer APR nos próximos encontros",
+                    "Que a fábrica não precisa medir OEE"
+                },
+                CorrectIdx = 0,
+                WrongHint = "Priorização pelo Pareto 80/20 + APR preventiva = melhoria comprovada (-70,2%) sem acidentes!",
+                CarryAfterConfirm = CarryItemKind.None,
+                TriggerWristBeep = true
+            }
+        };
+
         private Canvas _canvas;
         private RectTransform _canvasRt;
 
@@ -309,12 +463,14 @@ namespace PraxisVirtual.Unity
         private MvpPlayerController _player;
         private SimulationRunner _runner;
         private StepSpec _currentSpec;
+        private bool _isE04Mode;
         private int _sel = -1;
         private bool _alreadyDone;
         private bool _isExpanded;
         private int _openedFrame;
         private float _guideTick;
         private readonly Dictionary<int, Transform> _stepTransforms = new Dictionary<int, Transform>();
+        private readonly Dictionary<int, Transform> _e04StepTransforms = new Dictionary<int, Transform>();
 
         private void Awake()
         {
@@ -555,20 +711,40 @@ namespace PraxisVirtual.Unity
         public void Open(MvpInteractable target, MvpPlayerController player, SimulationRunner runner)
         {
             if (target == null || runner == null || runner.Session == null) return;
+            string cen = runner.Session.cenarioAtivo ?? "";
+            bool isE04 = cen == "B1_DEPOIS";
             StepSpec found = null;
-            for (int i = 0; i < Steps.Length; i++)
-                if (Steps[i].ItemId == target.itemId) { found = Steps[i]; break; }
-            if (found == null) return;
-
-            int activeStep = GetCurrentStepNumber(runner.Session);
-            if (found.StepNum > activeStep)
+            if (isE04)
             {
-                IndustrialAudioEngine.PlayChime(false);
-                if (player != null)
-                    player.ShowToast($"Siga a sequência! Vá primeiro ao Ponto [{activeStep}]: {Steps[activeStep - 1].ShortTitle}.", 5.5f);
-                return;
+                int e04Num = GetE04StepNumberForItemId(target.itemId);
+                if (e04Num <= 0 || e04Num > E04Steps.Length) return;
+                found = E04Steps[e04Num - 1];
+                int activeE04 = GetCurrentE04StepNumber(runner.Session);
+                if (found.StepNum > activeE04)
+                {
+                    IndustrialAudioEngine.PlayChime(false);
+                    if (player != null)
+                        player.ShowToast($"Siga a ordem do Pareto (80/20)! Vá primeiro à Melhoria [{activeE04}]: {E04Steps[activeE04 - 1].ShortTitle}.", 5.5f);
+                    return;
+                }
+            }
+            else
+            {
+                for (int i = 0; i < Steps.Length; i++)
+                    if (Steps[i].ItemId == target.itemId) { found = Steps[i]; break; }
+                if (found == null) return;
+
+                int activeStep = GetCurrentStepNumber(runner.Session);
+                if (found.StepNum > activeStep)
+                {
+                    IndustrialAudioEngine.PlayChime(false);
+                    if (player != null)
+                        player.ShowToast($"Siga a sequência! Vá primeiro ao Ponto [{activeStep}]: {Steps[activeStep - 1].ShortTitle}.", 5.5f);
+                    return;
+                }
             }
 
+            _isE04Mode = isE04;
             _activeTarget = target;
             _player = player;
             _runner = runner;
@@ -608,9 +784,27 @@ namespace PraxisVirtual.Unity
             }
             if (_runner == null || _runner.Session == null) return;
             var s = _runner.Session;
+            bool isE04 = s.cenarioAtivo == "B1_DEPOIS";
             if (!s.epiEquipado)
             {
-                NpcVoiceSynthesizer.Speak("Jornada do Lote OP 408. Antes de entrar na fábrica, passe pela Recepção de Segurança, troque a roupa no vestiário e equipe seu Kit Básico de EPI. Depois aperte T para ligar a trilha espaguete.", false);
+                string prep = isE04
+                    ? "Encontro 04: Pareto 80 20 e APR. Antes de aplicar as 4 melhorias, equipe seus EPIs de segurança no Vestiário!"
+                    : "Jornada do Lote OP 408. Antes de entrar na fábrica, passe pela Recepção de Segurança, troque a roupa no vestiário e equipe seu Kit Básico de EPI. Depois aperte T para ligar a trilha espaguete.";
+                NpcVoiceSynthesizer.Speak(prep, false);
+                RefreshSpeakButtonsVisual();
+                return;
+            }
+            if (isE04)
+            {
+                int e04Num = GetCurrentE04StepNumber(s);
+                if (e04Num > E04Steps.Length)
+                {
+                    NpcVoiceSynthesizer.Speak("Parabéns! Todas as 4 melhorias do Pareto foram aplicadas, reduzindo as paradas de 285 para 85 segundos, uma queda de 70 por cento! Tudo já foi sincronizado no PRAXIS ERP.", false);
+                    RefreshSpeakButtonsVisual();
+                    return;
+                }
+                var st4 = E04Steps[e04Num - 1];
+                NpcVoiceSynthesizer.Speak($"Melhoria {e04Num} de 4. {st4.GuideDoingNow} Importância: {st4.GuideImportance} Vá para: {st4.GuideNextDest}.", false);
                 RefreshSpeakButtonsVisual();
                 return;
             }
@@ -641,7 +835,9 @@ namespace PraxisVirtual.Unity
         private void SpeakCurrentModal()
         {
             if (_currentSpec == null) return;
-            string speech = $"Etapa {_currentSpec.StepNum} de 8: {_currentSpec.ShortTitle}. {_currentSpec.CardStory} Pergunta: {_currentSpec.Question}";
+            int total = _isE04Mode ? E04Steps.Length : Steps.Length;
+            string kindLbl = _isE04Mode ? "Melhoria" : "Etapa";
+            string speech = $"{kindLbl} {_currentSpec.StepNum} de {total}: {_currentSpec.ShortTitle}. {_currentSpec.CardStory} Pergunta: {_currentSpec.Question}";
             NpcVoiceSynthesizer.Speak(speech, false);
             RefreshSpeakButtonsVisual();
         }
@@ -694,8 +890,10 @@ namespace PraxisVirtual.Unity
             if (_runner == null) _runner = FindFirstObjectByType<SimulationRunner>();
             if (_player == null) _player = FindFirstObjectByType<MvpPlayerController>();
 
-            bool show = _runner != null && _runner.Session != null
-                        && _runner.Session.cenarioAtivo == "B1_ANTES"
+            string cen = (_runner != null && _runner.Session != null) ? (_runner.Session.cenarioAtivo ?? "") : "";
+            bool isE03 = cen == "B1_ANTES";
+            bool isE04 = cen == "B1_DEPOIS";
+            bool show = (isE03 || isE04)
                         && !MvpIndustrialHud.IsUiBlockingMovement
                         && !IsOpen;
             if (_guideRoot.activeSelf != show) _guideRoot.SetActive(show);
@@ -713,10 +911,39 @@ namespace PraxisVirtual.Unity
             var s = _runner.Session;
             if (!s.epiEquipado)
             {
-                _txtGuideHeader.text = "JORNADA OP-408  ·  PREPARAÇÃO";
-                _txtGuideCarry.text = "[PULSO] Passo inicial: Trocar roupa e equipar Kit Básico NR-06";
-                _txtGuideDoing.text = "Antes de entrar no chão de fábrica, passe pela Recepção SST e equipe seu Kit Básico no Dispenser NR-06. Depois aperte [T] para ligar o rastro Espaguete!";
+                _txtGuideHeader.text = isE04 ? "PARETO 80/20 & APR  ·  SEGURANÇA 1o" : "JORNADA OP-408  ·  PREPARAÇÃO";
+                _txtGuideCarry.text = isE04
+                    ? "[APR] Passo inicial: Equipar EPIs NR-06/NR-11/NR-12 no Vestiário"
+                    : "[PULSO] Passo inicial: Trocar roupa e equipar Kit Básico NR-06";
+                _txtGuideDoing.text = isE04
+                    ? "Pela APR, nenhuma melhoria começa sem EPIs! Passe no Vestiário/Dispenser e depois siga os 4 anéis verdes numerados na ordem do Pareto 80/20!"
+                    : "Antes de entrar no chão de fábrica, passe pela Recepção SST e equipe seu Kit Básico no Dispenser NR-06. Depois aperte [T] para ligar o rastro Espaguete!";
                 _txtGuideNext.text = ">> Próximo: Vestiário & Dispenser de EPIs NR-06";
+                return;
+            }
+
+            if (isE04)
+            {
+                int e04Step = GetCurrentE04StepNumber(s);
+                int done4 = CountE04Completed(s);
+                int curParada = CalcE04RemainingDowntimeSec(s);
+                double redPct = Math.Round((285.0 - curParada) * 100.0 / 285.0, 1);
+                if (e04Step > E04Steps.Length)
+                {
+                    _txtGuideHeader.text = "PARETO CONCLUÍDO (4/4)  ·  META >= 30% BATIDA!";
+                    _txtGuideCarry.text = $"[OK] Paradas: 285 s -> {curParada} s (-{redPct:0.0}%) | Sincronizado no ERP!";
+                    _txtGuideDoing.text = "Todas as 4 melhorias priorizadas pelo Pareto 80/20 foram aplicadas com segurança (APR)! Seu Gráfico Pareto Antes x Depois já está pronto no PRAXIS ERP!";
+                    _txtGuideNext.text = ">> Confira OEE [O] e clique em 'Abrir PRAXIS ERP' (canto direito)!";
+                    return;
+                }
+                var st4 = E04Steps[e04Step - 1];
+                string dist4 = "";
+                Transform tf4 = FindE04StepTransform(e04Step);
+                if (tf4 != null && _player != null) dist4 = $"  ({Vector3.Distance(_player.transform.position, tf4.position):0} m)";
+                _txtGuideHeader.text = $"PARETO 80/20  ·  MELHORIA {e04Step} DE 4  (Paradas: {curParada}s)";
+                _txtGuideCarry.text = $"[META >= 30%] Redução atual: -{redPct:0.0}% ({done4}/4 melhorias)";
+                _txtGuideDoing.text = $"{st4.GuideDoingNow}\nImportância: {st4.GuideImportance}";
+                _txtGuideNext.text = $">> Vá para: {st4.GuideNextDest}{dist4}";
                 return;
             }
 
@@ -748,6 +975,34 @@ namespace PraxisVirtual.Unity
             _txtGuideCarry.text = $"[PULSO] {carryText}";
             _txtGuideDoing.text = $"{st.GuideDoingNow}\nImportância: {st.GuideImportance}";
             _txtGuideNext.text = $">> Vá para: {st.GuideNextDest}{distSuffix}";
+        }
+
+        private Transform FindE04StepTransform(int e04StepNum)
+        {
+            if (e04StepNum < 1 || e04StepNum > E04SceneItemIds.Length) return null;
+            if (_e04StepTransforms.TryGetValue(e04StepNum, out var cached) && cached != null) return cached;
+            string sid = E04SceneItemIds[e04StepNum - 1];
+            for (int i = 0; i < MvpInteractable.All.Count; i++)
+            {
+                var it = MvpInteractable.All[i];
+                if (it != null && it.itemId == sid)
+                {
+                    _e04StepTransforms[e04StepNum] = it.transform;
+                    return it.transform;
+                }
+            }
+            return null;
+        }
+
+        public static int CalcE04RemainingDowntimeSec(SimSessionState s)
+        {
+            if (s == null || s.missoesBlocos == null) return 285;
+            bool Has(string k) => s.missoesBlocos.TryGetValue(k, out var v) && v is bool b && b;
+            int f1 = Has("E04_Imp_1_Fase1") ? 45 : 150;
+            int g2 = Has("E04_Imp_2_Expedicao") ? 15 : 60;
+            int mn = Has("E04_Imp_3_Manutencao") ? 15 : 45;
+            int ql = Has("E04_Imp_4_Qualidade") ? 10 : 30;
+            return f1 + g2 + mn + ql;
         }
 
         private Transform FindStepTransform(int stepNum, string itemId)
@@ -788,15 +1043,26 @@ namespace PraxisVirtual.Unity
         private void RefreshContent()
         {
             if (_currentSpec == null || _runner == null || _runner.Session == null) return;
-            int doneCount = CountCompleted(_runner.Session);
+            int totalSteps = _isE04Mode ? E04Steps.Length : Steps.Length;
+            int doneCount = _isE04Mode ? CountE04Completed(_runner.Session) : CountCompleted(_runner.Session);
 
             if (_txtBadge != null)
             {
-                string extra = _currentSpec.DowntimeSec > 0 ? $" · PARADA {_currentSpec.DowntimeSec} s" : "";
-                _txtBadge.text = _alreadyDone ? $"[CONCLUÍDA] ETAPA {_currentSpec.StepNum} DE 8{extra}" : $"ETAPA {_currentSpec.StepNum} DE 8{extra}";
-                _txtBadge.color = _alreadyDone ? PraxisUiKit.ColEmerald : PraxisUiKit.ColAmber;
+                if (_isE04Mode)
+                {
+                    _txtBadge.text = _alreadyDone
+                        ? $"[APLICADA] MELHORIA {_currentSpec.StepNum} DE 4 · PARETO 80/20"
+                        : $"MELHORIA {_currentSpec.StepNum} DE 4 · PARETO 80/20 + APR";
+                    _txtBadge.color = PraxisUiKit.ColEmerald;
+                }
+                else
+                {
+                    string extra = _currentSpec.DowntimeSec > 0 ? $" · PARADA {_currentSpec.DowntimeSec} s" : "";
+                    _txtBadge.text = _alreadyDone ? $"[CONCLUÍDA] ETAPA {_currentSpec.StepNum} DE 8{extra}" : $"ETAPA {_currentSpec.StepNum} DE 8{extra}";
+                    _txtBadge.color = _alreadyDone ? PraxisUiKit.ColEmerald : PraxisUiKit.ColAmber;
+                }
             }
-            if (_txtCounter != null) _txtCounter.text = $"JORNADA OP-408: {doneCount}/8";
+            if (_txtCounter != null) _txtCounter.text = _isE04Mode ? $"PARETO E04: {doneCount}/4" : $"JORNADA OP-408: {doneCount}/8";
             if (_txtTitle != null) _txtTitle.text = _currentSpec.ShortTitle;
             if (_txtSector != null) _txtSector.text = $"{_currentSpec.SectorLocation}  |  Arraste para mover";
             if (_txtStory != null) _txtStory.text = _currentSpec.CardStory;
@@ -809,19 +1075,31 @@ namespace PraxisVirtual.Unity
 
             if (_alreadyDone)
             {
-                bool allDone = doneCount >= 8;
-                string msg = allDone
-                    ? $"JORNADA COMPLETA (8/8) · DISTÂNCIA: {_runner.Session.distanciaAntesM:0.0} m!\nSeus dados, OEE e a imagem do Espaguete já foram SINCRONIZADOS AUTOMATICAMENTE no seu PRAXIS ERP (zero upload de arquivo!). Clique abaixo para abrir o ERP e fazer a análise da Oficina SENAI!"
-                    : $"ETAPA {_currentSpec.StepNum}/8 CONCLUÍDA!\nSiga agora para o Ponto [{_currentSpec.StepNum + 1}]: {Steps[_currentSpec.StepNum].ShortTitle} (o anel numerado já acendeu no piso!).";
+                bool allDone = doneCount >= totalSteps;
+                string msg;
+                if (_isE04Mode)
+                {
+                    int rem = CalcE04RemainingDowntimeSec(_runner.Session);
+                    double red = Math.Round((285.0 - rem) * 100.0 / 285.0, 1);
+                    msg = allDone
+                        ? $"PARETO 4/4 CONCLUÍDO! PARADAS: 285 s -> {rem} s (-{red:0.0}% · META >= 30% BATIDA!)\nO Gráfico de Pareto Antes x Depois e o OEE já foram SINCRONIZADOS AUTOMATICAMENTE no seu PRAXIS ERP (zero upload de CSV!). Clique abaixo para abrir o ERP e concluir a APR + Ficha SP1!"
+                        : $"MELHORIA {_currentSpec.StepNum}/4 APLICADA! Paradas agora em {rem} s (-{red:0.0}%).\nSiga para a Melhoria [{_currentSpec.StepNum + 1}]: {E04Steps[_currentSpec.StepNum].ShortTitle}!";
+                }
+                else
+                {
+                    msg = allDone
+                        ? $"JORNADA COMPLETA (8/8) · DISTÂNCIA: {_runner.Session.distanciaAntesM:0.0} m!\nSeus dados, OEE e a imagem do Espaguete já foram SINCRONIZADOS AUTOMATICAMENTE no seu PRAXIS ERP (zero upload de arquivo!). Clique abaixo para abrir o ERP e fazer a análise da Oficina SENAI!"
+                        : $"ETAPA {_currentSpec.StepNum}/8 CONCLUÍDA!\nSiga agora para o Ponto [{_currentSpec.StepNum + 1}]: {Steps[_currentSpec.StepNum].ShortTitle} (o anel numerado já acendeu no piso!).";
+                }
                 ShowFeedback(true, msg);
-                if (_txtConfirmBtn != null) _txtConfirmBtn.text = allDone ? "Concluir & Fechar" : $"Ir para Etapa {_currentSpec.StepNum + 1} ->";
+                if (_txtConfirmBtn != null) _txtConfirmBtn.text = allDone ? "Concluir & Fechar" : (_isE04Mode ? $"Ir p/ Melhoria {_currentSpec.StepNum + 1} ->" : $"Ir para Etapa {_currentSpec.StepNum + 1} ->");
                 if (_btnOpenErpGo != null) _btnOpenErpGo.SetActive(allDone);
             }
             else
             {
                 if (_feedbackBox != null) _feedbackBox.SetActive(false);
                 if (_btnOpenErpGo != null) _btnOpenErpGo.SetActive(false);
-                if (_txtConfirmBtn != null) _txtConfirmBtn.text = "Confirmar Etapa & Avançar";
+                if (_txtConfirmBtn != null) _txtConfirmBtn.text = _isE04Mode ? "Aplicar Melhoria & Avançar" : "Confirmar Etapa & Avançar";
             }
         }
 
@@ -867,23 +1145,54 @@ namespace PraxisVirtual.Unity
                 if (_currentSpec.TriggerWristBeep) PlayerCarryAndWristTablet.Instance.TriggerWristScanBeep();
             }
 
+            var minimap = FindFirstObjectByType<PraxisMinimapAndExporter>();
+            if (_isE04Mode)
+            {
+                // Cada melhoria do E04 corrige 2 obstáculos no motor de simulação para elevar o OEE ao vivo!
+                int done4 = CountE04Completed(s);
+                int remSec = CalcE04RemainingDowntimeSec(s);
+                s.missoesBlocos["E04_PARETO_DEPOIS_SEG"] = remSec;
+                string[] obsKeys = { "Obs_Corredor_01", "Obs_Hidrante_01", "Obs_Oleo_01", "Obs_Lixo_01", "Obs_Palete_01", "Obs_Carrinho_01", "Obs_Cabos_01", "Obs_QuadroGestao_01" };
+                for (int k = 0; k < Mathf.Min(done4 * 2, obsKeys.Length); k++)
+                {
+                    s.obstaculosInspecionados[obsKeys[k]] = true;
+                    s.obstaculosCorrigidos[obsKeys[k]] = true;
+                }
+                _runner.Engine.SyncModifiers(s);
+                CriteriaEvaluator.Evaluate(s);
+                _runner.SyncSessionOee();
+                _runner.RecordAuditEvent("E04_MELHORIA_PARETO", $"Melhoria {_currentSpec.StepNum}/4 ({_currentSpec.ShortTitle}) aplicada — paradas agora em {remSec} s.");
+                if (done4 >= 4) s.missoesBlocos["B1_E04_EXPORT_OK"] = true;
+                _runner.SyncStateDirectlyToErp(minimap);
+
+                _alreadyDone = true;
+                IndustrialAudioEngine.PlayChime(true);
+                RefreshContent();
+
+                if (done4 >= 4)
+                {
+                    NpcVoiceSynthesizer.Speak("Parabéns! Todas as 4 melhorias do Pareto foram aplicadas, reduzindo as paradas de 285 para 85 segundos! Seu gráfico Pareto já foi sincronizado automaticamente no PRAXIS ERP!", false);
+                    if (_player != null) _player.ShowToast("[PARETO E04 · 4/4 OK!] Paradas 285s -> 85s (-70,2%) sincronizadas no PRAXIS ERP!", 9.0f);
+                }
+                else
+                {
+                    var nxt4 = E04Steps[_currentSpec.StepNum];
+                    NpcVoiceSynthesizer.Speak($"Melhoria {_currentSpec.StepNum} aplicada! Paradas reduzidas para {remSec} segundos. Siga agora para a melhoria {_currentSpec.StepNum + 1}: {nxt4.ShortTitle}.", false);
+                    if (_player != null) _player.ShowToast($"[MELHORIA {_currentSpec.StepNum}/4 OK!] Próxima: Melhoria [{_currentSpec.StepNum + 1}] — {nxt4.ShortTitle}!", 7.0f);
+                }
+                RefreshSpeakButtonsVisual();
+                if (_scrollRect != null) _scrollRect.verticalNormalizedPosition = 0f;
+                return;
+            }
+
             CriteriaEvaluator.Evaluate(s);
             _runner.SyncSessionOee();
             _runner.RecordAuditEvent("E03_ETAPA_JORNADA", $"Etapa {_currentSpec.StepNum}/8 ({_currentSpec.ShortTitle} · parada {_currentSpec.DowntimeSec}s) concluída.");
 
             int doneCount = CountCompleted(s);
-            var minimap = FindFirstObjectByType<PraxisMinimapAndExporter>();
             if (doneCount >= 8)
-            {
                 s.missoesBlocos["B1_E03_EXPORT_OK"] = true;
-                // Sincroniza AUTOMATICAMENTE .simlab v3 + Espaguete PNG direto no PRAXIS ERP do aluno!
-                _runner.SyncStateDirectlyToErp(minimap);
-            }
-            else
-            {
-                // Sincronização parcial contínua (nunca perde progresso se atualizar a aba!)
-                _runner.SyncStateDirectlyToErp(minimap);
-            }
+            _runner.SyncStateDirectlyToErp(minimap);
 
             _alreadyDone = true;
             IndustrialAudioEngine.PlayChime(true);
@@ -929,7 +1238,8 @@ namespace PraxisVirtual.Unity
             }
             catch { }
 #endif
-            PraxisWebBridge.OpenUrl($"{baseOrigin}/erp.html?enc=03&tab=form");
+            string encCode = _isE04Mode ? "04" : "03";
+            PraxisWebBridge.OpenUrl($"{baseOrigin}/erp.html?enc={encCode}&tab=form");
             Close();
         }
 

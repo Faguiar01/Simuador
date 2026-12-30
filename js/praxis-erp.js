@@ -8,7 +8,7 @@
 
   const PROFILE_KEY = "praxis_erp_profile_v1";
   const KB_PINS_KEY = "praxis_erp_kb_pins_v1";
-  const TRILHA_URL = "dados/aprendizagem/assistente-producao/aprimoramento-profissional.json?v=20261228a";
+  const TRILHA_URL = "dados/aprendizagem/assistente-producao/aprimoramento-profissional.json?v=20261230a";
 
   const E03_JOURNEY_STEPS = [
     { id: "E03_Step_1_DocasG2",     num: 1, nome: "Docas Recebimento (G2)",     acao: "Retirar Matéria-Prima (PA66 + Kits)",       parada: 0,   desp: "Transporte" },
@@ -21,9 +21,30 @@
     { id: "E03_Step_8_ExpedicaoG2", num: 8, nome: "Docas Expedição Final (G2)", acao: "Entrega Lote PV-400 + pilha parada (WIP)",  parada: 60,  desp: "Estoque Excessivo (WIP)" }
   ];
 
+  const E04_PARETO_STEPS = [
+    { id: "E04_Imp_1_Fase1",      num: 1, cat: "Fase 1 · Troca de Molde Injetora PA66", antes: 150, depoisOk: 45, nr: "NR-12" },
+    { id: "E04_Imp_2_Expedicao",  num: 2, cat: "Galpão 2 · Expedição & Baia WMS (WIP)", antes: 60,  depoisOk: 15, nr: "NR-11" },
+    { id: "E04_Imp_3_Manutencao", num: 3, cat: "Manutenção · Desvio Gargalo Fase 2",    antes: 45,  depoisOk: 15, nr: "NR-10" },
+    { id: "E04_Imp_4_Qualidade",  num: 4, cat: "Sala de Qualidade · 3 Peças NOK",       antes: 30,  depoisOk: 10, nr: "NR-12" }
+  ];
+
   function countE03JourneyDone(simlab) {
     if (!simlab || !simlab.missoesBlocos) return 0;
     return E03_JOURNEY_STEPS.filter((s) => Boolean(simlab.missoesBlocos[s.id])).length;
+  }
+
+  function countE04Done(simlab) {
+    if (!simlab || !simlab.missoesBlocos) return 0;
+    return E04_PARETO_STEPS.filter((s) => Boolean(simlab.missoesBlocos[s.id])).length;
+  }
+
+  function buildE04ParetoRowsFromSimlab(simlab) {
+    const mb = (simlab && simlab.missoesBlocos) || {};
+    return E04_PARETO_STEPS.map((st) => ({
+      cat: st.cat,
+      antes: st.antes,
+      depois: mb[st.id] ? st.depoisOk : st.antes
+    }));
   }
 
   let trilha = null;
@@ -318,6 +339,11 @@
       st.simAutoSynced = true;
       if (payload.spaghettiDataUrl && String(payload.spaghettiDataUrl).startsWith("data:image/")) {
         st.spaghetti3dDataUrl = payload.spaghettiDataUrl;
+      }
+      if (encId === 4) {
+        st.templates = st.templates || {};
+        st.templates.T04 = st.templates.T04 || {};
+        st.templates.T04.paretoRows = buildE04ParetoRowsFromSimlab(parsed);
       }
       saveEncState(encId, st);
 
@@ -1359,6 +1385,29 @@
         if (!okOf) pendingNames.push("Espaguete da Oficina Real SENAI");
       }
 
+      if (tpl.special === "pareto") {
+        const d4 = countE04Done(st.simlab);
+        const rows = Array.isArray(ts.paretoRows) ? ts.paretoRows : buildE04ParetoRowsFromSimlab(st.simlab);
+        const tA = rows.reduce((a, r) => a + (Number(r.antes) || 0), 0);
+        const tD = rows.reduce((a, r) => a + (Number(r.depois) || 0), 0);
+        const redPct = tA > 0 ? ((tA - tD) / tA) * 100 : 0;
+        const okP = d4 >= 4 || redPct >= 30;
+        steps.push({ key: "pareto", label: "Pareto 80/20 (3D)", done: okP, badge: d4 > 0 ? `${d4}/4 (-${redPct.toFixed(0)}%)` : (redPct >= 30 ? `-${redPct.toFixed(0)}% ✓` : "Aguardando 3D") });
+        if (!okP) pendingNames.push("Pareto 80/20 (Meta ≥ 30% no 3D)");
+      }
+
+      if (tpl.special === "b2-conf-auto") {
+        const okB2 = Boolean(st.simlab && st.simlab.missoesBlocos && st.simlab.missoesBlocos.B2_CONF_OP);
+        steps.push({ key: "b2-conf-auto", label: "Conferência 3D (6 Lotes)", done: okB2, badge: okB2 ? "6/6 OK ✓" : "Aguardando 3D" });
+      }
+
+      if (tpl.special === "b5-audit-card") {
+        const cr = (st.simlab && st.simlab.criterios) || {};
+        const cKeys = ["C1_SST_EPI", "C2_QUALIDADE", "C3_FLUXO_SMED", "C4_CONAMA", "C5_SMART40", "C6_ETICA_LGPD"];
+        const cDone = cKeys.filter((k) => Boolean(cr[k])).length;
+        steps.push({ key: "b5-audit-card", label: "Boletim 3D C1–C6", done: cDone >= 6, badge: st.simlab ? `${cDone}/6 C1-C6` : "Aguardando 3D" });
+      }
+
       (tpl.campos || []).forEach((campo) => {
         if (campo.tipo === "table") {
           const rows = Array.isArray(ts[campo.id]) ? ts[campo.id] : campo.rows;
@@ -1488,6 +1537,11 @@
       const tSaved = state.templates[tpl.id];
 
       // Módulos especiais
+      // Checklist Prático de Campo / Sala embutido no ERP (sem folha extra!)
+      if (tpl.checklistCampo && Array.isArray(tpl.checklistCampo.itens) && tpl.checklistCampo.itens.length) {
+        buildUniversalChecklistCard(body, enc.id, tpl.id, tpl.checklistCampo);
+      }
+
       if (tpl.special === "risk-map") {
         stepNum++;
         const dots = Array.isArray(tSaved.riskDots) ? tSaved.riskDots : [];
@@ -1530,21 +1584,26 @@
         stepNum++;
         const specTitleMap = {
           "stops-antes": "Importar Planilha de Paradas CSV (Opcional — o .simlab acima já preenche!)",
-          "pareto": "Calculadora & Gráfico de Pareto (80/20)",
+          "pareto": "Gráfico de Pareto 80/20 Automático (Antes E03 × Depois E04)",
+          "b2-conf-auto": "Relatório Automático 3D — Conferência de 6 Lotes PV-400 (B2)",
+          "b5-audit-card": "Boletim Automático 3D — Prova Individual C1 a C6 (SHA-256)",
           "rnc-import": "Importador Opcional Espelho RNC (CSV)",
-          "fabrica-puxada": "Calculadora Fábrica Puxada & Lei de Little",
+          "fabrica-puxada": "Calculadora Fábrica Puxada & Lei de Little (Sem Conta Manual)",
           "smed-setup": "Calculadora SMED — Lab. Plásticos & Injetora PA66",
           "budget-5w2h": "Priorização Orçamentária (Teto R$ 5.000) & 5W2H"
         };
+        const specInfo = prog0.steps.find((s) => s.key === tpl.special);
         const acc = buildAccordionStep(body, {
           key: tpl.special,
           title: `${stepNum}. ${specTitleMap[tpl.special] || tpl.titulo}`,
-          done: false,
-          badge: "Ferramenta",
-          defaultOpen: shouldOpenByDefault(tpl.special, false)
+          done: specInfo ? specInfo.done : false,
+          badge: specInfo ? specInfo.badge : "Ferramenta",
+          defaultOpen: tpl.special === "pareto" || tpl.special === "b5-audit-card" || shouldOpenByDefault(tpl.special, specInfo ? specInfo.done : false)
         });
         if (tpl.special === "stops-antes") buildStopsImportModule(acc.body, enc.id, tpl.id);
         if (tpl.special === "pareto") buildParetoModule(acc.body, enc.id, tpl.id);
+        if (tpl.special === "b2-conf-auto") buildB2ConfAutoModule(acc.body, enc, tpl.id);
+        if (tpl.special === "b5-audit-card") buildB5AuditCardModule(acc.body, enc, tpl.id);
         if (tpl.special === "rnc-import") buildRncImportModule(acc.body, enc.id, tpl.id);
         if (tpl.special === "fabrica-puxada") buildFabricaPuxadaModule(acc.body, enc.id, tpl.id);
         if (tpl.special === "smed-setup") buildSmedModule(acc.body, enc.id, tpl.id);
@@ -2001,7 +2060,7 @@
           <div class="kpi-card"><small>CÓDIGO / CENÁRIO</small><strong>${esc(s.equipe)} · ${esc(s.cenarioAtivo)}</strong></div>
           <div class="kpi-card ${s.epiEquipado && s.violacoesEPI === 0 ? "ok" : "warn"}"><small>EPIs NR-06</small><strong>${s.epiEquipado ? `OK (${s.violacoesEPI} viol.)` : "PENDENTE"}</strong></div>
           <div class="kpi-card"><small>OEE GLOBAL</small><strong>${s.oee ? Number(s.oee.oee || 0).toFixed(1).replace(".", ",") + "%" : "—"}</strong></div>
-          <div class="kpi-card"><small>${encId === 3 ? "JORNADA OP-408" : "5S / MISSÕES"}</small><strong>${encId === 3 ? `${e03Done}/8 etapas · ${Number(s.distanciaAntesM || 0).toFixed(1).replace(".", ",")} m` : `${s.insp}/8 insp · ${s.corr}/8 corr`}</strong></div>
+          <div class="kpi-card"><small>${encId === 3 ? "JORNADA OP-408" : (encId === 4 ? "PARETO E04 (3D)" : "5S / MISSÕES")}</small><strong>${encId === 3 ? `${e03Done}/8 etapas · ${Number(s.distanciaAntesM || 0).toFixed(1).replace(".", ",")} m` : (encId === 4 ? `${countE04Done(s)}/4 melhorias` : `${s.insp}/8 insp · ${s.corr}/8 corr`)}</strong></div>
         </div>
       ` : ""}
     `;
@@ -2710,7 +2769,121 @@
     };
   }
 
-  // ==================== MÓDULO ESPECIAL 3: PARETO 80/20 (ENC 04) ====================
+  // ==================== CHECKLIST PRÁTICO UNIVERSAL DE CAMPO / SALA (E04–E20) ====================
+  function buildUniversalChecklistCard(parent, encId, tplId, cfg) {
+    const st0 = loadEncState(encId);
+    st0.templates[tplId] = st0.templates[tplId] || {};
+    const saved = st0.templates[tplId].checklistCampo || {};
+    const box = document.createElement("div");
+    box.className = "oficina-checklist";
+    box.innerHTML = `
+      <div class="oficina-chk-head">
+        <strong>${esc(cfg.titulo)}</strong>
+        <span class="erp-badge light-blue">${esc(cfg.tag || "Roteiro Integrado no ERP")}</span>
+      </div>
+      <div class="oficina-chk-list">
+        ${cfg.itens.map((it) => `
+          <label class="oficina-chk-item ${saved[it.id] ? "done" : ""}">
+            <input type="checkbox" data-uchk="${esc(it.id)}" ${saved[it.id] ? "checked" : ""} />
+            <div><b>${esc(it.titulo)}:</b> ${esc(it.texto)}</div>
+          </label>
+        `).join("")}
+      </div>
+    `;
+    box.querySelectorAll("input[data-uchk]").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        const cur = loadEncState(encId);
+        cur.templates[tplId] = cur.templates[tplId] || {};
+        cur.templates[tplId].checklistCampo = cur.templates[tplId].checklistCampo || {};
+        cur.templates[tplId].checklistCampo[cb.dataset.uchk] = cb.checked;
+        const lbl = cb.closest(".oficina-chk-item");
+        if (lbl) lbl.classList.toggle("done", cb.checked);
+        saveEncState(encId, cur);
+      });
+    });
+    parent.appendChild(box);
+  }
+
+  // ==================== MÓDULO AUTO-SYNC B2_CONF (ENC 05 · ZERO CSV!) ====================
+  function buildB2ConfAutoModule(parent, enc, tplId) {
+    const st = loadEncState(enc.id);
+    const s = st.simlab;
+    const ok = Boolean(s && s.missoesBlocos && s.missoesBlocos.B2_CONF_OP);
+    const sec = document.createElement("div");
+    sec.style.cssText = "display:grid;gap:10px;";
+    sec.innerHTML = ok
+      ? `<div class="erp-field-guide" style="background:#ecfdf5;border-color:#86efac;border-left-color:#10b981;color:#065f46;">
+           <span class="erp-field-guide-ico">✅</span>
+           <div><b>Conferência 6/6 Lotes PV-400 validada no Simulador 3D e sincronizada automaticamente!</b> Agora preencha os 8 lotes da OP-2026-408, compare Aço × Alumínio × PA66 e abra suas 2 RNCs formais abaixo.</div>
+         </div>`
+      : `<div class="erp-field-guide" style="background:#fefce8;border-color:#fde047;border-left-color:#eab308;color:#713f12;">
+           <span class="erp-field-guide-ico">🎮</span>
+           <div><b>Sem precisar subir CSV!</b> Abra o Simulador 3D (B2_CONF), retire Capacete+Colete NR-11, visite o Lab. de Materiais e valide os 6 lotes na Sala de Qualidade — o resultado chega aqui automaticamente!</div>
+         </div>
+         <div class="risk-controls">
+           <a class="erp-btn erp-btn-blue erp-btn-sm" href="${esc(buildSimUrl(enc))}" target="_blank" rel="noopener noreferrer">🚀 Abrir Simulador 3D (B2_CONF)</a>
+           <label class="erp-btn erp-btn-light erp-btn-sm" style="cursor:pointer;">📂 Importar CSV (opcional)<input type="file" id="csv-rnc-in" accept=".csv,.txt" hidden /></label>
+         </div>`;
+    parent.appendChild(sec);
+    const csvIn = sec.querySelector("#csv-rnc-in");
+    if (csvIn) {
+      csvIn.onchange = async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const lines = (await f.text()).replace(/^\uFEFF/, "").split(/\r?\n/).filter(Boolean);
+        if (lines.length >= 2) {
+          const sep = lines[0].includes(";") ? ";" : ",";
+          const rows = [];
+          for (let i = 1; i < lines.length; i++) {
+            const c = lines[i].split(sep);
+            rows.push([c[0] || `Lote 0${i}`, c[1] || "", c[2] || "", c[3] || "", c[4] || ""]);
+          }
+          const cur = loadEncState(enc.id);
+          cur.templates[tplId] = cur.templates[tplId] || {};
+          cur.templates[tplId].op_lotes = rows;
+          saveEncState(enc.id, cur);
+          renderFormTab(enc);
+        }
+        e.target.value = "";
+      };
+    }
+  }
+
+  // ==================== MÓDULO AUTO-SYNC BOLETIM PROVA C1–C6 (ENC 17 · B5_AUDIT) ====================
+  function buildB5AuditCardModule(parent, enc, tplId) {
+    const st = loadEncState(enc.id);
+    const s = st.simlab;
+    const cr = (s && s.criterios) || {};
+    const critDefs = [
+      { key: "C1_SST_EPI",    label: "C1 · SST, EPIs, 5S, NR-17 & LOTO 380V" },
+      { key: "C2_QUALIDADE",  label: "C2 · Conferência PV-400 & Poka-Yoke" },
+      { key: "C3_FLUXO_SMED", label: "C3 · Kanban/FIFO (G2) & SMED ≤ 55 s" },
+      { key: "C4_CONAMA",     label: "C4 · CONAMA 275 / NR-25 & Log. Reversa" },
+      { key: "C5_SMART40",    label: "C5 · Instrumentação, Sensores & CLP 4.0" },
+      { key: "C6_ETICA_LGPD", label: "C6 · Ética, Devolução EPI & SHA-256" }
+    ];
+    const doneC = critDefs.filter((c) => Boolean(cr[c.key])).length;
+    const sec = document.createElement("div");
+    sec.className = "e03-auto-report";
+    sec.innerHTML = !s
+      ? `<div class="erp-field-guide" style="background:#fefce8;border-color:#fde047;border-left-color:#eab308;color:#713f12;">
+           <span class="erp-field-guide-ico">🎓</span>
+           <div><b>Prova Prática Individual (Seed Anti-Cola):</b> conclua o circuito B5_AUDIT no Simulador 3D e clique em <b>Salvar p/ ERP ✓</b> — seu Boletim C1 a C6 com assinatura SHA-256 aparecerá preenchido automaticamente aqui!</div>
+         </div>
+         <div><a class="erp-btn erp-btn-blue erp-btn-sm" href="${esc(buildSimUrl(enc))}" target="_blank" rel="noopener noreferrer">🚀 Iniciar Prova Prática 3D (B5_AUDIT)</a></div>`
+      : `<div class="erp-field-guide" style="background:#ecfdf5;border-color:#86efac;border-left-color:#10b981;color:#065f46;">
+           <span class="erp-field-guide-ico">🏅</span>
+           <div><b>Boletim Individual Sincronizado (${doneC}/6 Critérios Críticos MSEP · ${esc(s.hashInfo)}):</b> agora justifique cada critério C1–C6 na tabela abaixo!</div>
+         </div>
+         <div class="e03-steps-mini">
+           ${critDefs.map((c) => {
+             const ok = Boolean(cr[c.key]);
+             return `<div class="e03-step-pill ${ok ? "done" : "pending"}"><div class="e03-step-pill-top"><span>${ok ? "✅" : "⏳"} <b>${esc(c.label)}</b></span><span class="${ok ? "e03-ok-tag" : "e03-stop-tag"}">${ok ? "ATENDIDO" : "PENDENTE"}</span></div></div>`;
+           }).join("")}
+         </div>`;
+    parent.appendChild(sec);
+  }
+
+  // ==================== MÓDULO ESPECIAL 3: PARETO 80/20 AUTO-SYNC (ENC 04) ====================
   function buildParetoSvgHtml(rows) {
     const sorted = [...rows].sort((a, b) => Number(b.antes) - Number(a.antes));
     const totalAntes = sorted.reduce((s, r) => s + (Number(r.antes) || 0), 0);
@@ -2727,7 +2900,7 @@
       return `
         <rect x="${x}" y="${188 - hA}" width="38" height="${hA}" fill="#0284c7" rx="3"/>
         <rect x="${x + 42}" y="${188 - hD}" width="38" height="${hD}" fill="#10b981" rx="3"/>
-        <text x="${x + 40}" y="208" text-anchor="middle" font-size="10.5" fill="#0f172a">${esc(String(r.cat).slice(0, 18))}</text>
+        <text x="${x + 40}" y="208" text-anchor="middle" font-size="10.2" fill="#0f172a">${esc(String(r.cat).slice(0, 22))}</text>
       `;
     }).join("");
     return `
@@ -2737,43 +2910,64 @@
         <text x="826" y="${184 - 124}" text-anchor="end" font-size="11" fill="#b45309">Linha 80%</text>
         ${bars}
         <polyline fill="none" stroke="#ef4444" stroke-width="2.5" points="${pts.join(" ")}"/>
-        <text x="55" y="18" font-size="11" fill="#0284c7">■ Antes (s)</text>
-        <text x="135" y="18" font-size="11" fill="#10b981">■ Depois (s)</text>
-        <text x="225" y="18" font-size="11" fill="#ef4444">— % Acumulado (Antes)</text>
+        <text x="55" y="18" font-size="11" fill="#0284c7">■ Antes — E03 (s)</text>
+        <text x="165" y="18" font-size="11" fill="#10b981">■ Depois — E04 (s)</text>
+        <text x="285" y="18" font-size="11" fill="#ef4444">— % Acumulado (Antes)</text>
       </svg>
     `;
   }
 
   function buildParetoModule(parent, encId, tplId) {
-    const defaultRows = [
-      { cat: "Desabastecimento", antes: 480, depois: 210 },
-      { cat: "Obstrucao_5S", antes: 330, depois: 120 },
-      { cat: "Setup_Lento", antes: 150, depois: 150 },
-      { cat: "Peca_Fora_Especificacao", antes: 120, depois: 120 }
-    ];
     const st0 = loadEncState(encId);
+    const defaultRows = buildE04ParetoRowsFromSimlab(st0.simlab);
     st0.templates[tplId] = st0.templates[tplId] || {};
-    if (!Array.isArray(st0.templates[tplId].paretoRows)) {
+    const existing = st0.templates[tplId].paretoRows;
+    const isLegacy1080 = Array.isArray(existing) && existing.some((r) => r.cat === "Desabastecimento" && Number(r.antes) === 480);
+    if (!Array.isArray(existing) || isLegacy1080) {
       st0.templates[tplId].paretoRows = defaultRows;
       saveEncState(encId, st0);
     }
 
+    const s3d = st0.simlab;
+    const mb3d = (s3d && s3d.missoesBlocos) || {};
+    const done4 = countE04Done(s3d);
+
     const sec = document.createElement("div");
+    sec.className = "e03-auto-report";
     sec.innerHTML = `
-      <div class="erp-section-title"><span>1. Calculadora Automática de Pareto (80/20) + Importação CSV (Antes &amp; Depois)</span></div>
-      <div class="risk-controls">
-        <label class="erp-btn erp-btn-blue erp-btn-sm" style="cursor:pointer;">📥 Importar CSV (Antes)<input type="file" id="csv-antes-in" accept=".csv,.txt" hidden /></label>
-        <label class="erp-btn erp-btn-emerald erp-btn-sm" style="cursor:pointer;">📥 Importar CSV (Depois)<input type="file" id="csv-depois-in" accept=".csv,.txt" hidden /></label>
-        <span style="font-size:0.78rem;color:#475569;">Ou edite os tempos em segundos diretamente na tabela:</span>
+      <div class="erp-field-guide" style="${done4 >= 4 ? "background:#ecfdf5;border-color:#86efac;border-left-color:#10b981;color:#065f46;" : ""}">
+        <span class="erp-field-guide-ico">${done4 >= 4 ? "⚡" : "📊"}</span>
+        <div>${done4 >= 4
+          ? "<b>Pareto 80/20 sincronizado automaticamente do Simulador 3D!</b> As 4 melhorias reduziram as paradas de <b>285 s → 85 s (-70,2%)</b>, batendo com folga a meta ≥ 30%. Você também pode editar os segundos na tabela para simular outros cenários!"
+          : "<b>Zero upload de CSV!</b> As barras azuis (<b>Antes: 285 s</b>) já vêm do Encontro 03. Ao concluir as <b>4 Melhorias Numeradas no Simulador 3D (B1_DEPOIS)</b>, as barras verdes (<b>Depois: 85 s</b>) atualizam sozinhas aqui!"}</div>
+      </div>
+      <div class="e03-steps-mini">
+        ${E04_PARETO_STEPS.map((st) => {
+          const ok = Boolean(mb3d[st.id]);
+          return `
+            <div class="e03-step-pill ${ok ? "done" : "pending"}">
+              <div class="e03-step-pill-top">
+                <span>${ok ? "✅" : "⏳"} <b>Melhoria ${st.num}</b> · ${esc(st.cat)}</span>
+                <span class="${ok ? "e03-ok-tag" : "e03-stop-tag"}">${ok ? `${st.antes}s → ${st.depoisOk}s` : `${st.antes} s`}</span>
+              </div>
+              <div class="e03-step-pill-sub">Segurança APR: <b>${esc(st.nr)}</b> · Ganho esperado: <b>-${st.antes - st.depoisOk} s</b></div>
+            </div>
+          `;
+        }).join("")}
       </div>
       <div class="kpi-strip" id="pareto-kpis"></div>
       <div class="erp-table-wrap">
         <table class="erp-edit-table">
-          <thead><tr><th>Categoria</th><th>Antes (s)</th><th>Depois (s)</th><th>Redução (s)</th><th>% Indiv.</th><th>% Acum.</th><th>Zona 80/20</th></tr></thead>
+          <thead><tr><th>Causa de Parada (Jornada OP-408)</th><th>Antes (s)</th><th>Depois (s)</th><th>Redução (s)</th><th>% Indiv.</th><th>% Acum.</th><th>Zona 80/20</th></tr></thead>
           <tbody id="pareto-body"></tbody>
         </table>
       </div>
-      <div id="pareto-svg-wrap" style="margin-top:10px;"></div>
+      <div id="pareto-svg-wrap" style="margin-top:6px;"></div>
+      <div class="risk-controls" style="margin-top:4px;opacity:0.85;">
+        <span style="font-size:0.75rem;color:#64748b;">Backup opcional (caso tenha usado outro PC):</span>
+        <label class="erp-btn erp-btn-light erp-btn-sm" style="cursor:pointer;">📥 CSV Antes<input type="file" id="csv-antes-in" accept=".csv,.txt" hidden /></label>
+        <label class="erp-btn erp-btn-light erp-btn-sm" style="cursor:pointer;">📥 CSV Depois<input type="file" id="csv-depois-in" accept=".csv,.txt" hidden /></label>
+      </div>
     `;
     parent.appendChild(sec);
 
@@ -3253,6 +3447,30 @@
               <thead><tr><th>Status</th><th>Melhoria (What)</th><th>Imp.</th><th>Esf.</th><th>Custo (R$)</th><th>Quem (Who)</th><th>Quando (When)</th></tr></thead>
               <tbody>
                 ${b.itens.map((it) => `<tr><td><b>${it.ok ? "APROVADA" : "Fase 2"}</b></td><td>${esc(it.nome)}</td><td>${it.imp}</td><td>${it.esf}</td><td>R$ ${Number(it.custo || 0).toLocaleString("pt-BR")}</td><td>${esc(it.who)}</td><td>${esc(it.when)}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        `);
+      }
+
+      // Boletim Automático C1–C6 (Prova Individual E17)
+      if (tpl.special === "b5-audit-card" && st.simlab) {
+        const cr = st.simlab.criterios || {};
+        const cList = [
+          ["C1 — SST / EPIs / 5S / NR-17 / LOTO 380V", cr.C1_SST_EPI],
+          ["C2 — Conferência PV-400 / Poka-Yoke", cr.C2_QUALIDADE],
+          ["C3 — Fluxo Kanban-FIFO (G2) / SMED ≤ 55 s", cr.C3_FLUXO_SMED],
+          ["C4 — Segregação CONAMA 275 / NR-25", cr.C4_CONAMA],
+          ["C5 — Sensores, Instrumentação & CLP 4.0", cr.C5_SMART40],
+          ["C6 — Ética, Encerramento NR-06 & SHA-256", cr.C6_ETICA_LGPD]
+        ];
+        sectionsHtml.push(`
+          <div class="pdf-sec">
+            <h2>Boletim Individual Sincronizado — Critérios Críticos MSEP (C1 a C6)</h2>
+            <table>
+              <thead><tr><th>Critério MSEP</th><th>Status 3D</th></tr></thead>
+              <tbody>
+                ${cList.map(([lbl, ok]) => `<tr><td>${esc(lbl)}</td><td><b>${ok ? "✓ ATENDIDO" : "⏳ PENDENTE"}</b></td></tr>`).join("")}
               </tbody>
             </table>
           </div>

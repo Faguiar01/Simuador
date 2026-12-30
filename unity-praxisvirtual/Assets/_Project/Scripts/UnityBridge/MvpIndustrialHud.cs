@@ -936,10 +936,15 @@ namespace PraxisVirtual.Unity
                 if (idx == 1) return DiagnosticStopModal.CountCompleted(s) >= 8;
                 if (idx == 2) return Has("B1_E03_OEE_VIEWED") && Has("B1_E03_EXPORT_OK");
             }
+            if (cen == "B1_DEPOIS")
+            {
+                if (idx == 0) return s.epiEquipado;
+                if (idx == 1) return DiagnosticStopModal.CountE04Completed(s) >= 4;
+                if (idx == 2) return DiagnosticStopModal.CountE04Completed(s) >= 4 && Has("B1_E04_EXPORT_OK");
+            }
             if (idx == 0 && (cen.StartsWith("B1_") || cen == "B2_CONF" || cen == "B2_RNC_MET" || cen == "S5A_LOTO")) return s.epiEquipado;
             if (cen == "B1_5S" && idx == 1) return insp >= 8;
             if (cen == "B1_5S" && idx == 2) return insp >= 8 && Has("B1_5S_FERNANDA_OK");
-            if (cen == "B1_DEPOIS" && idx == 0) return corr >= 8;
             if ((cen == "B2_CONF" || cen == "B2_RNC_MET") && idx == 1) return Has("B2_CONF_OP");
             if (cen == "B2_POKAYOKE" && idx == 1) return Has("B2_POKAYOKE");
             if (cen == "B3_ERGO" && idx == 0) return Has("B3_ERGO");

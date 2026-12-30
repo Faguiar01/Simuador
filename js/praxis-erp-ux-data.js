@@ -50,18 +50,18 @@ window.PRAXIS_ERP_UX = {
   },
   4: {
     passos: [
-      { tempo: "20 min", titulo: "1. Pareto 80/20 & APR", texto: "Entenda como priorizar as poucas causas vitais (80%) e por que a APR precisa vir ANTES de qualquer ação física." },
-      { tempo: "70 min", titulo: "2. Pareto T04 + APR T05", texto: "Importe o CSV Antes no módulo Pareto do ERP e preencha a Matriz APR (T05) com EPCs e EPIs específicos." },
-      { tempo: "70 min", titulo: "3. Rodada Depois no 3D", texto: "Aplique as correções na planta (B1_DEPOIS), exporte o CSV Depois, Espaguete Depois e o arquivo .simlab B1." },
-      { tempo: "60 min", titulo: "4. Defesa & PDF AVA", texto: "Comprove redução ≥ 30% no comparativo Antes × Depois, anexe o .simlab no ERP e envie o PDF Oficial no AVA." }
+      { tempo: "25 min", titulo: "1. Pareto 80/20 & APR", texto: "Leia o Pareto de 285 s vindo do E03 na Aba 3, entenda quais 2 causas passam de 70% e preencha a APR ANTES de agir!" },
+      { tempo: "45 min", titulo: "2. 4 Melhorias no 3D", texto: "No Simulador 3D (B1_DEPOIS), vista EPIs e siga os 4 anéis verdes numerados (1 → 4) derrubando paradas de 285 s → 85 s (-70,2% com auto-sync ERP!)." },
+      { tempo: "95 min", titulo: "3. Oficina SENAI + Casos", texto: "Priorize os desperdícios reais da Oficina SENAI (do E03) no T04, feche a Ficha SP1 (T05) e resolva os 2 Casos Práticos." },
+      { tempo: "55 min", titulo: "4. Conferência & PDF AVA", texto: "Faça a Conferência em Duplas (Pareto + APR), confira o gráfico Antes × Depois na Aba 4 e envie o PDF Oficial no AVA." }
     ],
     checklist: [
-      "Gráfico de Pareto 80/20 gerado com CSV Antes e Depois (meta ≥ 30%)",
-      "APR (T05) preenchida com medidas de EPC antes de EPI",
-      "Arquivo .simlab B1 validado com assinatura SHA-256 no ERP",
-      "PDF Oficial consolidado (T04 + T05) gerado e enviado no AVA"
+      "APR das 4 intervenções preenchida (EPC antes de EPI) ANTES de mexer na planta",
+      "4/4 Melhorias Pareto concluídas no 3D (285 s → 85 s · -70,2% sincronizado no ERP!)",
+      "Priorização 80/20 da Oficina SENAI + Ficha SP1 + 2 Casos Práticos respondidos",
+      "Conferência em Duplas concluída, PDF Oficial (T04 + T05) gerado e enviado no AVA"
     ],
-    jotaDica: "Nunca pule a APR antes da intervenção! No Gráfico de Pareto, ordene SEMPRE da maior perda para a menor para enxergar quais 2 ou 3 causas derrubam 80% do tempo parado."
+    jotaDica: "Regra de ouro do Encontro 04: primeiro priorize pelo Pareto (80/20), depois preencha a APR de segurança e só então aplique as 4 melhorias no 3D! Tudo sincroniza direto no seu Gráfico de Pareto — zero upload de CSV!"
   },
   5: {
     passos: [
@@ -170,15 +170,15 @@ window.PRAXIS_ERP_UX = {
   },
   12: {
     passos: [
-      { tempo: "20 min", titulo: "1. Briefing NR-12 & SMED", texto: "Alinhe as regras de segurança e EPIs do Lab. de Plásticos e prepare o cronômetro para separar Setup Interno × Externo." },
-      { tempo: "85 min", titulo: "2. Visita Lab. Plásticos", texto: "Acompanhe a troca de molde real no laboratório, cronometre cada etapa e anote deslocamentos na tabela T13." },
-      { tempo: "65 min", titulo: "3. SMED 3D (150s → ≤55s)", texto: "Equipe Luva NR-12, use a Talha SMED e a Ferramentaria na Fase 1 (B4_SMED) para bater ≤ 55 s sem burlar NR-12." },
-      { tempo: "50 min", titulo: "4. Relatório T13 & AVA", texto: "Lance o Antes × Depois no módulo SMED do ERP, anexe foto/CSV se disponível, gere o PDF Oficial e envie no AVA." }
+      { tempo: "20 min", titulo: "1. Briefing NR-12 & SMED", texto: "Alinhe as regras de segurança e EPIs do Lab. de Plásticos e abra o Checklist de Visita na Aba 3 para separar Setup Interno × Externo." },
+      { tempo: "85 min", titulo: "2. Visita Lab. Plásticos", texto: "Acompanhe a troca de molde real no laboratório, cronometre cada etapa e anote na tabela T13 (Interno × Externo)." },
+      { tempo: "65 min", titulo: "3. SMED 3D (150s → ≤55s)", texto: "Equipe Luva NR-12, aplique SMED na Fase 1 (B4_SMED) batendo ≤ 55 s sem burlar NR-12 (auto-sync direto no ERP!)." },
+      { tempo: "50 min", titulo: "4. Casos, Duplas & AVA", texto: "Resolva os 2 Casos Práticos SMED/NR-12, faça a Conferência em Duplas, gere o PDF Oficial e envie no AVA." }
     ],
     checklist: [
-      "Cronoanálise real do Lab. de Plásticos registrada na tabela SMED (T13)",
-      "Estação B4_SMED validada no Simulador 3D (≤ 55 s sem violar NR-12)",
-      "Comparativo de ganho em Disponibilidade OEE preenchido no ERP",
+      "Checklist da visita e Cronoanálise real do Lab. de Plásticos preenchidos (T13)",
+      "Estação B4_SMED validada no Simulador 3D (≤ 55 s sem violar NR-12, auto-sync ERP)",
+      "2 Casos Práticos + Conferência em Duplas concluídos no ERP",
       "PDF Oficial gerado e enviado no AVA"
     ],
     jotaDica: "O segredo do SMED é converter Setup Interno em Externo (pré-aquecer o molde na Ferramentaria e trazer ferramentas antes de parar a máquina) — jamais burle a porta NR-12 para ganhar segundos!"
@@ -245,61 +245,61 @@ window.PRAXIS_ERP_UX = {
   },
   17: {
     passos: [
-      { tempo: "15 min", titulo: "1. Setup LGPD Individual", texto: "Confira seu código individual, inicie sessão limpa no 3D (B5_AUDIT) e visualize as 9 estações no Minimapa." },
-      { tempo: "60 min", titulo: "2. Circuito 9 Estações (3D)", texto: "Execute individualmente as 9 estações (C1 a C6) usando os EPIs corretos de cada setor e baixe seu .simlab SHA-256." },
-      { tempo: "85 min", titulo: "3. Relatório T18 + Auditoria", texto: "Importe o .simlab no ERP, justifique C1–C6 e resolva os 2 cenários da Auditoria Integrada de 2ª Parte." },
-      { tempo: "60 min", titulo: "4. Validação & Recuperação", texto: "Professor audita os .simlab em lote (Recuperação Paralela se pendente); aprovados fazem o Pré-Diagnóstico Hackathon (Bônus)." }
+      { tempo: "15 min", titulo: "1. Setup LGPD Individual", texto: "Confira seu código individual, inicie sessão limpa no 3D (B5_AUDIT) e visualize as estações no Minimapa." },
+      { tempo: "65 min", titulo: "2. Prova Individual (3D)", texto: "Execute individualmente as estações (C1 a C6) usando os EPIs corretos de cada setor e clique em 'Salvar p/ ERP ✓' — seu Boletim C1–C6 chega sozinho no ERP!" },
+      { tempo: "85 min", titulo: "3. Justificativa & Casos", texto: "Confira seu Boletim C1–C6 sincronizado na Aba 3, justifique cada critério e resolva os 2 cenários da Auditoria Integrada." },
+      { tempo: "55 min", titulo: "4. Validação & Recuperação", texto: "Professor confere os boletins (Recuperação Paralela se pendente); aprovados fazem o Pré-Diagnóstico Hackathon (Bônus) e enviam o PDF no AVA." }
     ],
     checklist: [
-      "Circuito individual 9/9 concluído no 3D e arquivo .simlab (SHA-256) validado no ERP",
+      "Prova Individual B5_AUDIT concluída no 3D e Boletim C1–C6 sincronizado no ERP",
       "Tabela justificativa dos 6 Critérios Críticos (C1 a C6) preenchida no T18",
       "2 Cenários da Auditoria Integrada de 2ª Parte respondidos",
-      "PDF Oficial + arquivo .simlab enviados no AVA"
+      "PDF Oficial T18 gerado e enviado no AVA"
     ],
     jotaDica: "Na prova individual, atenção redobrada aos EPIs específicos da Aba 2 do Dispenser antes de entrar na Subestação 380V (NR-10), Empilhadeiras (NR-11), SMED/Robô (NR-12) e CONAMA (PFF2) — e encerre devolvendo o EPI!"
   },
   18: {
     passos: [
-      { tempo: "25 min", titulo: "1. Escolha da Dor Real", texto: "Selecione um problema real da Planta PRAXIS (ou da empresa parceira) apoiado em números dos Blocos 1–5." },
-      { tempo: "55 min", titulo: "2. Canvas T19 + Viabilidade", texto: "Preencha a Parte 1 do Canvas Hackathon no ERP e valide custo, payback e NRs com Patrícia/Carlos no 3D." },
-      { tempo: "100 min", titulo: "3. Protótipo Tangível", texto: "Construa a 1ª versão funcional do seu protótipo (físico em sala/SENAI LAB ou digital) e tire fotos do progresso." },
-      { tempo: "40 min", titulo: "4. Checkpoint & PDF AVA", texto: "Valide rapidamente na bancada com o professor, anexe as fotos do protótipo no T19 e suba o PDF no AVA." }
+      { tempo: "35 min", titulo: "1. Sprint 1 — Dor Real", texto: "Selecione uma dor real da Planta PRAXIS (ou indústria local) apoiada em dados numéricos dos Blocos 1–5." },
+      { tempo: "45 min", titulo: "2. Sprint 2 — Canvas & 3D", texto: "Preencha o Canvas Hackathon (T19) no ERP e valide custo, payback e NRs com Patrícia, Fernanda e Carlos no 3D." },
+      { tempo: "85 min", titulo: "3. Sprint 3 — Protótipo", texto: "Construa a 1ª versão funcional do seu protótipo (físico em sala ou digital) e anexe as fotos na Aba 3." },
+      { tempo: "55 min", titulo: "4. Sprint 4 — Banca Amiga", texto: "Apresente em 3 min para outra equipe (Validação Cruzada), registre melhorias e envie o PDF T19 no AVA." }
     ],
     checklist: [
-      "Dor real com dados quantitativos e meta definidos no Canvas (T19)",
+      "4 Sprints do Hackathon cumpridos e Canvas T19 preenchido com dados",
       "Viabilidade financeira (custo/payback) e conformidade NR verificadas",
       "1ª versão tangível do protótipo construída e fotografada no ERP",
-      "PDF Oficial do Sprint Hackathon (T19 Parte 1) enviado no AVA"
+      "Validação entre equipes feita e PDF Oficial T19 enviado no AVA"
     ],
     jotaDica: "Inovação industrial não precisa ser cara — precisa resolver uma dor real medida em números! Foque em um protótipo simples que você consiga demonstrar funcionando na mão ou na tela."
   },
   19: {
     passos: [
-      { tempo: "20 min", titulo: "1. Roteiro Pitch (2–3 min)", texto: "Estruture o roteiro na Parte 2 do T19: Dor com dados → Protótipo ao vivo → Ganho/Payback → Fechamento." },
-      { tempo: "95 min", titulo: "2. Acabamento & Gravação", texto: "Finalize o protótipo e grave o vídeo ou podcast demonstrativo (2–3 min) com áudio limpo e cenas do 3D/protótipo." },
-      { tempo: "65 min", titulo: "3. Sabatina dos Tubarões", texto: "Enfrente 3 perguntas difíceis (custo, adesão do 3º turno e NRs) e registre as respostas blindadas na Parte 3 do T19." },
-      { tempo: "40 min", titulo: "4. Ensaio & Entrega AVA", texto: "Cronometre sua apresentação final, gere o PDF atualizado do T19 e suba junto com o vídeo/podcast no AVA." }
+      { tempo: "35 min", titulo: "1. Roteiro Pitch (T19B)", texto: "Estruture os 4 blocos do vídeo de 2–3 min na tabela do T19B: Dor com dados → Protótipo → Ganho → Fechamento." },
+      { tempo: "85 min", titulo: "2. Gravar Vídeo / Podcast", texto: "Finalize o protótipo, capture cenas/gráficos do 3D e grave seu vídeo/podcast Pitch (2–3 min) com áudio limpo." },
+      { tempo: "65 min", titulo: "3. Sabatina dos Tubarões", texto: "Blinde as 4 objeções difíceis (Financeiro, SST/NRs, 3º Turno e Cliente) na tabela do T19B consultando os gerentes no 3D." },
+      { tempo: "35 min", titulo: "4. Ensaio & Entrega AVA", texto: "Cronometre o ensaio em duplas (2–3 min), gere o PDF Oficial T19B e suba junto com o vídeo no AVA." }
     ],
     checklist: [
       "Protótipo finalizado e vídeo/podcast demonstrativo (2–3 min) gravado",
-      "Roteiro de Pitch (Parte 2) e 3 respostas da Sabatina (Parte 3) preenchidos no T19",
-      "Ensaio cronometrado realizado dentro do tempo da banca",
-      "PDF Oficial T19 completo + vídeo/áudio enviados no AVA"
+      "Roteiro estruturado de Pitch + 4 objeções blindadas preenchidos no T19B",
+      "Ensaio cronometrado em duplas concluído dentro de 2 a 3 min",
+      "PDF Oficial T19B + vídeo/áudio enviados no AVA"
     ],
-    jotaDica: "As 3 perguntas que toda banca faz: Quanto custa e em quantos meses se paga? Como evitar que o 3º turno abandone a ideia? Ela respeita 100% as NRs? Deixe essas 3 respostas na ponta da língua!"
+    jotaDica: "As 4 perguntas que toda banca faz: Quanto custa e em quantos meses se paga? Respeita 100% as NRs? O 3º turno vai usar sem atrasar? Como melhora o PV-400? Blinde todas no T19B!"
   },
   20: {
     passos: [
-      { tempo: "110 min", titulo: "1. Grande Final (Shark Tank)", texto: "Exiba seu vídeo de 2–3 min, demonstre o protótipo ao vivo (com Tour 3D opcional) e responda à arguição da banca." },
-      { tempo: "35 min", titulo: "2. Conferência do Dossiê", texto: "Revise na tabela do T20 se todos os 5 Blocos (T01–T19, CSVs e .simlab) estão completos e protocolados no AVA." },
-      { tempo: "50 min", titulo: "3. Autoavaliação & Portfólio", texto: "Preencha as competências socioemocionais (CS1–CS8) e escreva seu resumo técnico para Currículo/LinkedIn." },
-      { tempo: "25 min", titulo: "4. Fechamento da UC", texto: "Receba a devolutiva formativa do Prof. Fabio Aguiar, gere o PDF Oficial T20 e finalize sua entrega no AVA!" }
+      { tempo: "110 min", titulo: "1. Grande Final (Shark Tank)", texto: "Exiba seu vídeo de 2–3 min, demonstre o protótipo ao vivo (com Tour 3D Modo Cinema) e responda à banca." },
+      { tempo: "35 min", titulo: "2. Conferência do Dossiê", texto: "Revise na tabela do T20 os ganhos conquistados nos 5 Blocos (E01–E19) e confirme as entregas no AVA." },
+      { tempo: "50 min", titulo: "3. Autoavaliação & Currículo", texto: "Preencha CS1–CS8 e escreva seu resumo profissional pronto para copiar no Currículo e LinkedIn!" },
+      { tempo: "25 min", titulo: "4. Fechamento da UC (80h)", texto: "Faça a coavaliação com um colega, emita o PDF Oficial T20 e celebre a conclusão da UC!" }
     ],
     checklist: [
       "Pitch Final apresentado e defendido na Auditoria ao Vivo (Shark Tank)",
       "Dossiê Operacional Consolidado (Blocos 1 a 5) conferido na tabela T20",
-      "Autoavaliação CS1–CS8 e Resumo de Portfólio/Currículo redigidos",
-      "PDF Oficial T20 gerado e enviado no AVA"
+      "Autoavaliação CS1–CS8 + Resumo pronto para Currículo/LinkedIn redigidos",
+      "Coavaliação concluída e PDF Oficial T20 enviado no AVA"
     ],
     jotaDica: "No seu resumo para Currículo e LinkedIn, troque frases genéricas por resultados concretos: cite as NRs, ferramentas (5S, Pareto, Ishikawa, Poka-Yoke, LOTO, Kanban, SMED, CLP/4.0) e os ganhos percentuais comprovados!"
   }

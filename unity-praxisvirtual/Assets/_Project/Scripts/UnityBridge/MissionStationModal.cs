@@ -271,6 +271,47 @@ namespace PraxisVirtual.Unity
                 bool isFemaleNpc = station.itemId == "NPC_Fernanda" || station.itemId == "NPC_Helena" || station.itemId == "NPC_Logistica";
                 NpcVoiceSynthesizer.Speak(_npcReply, isFemaleNpc);
             }
+            if (station != null && station.kind != InteractableKind.ChefiaNpc && station.kind != InteractableKind.VestiarioNr06)
+            {
+                SpeakStationBriefing(station.kind);
+            }
+        }
+
+        private static void SpeakStationBriefing(InteractableKind kind)
+        {
+            string msg = null;
+            switch (kind)
+            {
+                case InteractableKind.B2Conferencia:
+                    msg = "Conferência Documental Bloco 2. Compare cada um dos 6 lotes com o Desenho Técnico Revisão 3. Marque Quarentena para quantidade errada, validade vencida ou conector 12 volts no lugar de 24 volts.";
+                    break;
+                case InteractableKind.B2PokaYoke:
+                    msg = "Implantação de Poka Yoke. Escolha a solução que impede fisicamente o erro de montagem na esteira e desvia peças fora do padrão automaticamente.";
+                    break;
+                case InteractableKind.B3Ergonomia:
+                    msg = "Adequação Ergonômica NR 17. Ajuste a altura da bancada entre 90 e 102 centímetros, limite a carga em até 20 quilos e selecione as soluções dentro do teto de 3.500 reais.";
+                    break;
+                case InteractableKind.B5Loto:
+                    msg = "Bloqueio de Energias Perigosas LOTO 380 volts. Clique nos 4 passos obrigatórios na ordem exata de segurança até testar energia zero.";
+                    break;
+                case InteractableKind.B4Kanban:
+                    msg = "Sistema Puxado Kanban e FIFO no Galpão 2. Ative o FIFO, ajuste de 2 a 3 cartões Kanban e mantenha o estoque em processo entre 6 e 12 peças.";
+                    break;
+                case InteractableKind.B4Smed:
+                    msg = "Troca Rápida SMED na Injetora PA66. Separe atividades externas preparadas fora da máquina das internas com máquina parada respeitando a NR 12, para reduzir o setup para 55 segundos ou menos.";
+                    break;
+                case InteractableKind.B4Conama:
+                    msg = "Central Ambiental CONAMA 275. Classifique os 6 resíduos na cor correta. Atenção: plástico sujo de óleo vai no Laranja Perigoso! Depois marque Dique Classe 1 e Logística Reversa.";
+                    break;
+                case InteractableKind.B5Smart40Terminal:
+                    msg = "Terminal CLP Smart 4.0. Ajuste os limites seguros de temperatura e pressão, ative os 3 sensores indutivo, óptico e capacitivo, e marque os 3 ciclos PDCA.";
+                    break;
+                case InteractableKind.B5Auditoria:
+                    msg = "Auditoria Final MSEP Bloco 5. Confira o status dos critérios críticos C1 a C6 e valide o fechamento sincronizado com o PRAXIS ERP.";
+                    break;
+            }
+            if (!string.IsNullOrEmpty(msg))
+                NpcVoiceSynthesizer.Speak(msg, false);
         }
 
         public void Close()
@@ -417,6 +458,15 @@ namespace PraxisVirtual.Unity
                 {
                     bool fem = _activeStation.itemId == "NPC_Fernanda" || _activeStation.itemId == "NPC_Helena" || _activeStation.itemId == "NPC_Logistica";
                     NpcVoiceSynthesizer.Speak(_npcReply, fem);
+                }
+            }
+            else
+            {
+                bool sp = NpcVoiceSynthesizer.IsSpeaking;
+                if (GUILayout.Button(sp ? "Parar Áudio" : "Ouvir Instrução", GUILayout.Width(138), GUILayout.Height(28)))
+                {
+                    if (sp) NpcVoiceSynthesizer.StopSpeaking();
+                    else SpeakStationBriefing(_activeStation.kind);
                 }
             }
             if (GUILayout.Button("X", GUILayout.Width(34), GUILayout.Height(28))) closeRequested = true;
@@ -869,8 +919,9 @@ namespace PraxisVirtual.Unity
                     _runner.MarkMissionCompleted("B2_CONF_QUAR", true);
                     _activeStation.MarkVisualFixed();
                     IndustrialAudioEngine.PlayChime(true);
-                    _feedback = "PERFEITO! 6/6 lotes classificados corretamente contra o Desenho Téc. Rev. 03! Exporte o Espelho_RNC_B2.csv para entregar no T06/T07.";
-                    if (_player != null) _player.ShowToast("Bloco 2: Conferência de Lotes concluída (6/6)! Taxa de refugo reduzida.");
+                    _feedback = "PERFEITO! 6/6 lotes classificados corretamente contra o Desenho Téc. Rev. 03! Resultado SINCRONIZADO AUTOMATICAMENTE no PRAXIS ERP (T06)!";
+                    NpcVoiceSynthesizer.Speak("Perfeito! Todos os 6 lotes foram classificados corretamente e sincronizados automaticamente no PRAXIS ERP!", false);
+                    if (_player != null) _player.ShowToast("Bloco 2: Conferência 6/6 concluída e sincronizada no PRAXIS ERP!");
                 }
                 else
                 {
@@ -879,7 +930,7 @@ namespace PraxisVirtual.Unity
                     _feedback = $"Atenção: {hits}/6 acertos. Conferir divergência de quantidade NF, validade vencida e tensão 12V vs 24V no Desenho Téc. Rev. 03.";
                 }
             }
-            if (GUILayout.Button("Exportar Espelho_RNC_B2.csv", GUILayout.Width(235), GUILayout.Height(36)))
+            if (GUILayout.Button("Baixar CSV (opcional)", GUILayout.Width(195), GUILayout.Height(36)))
             {
                 var rows = new List<(string Code, string Spec, string Measured, bool ShouldApprove, bool UserApproved)>();
                 for (int pos = 0; pos < _b2DisplayOrder.Length; pos++)
@@ -890,7 +941,7 @@ namespace PraxisVirtual.Unity
                 string safeTeam = SimlabSerializer.SanitizeFilePart(_runner.Session.equipe);
                 string path = _runner.ExportCsvToFolder($"Espelho_RNC_B2_{safeTeam}", SimlabSerializer.BuildEspelhoRncCsv(_runner.Session, rows));
                 IndustrialAudioEngine.PlayChime(true);
-                _feedback = $"Planilha Espelho_RNC_B2.csv salva na Área de Trabalho:\n{Path.GetFileName(path)}";
+                _feedback = $"Cópia CSV baixada ({Path.GetFileName(path)}). Seus dados já estão sincronizados automaticamente no PRAXIS ERP!";
             }
             GUILayout.EndHorizontal();
         }
@@ -1096,8 +1147,9 @@ namespace PraxisVirtual.Unity
                     _runner.MarkMissionCompleted("B4_KANBAN", true);
                     _activeStation.MarkVisualFixed();
                     IndustrialAudioEngine.PlayChime(true);
-                    _feedback = "FLUXO PUXADO KANBAN ATIVO! Lead Time reduzido pela Lei de Little e abastecimento Milk Run restabelecido! Exporte Kanban_FIFO_B4.csv (T12).";
-                    if (_player != null) _player.ShowToast("Kanban/FIFO implantado! AGV Milk Run abastecendo em cadência puxada.");
+                    _feedback = "FLUXO PUXADO KANBAN ATIVO! Lead Time reduzido pela Lei de Little e resultado SINCRONIZADO AUTOMATICAMENTE no PRAXIS ERP (T12)!";
+                    NpcVoiceSynthesizer.Speak("Fluxo puxado Kanban ativo! Dados sincronizados automaticamente no PRAXIS ERP!", false);
+                    if (_player != null) _player.ShowToast("Kanban/FIFO implantado e sincronizado no PRAXIS ERP!");
                 }
                 else
                 {
@@ -1106,14 +1158,14 @@ namespace PraxisVirtual.Unity
                     _feedback = "Revise os parâmetros: ative FIFO, defina Cartões/Ponto de Pedido em 2–3 e limite o WIP entre 6–12 peças.";
                 }
             }
-            if (GUILayout.Button("Exportar Kanban_FIFO_B4.csv", GUILayout.Width(235), GUILayout.Height(36)))
+            if (GUILayout.Button("Baixar CSV (opcional)", GUILayout.Width(195), GUILayout.Height(36)))
             {
                 string safeTeam = SimlabSerializer.SanitizeFilePart(_runner.Session.equipe);
                 string path = _runner.ExportCsvToFolder(
                     $"Kanban_FIFO_B4_{safeTeam}",
                     SimlabSerializer.BuildKanbanFifoCsv(_runner.Session, _runner.LatestSnapshot, _b4ReorderPoint, _b4MaxWip, 18, _b4FifoEnabled));
                 IndustrialAudioEngine.PlayChime(true);
-                _feedback = $"Planilha Kanban_FIFO_B4.csv salva na Área de Trabalho:\n{Path.GetFileName(path)}";
+                _feedback = $"Cópia CSV baixada ({Path.GetFileName(path)}). Seus dados já estão sincronizados automaticamente no PRAXIS ERP!";
             }
             GUILayout.EndHorizontal();
         }
@@ -1171,8 +1223,9 @@ namespace PraxisVirtual.Unity
                     _runner.MarkMissionCompleted("B4_MILKRUN_SMED", true);
                     _activeStation.MarkVisualFixed();
                     IndustrialAudioEngine.PlayChime(true);
-                    _feedback = $"SMED APROVADO! Setup reduzido de 150 s para {finalInternalSec} s (-{reducaoPct:0.0}%) com 100% de respeito à NR-12! Exporte SMED_Fluxo_B4.csv (T13).";
-                    if (_player != null) _player.ShowToast($"Setup SMED reduzido para {finalInternalSec} s (<= 55 s) na Linha B!");
+                    _feedback = $"SMED APROVADO! Setup reduzido de 150 s para {finalInternalSec} s (-{reducaoPct:0.0}%) com NR-12 — SINCRONIZADO AUTOMATICAMENTE no PRAXIS ERP (T13)!";
+                    NpcVoiceSynthesizer.Speak($"SMED aprovado! Setup reduzido para {finalInternalSec} segundos respeitando a NR 12 e sincronizado no PRAXIS ERP!", false);
+                    if (_player != null) _player.ShowToast($"Setup SMED reduzido para {finalInternalSec} s e sincronizado no PRAXIS ERP!");
                 }
                 else
                 {
@@ -1181,7 +1234,7 @@ namespace PraxisVirtual.Unity
                     _feedback = $"Setup ainda acima da meta ({finalInternalSec} s > 55 s). Converta preparação/etiquetas para EXTERNA e ative engate rápido + batente fixo!";
                 }
             }
-            if (GUILayout.Button("Exportar SMED_Fluxo_B4.csv", GUILayout.Width(225), GUILayout.Height(36)))
+            if (GUILayout.Button("Baixar CSV (opcional)", GUILayout.Width(195), GUILayout.Height(36)))
             {
                 string safeTeam = SimlabSerializer.SanitizeFilePart(_runner.Session.equipe);
                 string path = _runner.ExportCsvToFolder(
@@ -1189,7 +1242,7 @@ namespace PraxisVirtual.Unity
                     SimlabSerializer.BuildSmedFluxoCsv(_runner.Session, 150, finalInternalSec, reducaoPct,
                         _smedExternal[1], _smedExternal[0], _smedQuickClamps, _smedStopGauge, validLogic));
                 IndustrialAudioEngine.PlayChime(true);
-                _feedback = $"Planilha SMED_Fluxo_B4.csv salva na Área de Trabalho:\n{Path.GetFileName(path)}";
+                _feedback = $"Cópia CSV baixada ({Path.GetFileName(path)}). Seus dados já estão sincronizados automaticamente no PRAXIS ERP!";
             }
             GUILayout.EndHorizontal();
         }
