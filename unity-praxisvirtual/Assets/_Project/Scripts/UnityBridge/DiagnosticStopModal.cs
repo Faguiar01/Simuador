@@ -271,10 +271,13 @@ namespace PraxisVirtual.Unity
 
         // Card Guia Fixo na tela (durante o Encontro 03)
         private GameObject _guideRoot;
+        private RectTransform _guideRt;
         private Text _txtGuideHeader;
         private Text _txtGuideCarry;
         private Text _txtGuideDoing;
         private Text _txtGuideNext;
+        private Image _imgGuideSpeak;
+        private Text _txtGuideSpeak;
 
         // Modal da Etapa ao apertar [E]
         private GameObject _veilRoot;
@@ -293,6 +296,8 @@ namespace PraxisVirtual.Unity
         private GameObject _feedbackBox;
         private Text _txtConfirmBtn;
         private Text _txtExpandBtn;
+        private Image _imgModalSpeak;
+        private Text _txtModalSpeak;
         private GameObject _btnOpenErpGo;
         private ScrollRect _scrollRect;
 
@@ -325,6 +330,7 @@ namespace PraxisVirtual.Unity
 
         private void OnDestroy()
         {
+            NpcVoiceSynthesizer.StopSpeaking();
             if (Instance == this) Instance = null;
         }
 
@@ -350,27 +356,45 @@ namespace PraxisVirtual.Unity
 
         private void BuildLiveJourneyGuideHud(Transform root)
         {
-            // Card Guia compacto no canto superior esquerdo (abaixo da TopBar — nunca sobrepõe KPIs nem Minimapa!)
-            _guideRoot = PraxisUiKit.MakeRoundedPanel("JourneyE03_GuideCard", root, new Color(0.045f, 0.080f, 0.145f, 0.92f), useSmallRadius: false, raycast: false);
-            PraxisUiKit.SetRect(_guideRoot, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -78), new Vector2(430, 186));
-            PraxisUiKit.AddBorderOutline(_guideRoot.transform, new Color(0.98f, 0.54f, 0.14f, 0.80f));
+            // Card Guia auto-ajustável no canto superior esquerdo (abaixo da TopBar — NUNCA corta texto!)
+            _guideRoot = PraxisUiKit.MakeRoundedPanel("JourneyE03_GuideCard", root, new Color(0.045f, 0.080f, 0.145f, 0.93f), useSmallRadius: false, raycast: false);
+            _guideRt = _guideRoot.GetComponent<RectTransform>();
+            PraxisUiKit.SetRect(_guideRoot, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -78), new Vector2(510, 224));
+            PraxisUiKit.AddBorderOutline(_guideRoot.transform, new Color(0.98f, 0.54f, 0.14f, 0.85f));
 
+            var gVlg = _guideRoot.AddComponent<VerticalLayoutGroup>();
+            gVlg.padding = new RectOffset(12, 12, 10, 12);
+            gVlg.spacing = 8f;
+            gVlg.childControlWidth = true;
+            gVlg.childControlHeight = true;
+            gVlg.childForceExpandWidth = true;
+            gVlg.childForceExpandHeight = false;
+            var gFitter = _guideRoot.AddComponent<ContentSizeFitter>();
+            gFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            // Linha de cabeçalho + Botão de Áudio [Ouvir / Parar]
             var hdr = PraxisUiKit.MakeRoundedPanel("GHdr", _guideRoot.transform, new Color(0.14f, 0.22f, 0.34f, 0.96f), useSmallRadius: true, raycast: false);
-            PraxisUiKit.SetRect(hdr, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -6), new Vector2(-12, 32));
-            _txtGuideHeader = PraxisUiKit.MakeText("GTitle", hdr.transform, "JORNADA DO LOTE OP-408  ·  ETAPA 1 DE 8", 13, FontStyle.Bold, PraxisUiKit.ColAmber, TextAnchor.MiddleLeft);
-            PraxisUiKit.SetRect(_txtGuideHeader.gameObject, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(10, 0), new Vector2(-20, 0));
+            var hdrLe = hdr.AddComponent<LayoutElement>();
+            hdrLe.minHeight = 36f;
+            hdrLe.preferredHeight = 36f;
 
-            _txtGuideCarry = PraxisUiKit.MakeText("GCarry", _guideRoot.transform, "Pulseira Tablet: Ativo | Mãos livres", 12, FontStyle.Bold, PraxisUiKit.ColCyan, TextAnchor.UpperLeft);
-            PraxisUiKit.SetRect(_txtGuideCarry.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(12, -44), new Vector2(-24, 20));
+            _txtGuideHeader = PraxisUiKit.MakeText("GTitle", hdr.transform, "JORNADA OP-408  ·  ETAPA 1 DE 8", 13, FontStyle.Bold, PraxisUiKit.ColAmber, TextAnchor.MiddleLeft);
+            PraxisUiKit.SetRect(_txtGuideHeader.gameObject, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(-104, 0));
 
-            _txtGuideDoing = PraxisUiKit.MakeText("GDoing", _guideRoot.transform, "", 13, FontStyle.Normal, PraxisUiKit.ColTextMain, TextAnchor.UpperLeft);
-            _txtGuideDoing.lineSpacing = 1.18f;
-            PraxisUiKit.SetRect(_txtGuideDoing.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(12, -66), new Vector2(-24, 68));
+            var bSpeak = PraxisUiKit.MakeButton("BtnGuideSpeak", hdr.transform, "Ouvir", new Color(0.08f, 0.44f, 0.76f, 1f), Color.white, 13, ToggleSpeakGuide);
+            PraxisUiKit.SetRect(bSpeak, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-6, 0), new Vector2(82, 26));
+            _imgGuideSpeak = bSpeak.GetComponent<Image>();
+            _txtGuideSpeak = bSpeak.GetComponentInChildren<Text>();
 
-            var nextBox = PraxisUiKit.MakeRoundedPanel("GNextBox", _guideRoot.transform, new Color(0.06f, 0.26f, 0.20f, 0.92f), useSmallRadius: true, raycast: false);
-            PraxisUiKit.SetRect(nextBox, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(-16, 40));
-            _txtGuideNext = PraxisUiKit.MakeText("GNext", nextBox.transform, "Próximo: Ponto [1]", 13, FontStyle.Bold, new Color(0.76f, 0.99f, 0.86f), TextAnchor.MiddleLeft);
-            PraxisUiKit.SetRect(_txtGuideNext.gameObject, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(10, 0), new Vector2(-20, 0));
+            _txtGuideCarry = MakeLayoutLabel(_guideRoot.transform, "GCarry", "[PULSO] Mãos livres (Tablet de Pulso ativo)", 13, FontStyle.Bold, PraxisUiKit.ColCyan);
+            _txtGuideCarry.lineSpacing = 1.15f;
+
+            _txtGuideDoing = MakeLayoutLabel(_guideRoot.transform, "GDoing", "", 14, FontStyle.Normal, PraxisUiKit.ColTextMain);
+            _txtGuideDoing.lineSpacing = 1.24f;
+
+            var nextBox = MakeContentCard(_guideRoot.transform, "GNextBox", new Color(0.06f, 0.26f, 0.20f, 0.94f), 8);
+            _txtGuideNext = MakeLayoutLabel(nextBox.transform, "GNext", ">> Vá para: Ponto [1]", 14, FontStyle.Bold, new Color(0.78f, 0.99f, 0.88f));
+            _txtGuideNext.lineSpacing = 1.18f;
 
             _guideRoot.SetActive(false);
         }
@@ -384,34 +408,39 @@ namespace PraxisVirtual.Unity
 
             _cardRoot = PraxisUiKit.MakeRoundedPanel("DiagStop_Card", _veilRoot.transform, PraxisUiKit.ColBgDark, useSmallRadius: false, raycast: true);
             _cardRt = _cardRoot.GetComponent<RectTransform>();
-            PraxisUiKit.SetRect(_cardRoot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(880f, 640f));
+            PraxisUiKit.SetRect(_cardRoot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(920f, 620f));
             PraxisUiKit.AddBorderOutline(_cardRoot.transform, new Color(0.96f, 0.56f, 0.14f, 0.85f));
 
             var hdr = PraxisUiKit.MakeRoundedPanel("Header", _cardRoot.transform, PraxisUiKit.ColCardAlt, useSmallRadius: true, raycast: true);
-            PraxisUiKit.SetRect(hdr, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -10), new Vector2(-20, 74));
+            PraxisUiKit.SetRect(hdr, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -10), new Vector2(-20, 78));
             _dragger = DraggableUiPanel.Attach(hdr, _cardRt);
 
             _txtBadge = PraxisUiKit.MakeText("Badge", hdr.transform, "ETAPA 1 DE 8", 13, FontStyle.Bold, PraxisUiKit.ColAmber, TextAnchor.UpperLeft);
-            PraxisUiKit.SetRect(_txtBadge.gameObject, new Vector2(0, 1), new Vector2(0.6f, 1), new Vector2(0, 1), new Vector2(16, -8), new Vector2(0, 20));
+            PraxisUiKit.SetRect(_txtBadge.gameObject, new Vector2(0, 1), new Vector2(0.52f, 1), new Vector2(0, 1), new Vector2(16, -8), new Vector2(0, 20));
 
             _txtCounter = PraxisUiKit.MakeText("Counter", hdr.transform, "JORNADA OP-408: 0/8", 13, FontStyle.Bold, PraxisUiKit.ColEmerald, TextAnchor.UpperRight);
-            PraxisUiKit.SetRect(_txtCounter.gameObject, new Vector2(0.5f, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-132, -8), new Vector2(0, 20));
+            PraxisUiKit.SetRect(_txtCounter.gameObject, new Vector2(0.42f, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-236, -8), new Vector2(0, 20));
 
-            _txtTitle = PraxisUiKit.MakeText("Title", hdr.transform, "Etapa da Jornada", 20, FontStyle.Bold, PraxisUiKit.ColTextMain, TextAnchor.LowerLeft);
-            PraxisUiKit.SetRect(_txtTitle.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(16, 22), new Vector2(-148, 28));
+            _txtTitle = PraxisUiKit.MakeText("Title", hdr.transform, "Etapa da Jornada", 21, FontStyle.Bold, PraxisUiKit.ColTextMain, TextAnchor.LowerLeft);
+            PraxisUiKit.SetRect(_txtTitle.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(16, 24), new Vector2(-248, 30));
 
             _txtSector = PraxisUiKit.MakeText("Sector", hdr.transform, "Setor | Arraste para mover", 13, FontStyle.Normal, PraxisUiKit.ColTextMuted, TextAnchor.LowerLeft);
-            PraxisUiKit.SetRect(_txtSector.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(16, 4), new Vector2(-148, 18));
+            PraxisUiKit.SetRect(_txtSector.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(16, 5), new Vector2(-248, 18));
+
+            var bModalSpeak = PraxisUiKit.MakeButton("BtnModalSpeak", hdr.transform, "Ouvir", new Color(0.08f, 0.44f, 0.76f, 1f), Color.white, 13, ToggleSpeakModal);
+            PraxisUiKit.SetRect(bModalSpeak, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-132, 0), new Vector2(90, 34));
+            _imgModalSpeak = bModalSpeak.GetComponent<Image>();
+            _txtModalSpeak = bModalSpeak.GetComponentInChildren<Text>();
 
             var bExpand = PraxisUiKit.MakeButton("BtnExpand", hdr.transform, "Ampliar", new Color(0.11f, 0.28f, 0.44f, 1f), Color.white, 13, ToggleExpand);
-            PraxisUiKit.SetRect(bExpand, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-50, 0), new Vector2(72, 34));
+            PraxisUiKit.SetRect(bExpand, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-50, 0), new Vector2(74, 34));
             _txtExpandBtn = bExpand.GetComponentInChildren<Text>();
 
             var bClose = PraxisUiKit.MakeButton("BtnClose", hdr.transform, "X", new Color(0.36f, 0.14f, 0.18f, 1f), Color.white, 15, Close);
             PraxisUiKit.SetRect(bClose, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-10, 0), new Vector2(34, 34));
 
             var bodyPanel = PraxisUiKit.MakeRoundedPanel("BodyPanel", _cardRoot.transform, new Color(0.06f, 0.095f, 0.16f, 0.85f), useSmallRadius: true, raycast: true);
-            PraxisUiKit.SetRect(bodyPanel, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -10), new Vector2(-24, -172));
+            PraxisUiKit.SetRect(bodyPanel, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -12), new Vector2(-24, -176));
 
             var vp = new GameObject("Viewport", typeof(RectTransform), typeof(RectMask2D));
             vp.transform.SetParent(bodyPanel.transform, false);
@@ -427,8 +456,8 @@ namespace PraxisVirtual.Unity
             crt.sizeDelta = new Vector2(0, 460);
 
             var vlg = content.GetComponent<VerticalLayoutGroup>();
-            vlg.padding = new RectOffset(16, 16, 14, 16);
-            vlg.spacing = 10f;
+            vlg.padding = new RectOffset(18, 18, 16, 18);
+            vlg.spacing = 12f;
             vlg.childControlWidth = true;
             vlg.childControlHeight = true;
             vlg.childForceExpandWidth = true;
@@ -443,35 +472,35 @@ namespace PraxisVirtual.Unity
             _scrollRect.movementType = ScrollRect.MovementType.Clamped;
             _scrollRect.scrollSensitivity = 26f;
 
-            var storyBox = MakeContentCard(content.transform, "StoryBox", new Color(0.24f, 0.13f, 0.05f, 0.96f), 10);
+            var storyBox = MakeContentCard(content.transform, "StoryBox", new Color(0.24f, 0.13f, 0.05f, 0.96f), 14);
             MakeLayoutLabel(storyBox.transform, "StoryLbl", "O QUE ESTÁ ACONTECENDO NESTA ETAPA:", 13, FontStyle.Bold, PraxisUiKit.ColAmber);
             _txtStory = MakeLayoutLabel(storyBox.transform, "StoryBody", "", 16, FontStyle.Normal, PraxisUiKit.ColTextMain);
-            _txtStory.lineSpacing = 1.28f;
+            _txtStory.lineSpacing = 1.32f;
 
-            var qBox = MakeContentCard(content.transform, "QBox", PraxisUiKit.ColCard, 8);
-            _txtQ1 = MakeLayoutLabel(qBox.transform, "QTitle", "Pergunta:", 16, FontStyle.Bold, PraxisUiKit.ColTextMain);
-            _txtQ1.lineSpacing = 1.22f;
+            var qBox = MakeContentCard(content.transform, "QBox", PraxisUiKit.ColCard, 12);
+            _txtQ1 = MakeLayoutLabel(qBox.transform, "QTitle", "Pergunta:", 17, FontStyle.Bold, PraxisUiKit.ColTextMain);
+            _txtQ1.lineSpacing = 1.25f;
             for (int i = 0; i < 3; i++)
             {
                 int idx = i;
                 MakeOptionButton(qBox.transform, $"Opt_{i}", () => { if (!_alreadyDone) { _sel = idx; IndustrialAudioEngine.PlayUiClick(); RefreshColors(); } }, out _optBtns[i], out _optImgs[i], out _optTxts[i]);
             }
 
-            _feedbackBox = MakeContentCard(content.transform, "FeedbackBox", new Color(0.06f, 0.25f, 0.18f, 0.96f), 10);
+            _feedbackBox = MakeContentCard(content.transform, "FeedbackBox", new Color(0.06f, 0.25f, 0.18f, 0.96f), 14);
             _imgFeedbackBg = _feedbackBox.GetComponent<Image>();
             _txtFeedback = MakeLayoutLabel(_feedbackBox.transform, "FeedbackTxt", "", 15, FontStyle.Bold, Color.white);
-            _txtFeedback.lineSpacing = 1.30f;
+            _txtFeedback.lineSpacing = 1.32f;
             _feedbackBox.SetActive(false);
 
             var btnCancel = PraxisUiKit.MakeButton("BtnCancel", _cardRoot.transform, "Fechar [ESC]", PraxisUiKit.ColCardAlt, PraxisUiKit.ColTextMain, 15, Close);
-            PraxisUiKit.SetRect(btnCancel, new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 0), new Vector2(14, 14), new Vector2(140, 46));
+            PraxisUiKit.SetRect(btnCancel, new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 0), new Vector2(14, 14), new Vector2(145, 46));
 
-            _btnOpenErpGo = PraxisUiKit.MakeButton("BtnOpenErpDone", _cardRoot.transform, "Abrir Meu Relatório no PRAXIS ERP ↗", new Color(0.06f, 0.44f, 0.76f, 1f), Color.white, 15, OpenErpFromModal);
-            PraxisUiKit.SetRect(_btnOpenErpGo, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-20, 14), new Vector2(310, 46));
+            _btnOpenErpGo = PraxisUiKit.MakeButton("BtnOpenErpDone", _cardRoot.transform, "Abrir Meu Relatório no PRAXIS ERP ->", new Color(0.06f, 0.44f, 0.76f, 1f), Color.white, 15, OpenErpFromModal);
+            PraxisUiKit.SetRect(_btnOpenErpGo, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-20, 14), new Vector2(325, 46));
             _btnOpenErpGo.SetActive(false);
 
-            var btnConfirmGo = PraxisUiKit.MakeButton("BtnConfirm", _cardRoot.transform, "Confirmar Etapa & Avançar ▶", PraxisUiKit.ColEmeraldDark, Color.white, 16, ConfirmStep);
-            PraxisUiKit.SetRect(btnConfirmGo, new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-14, 14), new Vector2(300, 46));
+            var btnConfirmGo = PraxisUiKit.MakeButton("BtnConfirm", _cardRoot.transform, "Confirmar Etapa & Avançar", PraxisUiKit.ColEmeraldDark, Color.white, 16, ConfirmStep);
+            PraxisUiKit.SetRect(btnConfirmGo, new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-14, 14), new Vector2(290, 46));
             _txtConfirmBtn = btnConfirmGo.GetComponentInChildren<Text>();
 
             _veilRoot.SetActive(false);
@@ -511,7 +540,7 @@ namespace PraxisVirtual.Unity
             btn.onClick.AddListener(() => onClick());
 
             var v = go.AddComponent<VerticalLayoutGroup>();
-            v.padding = new RectOffset(14, 14, 10, 10);
+            v.padding = new RectOffset(16, 16, 12, 12);
             v.childControlWidth = true;
             v.childControlHeight = true;
             v.childForceExpandWidth = true;
@@ -519,8 +548,8 @@ namespace PraxisVirtual.Unity
 
             label = PraxisUiKit.MakeText("OptLbl", go.transform, "Opção", 15, FontStyle.Normal, PraxisUiKit.ColTextMain, TextAnchor.MiddleLeft);
             label.verticalOverflow = VerticalWrapMode.Overflow;
-            label.lineSpacing = 1.20f;
-            go.AddComponent<LayoutElement>().minHeight = 42f;
+            label.lineSpacing = 1.24f;
+            go.AddComponent<LayoutElement>().minHeight = 48f;
         }
 
         public void Open(MvpInteractable target, MvpPlayerController player, SimulationRunner runner)
@@ -556,13 +585,76 @@ namespace PraxisVirtual.Unity
             ApplyResponsiveSize();
             if (_scrollRect != null) _scrollRect.verticalNormalizedPosition = 1f;
             IndustrialAudioEngine.PlayUiClick();
+            SpeakCurrentModal();
         }
 
         public void Close()
         {
+            NpcVoiceSynthesizer.StopSpeaking();
             _activeTarget = null;
             _currentSpec = null;
             if (_veilRoot != null) _veilRoot.SetActive(false);
+            RefreshSpeakButtonsVisual();
+        }
+
+        private void ToggleSpeakGuide()
+        {
+            IndustrialAudioEngine.PlayUiClick();
+            if (NpcVoiceSynthesizer.IsSpeaking)
+            {
+                NpcVoiceSynthesizer.StopSpeaking();
+                RefreshSpeakButtonsVisual();
+                return;
+            }
+            if (_runner == null || _runner.Session == null) return;
+            var s = _runner.Session;
+            if (!s.epiEquipado)
+            {
+                NpcVoiceSynthesizer.Speak("Jornada do Lote OP 408. Antes de entrar na fábrica, passe pela Recepção de Segurança, troque a roupa no vestiário e equipe seu Kit Básico de EPI. Depois aperte T para ligar a trilha espaguete.", false);
+                RefreshSpeakButtonsVisual();
+                return;
+            }
+            int stepNum = GetCurrentStepNumber(s);
+            if (stepNum > Steps.Length)
+            {
+                NpcVoiceSynthesizer.Speak("Parabéns! Você concluiu todas as 8 etapas da Jornada do Lote OP 408! Seus dados e o Espaguete já foram enviados automaticamente para o PRAXIS ERP.", false);
+                RefreshSpeakButtonsVisual();
+                return;
+            }
+            var st = Steps[stepNum - 1];
+            NpcVoiceSynthesizer.Speak($"Etapa {stepNum} de 8. {st.GuideDoingNow} Importância: {st.GuideImportance} Vá para: {st.GuideNextDest}.", false);
+            RefreshSpeakButtonsVisual();
+        }
+
+        private void ToggleSpeakModal()
+        {
+            IndustrialAudioEngine.PlayUiClick();
+            if (NpcVoiceSynthesizer.IsSpeaking)
+            {
+                NpcVoiceSynthesizer.StopSpeaking();
+                RefreshSpeakButtonsVisual();
+                return;
+            }
+            SpeakCurrentModal();
+        }
+
+        private void SpeakCurrentModal()
+        {
+            if (_currentSpec == null) return;
+            string speech = $"Etapa {_currentSpec.StepNum} de 8: {_currentSpec.ShortTitle}. {_currentSpec.CardStory} Pergunta: {_currentSpec.Question}";
+            NpcVoiceSynthesizer.Speak(speech, false);
+            RefreshSpeakButtonsVisual();
+        }
+
+        private void RefreshSpeakButtonsVisual()
+        {
+            bool speaking = NpcVoiceSynthesizer.IsSpeaking;
+            Color col = speaking ? new Color(0.74f, 0.18f, 0.18f, 1f) : new Color(0.08f, 0.44f, 0.76f, 1f);
+            string lbl = speaking ? "Parar" : "Ouvir";
+            if (_imgGuideSpeak != null) _imgGuideSpeak.color = col;
+            if (_txtGuideSpeak != null) _txtGuideSpeak.text = lbl;
+            if (_imgModalSpeak != null) _imgModalSpeak.color = col;
+            if (_txtModalSpeak != null) _txtModalSpeak.text = lbl;
         }
 
         public void ResetJourneyCarry()
@@ -592,6 +684,7 @@ namespace PraxisVirtual.Unity
             {
                 _guideTick = 0f;
                 RefreshLiveGuideHud();
+                RefreshSpeakButtonsVisual();
             }
         }
 
@@ -608,13 +701,22 @@ namespace PraxisVirtual.Unity
             if (_guideRoot.activeSelf != show) _guideRoot.SetActive(show);
             if (!show) return;
 
+            // Garante largura confortável sem estourar telas estreitas (celular/tablet)
+            if (_guideRt != null && _canvasRt != null)
+            {
+                float maxW = Mathf.Max(320f, _canvasRt.rect.width - 36f);
+                float targetW = Mathf.Min(510f, maxW);
+                if (Mathf.Abs(_guideRt.sizeDelta.x - targetW) > 2f)
+                    _guideRt.sizeDelta = new Vector2(targetW, _guideRt.sizeDelta.y);
+            }
+
             var s = _runner.Session;
             if (!s.epiEquipado)
             {
-                _txtGuideHeader.text = "JORNADA DO LOTE OP-408  ·  PREPARAÇÃO";
-                _txtGuideCarry.text = "Passo inicial: Trocar roupa no Vestiário e equipar Kit Básico NR-06";
+                _txtGuideHeader.text = "JORNADA OP-408  ·  PREPARAÇÃO";
+                _txtGuideCarry.text = "[PULSO] Passo inicial: Trocar roupa e equipar Kit Básico NR-06";
                 _txtGuideDoing.text = "Antes de entrar no chão de fábrica, passe pela Recepção SST e equipe seu Kit Básico no Dispenser NR-06. Depois aperte [T] para ligar o rastro Espaguete!";
-                _txtGuideNext.text = "▶ Próximo: Vestiário & Dispenser de EPIs NR-06";
+                _txtGuideNext.text = ">> Próximo: Vestiário & Dispenser de EPIs NR-06";
                 return;
             }
 
@@ -626,10 +728,10 @@ namespace PraxisVirtual.Unity
 
             if (stepNum > Steps.Length)
             {
-                _txtGuideHeader.text = "JORNADA CONCLUÍDA (8/8)  ·  SINCRONIZADO NO ERP!";
-                _txtGuideCarry.text = $"Distância Espaguete: {s.distanciaAntesM:0.0} m  |  Dados enviados ao PRAXIS ERP ✓";
+                _txtGuideHeader.text = "JORNADA CONCLUÍDA (8/8)  ·  SINCRONIZADO!";
+                _txtGuideCarry.text = $"[OK] Espaguete: {s.distanciaAntesM:0.0} m  |  Enviado ao PRAXIS ERP!";
                 _txtGuideDoing.text = "Você completou toda a jornada do Lote OP-408 (Docas -> Baia WMS -> Almoxarifado -> PCP -> Fases 1-3 -> Manutenção -> Qualidade -> Expedição)!";
-                _txtGuideNext.text = "▶ Confira OEE [O] e clique em 'Abrir PRAXIS ERP' (canto direito)!";
+                _txtGuideNext.text = ">> Confira OEE [O] e clique em 'Abrir PRAXIS ERP' (canto direito)!";
                 return;
             }
 
@@ -643,9 +745,9 @@ namespace PraxisVirtual.Unity
             }
 
             _txtGuideHeader.text = $"JORNADA OP-408  ·  ETAPA {stepNum} DE 8  ({trailFlag})";
-            _txtGuideCarry.text = $"⌚ {carryText}";
+            _txtGuideCarry.text = $"[PULSO] {carryText}";
             _txtGuideDoing.text = $"{st.GuideDoingNow}\nImportância: {st.GuideImportance}";
-            _txtGuideNext.text = $"▶ Vá para: {st.GuideNextDest}{distSuffix}";
+            _txtGuideNext.text = $">> Vá para: {st.GuideNextDest}{distSuffix}";
         }
 
         private Transform FindStepTransform(int stepNum, string itemId)
@@ -669,8 +771,8 @@ namespace PraxisVirtual.Unity
             float availW = Mathf.Max(360f, _canvasRt.rect.width - 36f);
             float availH = Mathf.Max(360f, _canvasRt.rect.height - 96f);
             bool narrow = _canvasRt.rect.width < 1100f;
-            float targetW = narrow ? availW : (_isExpanded ? 1100f : 880f);
-            float targetH = narrow ? availH : (_isExpanded ? 780f : 640f);
+            float targetW = narrow ? availW : (_isExpanded ? 1120f : 920f);
+            float targetH = narrow ? availH : (_isExpanded ? 780f : 620f);
             _cardRt.sizeDelta = new Vector2(Mathf.Min(targetW, availW), Mathf.Min(targetH, availH));
             if (_dragger != null) _dragger.ClampToViewport();
         }
@@ -712,14 +814,14 @@ namespace PraxisVirtual.Unity
                     ? $"JORNADA COMPLETA (8/8) · DISTÂNCIA: {_runner.Session.distanciaAntesM:0.0} m!\nSeus dados, OEE e a imagem do Espaguete já foram SINCRONIZADOS AUTOMATICAMENTE no seu PRAXIS ERP (zero upload de arquivo!). Clique abaixo para abrir o ERP e fazer a análise da Oficina SENAI!"
                     : $"ETAPA {_currentSpec.StepNum}/8 CONCLUÍDA!\nSiga agora para o Ponto [{_currentSpec.StepNum + 1}]: {Steps[_currentSpec.StepNum].ShortTitle} (o anel numerado já acendeu no piso!).";
                 ShowFeedback(true, msg);
-                if (_txtConfirmBtn != null) _txtConfirmBtn.text = allDone ? "Concluir & Fechar" : $"Ir para Etapa {_currentSpec.StepNum + 1} ▶";
+                if (_txtConfirmBtn != null) _txtConfirmBtn.text = allDone ? "Concluir & Fechar" : $"Ir para Etapa {_currentSpec.StepNum + 1} ->";
                 if (_btnOpenErpGo != null) _btnOpenErpGo.SetActive(allDone);
             }
             else
             {
                 if (_feedbackBox != null) _feedbackBox.SetActive(false);
                 if (_btnOpenErpGo != null) _btnOpenErpGo.SetActive(false);
-                if (_txtConfirmBtn != null) _txtConfirmBtn.text = "Confirmar Etapa & Avançar ▶";
+                if (_txtConfirmBtn != null) _txtConfirmBtn.text = "Confirmar Etapa & Avançar";
             }
         }
 
@@ -786,6 +888,17 @@ namespace PraxisVirtual.Unity
             _alreadyDone = true;
             IndustrialAudioEngine.PlayChime(true);
             RefreshContent();
+
+            if (doneCount >= 8)
+            {
+                NpcVoiceSynthesizer.Speak("Parabéns! Jornada de 8 etapas concluída! Seus dados, o OEE e o diagrama espaguete já foram sincronizados automaticamente no PRAXIS ERP!", false);
+            }
+            else
+            {
+                var nxt = Steps[_currentSpec.StepNum];
+                NpcVoiceSynthesizer.Speak($"Etapa {_currentSpec.StepNum} concluída! Siga agora para o ponto {_currentSpec.StepNum + 1}: {nxt.ShortTitle}.", false);
+            }
+            RefreshSpeakButtonsVisual();
 
             if (_player != null)
             {

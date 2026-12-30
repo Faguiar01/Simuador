@@ -281,6 +281,8 @@ namespace PraxisVirtual.Unity
         private Text _txtConfirmBtn;
         private Button _btnConfirm;
         private Text _txtExpandBtn;
+        private Image _imgSpeakBtn;
+        private Text _txtSpeakBtn;
         private ScrollRect _scrollRect;
 
         private readonly Button[] _q1Btns = new Button[3];
@@ -312,6 +314,7 @@ namespace PraxisVirtual.Unity
 
         private void OnDestroy()
         {
+            NpcVoiceSynthesizer.StopSpeaking();
             if (Instance == this) Instance = null;
         }
 
@@ -352,16 +355,21 @@ namespace PraxisVirtual.Unity
             PraxisUiKit.SetRect(_txtBadge.gameObject, new Vector2(0, 1), new Vector2(0.6f, 1), new Vector2(0, 1), new Vector2(16, -8), new Vector2(0, 20));
 
             _txtCounter = PraxisUiKit.MakeText("Counter", hdr.transform, "AUDITORIA: 0/8 CONCLUÍDOS", 13, FontStyle.Bold, PraxisUiKit.ColEmerald, TextAnchor.UpperRight);
-            PraxisUiKit.SetRect(_txtCounter.gameObject, new Vector2(0.5f, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-132, -8), new Vector2(0, 20));
+            PraxisUiKit.SetRect(_txtCounter.gameObject, new Vector2(0.42f, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-232, -8), new Vector2(0, 20));
 
             _txtTitle = PraxisUiKit.MakeText("Title", hdr.transform, "Título do Ponto 5S", 20, FontStyle.Bold, PraxisUiKit.ColTextMain, TextAnchor.LowerLeft);
-            PraxisUiKit.SetRect(_txtTitle.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(16, 22), new Vector2(-148, 28));
+            PraxisUiKit.SetRect(_txtTitle.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(16, 22), new Vector2(-244, 28));
 
             _txtSector = PraxisUiKit.MakeText("Sector", hdr.transform, "Setor da Fábrica | Arraste o cabeçalho para mover", 13, FontStyle.Normal, PraxisUiKit.ColTextMuted, TextAnchor.LowerLeft);
-            PraxisUiKit.SetRect(_txtSector.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(16, 4), new Vector2(-148, 18));
+            PraxisUiKit.SetRect(_txtSector.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(16, 4), new Vector2(-244, 18));
+
+            var bSpeak = PraxisUiKit.MakeButton("BtnSpeak5S", hdr.transform, "Ouvir", new Color(0.08f, 0.44f, 0.76f, 1f), Color.white, 13, ToggleSpeakAudit);
+            PraxisUiKit.SetRect(bSpeak, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-132, 0), new Vector2(88, 34));
+            _imgSpeakBtn = bSpeak.GetComponent<Image>();
+            _txtSpeakBtn = bSpeak.GetComponentInChildren<Text>();
 
             var bExpand = PraxisUiKit.MakeButton("BtnExpand", hdr.transform, "Ampliar", new Color(0.11f, 0.28f, 0.44f, 1f), Color.white, 13, ToggleExpand);
-            PraxisUiKit.SetRect(bExpand, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-50, 0), new Vector2(72, 34));
+            PraxisUiKit.SetRect(bExpand, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-50, 0), new Vector2(74, 34));
             _txtExpandBtn = bExpand.GetComponentInChildren<Text>();
 
             var bClose = PraxisUiKit.MakeButton("BtnClose", hdr.transform, "X", new Color(0.36f, 0.14f, 0.18f, 1f), Color.white, 15, Close);
@@ -537,18 +545,48 @@ namespace PraxisVirtual.Unity
             ApplyResponsiveSize();
             if (_scrollRect != null) _scrollRect.verticalNormalizedPosition = 1f;
             IndustrialAudioEngine.PlayUiClick();
+            SpeakCurrentAudit();
         }
 
         public void Close()
         {
+            NpcVoiceSynthesizer.StopSpeaking();
             _activeTarget = null;
             _currentSpec = null;
             if (_veilRoot != null) _veilRoot.SetActive(false);
+            RefreshSpeakVisual();
+        }
+
+        private void ToggleSpeakAudit()
+        {
+            IndustrialAudioEngine.PlayUiClick();
+            if (NpcVoiceSynthesizer.IsSpeaking)
+            {
+                NpcVoiceSynthesizer.StopSpeaking();
+                RefreshSpeakVisual();
+                return;
+            }
+            SpeakCurrentAudit();
+        }
+
+        private void SpeakCurrentAudit()
+        {
+            if (_currentSpec == null) return;
+            NpcVoiceSynthesizer.Speak($"{_currentSpec.Title}. {_currentSpec.Observe3D}", true);
+            RefreshSpeakVisual();
+        }
+
+        private void RefreshSpeakVisual()
+        {
+            bool sp = NpcVoiceSynthesizer.IsSpeaking;
+            if (_imgSpeakBtn != null) _imgSpeakBtn.color = sp ? new Color(0.74f, 0.18f, 0.18f, 1f) : new Color(0.08f, 0.44f, 0.76f, 1f);
+            if (_txtSpeakBtn != null) _txtSpeakBtn.text = sp ? "Parar" : "Ouvir";
         }
 
         private void Update()
         {
             if (_activeTarget == null) return;
+            RefreshSpeakVisual();
             bool esc = false;
 #if ENABLE_INPUT_SYSTEM
             if (Keyboard.current != null && Time.frameCount > _openedFrame)

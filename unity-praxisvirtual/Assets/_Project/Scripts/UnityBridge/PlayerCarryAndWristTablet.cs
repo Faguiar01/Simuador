@@ -32,6 +32,9 @@ namespace PraxisVirtual.Unity
         private Material _wristScreenMat;
         private readonly List<Material> _ownedMats = new List<Material>();
 
+        private Transform _leftForearmBone;
+        private Transform _leftHandBone;
+
         private CarryItemKind _currentItem = CarryItemKind.None;
         private bool _built;
         private bool _hiddenFirstPerson;
@@ -90,6 +93,50 @@ namespace PraxisVirtual.Unity
                 // Movimento suave orgânico ao caminhar
                 float bob = Mathf.Sin(Time.time * 5.2f) * 0.008f;
                 _carryBoxRoot.transform.localPosition = new Vector3(0f, 1.03f + bob, 0.44f);
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (!_built || _wristTabletRoot == null || _hiddenFirstPerson) return;
+
+            if (_leftForearmBone == null || _leftHandBone == null)
+                ResolveArmBones();
+
+            if (_leftForearmBone != null && _leftHandBone != null)
+            {
+                // Posição matemática exata sobre o antebraço esquerdo (74% do cotovelo ao punho):
+                // acompanha 100% qualquer animação (Idle, mão na cintura, caminhada, carregando caixa) SEM NUNCA flutuar!
+                Vector3 elbowPos = _leftForearmBone.position;
+                Vector3 wristPos = _leftHandBone.position;
+                Vector3 armVec = wristPos - elbowPos;
+                float armLen = armVec.magnitude;
+                if (armLen > 0.05f)
+                {
+                    Vector3 armDir = armVec / armLen;
+                    Vector3 anchor = elbowPos + armDir * (armLen * 0.74f);
+
+                    // Vetor radial apontando para fora do tronco/dorso do antebraço (tela sempre voltada para fora!)
+                    Vector3 chestCenter = transform.position + Vector3.up * 1.18f;
+                    Vector3 outRef = anchor - chestCenter;
+                    Vector3 outDir = Vector3.ProjectOnPlane(outRef, armDir);
+                    if (outDir.sqrMagnitude < 0.0004f)
+                        outDir = Vector3.ProjectOnPlane(Vector3.up + transform.forward * 0.5f, armDir);
+                    outDir.Normalize();
+
+                    _wristTabletRoot.transform.position = anchor;
+                    _wristTabletRoot.transform.rotation = Quaternion.LookRotation(outDir, armDir);
+                }
+            }
+        }
+
+        private void ResolveArmBones()
+        {
+            var anim = GetComponentInChildren<Animator>(true);
+            if (anim != null && anim.isHuman)
+            {
+                _leftForearmBone = anim.GetBoneTransform(HumanBodyBones.LeftLowerArm);
+                _leftHandBone = anim.GetBoneTransform(HumanBodyBones.LeftHand);
             }
         }
 
@@ -154,42 +201,38 @@ namespace PraxisVirtual.Unity
 
         private void BuildWristWearableTablet()
         {
-            Transform parentBone = transform;
-            Vector3 localPos = new Vector3(-0.26f, 1.12f, 0.16f);
-            Quaternion localRot = Quaternion.Euler(12f, -20f, 0f);
+            ResolveArmBones();
 
-            var anim = GetComponentInChildren<Animator>(true);
-            if (anim != null && anim.isHuman)
-            {
-                Transform forearm = anim.GetBoneTransform(HumanBodyBones.LeftLowerArm);
-                if (forearm != null)
-                {
-                    parentBone = forearm;
-                    localPos = new Vector3(0.0f, 0.16f, 0.048f);
-                    localRot = Quaternion.Euler(0f, 0f, 0f);
-                }
-            }
-
+            // Acoplado no root do player e posicionado em LateUpdate() no eixo exato cotovelo -> punho
+            // (imune a eixos/escalas locais diferentes de rigs Humanoid!)
             _wristTabletRoot = new GameObject("Tablet_Scanner_Pulso_Wearable");
-            _wristTabletRoot.transform.SetParent(parentBone, false);
-            _wristTabletRoot.transform.localPosition = localPos;
-            _wristTabletRoot.transform.localRotation = localRot;
+            _wristTabletRoot.transform.SetParent(transform, false);
+            _wristTabletRoot.transform.localPosition = new Vector3(-0.24f, 1.08f, 0.10f);
+            _wristTabletRoot.transform.localRotation = Quaternion.identity;
 
-            Material strapMat = MakeMat(new Color(0.10f, 0.12f, 0.16f, 1f), 0.25f, false);
-            Material bodyMat  = MakeMat(new Color(0.18f, 0.22f, 0.28f, 1f), 0.52f, false);
+            Material strapMat = MakeMat(new Color(0.09f, 0.11f, 0.15f, 1f), 0.25f, false);
+            Material bodyMat  = MakeMat(new Color(0.16f, 0.20f, 0.26f, 1f), 0.52f, false);
             _wristScreenMat   = MakeMat(new Color(0.10f, 0.80f, 0.96f, 1f), 0.70f, true);
             Material laserMat = MakeMat(new Color(0.96f, 0.20f, 0.24f, 1f), 0.60f, true);
 
-            // Pulseira elástica industrial no antebraço
-            MakeCube("Pulseira_A", _wristTabletRoot.transform, new Vector3(0f, -0.025f, -0.032f), new Vector3(0.092f, 0.028f, 0.088f), strapMat);
-            MakeCube("Pulseira_B", _wristTabletRoot.transform, new Vector3(0f,  0.025f, -0.032f), new Vector3(0.092f, 0.028f, 0.088f), strapMat);
-            // Chassi ergonômico do coletor/tablet vestível
-            MakeCube("Tablet_Corpo", _wristTabletRoot.transform, new Vector3(0f, 0f, 0.012f), new Vector3(0.084f, 0.118f, 0.020f), bodyMat);
+            // Braçadeira cilíndrica industrial abraçando 360° o antebraço/manga (centrada exatamente no osso!)
+            var cuff = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            cuff.name = "Bracadeira_Pulso_360";
+            cuff.transform.SetParent(_wristTabletRoot.transform, false);
+            cuff.transform.localPosition = Vector3.zero;
+            cuff.transform.localScale = new Vector3(0.088f, 0.044f, 0.088f);
+            var cuffCol = cuff.GetComponent<Collider>();
+            if (cuffCol != null) Destroy(cuffCol);
+            var cuffR = cuff.GetComponent<Renderer>();
+            if (cuffR != null) cuffR.sharedMaterial = strapMat;
+
+            // Chassi ergonômico do coletor/tablet vestível apoiado rente à superfície externa da braçadeira (+Z = +0.044 m)
+            MakeCube("Tablet_Corpo", _wristTabletRoot.transform, new Vector3(0f, 0f, 0.044f), new Vector3(0.068f, 0.098f, 0.016f), bodyMat);
             // Tela digital emissiva ciano/verde (pisca verde ao bipar no WMS/PCP!)
-            var scr = MakeCube("Tablet_Tela", _wristTabletRoot.transform, new Vector3(0f, 0.004f, 0.023f), new Vector3(0.068f, 0.090f, 0.004f), _wristScreenMat);
+            var scr = MakeCube("Tablet_Tela", _wristTabletRoot.transform, new Vector3(0f, 0.002f, 0.053f), new Vector3(0.056f, 0.074f, 0.003f), _wristScreenMat);
             _wristScreenRend = scr.GetComponent<Renderer>();
-            // Micro-leitor óptico de código de barras na ponta superior (mãos livres!)
-            MakeCube("Scanner_Optico", _wristTabletRoot.transform, new Vector3(0f, 0.064f, 0.014f), new Vector3(0.034f, 0.016f, 0.018f), laserMat);
+            // Micro-leitor óptico de código de barras na ponta voltada para a mão (mãos livres!)
+            MakeCube("Scanner_Optico", _wristTabletRoot.transform, new Vector3(0f, 0.052f, 0.046f), new Vector3(0.026f, 0.012f, 0.014f), laserMat);
         }
 
         private void BuildCarryBox()
