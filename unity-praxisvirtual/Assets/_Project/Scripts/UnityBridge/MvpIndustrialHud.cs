@@ -136,6 +136,11 @@ namespace PraxisVirtual.Unity
         private Text _txtTeacherFeedback;
         private Text _txtTeacherSpeed;
         private bool _teacherUnlocked;
+        private bool _isTeacherWebRole;
+        public static bool IsTeacherSessionActive { get; private set; }
+
+        // Botão flutuante de fim de turno (aparece após devolver EPI + trocar roupa e ir para a saída!)
+        private GameObject _saveExitBannerRoot;
 
         // Estado visual
         private bool _cinemaMode;
@@ -200,6 +205,8 @@ namespace PraxisVirtual.Unity
             }
 
             bool isTeacher = string.Equals(role != null ? role.Trim() : "", "prof", StringComparison.OrdinalIgnoreCase);
+            _isTeacherWebRole = isTeacher;
+            if (isTeacher) IsTeacherSessionActive = true;
             bool hasEncParam = !string.IsNullOrWhiteSpace(cen) || !string.IsNullOrWhiteSpace(enc);
             _isEncounterLockedFromWeb = hasEncParam && !isTeacher;
 
@@ -349,7 +356,26 @@ namespace PraxisVirtual.Unity
             BuildAnalyticsDrawer(cGo.transform);
             BuildTeacherPanel(cGo.transform);
             BuildHelpOverlay(cGo.transform);
+            BuildSaveAndExitBanner(cGo.transform);
             BuildLoginOverlay(cGo.transform);
+        }
+
+        private void BuildSaveAndExitBanner(Transform root)
+        {
+            _saveExitBannerRoot = PraxisUiKit.MakeRoundedPanel("ShiftSaveExitBanner", root, new Color(0.03f, 0.24f, 0.16f, 0.96f), useSmallRadius: false, raycast: true);
+            SetRect(_saveExitBannerRoot, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 118f), new Vector2(540f, 66f));
+            PraxisUiKit.AddBorderOutline(_saveExitBannerRoot.transform, new Color(0.10f, 0.94f, 0.56f, 0.95f));
+            var txt = MakeText("Lbl", _saveExitBannerRoot.transform, "TURNO CONCLUÍDO (NR-06 OK): EPIs devolvidos e roupa civil vestida!", 13, FontStyle.Bold, new Color(0.84f, 1f, 0.92f), TextAnchor.MiddleLeft);
+            SetRect(txt.gameObject, new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(0f, 0.5f), new Vector2(16f, 0f), new Vector2(-214f, 0f));
+            var btn = MakeButton("BtnSaveClose", _saveExitBannerRoot.transform, "Salvar e Sair", ColEmerald, new Color(0.02f, 0.14f, 0.08f), 15, () =>
+            {
+                if (runner == null) return;
+                IndustrialAudioEngine.PlayChime(true);
+                if (player != null) player.ShowToast("Progresso salvo no PRAXIS ERP! Fechando simulador...", 4.0f);
+                runner.SaveAndCloseToErp(minimapExporter);
+            });
+            SetRect(btn, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-12f, 0f), new Vector2(182f, 44f));
+            _saveExitBannerRoot.SetActive(false);
         }
 
         private void BuildTopBar(Transform root)
@@ -924,6 +950,14 @@ namespace PraxisVirtual.Unity
                                 ? "SENTADO  ·  Arraste o Mouse ou Q/R: Girar Câmera  ·  WASD / E / ESC: Levantar"
                                 : "WASD: Mover  ·  Mouse ou Q/R: Câmera  ·  E: Interagir / Carrinhos  ·  V: 1ª/3ª Pessoa  ·  T: Trilha Espaguete  ·  M: Mapa 2D  ·  O: OEE  ·  H: Ajuda")));
             }
+
+            if (_saveExitBannerRoot != null)
+            {
+                bool epiReturned = SectorEpiCatalog.HasSpecificEpi(s, SectorEpiCatalog.KeyEpiDevolvidoTurno);
+                bool uniformOn   = SectorEpiCatalog.HasSpecificEpi(s, SectorEpiCatalog.KeyUniformeVestido) || (s.epiEquipado && !epiReturned);
+                bool readyExit   = s.epiEquipado && epiReturned && !uniformOn && !IsUiBlockingMovement && !_cinemaMode && player != null && player.transform.position.z < -5.2f;
+                if (_saveExitBannerRoot.activeSelf != readyExit) _saveExitBannerRoot.SetActive(readyExit);
+            }
         }
 
         private static bool IsObjectiveDone(SimSessionState s, string cen, int idx, int insp, int corr)
@@ -1089,28 +1123,26 @@ namespace PraxisVirtual.Unity
             if (DiagnosticStopModal.Instance != null) DiagnosticStopModal.Instance.ResetJourneyCarry();
             if (TrainingScreenController.Instance != null) TrainingScreenController.Instance.ShowSlide(0);
 
-            // 3. Configura nova sessão individual + Uniforme padrão Operador Azul SENAI
+            // 3. Configura nova sessão individual + Uniforme padrão Operador Azul SENAI + Telão 4K do Encontro!
             if (runner != null)
             {
                 runner.ConfigureSessionFromLogin(learnerCode, meta.Key, "");
                 runner.SetAvatarAndRoles(preset.Slug, null);
+                if (TrainingScreenController.Instance != null)
+                    TrainingScreenController.Instance.RefreshForCurrentEncounter(runner);
             }
+
+            // Fecha todas as portas por sensor ao trocar encontro para garantir travas de Aula SENAI + EPI NR-06!
+            var doors = FindObjectsByType<SensorSlidingDoor>(FindObjectsSortMode.None);
+            for (int d = 0; d < doors.Length; d++)
+                if (doors[d] != null) doors[d].ForceCloseAndRefresh();
 
             if (player != null)
             {
                 // Todos os encontros iniciam na Área Externa (Praça de Entrada PRAXIS / SENAI) olhando para a Marquise Principal!
                 player.ResetToLockerRoomSpawn();
                 player.ApplyAvatarTintPreset(preset.Body, preset.Helmet);
-                bool isEnc1 = string.IsNullOrEmpty(meta.Key) || meta.Key == "B1_DIAG";
-                if (isEnc1)
-                {
-                    var uc = UcCurriculumCatalog.GetActive();
-                    player.ShowToast($"Bem-vindo à PRAXIS INDUSTRIAL · SENAI ({uc.UcName})! Entre pela porta principal à frente e siga à esquerda para o Centro SENAI (a porta da SST abre após a avaliação no tablet)!", 10.0f);
-                }
-                else
-                {
-                    player.ShowToast($"{meta.EncCode} iniciado! Entre pela recepção à frente — a partir do Encontro 2 todas as portas já estão liberadas para acesso direto!", 9.0f);
-                }
+                player.ShowToast($"{meta.EncCode} iniciado! Siga a SETA VERDE: entre na Sala de Aula SENAI, sente na carteira [E] para assistir à aula do Prof. Fabio no Telão 4K e responder às 5 questões!", 10.5f);
             }
             if (minimapExporter != null) minimapExporter.ResetSpaghetti();
             IndustrialAudioEngine.PlayChime(true);
@@ -1193,6 +1225,7 @@ namespace PraxisVirtual.Unity
             if (val == TeacherPinA || val == TeacherPinB || val == TeacherPinC)
             {
                 _teacherUnlocked = true;
+                IsTeacherSessionActive = true;
                 if (_teacherLockBox != null) _teacherLockBox.SetActive(false);
                 if (_teacherControlsBox != null) _teacherControlsBox.SetActive(true);
                 IndustrialAudioEngine.PlayChime(true);

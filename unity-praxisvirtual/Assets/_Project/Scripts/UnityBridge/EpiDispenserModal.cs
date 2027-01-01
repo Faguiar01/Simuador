@@ -583,6 +583,7 @@ namespace PraxisVirtual.Unity
             SectorEpiCatalog.SetSpecificEpi(s, SectorEpiCatalog.KeyUniformeVestido, true);
 
             _runner.RecordAuditEvent("FIM_TURNO_EPI_DEVOLVIDO", "Aprendiz devolveu todos os EPIs na Máquina Dispenser NR-06 ao encerrar o turno.");
+            _runner.SyncStateDirectlyToErp(FindFirstObjectByType<PraxisMinimapAndExporter>());
             if (_player != null) _player.SyncEpiVisualsFromSession();
             if (_dispenser3D != null) _dispenser3D.TriggerRfidScanPulse();
             IndustrialAudioEngine.PlayDispenserVend(true);
@@ -640,6 +641,7 @@ namespace PraxisVirtual.Unity
             SectorEpiCatalog.SetSpecificEpi(s, SectorEpiCatalog.KeyEpiDevolvidoTurno, false);
             PraxisVirtual.Core.CriteriaEvaluator.Evaluate(s);
             _runner.RecordAuditEvent("EPI_NR06_VALIDADO", "Kit Básico NR-06 (Botina CA 42108, Óculos CA 11268, Protetor CA 14235) vestido no avatar + checklist 3/3.");
+            _runner.SyncStateDirectlyToErp(FindFirstObjectByType<PraxisMinimapAndExporter>());
 
             if (_player != null) _player.ApplyEpiVisual(true);
             if (_activeStation != null)

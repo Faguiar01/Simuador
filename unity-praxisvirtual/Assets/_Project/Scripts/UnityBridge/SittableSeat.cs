@@ -58,9 +58,12 @@ namespace PraxisVirtual.Unity
             IndustrialAudioEngine.PlayUiClick();
             if (openSenaiTabletOnSit && TrainingBriefingModal.Instance != null)
             {
+                // Enquadra suavemente a câmera para o aprendiz assistir ao Prof. Fabio e ao Telão 4K na frente da sala!
+                _sitter.camYaw = worldSeatRot.eulerAngles.y;
+                _sitter.camPitch = 6f;
                 var runner = FindFirstObjectByType<SimulationRunner>();
                 TrainingBriefingModal.Instance.Open(runner, _sitter, openedFromTablet: true, autoSpeak: true);
-                _sitter.ShowToast($"Sentado em: {seatLabel}. Use o Tablet abaixo à direita para passar os slides no Telão 4K! ([ESC] fecha o Tablet / levanta)", 6.5f);
+                _sitter.ShowToast($"Sentado na Sala SENAI ({seatLabel}). Assista ao Prof. Fabio e aos slides no Telão 4K e responda às 5 questões para liberar a fábrica!", 7.0f);
             }
             else
             {

@@ -50,18 +50,18 @@ window.PRAXIS_ERP_UX = {
   },
   4: {
     passos: [
-      { tempo: "25 min", titulo: "1. Pareto 80/20 & APR", texto: "Leia o Pareto de 285 s vindo do E03 na Aba 3, entenda quais 2 causas passam de 70% e preencha a APR ANTES de agir!" },
-      { tempo: "45 min", titulo: "2. 4 Melhorias no 3D", texto: "No Simulador 3D (B1_DEPOIS), vista EPIs e siga os 4 anéis verdes numerados (1 → 4) derrubando paradas de 285 s → 85 s (-70,2% com auto-sync ERP!)." },
-      { tempo: "95 min", titulo: "3. Oficina SENAI + Casos", texto: "Priorize os desperdícios reais da Oficina SENAI (do E03) no T04, feche a Ficha SP1 (T05) e resolva os 2 Casos Práticos." },
-      { tempo: "55 min", titulo: "4. Conferência & PDF AVA", texto: "Faça a Conferência em Duplas (Pareto + APR), confira o gráfico Antes × Depois na Aba 4 e envie o PDF Oficial no AVA." }
+      { tempo: "25 min", titulo: "1. Sala SENAI no 3D (5 pts)", texto: "Abra o Simulador 3D, sente na carteira da Sala SENAI, assista aos slides do Prof. Fabio sobre Pareto 80/20 + APR e responda às 5 questões para destravar a fábrica." },
+      { tempo: "45 min", titulo: "2. 4 Melhorias 3D + Saída (8 pts)", texto: "Vista uniforme e EPIs no Vestiário, siga a seta verde nos 4 anéis verdes (285 s → 85 s, -70,2% automático no ERP!), devolva os EPIs, troque de roupa e clique em Salvar e Sair!" },
+      { tempo: "105 min", titulo: "3. Troca de Molde Real (Oficina SENAI)", texto: "Preencha a APR (Aba 3) ANTES de agir! Na Oficina/Injetora real do SENAI, cronometre a Troca de Molde Antes (sem preparo) × Depois (kit pronto + NR-12) e fotografe." },
+      { tempo: "65 min", titulo: "4. Fechar ERP & PDF Bloco 1 (12 pts)", texto: "Anote os tempos reais no ERP, resolva os 2 Casos Práticos, faça a Conferência em Duplas e gere o PDF Oficial com sua pontuação do Encontro (25 pts) e do Bloco 1 (100 pts)!" }
     ],
     checklist: [
-      "APR das 4 intervenções preenchida (EPC antes de EPI) ANTES de mexer na planta",
-      "4/4 Melhorias Pareto concluídas no 3D (285 s → 85 s · -70,2% sincronizado no ERP!)",
-      "Priorização 80/20 da Oficina SENAI + Ficha SP1 + 2 Casos Práticos respondidos",
-      "Conferência em Duplas concluída, PDF Oficial (T04 + T05) gerado e enviado no AVA"
+      "Aula no Telão 4K + 5 Questões na Sala SENAI concluídas (5 pts sincronizados)",
+      "4/4 Melhorias Pareto (285 s → 85 s) + devolução de EPI / roupa civil / Salvar e Sair no 3D (8 pts)",
+      "APR preenchida + Troca de Molde Real (Antes × Depois) realizada na Oficina/Injetora do SENAI",
+      "2 Casos Práticos + Conferência em Duplas + PDF Oficial (com nota do Bloco 1) enviado no AVA"
     ],
-    jotaDica: "Regra de ouro do Encontro 04: primeiro priorize pelo Pareto (80/20), depois preencha a APR de segurança e só então aplique as 4 melhorias no 3D! Tudo sincroniza direto no seu Gráfico de Pareto — zero upload de CSV!"
+    jotaDica: "Hoje ficou super simples e direto: 1º assista à aula na Sala SENAI (3D) e siga a seta verde nas 4 melhorias Pareto (lembrando de devolver EPIs e trocar de roupa ao sair!); 2º preencha a APR ANTES da Troca de Molde real na Oficina/Injetora do SENAI! Seu PDF já soma a nota do Bloco 1 (0 a 100 pts)."
   },
   5: {
     passos: [

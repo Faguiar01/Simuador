@@ -308,13 +308,13 @@ namespace PraxisVirtual.Unity
             _txtShiftMetrics = PraxisUiKit.MakeText("TxtShiftMet", metCard.transform, "", 14, FontStyle.Normal, new Color(0.88f, 0.94f, 1f), TextAnchor.MiddleLeft);
             PraxisUiKit.SetRect(_txtShiftMetrics.gameObject, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-20, -12));
 
-            var bConf = PraxisUiKit.MakeButton("BtnConfirmShift", _bodyShift.transform, "CONFIRMAR ENCERRAMENTO DO TURNO (NR-06)", PraxisUiKit.ColEmerald, Color.white, 15, OnConfirmShiftClose);
+            var bConf = PraxisUiKit.MakeButton("BtnConfirmShift", _bodyShift.transform, "SALVAR E SAIR DO SIMULADOR (NR-06)", PraxisUiKit.ColEmerald, Color.white, 15, OnConfirmShiftClose);
             PraxisUiKit.SetRect(bConf, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -412), new Vector2(0, 54));
             _btnConfirmShiftImg = bConf.GetComponent<Image>();
             _btnConfirmShiftTxt = bConf.GetComponentInChildren<Text>();
 
-            var bExp = PraxisUiKit.MakeButton("BtnExportSimlabShift", _bodyShift.transform, "Exportar Relatório Oficial .simlab v3 (Entrega Docente)", new Color(0.10f, 0.46f, 0.78f), Color.white, 14, OnExportSimlabFromShift);
-            PraxisUiKit.SetRect(bExp, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -478), new Vector2(0, 48));
+            var bExp = PraxisUiKit.MakeButton("BtnExportSimlabShift", _bodyShift.transform, "Baixar Backup .simlab v3 (Opcional)", new Color(0.10f, 0.34f, 0.56f), Color.white, 13, OnExportSimlabFromShift);
+            PraxisUiKit.SetRect(bExp, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -478), new Vector2(0, 44));
         }
 
         private void RefreshUi()
@@ -414,9 +414,9 @@ namespace PraxisVirtual.Unity
                 {
                     _txtShiftChecklist.text =
                         "CHECKLIST DE ENCERRAMENTO DE TURNO (NR-06):\n\n" +
-                        $"{(step1Ok ? "[✔]" : "[  ]")} 1. Devolver EPIs no Dispenser Automático NR-06\n" +
-                        $"{(step2Ok ? "[✔]" : "[  ]")} 2. Guardar uniforme nos Armários do Vestiário (roupa civil)\n" +
-                        $"{(_shiftConfirmed ? "[✔]" : "[  ]")} 3. Confirmar saída do turno e exportar relatório .simlab v3";
+                        $"{(step1Ok ? "[OK]" : "[  ]")} 1. Devolver EPIs no Dispenser Automático NR-06\n" +
+                        $"{(step2Ok ? "[OK]" : "[  ]")} 2. Guardar uniforme nos Armários do Vestiário (roupa civil)\n" +
+                        $"{(_shiftConfirmed ? "[OK]" : "[  ]")} 3. Salvar progresso no PRAXIS ERP e fechar o Simulador 3D";
                 }
                 if (_txtShiftMetrics != null)
                 {
@@ -438,8 +438,8 @@ namespace PraxisVirtual.Unity
                 {
                     _btnConfirmShiftImg.color = _shiftConfirmed ? new Color(0.16f, 0.36f, 0.24f)
                         : (readyToConfirm ? PraxisUiKit.ColEmerald : new Color(0.42f, 0.32f, 0.12f));
-                    _btnConfirmShiftTxt.text = _shiftConfirmed ? "✔ SAÍDA DO TURNO REGISTRADA!"
-                        : (readyToConfirm ? "CONFIRMAR ENCERRAMENTO DO TURNO" : "PENDENTE: DEVOLVA EPI E TROQUE DE ROUPA");
+                    _btnConfirmShiftTxt.text = _shiftConfirmed ? "SALVO! FECHANDO SIMULADOR..."
+                        : (readyToConfirm ? "SALVAR E SAIR DO SIMULADOR (NR-06)" : "PENDENTE: DEVOLVA EPI E TROQUE DE ROUPA");
                 }
             }
         }
@@ -563,9 +563,9 @@ namespace PraxisVirtual.Unity
             }
 
             _shiftConfirmed = true;
-            _runner.RecordAuditEvent("TURNO_ENCERRADO_SAIDA", "Aprendiz concluiu rotina completa de encerramento de turno com conformidade NR-06.");
             IndustrialAudioEngine.PlayChime(true);
-            SetFeedback("✔ TURNO ENCERRADO COM SUCESSO! Clique abaixo para exportar o arquivo .simlab v3 ao docente.", PraxisUiKit.ColEmerald);
+            SetFeedback("TURNO ENCERRADO E SINCRONIZADO NO PRAXIS ERP! Fechando simulador...", PraxisUiKit.ColEmerald);
+            _runner.SaveAndCloseToErp(FindFirstObjectByType<PraxisMinimapAndExporter>());
         }
 
         private void OnExportSimlabFromShift()

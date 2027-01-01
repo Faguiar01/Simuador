@@ -4,20 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PRAXIS ERP Industrial — Gestão de Operações &amp; Dossiê do Aprendiz | Prof. Fabio Aguiar ®</title>
-  <link rel="stylesheet" href="css/erp.css?v=20261230a" />
+  <link rel="stylesheet" href="css/erp.css?v=20270101a" />
 </head>
 <body>
 
   <!-- BARRA SUPERIOR CORPORATIVA PRAXIS ERP -->
   <header class="erp-topbar no-print">
     <div class="erp-topbar-inner">
-      <a class="erp-brand" href="erp.html" title="PRAXIS ERP Industrial">
-        <div class="erp-logo-hex">PRX</div>
-        <div>
-          <h1>PRAXIS ERP INDUSTRIAL ®</h1>
-          <p>Sistema Corporativo de Ordens de Serviço, Biblioteca Técnica &amp; Dossiê PDF • © 2027 Prof. Fabio Aguiar</p>
-        </div>
-      </a>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="erp-btn erp-btn-sm" id="btn-toggle-sidebar" type="button" title="Recolher ou expandir lista lateral de encontros" aria-expanded="true">
+          ☰ Menu
+        </button>
+        <a class="erp-brand" href="erp.html" title="PRAXIS ERP Industrial">
+          <div class="erp-logo-hex">PRX</div>
+          <div>
+            <h1>PRAXIS ERP INDUSTRIAL ®</h1>
+            <p>Sistema Corporativo de Ordens de Serviço, Biblioteca Técnica &amp; Dossiê PDF • © 2027 Prof. Fabio Aguiar</p>
+          </div>
+        </a>
+      </div>
 
       <div class="erp-top-actions">
         <a class="erp-btn erp-btn-blue" id="btn-top-sim" href="simulador-unity/?enc=01&cenario=B1_DIAG" target="_blank" rel="noopener noreferrer">
@@ -43,10 +48,11 @@
   <!-- CONTEÚDO PRINCIPAL -->
   <div class="erp-shell">
 
-    <!-- SIDEBAR DE MÓDULOS / 20 ENCONTROS (MENU SANFONA POR BLOCO) -->
-    <aside class="erp-sidebar no-print" aria-label="Módulos e Encontros do ERP">
+    <!-- SIDEBAR DE MÓDULOS / 20 ENCONTROS (MENU SANFONA RECOLHÍVEL POR BLOCO) -->
+    <aside class="erp-sidebar no-print" id="erp-sidebar" aria-label="Módulos e Encontros do ERP">
       <div class="erp-sidebar-search-wrap">
         <input type="search" id="erp-nav-filter" class="erp-sidebar-search" placeholder="Filtrar encontro, NR ou ferramenta..." />
+        <button type="button" class="erp-sidebar-collapse-btn" id="btn-sidebar-collapse" title="Recolher barra lateral para ampliar a tela">«</button>
       </div>
 
       <div id="erp-sidebar-nav"></div>
@@ -116,6 +122,9 @@
         </div>
       </section>
 
+      <!-- FAIXA DE PONTUAÇÃO DO ENCONTRO E DO BLOCO (0 A 100 PONTOS) -->
+      <section id="enc-score-bar" class="erp-score-strip no-print" style="display:none;"></section>
+
       <!-- TELA DE BLOQUEIO POR PASSE DA AULA (QUANDO ENCONTRO ESTIVER TRAVADO) -->
       <section id="erp-pass-gate" class="erp-pass-gate no-print" style="display:none;"></section>
 
@@ -150,9 +159,9 @@
   </footer>
 
   <script src="js/praxis-pass.js"></script>
-  <script src="templates-ava/templates-catalog.js?v=20261230a"></script>
-  <script src="js/praxis-knowledge.js?v=20261230a"></script>
-  <script src="js/praxis-erp-ux-data.js?v=20261230a"></script>
-  <script src="js/praxis-erp.js?v=20261230a"></script>
+  <script src="templates-ava/templates-catalog.js?v=20270101a"></script>
+  <script src="js/praxis-knowledge.js?v=20270101a"></script>
+  <script src="js/praxis-erp-ux-data.js?v=20270101a"></script>
+  <script src="js/praxis-erp.js?v=20270101a"></script>
 </body>
 </html>

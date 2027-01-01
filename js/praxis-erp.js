@@ -8,7 +8,134 @@
 
   const PROFILE_KEY = "praxis_erp_profile_v1";
   const KB_PINS_KEY = "praxis_erp_kb_pins_v1";
-  const TRILHA_URL = "dados/aprendizagem/assistente-producao/aprimoramento-profissional.json?v=20261230a";
+  const SIDEBAR_COLLAPSED_KEY = "praxis_erp_sidebar_collapsed_v1";
+  const TRILHA_URL = "dados/aprendizagem/assistente-producao/aprimoramento-profissional.json?v=20270101a";
+
+  // Distribuição oficial de 100 pontos por Bloco (cada Bloco soma EXATAMENTE 100 pontos!):
+  // Bloco 1 (4 enc): 25×4=100 | Bloco 2 (4 enc): 25×4=100 | Bloco 3 (2 enc): 50×2=100
+  // Bloco 4 (4 enc): 25×4=100 | Bloco 5 (6 enc): 16+16+20(Prova C1-C6)+16+16+16=100
+  function getEncounterPointWeights(encId) {
+    const id = Number(encId) || 1;
+    if (id === 9 || id === 10) return { maxPts: 50, quizMax: 10, simMax: 16, erpMax: 24 };
+    if (id === 17) return { maxPts: 20, quizMax: 4, simMax: 8, erpMax: 8 };
+    if (id >= 15 && id <= 20) return { maxPts: 16, quizMax: 3, simMax: 5, erpMax: 8 };
+    return { maxPts: 25, quizMax: 5, simMax: 8, erpMax: 12 };
+  }
+
+  function computeEncounterScore(encId) {
+    const w = getEncounterPointWeights(encId);
+    const st = loadEncState(encId);
+    const s = st.simlab || null;
+    const mb = (s && s.missoesBlocos) || {};
+    const enc = trilha ? trilha.encontros.find((e) => e.id === Number(encId)) : null;
+    const tpls = getTemplatesForEncounter(encId);
+
+    // 1. Sala de Aula SENAI (Quiz 5 Questões no 3D -> sincronizado automaticamente)
+    let rawQuiz = 0;
+    if (typeof mb.AVALIACAO_SENAI_NOTA === "number") {
+      rawQuiz = Math.max(0, Math.min(5, mb.AVALIACAO_SENAI_NOTA));
+    } else if (mb.AVALIACAO_SENAI_APROVADA === true || mb.AULA_INAUGURAL_SENAI_OK === true) {
+      rawQuiz = 5;
+    }
+    const quizPts = Math.round((rawQuiz / 5) * w.quizMax);
+
+    // 2. Prática no Simulador 3D + Ciclo NR-06 (25% EPI + 50% Missão do Encontro + 25% Devolução EPI/Saída)
+    let simRatio = 0;
+    if (s) {
+      const epiOk = Boolean(s.epiEquipado);
+      const epiReturned = Boolean(mb.FIM_TURNO_EPI_DEVOLVIDO);
+      const uniformOff = !mb.UNIFORME_OPERACIONAL_VESTIDO;
+      const shiftClosed = Boolean(mb.TURNO_ENCERRADO_SAIDA) || (epiOk && epiReturned && uniformOff);
+
+      let missionFrac = 0;
+      const id = Number(encId);
+      if (id === 1) missionFrac = (epiOk ? 0.5 : 0) + ((Number(s.distanciaAntesM || 0) >= 25 || (s.insp || 0) > 0) ? 0.5 : 0);
+      else if (id === 2) missionFrac = Math.min(1, (Number(s.insp || 0) / 8) * 0.8 + (mb.B1_5S_FERNANDA_OK ? 0.2 : 0));
+      else if (id === 3) missionFrac = Math.min(1, countE03JourneyDone(s) / 8);
+      else if (id === 4) missionFrac = Math.min(1, countE04Done(s) / 4);
+      else if (id === 5) missionFrac = mb.B2_CONF_OP ? 1 : (epiOk ? 0.35 : 0);
+      else if (id === 8) missionFrac = mb.B2_POKAYOKE ? 1 : (epiOk ? 0.35 : 0);
+      else if (id === 9) missionFrac = mb.B3_ERGO ? 1 : (epiOk ? 0.35 : 0);
+      else if (id === 10) missionFrac = mb.B5_LOTO ? 1 : (epiOk ? 0.35 : 0);
+      else if (id === 11) missionFrac = mb.B4_KANBAN ? 1 : (epiOk ? 0.35 : 0);
+      else if (id === 12) missionFrac = mb.B4_MILKRUN_SMED ? 1 : (epiOk ? 0.35 : 0);
+      else if (id === 13) missionFrac = mb.B4_RESIDUOS ? 1 : (epiOk ? 0.35 : 0);
+      else if (id === 15) missionFrac = mb.B5_SMART40 ? 1 : (epiOk ? 0.35 : 0);
+      else if (id === 16) missionFrac = mb.B5_CRISE ? 1 : ((mb.B5_LOTO || mb.B5_SMART40 || mb.B4_KANBAN) ? 0.5 : 0);
+      else if (id === 17) {
+        const cr = s.criterios || {};
+        const cOk = ["C1_SST_EPI","C2_QUALIDADE","C3_FLUXO_SMED","C4_CONAMA","C5_SMART40","C6_ETICA_LGPD"].filter((k) => Boolean(cr[k])).length;
+        missionFrac = cOk / 6;
+      } else {
+        missionFrac = epiOk ? (Number(s.distanciaAntesM || 0) + Number(s.distanciaDepoisM || 0) >= 20 ? 1 : 0.7) : 0;
+      }
+
+      simRatio = (epiOk ? 0.25 : 0) + missionFrac * 0.50 + (shiftClosed ? 0.25 : (epiReturned ? 0.15 : 0));
+    }
+    const simPts = Math.round(Math.min(1, simRatio) * w.simMax);
+
+    // 3. Relatório, Oficina SENAI, Casos Práticos e Auditoria Cruzada no ERP
+    let erpPct = 0;
+    if (enc && tpls.length) {
+      const prog = computeEncounterProgress(enc, tpls, st);
+      erpPct = prog.pct || 0;
+    }
+    const erpPts = Math.round((Math.min(100, erpPct) / 100) * w.erpMax);
+
+    const bonusEarned = tpls.some((t) => {
+      const b = st.templates && st.templates[t.id] && st.templates[t.id].bonus;
+      return b && (b.resposta || "").trim().length >= 30;
+    });
+
+    const total = Math.min(w.maxPts, quizPts + simPts + erpPts);
+    return {
+      encId: Number(encId),
+      maxPts: w.maxPts,
+      total,
+      quizPts,
+      quizMax: w.quizMax,
+      rawQuiz,
+      simPts,
+      simMax: w.simMax,
+      erpPts,
+      erpMax: w.erpMax,
+      erpPct,
+      bonusEarned
+    };
+  }
+
+  function computeBlockScore(blocoNum) {
+    if (!trilha) return { bloco: blocoNum, total: 0, maxTotal: 100, items: [] };
+    const encs = trilha.encontros.filter((e) => e.temporada === Number(blocoNum));
+    const items = encs.map((e) => ({ enc: e, score: computeEncounterScore(e.id) }));
+    const total = items.reduce((acc, it) => acc + it.score.total, 0);
+    const maxTotal = items.reduce((acc, it) => acc + it.score.maxPts, 0);
+    return { bloco: Number(blocoNum), total, maxTotal, items };
+  }
+
+  function refreshScoreStrip() {
+    const bar = document.getElementById("enc-score-bar");
+    if (!bar || !trilha) return;
+    const enc = trilha.encontros.find((e) => e.id === currentEncId);
+    if (!enc) { bar.style.display = "none"; return; }
+    const unlocked = !window.PraxisPass || window.PraxisPass.isUnlocked(enc.id);
+    if (!unlocked) { bar.style.display = "none"; return; }
+    const sc = computeEncounterScore(enc.id);
+    const blk = computeBlockScore(enc.temporada);
+    bar.style.display = "flex";
+    bar.innerHTML = `
+      <div class="erp-score-parts">
+        <span class="erp-score-chip strong">⭐ Encontro ${pad2(enc.id)}: ${sc.total} / ${sc.maxPts} pts</span>
+        <span class="erp-score-chip" title="Nota da atividade de 5 questões na Sala de Aula SENAI (3D)">🎓 Sala SENAI: ${sc.quizPts}/${sc.quizMax}</span>
+        <span class="erp-score-chip" title="EPI NR-06 + Missões do Encontro + Devolver EPI/Saída no 3D">🏭 Simulador 3D: ${sc.simPts}/${sc.simMax}</span>
+        <span class="erp-score-chip" title="Tabelas, Oficina SENAI, Casos Práticos e Auditoria Cruzada no ERP">📝 Relatório ERP: ${sc.erpPts}/${sc.erpMax}</span>
+        ${sc.bonusEarned ? `<span class="erp-score-chip" style="background:#fef3c7;border-color:#f59e0b;color:#92400e;">⭐ Bônus Ativado</span>` : ""}
+      </div>
+      <div class="erp-score-parts">
+        <span class="erp-score-chip block-sum" title="Soma dos encontros deste Bloco (nota 0–100 para o AVA)">📊 Bloco ${enc.temporada}: ${blk.total} / ${blk.maxTotal} pts</span>
+      </div>
+    `;
+  }
 
   const E03_JOURNEY_STEPS = [
     { id: "E03_Step_1_DocasG2",     num: 1, nome: "Docas Recebimento (G2)",     acao: "Retirar Matéria-Prima (PA66 + Kits)",       parada: 0,   desp: "Transporte" },
@@ -185,6 +312,7 @@
       lastSavedTime = nowTimeHM();
       setSaveStatus(`✓ Rascunho salvo às ${lastSavedTime}`);
       updateSidebarDots();
+      refreshScoreStrip();
       if (typeof activeProgressRefresher === "function") activeProgressRefresher();
     } catch (err) {
       setSaveStatus("Aviso: limite de espaço no navegador — reduza fotos grandes ou salve rascunho .json");
@@ -483,6 +611,47 @@
     };
     document.getElementById("btn-top-pdf").onclick = () => triggerOfficialPdf();
 
+    // Barra lateral recolhível (reduz poluição visual na aula — salva preferência no navegador!)
+    const shell = document.querySelector(".erp-shell");
+    const btnToggleSide = document.getElementById("btn-toggle-sidebar");
+    const btnCollapseSide = document.getElementById("btn-sidebar-collapse");
+    const applySidebarCollapsed = (collapsed) => {
+      if (!shell) return;
+      shell.classList.toggle("sidebar-collapsed", collapsed);
+      if (btnToggleSide) {
+        btnToggleSide.setAttribute("aria-expanded", String(!collapsed));
+        btnToggleSide.textContent = collapsed ? "☰ Encontros" : "☰ Ocultar Menu";
+      }
+      try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, collapsed ? "1" : "0"); } catch (_) {}
+    };
+    const savedCol = localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1";
+    applySidebarCollapsed(savedCol);
+    if (btnToggleSide) {
+      btnToggleSide.onclick = () => applySidebarCollapsed(!shell.classList.contains("sidebar-collapsed"));
+    }
+    if (btnCollapseSide) {
+      btnCollapseSide.onclick = () => applySidebarCollapsed(true);
+    }
+
+    // Auto-sync ao vivo quando o aluno clica em "Salvar e Sair" na aba do Simulador 3D!
+    window.addEventListener("storage", (ev) => {
+      if (!ev || !ev.key || !ev.key.startsWith("praxis_sim_sync_")) return;
+      if (trilha && currentEncId) {
+        syncFromSimulatorStorage(currentEncId).then(() => {
+          refreshScoreStrip();
+          updateSidebarDots();
+        });
+      }
+    });
+    window.addEventListener("focus", () => {
+      if (trilha && currentEncId) {
+        syncFromSimulatorStorage(currentEncId).then(() => {
+          refreshScoreStrip();
+          updateSidebarDots();
+        });
+      }
+    });
+
     document.getElementById("btn-open-all-kb").onclick = () => {
       if (window.PraxisPass && !window.PraxisPass.isUnlocked(currentEncId)) {
         focusPassInput("Libere o encontro com o passe do professor para consultar a Biblioteca PRAXIS.");
@@ -615,6 +784,7 @@
       const grp = document.createElement("div");
       grp.className = "erp-block-group" + (isExpanded ? " is-open" : "");
       const shortTitle = temp.nome.split("—")[0].trim();
+      const blkScore = computeBlockScore(temp.id);
 
       const hdrBtn = document.createElement("button");
       hdrBtn.type = "button";
@@ -624,6 +794,7 @@
       hdrBtn.innerHTML = `
         <span class="erp-block-acc-title">${esc(shortTitle)}</span>
         <span class="erp-block-acc-meta">
+          <span class="erp-block-pts-pill" data-blk-pts="${temp.id}" title="Nota acumulada neste Bloco (0 a 100 pts)">${blkScore.total}/${blkScore.maxTotal}</span>
           ${hasUnlockedInBlock ? `<span class="erp-block-mini-tag" title="Contém encontro liberado">🔓</span>` : `<span class="erp-block-mini-tag locked" title="Bloco trancado">🔒</span>`}
           <span class="erp-block-chevron">${isExpanded ? "▾" : "▸"}</span>
         </span>
@@ -646,9 +817,11 @@
         btn.className = "erp-nav-item" + (e.id === currentEncId ? " active" : "") + (!unlocked ? " is-locked" : "");
         btn.dataset.encId = String(e.id);
         const filled = hasEncContent(e.id);
+        const sc = computeEncounterScore(e.id);
         btn.innerHTML = `
           <span class="erp-nav-code">E${pad2(e.id)}</span>
           <span style="flex:1;">${esc(e.titulo)}</span>
+          <span class="erp-nav-pts-pill ${sc.total > 0 ? "has-pts" : ""}" data-enc-pts="${e.id}" title="Pontuação deste encontro">${sc.total}/${sc.maxPts}</span>
           <span class="erp-lock-ico" title="${unlocked ? "Encontro liberado nesta sessão" : "Trancado — solicite o passe ao professor"}">${unlocked ? "🔓" : "🔒"}</span>
           <span class="erp-nav-dot ${filled ? "filled" : ""}" title="${filled ? "Em andamento / preenchido" : "Ainda sem lançamentos"}"></span>
         `;
@@ -668,12 +841,25 @@
       btn.classList.toggle("is-locked", !unlocked);
       const dot = btn.querySelector(".erp-nav-dot");
       if (dot) dot.classList.toggle("filled", hasEncContent(id));
+      const ptsEl = btn.querySelector("[data-enc-pts]");
+      if (ptsEl && trilha) {
+        const sc = computeEncounterScore(id);
+        ptsEl.textContent = `${sc.total}/${sc.maxPts}`;
+        ptsEl.classList.toggle("has-pts", sc.total > 0);
+      }
       const lock = btn.querySelector(".erp-lock-ico");
       if (lock && window.PraxisPass) {
         lock.textContent = unlocked ? "🔓" : "🔒";
         lock.title = unlocked ? "Encontro liberado nesta sessão" : "Trancado — solicite o passe ao professor";
       }
     });
+    if (trilha) {
+      document.querySelectorAll("[data-blk-pts]").forEach((el) => {
+        const bId = Number(el.dataset.blkPts);
+        const blk = computeBlockScore(bId);
+        el.textContent = `${blk.total}/${blk.maxTotal}`;
+      });
+    }
   }
 
   function focusPassInput(warnMsg) {
@@ -809,8 +995,12 @@
     renderKbTab();
     renderFormTab(enc);
     updateSidebarDots();
+    refreshScoreStrip();
     switchTab(tab || currentTab);
-    syncFromSimulatorStorage(enc.id);
+    syncFromSimulatorStorage(enc.id).then(() => {
+      refreshScoreStrip();
+      updateSidebarDots();
+    });
 
     if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -3607,6 +3797,42 @@
         ? `<b>Jornada 3D OP-408:</b> ${e03DonePdf}/8 etapas &nbsp;|&nbsp; <b>Simulador:</b> ${esc(st.simAutoSynced ? "Auto-Sincronizado ✓" : simStatusLabel)}`
         : `<b>Status do Simulador:</b> ${esc(simStatusLabel)} &nbsp;|&nbsp; <b>Checklist:</b> ${exitDone}/${exitTotal}`;
 
+    const encScore = computeEncounterScore(enc.id);
+    const blkScore = computeBlockScore(enc.temporada);
+    const pdfScoreBoxHtml = `
+      <div class="pdf-score-card">
+        <h2>Quadro Oficial de Pontuação — Encontro ${num} (${encScore.maxPts} pts) &amp; Nota Acumulada do Bloco ${enc.temporada} (0 a ${blkScore.maxTotal} pts)</h2>
+        <div class="pdf-score-grid">
+          <table>
+            <thead><tr><th>Critério Avaliativo do Encontro ${num}</th><th style="width:26%;text-align:center;">Pontos</th></tr></thead>
+            <tbody>
+              <tr><td>🎓 Aula na Sala SENAI — Atividade de 5 Questões (3D)</td><td style="text-align:center;"><b>${encScore.quizPts} / ${encScore.quizMax}</b></td></tr>
+              <tr><td>🏭 Prática no Simulador 3D + Ciclo NR-06 (EPI + Missão + Saída)</td><td style="text-align:center;"><b>${encScore.simPts} / ${encScore.simMax}</b></td></tr>
+              <tr><td>📝 Relatório ERP, Oficina SENAI, Casos &amp; Auditoria Cruzada</td><td style="text-align:center;"><b>${encScore.erpPts} / ${encScore.erpMax}</b></td></tr>
+              <tr style="background:#e0f2fe;"><td><b>TOTAL DESTE ENCONTRO (E${num})</b></td><td style="text-align:center;"><b>${encScore.total} / ${encScore.maxPts} pts</b></td></tr>
+            </tbody>
+          </table>
+          <div>
+            <table>
+              <thead><tr><th>Encontro do Bloco ${enc.temporada}</th><th style="text-align:center;">Pontos</th></tr></thead>
+              <tbody>
+                ${blkScore.items.map((it) => `
+                  <tr${it.enc.id === enc.id ? ' style="background:#ecfdf5;font-weight:700;"' : ""}>
+                    <td>E${pad2(it.enc.id)}${it.enc.id === enc.id ? " (Atual)" : ""}</td>
+                    <td style="text-align:center;"><b>${it.score.total} / ${it.score.maxPts}</b></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+            <div class="pdf-score-summary-box" style="margin-top:6px;">
+              <div><b>SOMA ACUMULADA — BLOCO ${enc.temporada}:</b> <span class="big-pts">${blkScore.total} / ${blkScore.maxTotal} pts</span></div>
+              <div style="margin-top:3px;font-size:0.71rem;">Conferência Docente (Prof. Fabio Aguiar): <b>_______ / 100 pts</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
     wrap.innerHTML = `
       <div class="erp-callout ${hasPending ? "amber" : "emerald"} no-print" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
         <div style="flex:1;min-width:260px;">
@@ -3646,6 +3872,8 @@
             <td>${thirdMetaCell}</td>
           </tr>
         </table>
+
+        ${pdfScoreBoxHtml}
 
         ${sectionsHtml.join("")}
 

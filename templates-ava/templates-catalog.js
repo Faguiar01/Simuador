@@ -318,52 +318,53 @@ window.AVA_TEMPLATES = [
     id: "T04",
     bloco: 1,
     encontro: "04",
-    titulo: "Priorização com Pareto (80/20), Melhorias 3D Automáticas e Oficina SENAI",
+    titulo: "Pareto (80/20), 4 Melhorias 3D e Troca de Molde Real na Oficina/Injetora SENAI",
     tipo: "xlsx",
     arquivo: "arquivos/T04_Planilha_Pareto_80_20.xlsx",
-    resumo: "Zero upload de CSV: suas 4 Melhorias do Pareto no Simulador 3D (285 s → 85 s, -70,2%) sincronizam direto no Gráfico de Pareto 80/20 abaixo! Depois você prioriza os desperdícios reais da Oficina SENAI (do E03) e resolve 2 Casos Práticos.",
+    resumo: "Simples e direto: (1) No Simulador 3D, assista à aula na Sala SENAI, vista EPIs e siga a seta verde nas 4 Melhorias Pareto (285 s → 85 s, sincronizado direto aqui!); (2) Na Oficina/Injetora Real do SENAI, preencha a APR antes de agir e cronometre a Troca de Molde Real (Antes × Depois)!",
     special: "pareto",
     allowSimlab: true,
     allowPhotos: true,
-    photoHint: "Opcional: anexe foto de uma melhoria simples aplicada ou sugerida na Oficina SENAI ou print do Painel OEE [O] melhorado no 3D.",
+    photoHint: "Anexe até 2 fotos da Troca de Molde real na Oficina/Injetora do SENAI (kit organizado / segurança NR-12) ou print do Painel OEE [O] no 3D.",
     checklistCampo: {
-      titulo: "📋 Roteiro Prático — Aplicando o Pareto (80/20) na Fábrica 3D e na Oficina SENAI",
-      tag: "Sem conta pesada · 100% visual!",
+      titulo: "📋 Passo a Passo Simples do Encontro 04 (Simulador 3D + Troca de Molde na Oficina/Injetora SENAI)",
+      tag: "Vale 25 pts no Bloco 1 (soma 100 pts!)",
       itens: [
-        { id: "c1", titulo: "1. Analisar o Pareto Antes (10 min)", texto: "Olhe as barras azuis do Gráfico de Pareto abaixo (as 4 paradas de 285 s do Encontro 03): descubra quais 2 causas já passam de 70% do tempo parado!" },
-        { id: "c2", titulo: "2. Preencher a APR ANTES de agir (20 min)", texto: "Na seção de APR logo abaixo, mapeie os perigos, severidade e controles (EPC + EPI) para as 4 melhorias antes de mexer na planta." },
-        { id: "c3", titulo: "3. Aplicar as 4 Melhorias no Simulador 3D (30 min)", texto: "No 3D (B1_DEPOIS), vista os EPIs e conclua os 4 anéis verdes numerados (1 → 4). Ao terminar, as barras verdes (Depois) atualizam sozinhas aqui!" },
-        { id: "c4", titulo: "4. Priorizar a Oficina Real SENAI (20 min)", texto: "Relembre os 4 desperdícios que você anotou na Oficina SENAI no Encontro 03 e escolha qual 1 ou 2 geram maior ganho (80/20) com menor esforço." }
+        { id: "c1", titulo: "1. Sala de Aula SENAI no 3D (5 pts)", texto: "Entre na Sala SENAI, sente na carteira [E], assista aos slides do Prof. Fabio sobre Pareto 80/20 + APR e responda às 5 questões para destravar o acesso à fábrica." },
+        { id: "c2", titulo: "2. 4 Melhorias no Simulador 3D + Saída NR-06 (8 pts)", texto: "Vista uniforme e EPIs no Vestiário, siga a seta verde nas 4 Melhorias Pareto (285 s → 85 s, -70,2%), devolva os EPIs, troque para roupa civil e clique em Salvar e Sair!" },
+        { id: "c3", titulo: "3. APR + Troca de Molde Real na Oficina/Injetora do SENAI", texto: "Preencha a APR (logo abaixo) ANTES de encostar na máquina! Em equipe, cronometre a Troca de Molde Real Antes (sem preparo prévio) × Depois (kit de chaves/molde preparado antes + NR-12)." },
+        { id: "c4", titulo: "4. Fechar Relatório no ERP & Gerar PDF do Bloco 1 (12 pts)", texto: "Registre os tempos reais da Troca de Molde, responda os 2 Casos Práticos, faça a Conferência em Duplas e gere o PDF Oficial (com a nota do Encontro e do Bloco 1) para subir no AVA!" }
       ]
     },
     campos: [
       {
         id: "oficina_pareto",
         tipo: "table",
+        lockedCols: [0],
         allowAddRow: false,
-        label: "Priorização 80/20 na Oficina Real do SENAI (Ponte Direta com o Encontro 03)",
-        instrucao: "O que fazer aqui: Olhe os desperdícios que você observou na Oficina Mecânica do SENAI no Encontro 03. Escolha os 2 problemas que mais tomam tempo ou geram risco lá na oficina real, classifique a prioridade e escreva uma ação simples + 1 cuidado de segurança (APR).",
+        label: "Troca de Molde Real na Oficina / Injetora do SENAI (Antes × Depois com APR)",
+        instrucao: "O que fazer aqui: Preencha durante a prática real de Troca de Molde na Oficina/Injetora do SENAI! Anote o tempo da 1ª troca (Antes), o que mais atrasou (Pareto), o tempo da 2ª troca organizada (Depois) e os cuidados de segurança (APR + EPC + EPI) respeitados pela equipe.",
         colSelects: {
-          1: ["", "🔴 Prioridade 1 — Vital (Atacar Agora · 80/20)", "🟡 Prioridade 2 — Importante", "🟢 Prioridade 3 — Baixo Impacto"]
+          2: ["", "🔴 Demora procurando ferramentas / parafusos", "🟠 Molde não preparado / posicionado antes", "🟡 Falta de divisão clara de papéis na equipe", "🟢 Ajuste fino / alinhamento da máquina"]
         },
         colPlaceholders: [
-          "Ex.: Caminhada longa até o armário de chaves / Fila no torno",
-          "Escolha a prioridade",
-          "Ex.: Montar kit de chaves básico perto da bancada",
-          "Ex.: Usar óculos de proteção e não deixar ferramenta na borda"
+          "",
+          "Ex.: 12 min 40 s (ou 760 s)",
+          "Escolha o maior atraso",
+          "Ex.: Separamos chaves e molde no carrinho antes de parar · APR + trava NR-12 + Luva Anticorte"
         ],
-        cols: ["Problema Observado na Oficina SENAI (E03)", "Prioridade (Regra 80/20)", "Ação Simples de Melhoria (Baixo Custo)", "Cuidado de Segurança (APR / EPI)"],
+        cols: ["Etapa da Troca de Molde Real (Oficina/Injetora SENAI)", "Tempo Cronometrado", "Maior Causa de Atraso (80/20)", "Melhoria Aplicada & Cuidado de Segurança (APR / EPI)"],
         rows: [
-          ["", "", "", ""],
-          ["", "", "", ""]
+          ["Rodada 1 — Troca de Molde ANTES (padrão inicial)", "", "", ""],
+          ["Rodada 2 — Troca de Molde DEPOIS (kit preparado + equipe organizada)", "", "", ""]
         ]
       },
       {
         id: "conclusao_pareto",
         tipo: "textarea",
-        instrucao: "Responda em 4 frases curtas olhando o Gráfico de Pareto acima: (1) Quais 2 causas concentraram mais de 70% das paradas; (2) Quanto caiu o tempo total (Antes → Depois em s e %); (3) Se bateu a meta ≥ 30%; (4) Qual EPI específico protegeu as intervenções.",
-        label: "Conclusão do Pareto 80/20 — Comprovação da Meta ≥ 30% & Ganho no OEE",
-        placeholder: "1) As 2 maiores causas foram ___ e ___ (___% do total). 2) As paradas caíram de 285 s para ___ s (-___%). 3) Meta ≥ 30%: atingida! 4) EPIs usados: ..."
+        instrucao: "Responda em 3 frases simples: (1) No Simulador 3D, quanto caiu o tempo parado (285 s → ___ s) e se bateu a meta ≥ 30%; (2) Na Troca de Molde real na Oficina/Injetora do SENAI, quanto tempo a equipe economizou; (3) Qual cuidado de segurança (APR / NR-12) foi indispensável.",
+        label: "Resumo Final — Ganho no Simulador 3D + Ganho na Troca de Molde Real (SENAI)",
+        placeholder: "1) No 3D as paradas caíram de 285 s para ___ s (-___%, meta >= 30% batida!). 2) Na Troca de Molde real no SENAI baixamos de ___ para ___. 3) Segurança (APR/NR-12): ..."
       }
     ],
     casosPraticos: [
@@ -408,24 +409,24 @@ window.AVA_TEMPLATES = [
         tipo: "table",
         lockedCols: [0],
         allowAddRow: true,
-        instrucao: "O que fazer aqui: Antes de aplicar as 4 melhorias no Simulador 3D, preencha esta APR! Escolha a Severidade no seletor e lembre sempre da regra de ouro da segurança: escreva primeiro o EPC (proteção coletiva) e depois o EPI específico!",
+        instrucao: "O que fazer aqui: Preencha esta APR ANTES de realizar a Troca de Molde na Oficina/Injetora do SENAI e as melhorias no Simulador 3D! Escolha a Severidade no seletor e lembre: sempre escreva primeiro o EPC (proteção coletiva) e depois o EPI!",
         colSelects: {
           3: ["", "🔴 Alta (Risco Grave)", "🟡 Média (Moderado)", "🟢 Baixa (Leve)"]
         },
         colPlaceholders: [
           "",
-          "Ex.: Molde quente 260°C / peça pesada / cabo elétrico",
-          "Ex.: Queimadura, esmagamento, atropelamento ou choque",
+          "Ex.: Molde pesado / superfície quente / empilhadeira / energia",
+          "Ex.: Prensamento, queimadura, corte, atropelamento ou choque",
           "Escolha Severidade",
-          "EPC: trava NR-12 / faixa verde · EPI: Luva Anticorte / Capacete"
+          "EPC: trava NR-12 / talha / faixa verde · EPI: Luva Anticorte / Botina"
         ],
-        label: "Matriz de Análise Preliminar de Risco (APR) — Pré-Intervenção das 4 Melhorias",
-        cols: ["Etapa / Melhoria Priorizada (Pareto)", "Perigo (Fonte)", "Risco / Possível Dano", "Severidade", "Controles (1º EPC · 2º Adm. · 3º EPI Específico)"],
+        label: "Matriz de Análise Preliminar de Risco (APR) — Troca de Molde SENAI & 4 Melhorias 3D",
+        cols: ["Atividade / Melhoria", "Perigo (Fonte)", "Risco / Possível Dano", "Severidade", "Controles (1º EPC · 2º EPI Obrigatório)"],
         rows: [
-          ["1. Fase 1 · Preparar/trocar molde na Injetora PA66 (Talha SMED · NR-12)", "", "", "", ""],
-          ["2. Galpão 2 · Organizar Expedição & fluxo na Baia WMS (Empilhadeiras · NR-11)", "", "", "", ""],
-          ["3. Manutenção / Fase 2 · Instalar kit de chaves e checar cabos (NR-10 / 5S)", "", "", "", ""],
-          ["4. Sala de Qualidade · Inspeção rápida de peças com rebarba (NR-12 / NR-06)", "", "", "", ""]
+          ["1. Troca de Molde na Oficina/Injetora SENAI & Fase 1 (NR-12 · 150s -> 45s)", "", "", "", ""],
+          ["2. Expedição Galpão 2 & Baia WMS — Fluxo de Cargas (NR-11 · 60s -> 15s)", "", "", "", ""],
+          ["3. Manutenção / Gargalo Fase 2 — Ferramentas & Energia (NR-10 · 45s -> 15s)", "", "", "", ""],
+          ["4. Sala de Qualidade — Inspeção de Rebarba NOK (NR-12 / NR-06 · 30s -> 10s)", "", "", "", ""]
         ]
       },
       {

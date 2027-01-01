@@ -447,10 +447,11 @@ namespace PraxisVirtual.Unity
                     // Fim do turno (EPIs já devolvidos): guarda uniforme e volta à camiseta SENAI para sair da fábrica!
                     SectorEpiCatalog.SetSpecificEpi(s, SectorEpiCatalog.KeyUniformeVestido, false);
                     runner.RecordAuditEvent("FIM_TURNO_ROUPA_CIVIL", "Aprendiz guardou o uniforme operacional no armário e vestiu sua camiseta SENAI para saída do turno.");
+                    runner.SyncStateDirectlyToErp(FindFirstObjectByType<PraxisMinimapAndExporter>());
                     if (player != null) player.SyncEpiVisualsFromSession();
                     IndustrialAudioEngine.PlayChime(true);
                     if (player != null)
-                        player.ShowToast("Uniforme guardado e camiseta SENAI vestida! Volte à Recepção SST e registre sua saída na Porta de Saída da Fábrica [E]!", 8.5f);
+                        player.ShowToast("Uniforme guardado e roupa civil vestida! Siga a SETA VERDE até a Saída da Fábrica ou clique em 'Salvar e Sair' na barra abaixo!", 8.5f);
                 }
                 else
                 {

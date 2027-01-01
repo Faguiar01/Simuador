@@ -119,6 +119,8 @@ namespace PraxisVirtual.Unity
                 gameObject.AddComponent<MobileTouchControlsHud>();
             if (GetComponent<PlayerCarryAndWristTablet>() == null)
                 gameObject.AddComponent<PlayerCarryAndWristTablet>();
+            if (GetComponent<WaypointArrowGuide>() == null)
+                gameObject.AddComponent<WaypointArrowGuide>();
             ShowToast("PraxisVirtual Pro (Unity 6)! Arraste o mouse (esq/dir) ou use Q/R para girar a câmera · [V] 1ª/3ª Pessoa · [T] Linha Espaguete · [E] Interagir.");
         }
 

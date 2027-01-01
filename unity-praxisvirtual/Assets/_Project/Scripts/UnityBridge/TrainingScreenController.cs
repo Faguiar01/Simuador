@@ -7,8 +7,8 @@ namespace PraxisVirtual.Unity
 {
     /// <summary>
     /// Controlador em tempo real do Telão LED 4K Interativo do Centro de Treinamento SENAI.
-    /// Renderiza slides HD nítidos em Canvas World-Space sincronizados com a UC ativa (UcCurriculumCatalog)
-    /// e com a aula guiada conduzida pelo Prof. Fabio!
+    /// Renderiza slides HD nítidos em Canvas World-Space sincronizados com o ENCONTRO ATUAL (E01–E20)
+    /// e anima suavemente o Prof. Fabio explicando a aula na frente do Telão enquanto a voz pt-BR fala!
     /// </summary>
     public sealed class TrainingScreenController : MonoBehaviour
     {
@@ -23,6 +23,14 @@ namespace PraxisVirtual.Unity
         public Image[] stepDots;
 
         public int CurrentSlideIndex { get; private set; }
+        public int CurrentEncounterNumber { get; private set; } = 1;
+
+        private Transform _profRoot;
+        private Transform _profHead;
+        private Transform _profRightUpperArm;
+        private Transform _profRightLowerArm;
+        private Transform _profSpine;
+        private float _profScanTimer;
 
         private void Awake()
         {
@@ -31,7 +39,6 @@ namespace PraxisVirtual.Unity
 
         private void Start()
         {
-            // Tenta carregar eventuais currículos JSON adicionais de Resources/Curriculum (arquitetura Multi-UC!)
             var jsonAssets = Resources.LoadAll<TextAsset>("Curriculum");
             if (jsonAssets != null)
             {
@@ -44,10 +51,10 @@ namespace PraxisVirtual.Unity
                         if (parsed != null && !string.IsNullOrWhiteSpace(parsed.UcId) && parsed.Slides != null && parsed.Slides.Length > 0)
                             UcCurriculumCatalog.RegisterOrReplace(parsed);
                     }
-                    catch { /* mantém fallback seguro de UcCurriculumCatalog */ }
+                    catch { /* mantém fallback seguro */ }
                 }
             }
-            ShowSlide(0);
+            RefreshForCurrentEncounter(FindFirstObjectByType<SimulationRunner>());
         }
 
         private void OnDestroy()
@@ -55,17 +62,31 @@ namespace PraxisVirtual.Unity
             if (Instance == this) Instance = null;
         }
 
+        public void RefreshForCurrentEncounter(SimulationRunner runner)
+        {
+            int encNum = runner != null ? runner.GetCurrentEncounterNumber() : 1;
+            ShowEncounterSlide(encNum, 0);
+        }
+
         public void ShowSlide(int index)
         {
-            var uc = UcCurriculumCatalog.GetActive();
-            if (uc == null || uc.Slides == null || uc.Slides.Length == 0) return;
+            var runner = FindFirstObjectByType<SimulationRunner>();
+            int encNum = runner != null ? runner.GetCurrentEncounterNumber() : CurrentEncounterNumber;
+            ShowEncounterSlide(encNum, index);
+        }
 
-            int count = uc.Slides.Length;
+        public void ShowEncounterSlide(int encNumber, int index)
+        {
+            CurrentEncounterNumber = Mathf.Clamp(encNumber, 1, 20);
+            var plan = EncounterBriefingCatalog.GetForEncounter(CurrentEncounterNumber);
+            if (plan == null || plan.Slides == null || plan.Slides.Length == 0) return;
+
+            int count = plan.Slides.Length;
             CurrentSlideIndex = ((index % count) + count) % count;
-            var slide = uc.Slides[CurrentSlideIndex];
+            var slide = plan.Slides[CurrentSlideIndex];
 
             if (txtHeaderUc != null)
-                txtHeaderUc.text = $"SENAI · CENTRO DE TREINAMENTO   |   {uc.UcName.ToUpperInvariant()} ({uc.Workload})";
+                txtHeaderUc.text = $"SENAI · SALA DE AULA 4.0   |   {plan.BlockLabel} — {plan.LessonTitle.ToUpperInvariant()}";
             if (txtSlideTag != null)
                 txtSlideTag.text = slide.Tag;
             if (txtSlideTitle != null)
@@ -103,7 +124,61 @@ namespace PraxisVirtual.Unity
             }
         }
 
-        public void NextSlide() => ShowSlide(CurrentSlideIndex + 1);
-        public void PrevSlide() => ShowSlide(CurrentSlideIndex - 1);
+        public void NextSlide() => ShowEncounterSlide(CurrentEncounterNumber, CurrentSlideIndex + 1);
+        public void PrevSlide() => ShowEncounterSlide(CurrentEncounterNumber, CurrentSlideIndex - 1);
+
+        private void LateUpdate()
+        {
+            // Anima o Prof. Fabio explicando/apontando para o Telão 4K enquanto narra a aula!
+            if (!TrainingBriefingModal.IsOpen || !NpcVoiceSynthesizer.IsSpeaking) return;
+
+            if (_profRoot == null)
+            {
+                _profScanTimer -= Time.unscaledDeltaTime;
+                if (_profScanTimer <= 0f)
+                {
+                    _profScanTimer = 1.5f;
+                    var go = GameObject.Find("NPC_ProfFabio");
+                    if (go == null) go = GameObject.Find("Prof_Fabio_SENAI");
+                    if (go != null)
+                    {
+                        _profRoot = go.transform;
+                        var anim = go.GetComponentInChildren<Animator>();
+                        if (anim != null && anim.isHuman)
+                        {
+                            _profHead = anim.GetBoneTransform(HumanBodyBones.Head);
+                            _profSpine = anim.GetBoneTransform(HumanBodyBones.UpperChest) ?? anim.GetBoneTransform(HumanBodyBones.Chest);
+                            _profRightUpperArm = anim.GetBoneTransform(HumanBodyBones.RightUpperArm);
+                            _profRightLowerArm = anim.GetBoneTransform(HumanBodyBones.RightLowerArm);
+                        }
+                    }
+                }
+                return;
+            }
+
+            float t = Time.unscaledTime;
+            if (_profHead != null)
+            {
+                float nod = Mathf.Sin(t * 4.2f) * 5.5f;
+                float scan = Mathf.Sin(t * 1.4f) * 11.0f;
+                _profHead.rotation = Quaternion.AngleAxis(scan, Vector3.up) * Quaternion.AngleAxis(nod, _profRoot.right) * _profHead.rotation;
+            }
+            if (_profSpine != null)
+            {
+                float sway = Mathf.Sin(t * 1.8f) * 4.0f;
+                _profSpine.rotation = Quaternion.AngleAxis(sway, Vector3.up) * _profSpine.rotation;
+            }
+            if (_profRightUpperArm != null)
+            {
+                // Gesto natural apontando/explicando em direção ao Telão 4K e à turma
+                float lift = -32f + Mathf.Sin(t * 2.6f) * 12f;
+                _profRightUpperArm.rotation = Quaternion.AngleAxis(lift, _profRoot.right) * Quaternion.AngleAxis(-14f, _profRoot.forward) * _profRightUpperArm.rotation;
+            }
+            if (_profRightLowerArm != null)
+            {
+                float bend = -28f + Mathf.Sin(t * 3.8f) * 10f;
+                _profRightLowerArm.rotation = Quaternion.AngleAxis(bend, _profRoot.right) * _profRightLowerArm.rotation;
+            }
+        }
     }
 }

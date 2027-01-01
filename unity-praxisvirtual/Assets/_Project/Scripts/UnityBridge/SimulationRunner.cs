@@ -312,6 +312,23 @@ namespace PraxisVirtual.Unity
             PraxisWebBridge.SaveSimSyncToErp(encNum, json, spBytes);
         }
 
+        /// <summary>
+        /// Marca encerramento oficial de turno, sincroniza tudo no PRAXIS ERP e fecha a aba do simulador 3D!
+        /// </summary>
+        public void SaveAndCloseToErp(PraxisMinimapAndExporter minimap = null)
+        {
+            if (Session == null) return;
+            if (Session.missoesBlocos != null)
+                Session.missoesBlocos["TURNO_ENCERRADO_SAIDA"] = true;
+            RecordAuditEvent("TURNO_ENCERRADO_SAIDA", "Aprendiz encerrou o turno (EPIs devolvidos + roupa civil) e salvou/saiu do simulador 3D.");
+            CriteriaEvaluator.Evaluate(Session);
+            SyncSessionOee();
+            int encNum = GetCurrentEncounterNumber();
+            string json = SimlabSerializer.BuildSimlabFileJson(Session);
+            byte[] spBytes = minimap != null ? minimap.CaptureSpaghettiPngBytes() : null;
+            PraxisWebBridge.SaveAndCloseSimulator(encNum, json, spBytes);
+        }
+
         /// <summary>Exporta .simlab v3 SHA-256 pronto para importar no PRAXIS ERP e no docente-auditoria.html.</summary>
         public string ExportSimlabToFolder(string blocoTag = "B1", string folderPath = null)
         {

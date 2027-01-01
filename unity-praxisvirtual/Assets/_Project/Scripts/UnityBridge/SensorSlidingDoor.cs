@@ -5,8 +5,11 @@ namespace PraxisVirtual.Unity
     /// <summary>
     /// Porta automática industrial dupla de correr acionada por sensor infravermelho de presença:
     /// - Abre suavemente as 2 folhas quando o aprendiz se aproxima (< openRadius) e FECHA automaticamente ao se afastar (> closeRadius)!
-    /// - Modo biométrico opcional (requireBasicEpi = true para o Portão Bloco 1): trava em VERMELHO sem EPI NR-06 e destrava
-    ///   automaticamente por sensor assim que o Kit Básico é retirado (abrindo e fechando na saída E na volta do turno!).
+    /// - Modo biométrico NR-06 (requireBasicEpi = true -> Portão Bloco 1): SEMPRE trava em VERMELHO em TODOS os 20 encontros
+    ///   enquanto o aprendiz tentar sair do Vestiário para a fábrica sem EPI ativo! (Se vier de dentro da fábrica voltando
+    ///   para o Vestiário, abre normalmente para nunca prender ninguém.)
+    /// - Túnel da Sala SENAI (requiredSessionFlag == KeySenaiQuizPassed): SEMPRE exige assistir à aula do encontro no Telão 4K
+    ///   e responder às 5 questões (ou Pular em Modo Docente) em TODOS os 20 encontros!
     /// </summary>
     public sealed class SensorSlidingDoor : MonoBehaviour
     {
@@ -57,6 +60,8 @@ namespace PraxisVirtual.Unity
             _openAmount = 0f;
             if (leftLeaf != null)  leftLeaf.localPosition  = _leftClosedPos;
             if (rightLeaf != null) rightLeaf.localPosition = _rightClosedPos;
+            SetLeafColliders(leftLeaf, true);
+            SetLeafColliders(rightLeaf, true);
             UpdateLedVisual();
         }
 
@@ -65,18 +70,51 @@ namespace PraxisVirtual.Unity
             if (!requireBasicEpi && string.IsNullOrEmpty(requiredSessionFlag)) return false;
             if (runner == null) runner = FindFirstObjectByType<SimulationRunner>();
             if (runner == null || runner.Session == null) return true;
-            // A partir do Encontro 2 (cenarioAtivo != B1_DIAG), todas as portas por sensor podem abrir livremente!
-            bool isEncounter1 = string.IsNullOrEmpty(runner.Session.cenarioAtivo) || runner.Session.cenarioAtivo == "B1_DIAG";
-            if (unlockAfterEncounter1 && !isEncounter1) return false;
-            if (!string.IsNullOrEmpty(requiredSessionFlag) && !SectorEpiCatalog.HasSpecificEpi(runner.Session, requiredSessionFlag))
-                return true;
+
+            // 1. PORTÃO BIOMÉTRICO NR-06 (VESTIÁRIO -> FÁBRICA): OBRIGATÓRIO EM TODOS OS 20 ENCONTROS!
+            // Jamais permite entrar no chão de fábrica sem EPI ativo (apenas libera se o jogador já estiver
+            // do lado da fábrica Z > porta.z + 0.45 voltando para o Vestiário, evitando ficar preso!).
             if (requireBasicEpi)
             {
                 bool epiAtivo = runner.Session.epiEquipado
                     && !SectorEpiCatalog.HasSpecificEpi(runner.Session, SectorEpiCatalog.KeyEpiDevolvidoTurno);
-                if (!epiAtivo) return true;
+                if (epiAtivo) return false;
+
+                bool returningFromFactoryFloor = _player != null && _player.transform.position.z > transform.position.z + 0.45f;
+                return !returningFromFactoryFloor;
             }
+
+            // 2. TÚNEL DA SALA SENAI -> RECEPÇÃO/VESTIÁRIO: OBRIGATÓRIO EM TODOS OS 20 ENCONTROS!
+            // Destrava assim que o aluno conclui a aula no Telão 4K + 5 questões do encontro (ou Pular no Modo Docente).
+            if (requiredSessionFlag == TrainingBriefingModal.KeySenaiQuizPassed)
+            {
+                return !SectorEpiCatalog.HasSpecificEpi(runner.Session, TrainingBriefingModal.KeySenaiQuizPassed);
+            }
+
+            // 3. Demais travas de integração (ex.: entrevista obrigatória com Eng. Fernanda na Recepção) valem no Encontro 01!
+            bool isEncounter1 = string.IsNullOrEmpty(runner.Session.cenarioAtivo) || runner.Session.cenarioAtivo == "B1_DIAG";
+            if (unlockAfterEncounter1 && !isEncounter1) return false;
+
+            if (!string.IsNullOrEmpty(requiredSessionFlag) && !SectorEpiCatalog.HasSpecificEpi(runner.Session, requiredSessionFlag))
+                return true;
+
             return false;
+        }
+
+        private string BuildLockMessage()
+        {
+            if (requireBasicEpi)
+            {
+                return "PORTÃO NR-06 TRAVADO! Ninguém entra na fábrica sem EPI: vista o uniforme no Armário [E] e retire seu Kit Básico na Máquina de EPIs ao lado [E]!";
+            }
+            if (requiredSessionFlag == TrainingBriefingModal.KeySenaiQuizPassed)
+            {
+                int enc = runner != null ? runner.GetCurrentEncounterNumber() : 1;
+                return $"SALA DE AULA SENAI OBRIGATÓRIA (ENC {enc:00}): Entre na Sala SENAI, sente na carteira [E], assista aos slides do Prof. Fabio no Telão 4K e responda às 5 questões para liberar a fábrica!";
+            }
+            return !string.IsNullOrEmpty(customLockMessage)
+                ? customLockMessage
+                : "PORTA AUTOMÁTICA TRAVADA: Conclua a etapa obrigatória antes de prosseguir!";
         }
 
         private void Update()
@@ -108,12 +146,9 @@ namespace PraxisVirtual.Unity
                 }
                 if (dist < openRadius && _lockToastCooldown <= 0f)
                 {
-                    _lockToastCooldown = 4.5f;
+                    _lockToastCooldown = 4.2f;
                     IndustrialAudioEngine.PlayDispenserVend(false);
-                    string lockMsg = !string.IsNullOrEmpty(customLockMessage)
-                        ? customLockMessage
-                        : "PORTA AUTOMÁTICA TRAVADA (NR-06): Retire seu Kit Básico na Máquina de EPIs ao lado [E] para liberar o sensor!";
-                    _player.ShowToast(lockMsg, 6.5f);
+                    _player.ShowToast(BuildLockMessage(), 7.0f);
                 }
             }
             else
@@ -135,10 +170,15 @@ namespace PraxisVirtual.Unity
                     leftLeaf.localPosition = _leftClosedPos + Vector3.left * (slideDistance * _openAmount);
                 if (rightLeaf != null)
                     rightLeaf.localPosition = _rightClosedPos + Vector3.right * (slideDistance * _openAmount);
-                // Desativa colisores das folhas quando >65% abertas para passagem fluida sem enroscar ao correr!
                 bool solid = _openAmount < 0.65f;
                 SetLeafColliders(leftLeaf, solid);
                 SetLeafColliders(rightLeaf, solid);
+            }
+            else if (locked && _openAmount <= 0.001f)
+            {
+                // Garante colisor 100% sólido enquanto trancada (impossível atravessar correndo sem EPI!)
+                SetLeafColliders(leftLeaf, true);
+                SetLeafColliders(rightLeaf, true);
             }
         }
 
@@ -155,8 +195,8 @@ namespace PraxisVirtual.Unity
             if (_ledMat == null) return;
             bool locked = IsLockedByEpi();
             Color c = locked
-                ? new Color(0.94f, 0.18f, 0.22f) // Vermelho: travada aguardando EPI NR-06
-                : (_isOpen ? new Color(0.08f, 0.90f, 0.52f) : new Color(0.95f, 0.64f, 0.08f)); // Verde aberta / Âmbar pronta
+                ? new Color(0.94f, 0.18f, 0.22f)
+                : (_isOpen ? new Color(0.08f, 0.90f, 0.52f) : new Color(0.95f, 0.64f, 0.08f));
             if (_ledMat.HasProperty("_BaseColor")) _ledMat.SetColor("_BaseColor", c);
             if (_ledMat.HasProperty("_Color")) _ledMat.SetColor("_Color", c);
             _ledMat.EnableKeyword("_EMISSION");

@@ -9,93 +9,28 @@ using UnityEngine.InputSystem;
 namespace PraxisVirtual.Unity
 {
     /// <summary>
-    /// Interface compacta da Aula SENAI (Prof. Fabio / Telão 4K / Tablet da Carteira):
-    /// - Mantém o Telão 4K e o Prof. Fabio 100% visíveis ao fundo (card à direita, SEM véu escuro!)
-    /// - Aba 1 (AULA): 5 slides sincronizados ao vivo com o Telão 4K + voz humana masculina do Prof. Fabio
-    /// - Aba 2 (AVALIAÇÃO — 5 QUESTÕES): Liberada SOMENTE após o aluno visualizar todos os 5 slides no Telão!
-    ///   Aprovação (>= 4/5) destrava automaticamente a porta do Túnel Coberto para acessar a Recepção SST!
-    /// - Aba 3 (PERGUNTAR): Tira-dúvidas aberto com o Prof. Fabio (IA + base curricular completa da UC)
+    /// Interface da Aula SENAI (Prof. Fabio / Telão 4K / Tablet da Carteira) para TODOS os 20 Encontros:
+    /// - Mantém o Telão 4K e o Prof. Fabio visíveis na frente da sala enquanto o aluno assiste sentado!
+    /// - Aba 1 (AULA): Slides específicos do Encontro atual (E01–E20) sincronizados ao vivo no Telão 4K + voz pt-BR do Prof. Fabio
+    /// - Aba 2 (ATIVIDADE — 5 QUESTÕES): 5 perguntas de múltipla escolha do encontro do dia (vale 5/25 pts no ERP!).
+    ///   Aprovação (>= 4/5) destrava automaticamente a porta do Túnel Coberto para acessar o Vestiário e a Fábrica!
+    /// - Modo Docente (?role=prof ou PIN): exibe botão discreto 'Pular (Docente)' para testes rápidos.
+    /// - Aba 3 (PERGUNTAR): Tira-dúvidas aberto com o Prof. Fabio
     /// </summary>
     public sealed class TrainingBriefingModal : MonoBehaviour
     {
         public const string KeyBriefingSenaiDone = "AULA_INAUGURAL_SENAI_OK";
         public const string KeySenaiQuizPassed   = "AVALIACAO_SENAI_APROVADA";
+        public const string KeySenaiQuizScore    = "AVALIACAO_SENAI_NOTA";
 
         public static TrainingBriefingModal Instance { get; private set; }
         public static bool IsOpen => Instance != null && Instance._root != null && Instance._root.activeSelf;
 
         public JotaRadioClient jotaClient;
 
-        private sealed class QuizItem
-        {
-            public string Question;
-            public string[] Options;
-            public int CorrectIndex;
-        }
-
-        private static readonly QuizItem[] UcQuizQuestions =
-        {
-            new QuizItem
-            {
-                Question = "1/5 · Qual é o objetivo principal da UC Aprimoramento Profissional?",
-                Options = new[]
-                {
-                    "A) Apenas assistir palestras teóricas sem contato com a rotina industrial",
-                    "B) Complementar a formação profissional para identificar e resolver problemas reais da indústria de forma integrada",
-                    "C) Substituir as demais Unidades Curriculares do curso de Aprendizagem Industrial",
-                    "D) Treinar apenas digitação de planilhas sem análise de processos"
-                },
-                CorrectIndex = 1
-            },
-            new QuizItem
-            {
-                Question = "2/5 · Como a UC Aprimoramento Profissional (AIAP) está estruturada no nosso curso?",
-                Options = new[]
-                {
-                    "A) 80 horas divididas em 20 encontros de 4h, organizados em 5 Blocos integrados",
-                    "B) 12 horas em um único encontro sem atividades práticas",
-                    "C) 200 horas focadas apenas em provas escritas individuais",
-                    "D) 40 horas sem relação com o chão de fábrica ou logística"
-                },
-                CorrectIndex = 0
-            },
-            new QuizItem
-            {
-                Question = "3/5 · Quais Capacidades Técnicas vamos aprimorar ao longo dos encontros desta UC?",
-                Options = new[]
-                {
-                    "A) Somente memorizar siglas sem relacionar com os setores da fábrica",
-                    "B) Atuar na função de Assistente de Produção, analisando dados e integrando SST, Qualidade, Manutenção, Logística e Indústria 4.0",
-                    "C) Realizar tarefas isoladas sem olhar indicadores nem segurança",
-                    "D) Desenvolver apenas atividades administrativas fora do ambiente produtivo"
-                },
-                CorrectIndex = 1
-            },
-            new QuizItem
-            {
-                Question = "4/5 · Quais Capacidades Socioemocionais (MSEP) são desenvolvidas e avaliadas nesta UC?",
-                Options = new[]
-                {
-                    "A) Trabalhar sem comunicação e ignorar feedbacks das chefias",
-                    "B) Agir por tentativa e erro sem disciplina nem compromisso ético",
-                    "C) Postura crítica investigativa, autogestão, disciplina, comunicação assertiva, ética e responsabilidade socioambiental",
-                    "D) Competição individual sem colaboração ou respeito às normas"
-                },
-                CorrectIndex = 2
-            },
-            new QuizItem
-            {
-                Question = "5/5 · Quais grandes áreas de conhecimentos serão abrangidas nos 5 Blocos da UC?",
-                Options = new[]
-                {
-                    "A) Apenas história geral sem aplicação em processos produtivos",
-                    "B) SST/NRs e 5S; Qualidade/Lean e OEE; Ergonomia/Comunicação; Fluxo Puxado/Setup/Meio Ambiente; e Indústria 4.0",
-                    "C) Somente vendas comerciais e atendimento ao consumidor final",
-                    "D) Exclusivamente manutenção predial de escritórios"
-                },
-                CorrectIndex = 1
-            }
-        };
+        private EncounterLessonPlan _activePlan;
+        private int _activeEncNum = 1;
+        private GameObject _btnTeacherSkipGo;
 
         private Canvas _canvas;
         private GameObject _root;
@@ -174,19 +109,36 @@ namespace PraxisVirtual.Unity
             if (Instance == this) Instance = null;
         }
 
+        private EncounterLessonPlan EnsureActivePlan()
+        {
+            int enc = _runner != null ? _runner.GetCurrentEncounterNumber() : 1;
+            if (_activePlan == null || _activeEncNum != enc)
+            {
+                _activeEncNum = enc;
+                _activePlan = EncounterBriefingCatalog.GetForEncounter(enc);
+                _visitedSlidesMask = 0;
+                _slideIndex = 0;
+                _quizIndex = 0;
+                for (int i = 0; i < _quizAnswers.Length; i++) _quizAnswers[i] = -1;
+            }
+            return _activePlan;
+        }
+
         public void ResetProgress()
         {
+            _activePlan = null;
             _visitedSlidesMask = 0;
             _slideIndex = 0;
             _quizIndex = 0;
             for (int i = 0; i < _quizAnswers.Length; i++) _quizAnswers[i] = -1;
+            if (_txtQuizFeedback != null) _txtQuizFeedback.text = "";
             Close();
         }
 
         private bool AllSlidesViewed()
         {
-            var uc = UcCurriculumCatalog.GetActive();
-            int count = (uc != null && uc.Slides != null && uc.Slides.Length > 0) ? uc.Slides.Length : 5;
+            var plan = EnsureActivePlan();
+            int count = (plan != null && plan.Slides != null && plan.Slides.Length > 0) ? plan.Slides.Length : 3;
             int neededMask = (1 << count) - 1;
             return (_visitedSlidesMask & neededMask) == neededMask;
         }
@@ -198,19 +150,24 @@ namespace PraxisVirtual.Unity
             _openedFrame = Time.frameCount;
 
             if (_root == null) BuildUi();
+            var plan = EnsureActivePlan();
             _root.SetActive(true);
 
-            var uc = UcCurriculumCatalog.GetActive();
+            if (_btnTeacherSkipGo != null)
+                _btnTeacherSkipGo.SetActive(MvpIndustrialHud.IsTeacherSessionActive);
+
             if (_txtHeaderTitle != null)
-                _txtHeaderTitle.text = openedFromTablet ? $"Tablet do Aprendiz  ·  {uc.UcName}" : $"{uc.TeacherName}  ·  Centro de Treinamento SENAI";
+                _txtHeaderTitle.text = $"Prof. Fabio · {plan.BlockLabel} (Telão 4K + Atividade 5Q)";
             if (_txtHeaderSub != null)
-                _txtHeaderSub.text = $"{uc.CourseName} · {uc.Workload}  |  Arraste aqui para mover";
+                _txtHeaderSub.text = $"{plan.LessonTitle}  |  Vale 5/25 pts no ERP  |  Arraste p/ mover";
 
-            int startSlide = TrainingScreenController.Instance != null ? TrainingScreenController.Instance.CurrentSlideIndex : 0;
-            ShowSlide(startSlide, autoSpeak && !openedFromTablet);
+            int startSlide = 0;
+            if (TrainingScreenController.Instance != null && TrainingScreenController.Instance.CurrentEncounterNumber == _activeEncNum)
+                startSlide = TrainingScreenController.Instance.CurrentSlideIndex;
+            ShowSlide(startSlide, autoSpeak);
 
-            // Se abriu pelo Tablet e já viu todos os 5 slides, abre direto na Avaliação!
-            // Se falou com o Prof. Fabio em pé, abre na aba Perguntar (enquanto o modo Aula compacta no Tablet fica p/ quando sentar!)
+            // Se abriu pelo Tablet e já viu todos os slides, abre direto na Atividade (5 Questões)!
+            // Se falou com o Prof. Fabio em pé, abre na aba Perguntar (enquanto sentar na carteira abre direto a Aula no Telão!)
             if (openedFromTablet && AllSlidesViewed())
                 SwitchTab(1);
             else if (!openedFromTablet && SittableSeat.ActiveSeat == null)
@@ -220,6 +177,21 @@ namespace PraxisVirtual.Unity
 
             UpdateVoiceBtn();
             IndustrialAudioEngine.PlayUiClick();
+        }
+
+        private void OnTeacherSkipLesson()
+        {
+            if (_runner == null || _runner.Session == null) return;
+            SectorEpiCatalog.SetSpecificEpi(_runner.Session, KeyBriefingSenaiDone, true);
+            SectorEpiCatalog.SetSpecificEpi(_runner.Session, KeySenaiQuizPassed, true);
+            _runner.Session.missoesBlocos[KeySenaiQuizScore] = 5;
+            _runner.RecordAuditEvent("DOCENTE_PULOU_AULA_SENAI", $"Modo Docente liberou acesso imediato do Encontro {_activeEncNum:00} (5/5 pts).");
+            _runner.SyncStateDirectlyToErp(FindFirstObjectByType<PraxisMinimapAndExporter>());
+            IndustrialAudioEngine.PlayChime(true);
+            Close();
+            if (SittableSeat.ActiveSeat != null) SittableSeat.ActiveSeat.StandUp();
+            if (_player != null)
+                _player.ShowToast($"[MODO DOCENTE] Aula SENAI ENC {_activeEncNum:00} liberada! Siga a seta verde para o Vestiário/Fábrica.", 5.5f);
         }
 
         public void Close()
@@ -275,23 +247,23 @@ namespace PraxisVirtual.Unity
 
         private void ShowSlide(int idx, bool speak)
         {
-            var uc = UcCurriculumCatalog.GetActive();
-            if (uc == null || uc.Slides == null || uc.Slides.Length == 0) return;
+            var plan = EnsureActivePlan();
+            if (plan == null || plan.Slides == null || plan.Slides.Length == 0) return;
 
-            int count = uc.Slides.Length;
+            int count = plan.Slides.Length;
             _slideIndex = Mathf.Clamp(idx, 0, count - 1);
             _visitedSlidesMask |= (1 << _slideIndex);
-            var slide = uc.Slides[_slideIndex];
+            var slide = plan.Slides[_slideIndex];
 
-            // Sincroniza o Telão 4K real na parede da Sala SENAI!
+            // Sincroniza o Telão 4K real na parede da Sala SENAI com o slide EXATO do Encontro atual!
             if (TrainingScreenController.Instance != null)
-                TrainingScreenController.Instance.ShowSlide(_slideIndex);
+                TrainingScreenController.Instance.ShowEncounterSlide(_activeEncNum, _slideIndex);
 
             if (_txtSlideTag != null) _txtSlideTag.text = slide.Tag;
             if (_txtSlideTitle != null) _txtSlideTitle.text = slide.Title;
             if (_txtSlideCounter != null) _txtSlideCounter.text = $"Slide {_slideIndex + 1}/{count}";
             if (_txtNextBtn != null)
-                _txtNextBtn.text = _slideIndex < count - 1 ? "Próximo Slide >" : (AllSlidesViewed() ? "Fazer Avaliação (5 Q) >" : "Ver Slides Pendentes");
+                _txtNextBtn.text = _slideIndex < count - 1 ? "Próximo Slide >" : (AllSlidesViewed() ? "Atividade (5 Questões) >" : "Ver Slides Pendentes");
 
             if (_txtSlideBullets != null)
             {
@@ -328,17 +300,17 @@ namespace PraxisVirtual.Unity
             if (_txtTabQuiz == null) return;
             bool passed = _runner != null && _runner.Session != null && SectorEpiCatalog.HasSpecificEpi(_runner.Session, KeySenaiQuizPassed);
             if (passed)
-                _txtTabQuiz.text = "2. AVALIAÇÃO [APROVADO]";
+                _txtTabQuiz.text = "2. ATIVIDADE [APROVADO]";
             else if (AllSlidesViewed())
-                _txtTabQuiz.text = "2. AVALIAÇÃO (5 Q)";
+                _txtTabQuiz.text = "2. ATIVIDADE (5 Q · 5 PTS)";
             else
-                _txtTabQuiz.text = "2. AVALIAÇÃO (TRAVADA)";
+                _txtTabQuiz.text = "2. ATIVIDADE (VER SLIDES)";
         }
 
         private void OnNextOrFinishClicked()
         {
-            var uc = UcCurriculumCatalog.GetActive();
-            int count = (uc != null && uc.Slides != null) ? uc.Slides.Length : 1;
+            var plan = EnsureActivePlan();
+            int count = (plan != null && plan.Slides != null) ? plan.Slides.Length : 1;
             if (_slideIndex < count - 1)
             {
                 IndustrialAudioEngine.PlayUiClick();
@@ -351,7 +323,6 @@ namespace PraxisVirtual.Unity
             }
             else
             {
-                // Volta para o primeiro slide ainda não visto
                 for (int i = 0; i < count; i++)
                 {
                     if ((_visitedSlidesMask & (1 << i)) == 0)
@@ -365,12 +336,11 @@ namespace PraxisVirtual.Unity
 
         private void SwitchTab(int tabIdx)
         {
-            // Aba 1 (Avaliação) só libera após visualizar TODOS os 5 slides no Telão 4K!
             if (tabIdx == 1 && !AllSlidesViewed())
             {
                 IndustrialAudioEngine.PlayDispenserVend(false);
                 if (_player != null)
-                    _player.ShowToast("AVALIAÇÃO BLOQUEADA: Passe por todos os 5 slides no Telão 4K primeiro para liberar a avaliação no Tablet!", 5.5f);
+                    _player.ShowToast("ATIVIDADE BLOQUEADA: Assista a todos os slides do Prof. Fabio no Telão 4K primeiro para liberar as 5 questões!", 5.5f);
                 tabIdx = 0;
             }
 
@@ -393,20 +363,22 @@ namespace PraxisVirtual.Unity
             }
             else if (tabIdx == 2 && _txtAskReply != null && string.IsNullOrEmpty(_txtAskReply.text))
             {
-                var uc = UcCurriculumCatalog.GetActive();
-                _txtAskReply.text = $"Olá! Sou o {uc.TeacherName}. Pode me perguntar qualquer coisa sobre o objetivo da UC {uc.UcName}, as capacidades técnicas e socioemocionais, os 5 blocos de conhecimentos ou a avaliação no tablet!";
+                var plan = EnsureActivePlan();
+                _txtAskReply.text = $"Olá! Sou o Prof. Fabio. Pode me perguntar qualquer dúvida sobre o {plan.BlockLabel} ({plan.LessonTitle}), sobre o que fazer hoje na fábrica 3D ou sobre a atividade de 5 questões!";
             }
         }
 
         private void RenderQuizQuestion()
         {
-            _quizIndex = Mathf.Clamp(_quizIndex, 0, UcQuizQuestions.Length - 1);
-            var q = UcQuizQuestions[_quizIndex];
+            var plan = EnsureActivePlan();
+            var questions = plan.Questions;
+            _quizIndex = Mathf.Clamp(_quizIndex, 0, questions.Length - 1);
+            var q = questions[_quizIndex];
             int answered = 0;
-            for (int i = 0; i < _quizAnswers.Length; i++) if (_quizAnswers[i] >= 0) answered++;
+            for (int i = 0; i < _quizAnswers.Length && i < questions.Length; i++) if (_quizAnswers[i] >= 0) answered++;
 
             if (_txtQuizStatus != null)
-                _txtQuizStatus.text = $"AVALIAÇÃO NO TABLET · QUESTÃO {_quizIndex + 1} DE {UcQuizQuestions.Length}  ({answered}/{UcQuizQuestions.Length} respondidas · mínimo 4 acertos)";
+                _txtQuizStatus.text = $"ATIVIDADE {plan.BlockLabel} · QUESTÃO {_quizIndex + 1} DE {questions.Length}  ({answered}/{questions.Length} respondidas · mínimo 4 acertos · 1 pt/acerto)";
             if (_txtQuizQuestion != null)
                 _txtQuizQuestion.text = q.Question;
 
@@ -423,7 +395,7 @@ namespace PraxisVirtual.Unity
             }
 
             if (_txtQuizNextBtn != null)
-                _txtQuizNextBtn.text = _quizIndex < UcQuizQuestions.Length - 1 ? "Próxima >" : "CORRIGIR AVALIAÇÃO [OK]";
+                _txtQuizNextBtn.text = _quizIndex < questions.Length - 1 ? "Próxima >" : "CORRIGIR & LIBERAR FÁBRICA [OK]";
         }
 
         private void SelectQuizOption(int optIdx)
@@ -436,7 +408,9 @@ namespace PraxisVirtual.Unity
 
         private void OnQuizNextOrSubmit()
         {
-            if (_quizIndex < UcQuizQuestions.Length - 1)
+            var plan = EnsureActivePlan();
+            var questions = plan.Questions;
+            if (_quizIndex < questions.Length - 1)
             {
                 _quizIndex++;
                 IndustrialAudioEngine.PlayUiClick();
@@ -444,8 +418,7 @@ namespace PraxisVirtual.Unity
                 return;
             }
 
-            // Verifica se respondeu todas
-            for (int i = 0; i < UcQuizQuestions.Length; i++)
+            for (int i = 0; i < questions.Length; i++)
             {
                 if (_quizAnswers[i] < 0)
                 {
@@ -454,7 +427,7 @@ namespace PraxisVirtual.Unity
                     if (_txtQuizFeedback != null)
                     {
                         _txtQuizFeedback.color = PraxisUiKit.ColAmber;
-                        _txtQuizFeedback.text = $"Responda a Questão {i + 1} antes de finalizar a avaliação!";
+                        _txtQuizFeedback.text = $"Responda a Questão {i + 1} antes de finalizar a atividade!";
                     }
                     IndustrialAudioEngine.PlayDispenserVend(false);
                     return;
@@ -463,14 +436,19 @@ namespace PraxisVirtual.Unity
 
             int score = 0;
             var wrongNums = new StringBuilder();
-            for (int i = 0; i < UcQuizQuestions.Length; i++)
+            for (int i = 0; i < questions.Length; i++)
             {
-                if (_quizAnswers[i] == UcQuizQuestions[i].CorrectIndex) score++;
+                if (_quizAnswers[i] == questions[i].CorrectIndex) score++;
                 else
                 {
                     if (wrongNums.Length > 0) wrongNums.Append(", ");
                     wrongNums.Append($"Q{i + 1}");
                 }
+            }
+
+            if (_runner != null && _runner.Session != null)
+            {
+                _runner.Session.missoesBlocos[KeySenaiQuizScore] = score;
             }
 
             if (score >= 4)
@@ -479,19 +457,21 @@ namespace PraxisVirtual.Unity
                 {
                     SectorEpiCatalog.SetSpecificEpi(_runner.Session, KeyBriefingSenaiDone, true);
                     SectorEpiCatalog.SetSpecificEpi(_runner.Session, KeySenaiQuizPassed, true);
+                    _runner.Session.missoesBlocos[KeySenaiQuizScore] = score;
                     _runner.RecordAuditEvent("AVALIACAO_SENAI_APROVADA",
-                        $"Aprendiz aprovado na Avaliação da UC no Tablet SENAI ({score}/5 acertos). Acesso liberado ao Túnel da Recepção SST.");
+                        $"Aprendiz aprovado na Atividade {plan.BlockLabel} no Tablet SENAI ({score}/5 pts). Acesso à fábrica liberado!");
+                    _runner.SyncStateDirectlyToErp(FindFirstObjectByType<PraxisMinimapAndExporter>());
                 }
                 RefreshQuizTabLabel();
                 IndustrialAudioEngine.PlayChime(true);
                 if (_txtQuizFeedback != null)
                 {
                     _txtQuizFeedback.color = PraxisUiKit.ColEmerald;
-                    _txtQuizFeedback.text = $"APROVADO ({score}/5)! Porta automática do Túnel Coberto para a Recepção SST DESTRAVADA! Pode fechar e seguir para a Eng. Fernanda.";
+                    _txtQuizFeedback.text = $"APROVADO ({score}/5 pts sincronizados no ERP)! Porta para o Vestiário/Fábrica DESTRAVADA! Levante [ESC] e siga a SETA VERDE!";
                 }
                 if (_player != null)
-                    _player.ShowToast($"AVALIAÇÃO SENAI APROVADA ({score}/5)! O Túnel Coberto à esquerda foi LIBERADO — siga para a Recepção SST (Eng. Fernanda)!", 9.0f);
-                NpcVoiceSynthesizer.Speak($"Parabéns! Você acertou {score} de 5 questões na avaliação da UC. A porta do túnel para a Recepção de Segurança já está liberada!", false);
+                    _player.ShowToast($"ATIVIDADE SENAI APROVADA ({score}/5 pts)! Levante da carteira e siga a SETA VERDE até o Vestiário para vestir seus EPIs!", 9.0f);
+                NpcVoiceSynthesizer.Speak($"Excelente! Você acertou {score} de 5 questões e garantiu {score} pontos no PRAXIS ERP. A porta para o Vestiário já está liberada — levante da carteira e siga a seta verde!", false);
             }
             else
             {
@@ -499,7 +479,7 @@ namespace PraxisVirtual.Unity
                 if (_txtQuizFeedback != null)
                 {
                     _txtQuizFeedback.color = PraxisUiKit.ColRose;
-                    _txtQuizFeedback.text = $"Pontuação: {score}/5 (mínimo 4/5). Revise os slides no Telão 4K e corrija: {wrongNums}.";
+                    _txtQuizFeedback.text = $"Pontuação: {score}/5 (mínimo 4/5 para liberar a fábrica). Revise os slides no Telão 4K e corrija: {wrongNums}.";
                 }
             }
         }
@@ -556,21 +536,31 @@ namespace PraxisVirtual.Unity
             float availH = canvasRt != null && canvasRt.rect.height > 100f ? (canvasRt.rect.height - 96f) : 980f;
             bool compactMobile = canvasRt != null && canvasRt.rect.width < 1180f;
 
-            float desiredW = compactMobile ? availW : (_isExpanded ? 1220f : 980f);
+            float desiredW = compactMobile ? availW : (_isExpanded ? 1160f : 720f);
             float desiredH = compactMobile
                 ? Mathf.Min(availH, _activeTabIdx == 0 ? 740f : 820f)
-                : (_activeTabIdx == 0 ? (_isExpanded ? 800f : 670f) : (_isExpanded ? 860f : 760f));
+                : (_activeTabIdx == 0 ? (_isExpanded ? 780f : 560f) : (_isExpanded ? 840f : 740f));
 
             float w = Mathf.Min(desiredW, availW);
             float h = Mathf.Min(desiredH, availH);
 
             if (!keepUserPosition)
             {
-                _rootRt.anchorMin = new Vector2(0.5f, 0.5f);
-                _rootRt.anchorMax = new Vector2(0.5f, 0.5f);
-                _rootRt.pivot     = new Vector2(0.5f, 0.5f);
-                // No celular centraliza ocupando bem a tela; no desktop fica confortável e amplo para leitura!
-                _rootRt.anchoredPosition = (compactMobile || _isExpanded) ? new Vector2(0f, -6f) : new Vector2(70f, 18f);
+                if (compactMobile || _isExpanded)
+                {
+                    _rootRt.anchorMin = new Vector2(0.5f, 0.5f);
+                    _rootRt.anchorMax = new Vector2(0.5f, 0.5f);
+                    _rootRt.pivot     = new Vector2(0.5f, 0.5f);
+                    _rootRt.anchoredPosition = new Vector2(0f, -6f);
+                }
+                else
+                {
+                    // Ancora à direita/inferior no desktop para manter o TELÃO 4K e o PROF. FABIO 100% visíveis ao fundo!
+                    _rootRt.anchorMin = new Vector2(1f, 0.5f);
+                    _rootRt.anchorMax = new Vector2(1f, 0.5f);
+                    _rootRt.pivot     = new Vector2(1f, 0.5f);
+                    _rootRt.anchoredPosition = new Vector2(-24f, -34f);
+                }
             }
             else
             {
@@ -614,11 +604,11 @@ namespace PraxisVirtual.Unity
             PraxisUiKit.SetRect(hdr, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -10), new Vector2(-20, 68));
             _dragger = DraggableUiPanel.Attach(hdr, _rootRt);
 
-            _txtHeaderTitle = PraxisUiKit.MakeText("Title", hdr.transform, "Prof. Fabio · Centro de Treinamento SENAI", 18, FontStyle.Bold, PraxisUiKit.ColCyan, TextAnchor.UpperLeft);
-            PraxisUiKit.SetRect(_txtHeaderTitle.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(14, -8), new Vector2(-276, 26));
+            _txtHeaderTitle = PraxisUiKit.MakeText("Title", hdr.transform, "Prof. Fabio · Centro de Treinamento SENAI", 17, FontStyle.Bold, PraxisUiKit.ColCyan, TextAnchor.UpperLeft);
+            PraxisUiKit.SetRect(_txtHeaderTitle.gameObject, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(14, -8), new Vector2(-392, 26));
 
             _txtHeaderSub = PraxisUiKit.MakeText("Sub", hdr.transform, "UC Aprimoramento Profissional · 80h  |  Arraste aqui para mover", 12, FontStyle.Normal, PraxisUiKit.ColTextMuted, TextAnchor.LowerLeft);
-            PraxisUiKit.SetRect(_txtHeaderSub.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(14, 8), new Vector2(-276, 20));
+            PraxisUiKit.SetRect(_txtHeaderSub.gameObject, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(14, 8), new Vector2(-392, 20));
 
             // Equalizador 6 barras (visível apenas enquanto a voz está falando!)
             _eqBox = new GameObject("Eq", typeof(RectTransform));
@@ -639,6 +629,11 @@ namespace PraxisVirtual.Unity
                 _eqImgs[i] = img;
             }
             _eqBox.SetActive(false);
+
+            var bSkip = PraxisUiKit.MakeButton("BtnTeacherSkip", hdr.transform, "Pular (Docente)", new Color(0.68f, 0.42f, 0.06f, 1f), Color.white, 11, OnTeacherSkipLesson);
+            PraxisUiKit.SetRect(bSkip, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-276, 0), new Vector2(110, 30));
+            _btnTeacherSkipGo = bSkip;
+            _btnTeacherSkipGo.SetActive(MvpIndustrialHud.IsTeacherSessionActive);
 
             var bExpand = PraxisUiKit.MakeButton("BtnExpand", hdr.transform, "Ampliar", new Color(0.11f, 0.28f, 0.44f, 1f), Color.white, 12, ToggleExpandSize);
             PraxisUiKit.SetRect(bExpand, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-132, 0), new Vector2(74, 32));
@@ -740,9 +735,9 @@ namespace PraxisVirtual.Unity
 
             var bReplay = PraxisUiKit.MakeButton("BtnReplay", _panelLesson.transform, "Ouvir", new Color(0.12f, 0.36f, 0.54f, 1f), Color.white, 14, () =>
             {
-                var uc = UcCurriculumCatalog.GetActive();
-                if (uc != null && uc.Slides != null && _slideIndex < uc.Slides.Length)
-                    NpcVoiceSynthesizer.Speak(uc.Slides[_slideIndex].TeacherSpeech, preferFemale: false);
+                var plan = EnsureActivePlan();
+                if (plan != null && plan.Slides != null && _slideIndex < plan.Slides.Length)
+                    NpcVoiceSynthesizer.Speak(plan.Slides[_slideIndex].TeacherSpeech, preferFemale: false);
             });
             PraxisUiKit.SetRect(bReplay, new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 0), new Vector2(140, 4), new Vector2(88, 44));
 

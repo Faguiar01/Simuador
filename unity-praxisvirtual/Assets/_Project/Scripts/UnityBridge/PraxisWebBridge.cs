@@ -23,6 +23,7 @@ namespace PraxisVirtual.Unity
         [DllImport("__Internal")] private static extern void PraxisWeb_OpenUrl(string url);
         [DllImport("__Internal")] private static extern int  PraxisWeb_IsTouchDevice();
         [DllImport("__Internal")] private static extern void PraxisWeb_SaveSimSyncToErp(int encId, string simlabJson, string spaghettiB64);
+        [DllImport("__Internal")] private static extern void PraxisWeb_SaveAndCloseSimulator(int encId, string simlabJson, string spaghettiB64);
 #endif
 
         public static bool IsWebGlRuntime
@@ -125,6 +126,26 @@ namespace PraxisVirtual.Unity
                 PraxisWeb_SaveSimSyncToErp(encId, simlabJson ?? "", spB64);
             }
             catch (Exception ex) { Debug.LogWarning($"[PraxisWebBridge] SaveSimSyncToErp: {ex.Message}"); }
+#endif
+        }
+
+        /// <summary>
+        /// Salva e sincroniza todo o progresso final no PRAXIS ERP e fecha a janela/aba do Simulador 3D
+        /// (com fallback seguro redirecionando para erp.html?enc=XX caso o navegador bloqueie window.close).
+        /// </summary>
+        public static void SaveAndCloseSimulator(int encId, string simlabJson, byte[] spaghettiPngBytes = null)
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            try
+            {
+                string spB64 = (spaghettiPngBytes != null && spaghettiPngBytes.Length > 0)
+                    ? Convert.ToBase64String(spaghettiPngBytes)
+                    : "";
+                PraxisWeb_SaveAndCloseSimulator(encId, simlabJson ?? "", spB64);
+            }
+            catch (Exception ex) { Debug.LogWarning($"[PraxisWebBridge] SaveAndCloseSimulator: {ex.Message}"); }
+#else
+            Debug.Log($"[PraxisWebBridge] SaveAndCloseSimulator (Editor) — ENC {encId:00} salvo com sucesso.");
 #endif
         }
     }

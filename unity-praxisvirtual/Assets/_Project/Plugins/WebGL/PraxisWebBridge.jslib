@@ -148,5 +148,38 @@ mergeInto(LibraryManager.library, {
     } catch (e) {
       console.warn("[PraxisWebBridge] SaveSimSyncToErp error:", e);
     }
+  },
+
+  PraxisWeb_SaveAndCloseSimulator: function (encId, simlabJsonPtr, spaghettiB64Ptr) {
+    try {
+      var num = parseInt(encId, 10) || 1;
+      var pad = (num < 10 ? "0" : "") + num;
+      var simlabJson = UTF8ToString(simlabJsonPtr) || "";
+      var spB64 = UTF8ToString(spaghettiB64Ptr) || "";
+      if (typeof window !== "undefined" && window.localStorage) {
+        var payload = {
+          encId: num,
+          syncedAt: new Date().toISOString(),
+          shiftClosed: true,
+          simlabJson: simlabJson,
+          spaghettiDataUrl: spB64 ? ("data:image/png;base64," + spB64) : ""
+        };
+        window.localStorage.setItem("praxis_sim_sync_" + pad, JSON.stringify(payload));
+        window.localStorage.setItem("praxis_sim_sync_latest", JSON.stringify({ encId: num, syncedAt: payload.syncedAt, shiftClosed: true }));
+      }
+      if (typeof window !== "undefined") {
+        // Fecha a aba se foi aberta pelo PRAXIS ERP (target=_blank); senão redireciona de volta ao ERP do encontro!
+        try { window.close(); } catch (err) {}
+        setTimeout(function () {
+          try {
+            if (!window.closed) {
+              window.location.href = "../erp.html?enc=" + pad + "&tab=form&saved=1";
+            }
+          } catch (err2) {}
+        }, 350);
+      }
+    } catch (e) {
+      console.warn("[PraxisWebBridge] SaveAndCloseSimulator error:", e);
+    }
   }
 });

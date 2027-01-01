@@ -371,38 +371,38 @@
       "bloom": "Analisar / Avaliar",
       "nr": "NR-01 + NR-10/11/12 + APR + Pareto 80/20",
       "duracao": "4h",
-      "formato": "Pareto Automático (80/20) + APR + 4 Melhorias no 3D (B1_DEPOIS) + Oficina SENAI",
+      "formato": "Sala SENAI (5Q) + 4 Melhorias 3D (B1_DEPOIS) + Troca de Molde Real na Oficina/Injetora SENAI (APR)",
       "tagTurno": "Turno: 4h • Priorização, Segurança & Melhoria",
       "simulador": {
         "ativo": true,
         "cenario": "B1_DEPOIS",
-        "ambiente": "PraxisVirtual 3D — 4 Melhorias Priorizadas pelo Pareto 80/20 (285 s → 85 s · -70,2% · Auto-Sync ERP)",
-        "chamadaBanner": "No PRAXIS ERP confira o Pareto de 285 s (do E03) e preencha a APR antes de agir; depois no Simulador 3D cumpra os 4 anéis verdes numerados (Fase 1 → Expedição G2 → Manutenção → Qualidade) reduzindo as paradas em -70,2% com sincronização automática no ERP!",
-        "textoBotao": "Executar 4 Melhorias Pareto 3D (B1_DEPOIS)"
+        "ambiente": "PraxisVirtual 3D — Sala SENAI (Telão 4K + 5Q) + 4 Melhorias Pareto (285 s → 85 s) + Saída NR-06",
+        "chamadaBanner": "No Simulador 3D, assista à aula do Prof. Fabio na Sala SENAI (5 questões), vista os EPIs, siga a seta verde nas 4 Melhorias Pareto (285 s → 85 s · -70,2%), devolva os EPIs, troque de roupa e clique em Salvar e Sair! Depois execute a Troca de Molde Real na Oficina/Injetora do SENAI com APR!",
+        "textoBotao": "Abrir Simulador 3D — Aula + 4 Melhorias Pareto (B1_DEPOIS)"
       },
-      "objetivo": "Aplicar o Princípio de Pareto (80/20) sobre as 4 paradas do Encontro 03 (285 s), elaborar a APR preventiva (EPC antes de EPI), executar as 4 melhorias no Simulador 3D comprovando redução ≥ 30% (285 s → 85 s, sincronizado direto no ERP) e priorizar melhorias na Oficina Real do SENAI.",
-      "cenario": "Com os 285 segundos de paradas medidos na Jornada OP-408 (Encontro 03), Helena (PCP/Qualidade) mostra que apenas 2 causas (Fase 1 Troca de Molde 150 s + Expedição Galpão 2 60 s) já passam de 70% do problema! Antes de agir, Fernanda (SST) exige a Análise Preliminar de Risco (APR). Sua missão hoje é aplicar as 4 melhorias no Simulador 3D, comprovar redução ≥ 30% automaticamente no Gráfico de Pareto do ERP e aplicar a regra 80/20 na Oficina Real do SENAI.",
-      "dinamica": "Leitura visual do Pareto 80/20 (285 s) → Preenchimento da APR preventiva (T05) → Execução das 4 Melhorias Numeradas no Simulador 3D (B1_DEPOIS · 285 s → 85 s · Auto-Sync ERP) → Priorização 80/20 da Oficina SENAI + 2 Casos Práticos + Conferência em Duplas → PDF Oficial no AVA.",
+      "objetivo": "Aplicar o Princípio de Pareto (80/20) com segurança (APR), executar as 4 melhorias no Simulador 3D comprovando redução ≥ 30% (285 s → 85 s) e cronometrar uma Troca de Molde Real (Antes × Depois) na Oficina/Injetora do SENAI, fechando a pontuação do Bloco 1 (0 a 100 pts).",
+      "cenario": "No Encontro 03 medimos 285 segundos de paradas e vimos que a Troca de Molde na Fase 1 (150 s) concentra sozinha 52,6% do tempo parado! Hoje você vai unir teoria e prática: (1) no Simulador 3D, assistir à aula no Telão 4K, cumprir as 4 melhorias Pareto seguindo a seta verde e encerrar o turno devolvendo EPIs; (2) na Oficina/Injetora Real do SENAI, preencher a APR antes de agir e cronometrar a Troca de Molde Real Antes × Depois!",
+      "dinamica": "Sala SENAI no 3D (Telão 4K + 5Q) → 4 Melhorias Pareto no 3D (285 s → 85 s + Encerramento NR-06 · Auto-Sync ERP) → APR Real + Troca de Molde Real na Oficina/Injetora do SENAI (Antes × Depois) → 2 Casos Práticos + Conferência em Duplas → PDF Oficial do Bloco 1 (0–100 pts) no AVA.",
       "etapasTurno": [
         {
           "tempo": "Etapa 1 (25 min)",
-          "titulo": "Briefing — Regra 80/20 e APR Antes de Intervir",
-          "texto": "Ler o Pareto das 4 paradas do E03 (285 s) e preencher a APR (T05) garantindo EPC antes de EPI."
+          "titulo": "Sala SENAI no 3D — Telão 4K & 5 Questões",
+          "texto": "Sentar na carteira, assistir à explicação do Prof. Fabio sobre Pareto 80/20 + APR e responder às 5 questões (vale 5 pts)."
         },
         {
           "tempo": "Etapa 2 (45 min)",
-          "titulo": "4 Melhorias Pareto no Simulador 3D (B1_DEPOIS)",
-          "texto": "Equipar EPIs e concluir os 4 anéis verdes numerados (Fase 1 → Expedição G2 → Manutenção → Qualidade), derrubando paradas de 285 s para 85 s (-70,2% com auto-sync direto no ERP!)."
+          "titulo": "4 Melhorias Pareto no 3D + Saída NR-06",
+          "texto": "Vestir uniforme e EPIs, seguir a seta verde nos 4 anéis verdes (285 s → 85 s), devolver EPIs, vestir roupa civil e clicar em Salvar e Sair (vale 8 pts)."
         },
         {
-          "tempo": "Etapa 3 (95 min)",
-          "titulo": "Oficina SENAI (80/20), Ficha SP1 e 2 Casos Práticos",
-          "texto": "Priorizar os desperdícios reais observados na Oficina SENAI no E03, redigir o fechamento do Bloco 1 (SP1) e responder os 2 Casos Práticos."
+          "tempo": "Etapa 3 (105 min)",
+          "titulo": "APR + Troca de Molde Real na Oficina/Injetora SENAI",
+          "texto": "Preencher a APR antes de mexer na máquina e cronometrar em equipe a Troca de Molde Real Antes (sem preparo) × Depois (kit pronto + NR-12)."
         },
         {
-          "tempo": "Etapa 4 (55 min)",
-          "titulo": "Conferência em Duplas + PDF Oficial AVA & Bônus Financeiro",
-          "texto": "Revisar Pareto e APR com um colega, emitir o PDF consolidado (T04 + T05) para o AVA e calcular a economia em R$ com Patrícia."
+          "tempo": "Etapa 4 (65 min)",
+          "titulo": "Relatório ERP, Casos & PDF do Bloco 1 (0–100 pts)",
+          "texto": "Registrar os tempos reais, responder 2 Casos Práticos, fazer a Conferência em Duplas e subir no AVA o PDF Oficial com a pontuação acumulada do Bloco 1."
         }
       ],
       "capacidades": [
