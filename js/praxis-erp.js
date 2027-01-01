@@ -2077,13 +2077,13 @@
 
   function formatNumberedQuestionsHtml(text) {
     const raw = String(text || "").trim();
-    const parts = raw.split(/(?=\b\d+\)\s*)/).map((s) => s.trim()).filter(Boolean);
-    if (parts.length <= 1) return `<p class="erp-case-q"><b>Questões Técnicas:</b> ${esc(raw)}</p>`;
+    const parts = raw.split(/(?:^|\s+)(?=[1-9]\)\s+)/).map((s) => s.trim()).filter(Boolean);
+    if (parts.length <= 1) return `<p class="erp-case-q"><b>Questões:</b> ${esc(raw)}</p>`;
     return `
       <div class="erp-case-q-wrap">
         <b>Responda aos pontos abaixo:</b>
         <ol class="erp-case-q-list">
-          ${parts.map((p) => `<li>${esc(p.replace(/^\d+\)\s*/, ""))}</li>`).join("")}
+          ${parts.map((p) => `<li>${esc(p.replace(/^[1-9]\)\s+/, ""))}</li>`).join("")}
         </ol>
       </div>
     `;

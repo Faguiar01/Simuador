@@ -358,50 +358,43 @@ window.AVA_TEMPLATES = [
           ["Rodada 1 — Troca de Molde ANTES (padrão inicial)", "", "", ""],
           ["Rodada 2 — Troca de Molde DEPOIS (kit preparado + equipe organizada)", "", "", ""]
         ]
-      },
-      {
-        id: "conclusao_pareto",
-        tipo: "textarea",
-        instrucao: "Responda em 3 frases simples: (1) No Simulador 3D, quanto caiu o tempo parado (285 s → ___ s) e se bateu a meta ≥ 30%; (2) Na Troca de Molde real na Oficina/Injetora do SENAI, quanto tempo a equipe economizou; (3) Qual cuidado de segurança (APR / NR-12) foi indispensável.",
-        label: "Resumo Final — Ganho no Simulador 3D + Ganho na Troca de Molde Real (SENAI)",
-        placeholder: "1) No 3D as paradas caíram de 285 s para ___ s (-___%, meta >= 30% batida!). 2) Na Troca de Molde real no SENAI baixamos de ___ para ___. 3) Segurança (APR/NR-12): ..."
       }
     ],
     casosPraticos: [
       {
         id: "e04_c1",
-        titulo: "Caso 1 — Regra 80/20 na Prática: Qual Problema Atacar Esta Semana?",
-        contexto: "A equipe de produção só tem tempo e verba nesta semana para atacar UMA das 4 paradas medidas no Encontro 03: Fase 1 Troca de Molde (150 s), Expedição Galpão 2 (60 s), Manutenção/Gargalo (45 s) ou Qualidade Rebarba (30 s). Um colega quer começar pela rebarba porque 'é mais rápido de mexer'.",
-        perguntas: "1) Pelo Princípio de Pareto (80/20), qual causa deve ser atacada primeiro e quantos % das paradas totais (285 s) ela representa sozinha? 2) Por que atacar primeiro a menor causa (30 s) não resolve a meta de ≥ 30%?",
-        placeholder: "Compare 150 s ÷ 285 s (52,6%) contra 30 s ÷ 285 s (10,5%) usando a regra dos poucos vitais (80/20)..."
+        titulo: "Caso 1 — Regra 80/20 no Dia a Dia: Qual Problema Resolver Primeiro?",
+        contexto: "Sua equipe tem apenas 1 hora livre antes da próxima troca de molde na oficina/fábrica e encontrou 4 problemas: (A) As chaves e parafusos da troca de molde estão misturados longe da máquina, atrasando quase toda a troca; (B) Uma etiqueta pequena na parede está um pouco torta; (C) Uma cadeira no canto está fora do lugar; (D) Falta guardar 2 canetas na mesa. Um colega diz: 'Vamos arrumar logo a etiqueta e as canetas porque é rapidinho!'",
+        perguntas: "1) Pela ideia do Pareto (atacar primeiro os poucos problemas que causam o maior atraso), qual dos 4 problemas vocês devem resolver primeiro? 2) Por que começar pela tarefa mais fácil ('etiqueta e canetas') não resolve o problema principal da equipe?",
+        placeholder: "Explique com suas palavras qual problema gera o maior atraso e por que devemos atacá-lo antes dos detalhes pequenos..."
       },
       {
         id: "e04_c2",
-        titulo: "Caso 2 — 'É Rapidinho, Só 2 Minutos!' (APR Antes da Intervenção)",
-        contexto: "Para acelerar a melhoria na Fase 1 (Injetora PA66), um operador decide ajustar o molde sem preencher a APR, sem colocar Luva Anticorte (NR-12) e deixando a porta de proteção destravada porque 'leva só 2 minutinhos'.",
-        perguntas: "1) Por que a APR é obrigatória ANTES mesmo de tarefas rápidas? 2) Qual perigo grave existe ao burlar a porta NR-12 da injetora? 3) Cite 1 EPC e 1 EPI obrigatórios para fazer essa troca de forma segura.",
-        placeholder: "Explique o papel preventivo da APR, o risco de esmagamento/queimadura na injetora e cite trava NR-12 (EPC) + Luva Anticorte (EPI)..."
+        titulo: "Caso 2 — 'É Rapidinho, Só 2 Minutos!' (APR Antes da Troca de Molde)",
+        contexto: "Para tentar bater o recorde de tempo na Troca de Molde da Injetora, um operador decide mexer na máquina sem fazer a APR, sem colocar Luva Anticorte (NR-12) e deixando a porta de proteção aberta porque 'leva só 2 minutinhos'.",
+        perguntas: "1) Por que a APR precisa ser feita ANTES mesmo de tarefas rápidas? 2) Que acidente grave pode acontecer ao burlar a proteção NR-12 da injetora? 3) Cite 1 proteção coletiva (EPC) e 1 EPI obrigatórios nessa troca.",
+        placeholder: "Explique o papel preventivo da APR, o risco de prensamento/queimadura/corte e cite 1 EPC + 1 EPI..."
       }
     ],
     auditoriaCruzada: {
       papel: "Revisor de Pareto & APR (Conferência em Duplas)",
-      instrucao: "Troque a tela com um colega: confira se o Gráfico de Pareto está ordenado da maior causa para a menor, se a redução ≥ 30% foi comprovada no 3D (285 s → 85 s), se a APR citou EPC antes de EPI e se os 2 Casos Práticos estão coerentes."
+      instrucao: "Troque a tela com um colega: confira se a Troca de Molde Real (Antes × Depois) está preenchida, se a APR citou EPC antes de EPI e se as respostas dos 2 Casos Práticos fazem sentido na prática."
     },
     desafioBonus: {
-      titulo: "Custo da Hora Parada — Impacto Financeiro da Redução Comprovada",
+      titulo: "Por Que Máquina Parada Custa Caro? (Conversa com Patrícia — Financeiro)",
       setorNpc: "Patrícia (Gerente Financeiro — 2º Andar Mezanino)",
-      descricao: "Considerando que cada minuto de linha parada na PRAXIS custa R$ 28,00 (mão de obra + energia + máquina parada), calcule quanto dinheiro a sua redução de paradas (ex.: 200 s ≈ 3,33 min por ciclo × 4 ciclos/turno) economiza em 1 turno, em 1 semana (5 turnos) e em 1 mês (22 turnos).",
-      placeholder: "Apresente o cálculo de economia em R$ (turno / semana / mês) e valide o impacto na margem com Patrícia..."
+      descricao: "No Simulador 3D, suba ao Mezanino e converse com Patrícia (Financeiro). Depois responda em 2 ou 3 frases simples (sem precisar fazer contas difíceis): por que deixar a Injetora parada procurando ferramenta faz a empresa perder dinheiro mesmo com a equipe trabalhando?",
+      placeholder: "Explique com suas palavras por que o tempo parado custa caro (salários, energia, atraso na entrega ao cliente)..."
     }
   },
   {
     id: "T05",
     bloco: 1,
     encontro: "04",
-    titulo: "APR das 4 Intervenções de Melhoria e Fechamento do Bloco 1 (Ficha SP1)",
+    titulo: "APR da Troca de Molde e Fechamento do Bloco 1",
     tipo: "docx",
     arquivo: "arquivos/T05_APR_Abastecimento.docx",
-    resumo: "Análise Preliminar de Risco (APR) simplificada para as 4 melhorias reais do Pareto na Fábrica PRAXIS + Síntese do Bloco 1 (Ficha SP1).",
+    resumo: "Análise Preliminar de Risco (APR) prática para a Troca de Molde na Oficina/Injetora do SENAI + Reflexão rápida de fechamento do Bloco 1.",
     allowSimlab: true,
     campos: [
       {
@@ -409,32 +402,31 @@ window.AVA_TEMPLATES = [
         tipo: "table",
         lockedCols: [0],
         allowAddRow: true,
-        instrucao: "O que fazer aqui: Preencha esta APR ANTES de realizar a Troca de Molde na Oficina/Injetora do SENAI e as melhorias no Simulador 3D! Escolha a Severidade no seletor e lembre: sempre escreva primeiro o EPC (proteção coletiva) e depois o EPI!",
+        instrucao: "O que fazer aqui: Preencha esta APR ANTES de encostar na máquina na Troca de Molde da Oficina/Injetora do SENAI! Escolha a Severidade no seletor e lembre: escreva primeiro a proteção coletiva (EPC) e depois o EPI!",
         colSelects: {
           3: ["", "🔴 Alta (Risco Grave)", "🟡 Média (Moderado)", "🟢 Baixa (Leve)"]
         },
         colPlaceholders: [
           "",
-          "Ex.: Molde pesado / superfície quente / empilhadeira / energia",
-          "Ex.: Prensamento, queimadura, corte, atropelamento ou choque",
+          "Ex.: Molde pesado / peça quente / quina cortante / chão com óleo",
+          "Ex.: Prensamento, queimadura, corte ou queda",
           "Escolha Severidade",
-          "EPC: trava NR-12 / talha / faixa verde · EPI: Luva Anticorte / Botina"
+          "EPC: trava NR-12 / talha / área isolada · EPI: Luva Anticorte / Botina / Óculos"
         ],
-        label: "Matriz de Análise Preliminar de Risco (APR) — Troca de Molde SENAI & 4 Melhorias 3D",
-        cols: ["Atividade / Melhoria", "Perigo (Fonte)", "Risco / Possível Dano", "Severidade", "Controles (1º EPC · 2º EPI Obrigatório)"],
+        label: "Matriz de Análise Preliminar de Risco (APR) — Troca de Molde Real (Oficina/Injetora SENAI)",
+        cols: ["Etapa da Troca de Molde", "Perigo (O que pode machucar)", "Risco (Que acidente pode acontecer)", "Severidade", "Como Evitar (1º EPC · 2º EPI)"],
         rows: [
-          ["1. Troca de Molde na Oficina/Injetora SENAI & Fase 1 (NR-12 · 150s -> 45s)", "", "", "", ""],
-          ["2. Expedição Galpão 2 & Baia WMS — Fluxo de Cargas (NR-11 · 60s -> 15s)", "", "", "", ""],
-          ["3. Manutenção / Gargalo Fase 2 — Ferramentas & Energia (NR-10 · 45s -> 15s)", "", "", "", ""],
-          ["4. Sala de Qualidade — Inspeção de Rebarba NOK (NR-12 / NR-06 · 30s -> 10s)", "", "", "", ""]
+          ["1. Preparação, transporte e posicionamento do molde (NR-11)", "", "", "", ""],
+          ["2. Abertura da máquina, troca e aperto do molde na Injetora (NR-12)", "", "", "", ""],
+          ["3. Organização de ferramentas e limpeza ao redor da máquina (5S / NR-06)", "", "", "", ""]
         ]
       },
       {
         id: "sp1_resumo",
         tipo: "textarea",
-        instrucao: "Feche o Bloco 1 (Encontros 01 a 04) em 4 linhas diretas: (1) Paradas Antes × Depois (285 s → 85 s); (2) Ganho de OEE observado no 3D; (3) O que mais marcou nas visitas à Oficina SENAI; (4) Seu maior aprendizado de SST + Lean no Bloco 1.",
-        label: "Síntese de Fechamento do Bloco 1 (Ficha Técnica SP1 — Antes × Depois)",
-        placeholder: "1) Paradas: 285 s -> ___ s (-___%). 2) OEE subiu para ___%. 3) Na Oficina SENAI aprendi que ___. 4) Maior lição do Bloco 1: ..."
+        instrucao: "Sem precisar anotar números! Responda em 2 frases diretas sobre o seu aprendizado nos 4 primeiros encontros (Bloco 1): (1) O que mudou na forma como você enxerga uma oficina ou fábrica hoje (Segurança, 5S, Desperdícios e Pareto); (2) Na Troca de Molde no SENAI, qual combinação simples da equipe mais ajudou a trabalhar melhor e com segurança.",
+        label: "Fechamento do Bloco 1 — O Que Você Leva Destes 4 Primeiros Encontros",
+        placeholder: "1) Hoje consigo perceber que na oficina/fábrica ___. 2) Na troca de molde no SENAI, o que mais ajudou nossa equipe foi ..."
       }
     ]
   },
